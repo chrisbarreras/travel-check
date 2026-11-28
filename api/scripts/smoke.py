@@ -1,0 +1,105 @@
+"""Post-deploy check of the live API (specs/006 FR-021, SC-008, research R8).
+
+    uv run python scripts/smoke.py https://<service>.onrender.com
+
+It waits while the free tier wakes (up to 3 minutes), then checks the health, one showcase
+route and one route outside the showcase, each with the data version recorded in
+api/data.lock.json, and prints each response time.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+import time
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+import httpx
+from flight_pipeline.api_models import ApiRoute, DataVersion, Health, RouteList
+
+LOCK = Path(__file__).resolve().parents[1] / "data.lock.json"
+SHOWCASE_ROUTE = "LIT-LGA"
+
+
+class SmokeError(RuntimeError):
+    pass
+
+
+def expected_version(lock: Path = LOCK) -> DataVersion:
+    return DataVersion.model_validate(json.loads(lock.read_text(encoding="utf-8"))["data_version"])
+
+
+def wait_until_up(
+    client: httpx.Client,
+    expected: DataVersion | None = None,
+    *,
+    limit_s: float = 180.0,
+    pause_s: float = 5.0,
+    clock: Callable[[], float] = time.monotonic,
+    sleep: Callable[[float], None] = time.sleep,
+) -> Health:
+    started = clock()
+    while True:
+        try:
+            r = client.get("/v1/health")
+            if r.status_code == 200:
+                health = Health.model_validate(r.json())
+                # After a deploy the previous version may answer until the new one is up.
+                if expected is None or health.data_version == expected:
+                    return health
+        except httpx.HTTPError:
+            pass
+        if clock() - started > limit_s:
+            wanted = f" with data version {expected.header()}" if expected else ""
+            raise SmokeError(f"the service did not become healthy{wanted} within {limit_s:.0f} s")
+        sleep(pause_s)
+
+
+def timed(client: httpx.Client, path: str) -> tuple[Any, float]:
+    started = time.perf_counter()
+    r = client.get(path)
+    elapsed = time.perf_counter() - started
+    if r.status_code != 200:
+        raise SmokeError(f"{path}: HTTP {r.status_code}")
+    return r.json(), elapsed
+
+
+def run(client: httpx.Client, expected: DataVersion, **wait: Any) -> list[str]:
+    """Every check, in order; raises SmokeError on the first failure. Returns report lines."""
+    wait_until_up(client, expected, **wait)
+    lines = [f"health ok, data version {expected.header()}"]
+    routes_body, t = timed(client, "/v1/routes")
+    routes = RouteList.model_validate(routes_body)
+    lines.append(f"/v1/routes: {len(routes.routes)} routes in {t * 1000:.0f} ms")
+    other = next((r.route_id for r in routes.routes if not r.showcase), None)
+    if other is None:
+        raise SmokeError("no route outside the showcase is listed")
+    for route_id in (SHOWCASE_ROUTE, other):
+        body, t = timed(client, f"/v1/routes/{route_id}")
+        api = ApiRoute.model_validate(body)
+        if api.data_version != expected or api.route.route_id != route_id:
+            raise SmokeError(f"{route_id}: wrong route or data version")
+        lines.append(
+            f"/v1/routes/{route_id}: {len(api.route.itineraries)} itineraries in {t * 1000:.0f} ms"
+        )
+    return lines
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) != 1:
+        print("usage: smoke.py <base url>", file=sys.stderr)
+        return 2
+    with httpx.Client(base_url=argv[0].rstrip("/"), timeout=30.0) as client:
+        try:
+            for line in run(client, expected_version(), limit_s=600.0, pause_s=10.0):
+                print(line)
+        except SmokeError as exc:
+            print(f"smoke check failed: {exc}", file=sys.stderr)
+            return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

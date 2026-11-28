@@ -61,7 +61,7 @@ Open `http://localhost:5173/?route=<a non-showcase route>`. With the API stopped
 ## 6. One-time owner setup for deployment (blocking only the deploy job)
 
 1. Create a **private** repository, `chrisbarreras/travel-check-data`.
-2. Upload `travelcheck.duckdb` as an asset of a release tagged with the data version, using `pipeline/scripts/upload_data.ps1`, which uses `gh`. Commit the updated `api/data.lock.json`.
+2. Run `uv run python scripts/publish_data.py` from `api/`. It uses `gh` to upload `travelcheck.duckdb` as an asset of a release tagged with the data version, then writes `api/data.lock.json`. Commit that file.
 3. Create a fine-grained token with read access to that repository's contents. Add it to `travel-check` as the Actions secret `DATA_REPO_TOKEN`.
 4. Create a Render account (free) and a **Web Service from an existing image**:
    - image `ghcr.io/chrisbarreras/travel-check-api:latest`;
@@ -69,6 +69,8 @@ Open `http://localhost:5173/?route=<a non-showcase route>`. With the API stopped
    - instance type **Free**;
    - health check path `/v1/health`.
 5. Copy the service's deploy hook URL into the Actions secret `RENDER_DEPLOY_HOOK`. Copy its address (`https://<name>.onrender.com`) into the Actions variable `API_BASE`, which the web build uses as `VITE_API_BASE`.
+
+6. After the first deploy, check that the package `travel-check-api` is **private** (GitHub, Packages). The deploy job also fails if it is not.
 
 Until steps 3–5 are done, the `api-deploy` job is skipped with a notice, and the live explorer keeps working from the static files.
 

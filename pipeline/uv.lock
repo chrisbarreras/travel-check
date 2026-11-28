@@ -140,10 +140,8 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "airportsdata" },
-    { name = "altair" },
     { name = "duckdb" },
     { name = "httpx" },
-    { name = "marimo" },
     { name = "numpy" },
     { name = "pydantic" },
     { name = "tzdata" },
@@ -151,7 +149,9 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "altair" },
     { name = "hypothesis" },
+    { name = "marimo" },
     { name = "pyright" },
     { name = "pytest" },
     { name = "ruff" },
@@ -160,10 +160,8 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "airportsdata", specifier = ">=20250101" },
-    { name = "altair", specifier = ">=6.3.0" },
     { name = "duckdb", specifier = ">=1.1" },
     { name = "httpx", specifier = ">=0.27" },
-    { name = "marimo", specifier = ">=0.9" },
     { name = "numpy", specifier = ">=2.1" },
     { name = "pydantic", specifier = ">=2.9" },
     { name = "tzdata", specifier = ">=2026.6" },
@@ -171,7 +169,9 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "altair", specifier = ">=6.3.0" },
     { name = "hypothesis", specifier = ">=6.112" },
+    { name = "marimo", specifier = ">=0.9" },
     { name = "pyright", specifier = ">=1.1.385" },
     { name = "pytest", specifier = ">=8.3" },
     { name = "ruff", specifier = ">=0.7" },

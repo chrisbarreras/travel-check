@@ -15,6 +15,9 @@ export const test = base.extend({
     // Lets the map tests read rendered features (research R6).
     await page.addInitScript(() => {
       window.__travelCheckTest = true;
+      // No data service unless a test stands one in (stubApi), whatever the build's
+      // VITE_API_BASE: nothing may leave the machine.
+      window.__travelCheckApiBase = "";
     });
     await page.route("**/*", (route) => {
       const url = new URL(route.request().url());

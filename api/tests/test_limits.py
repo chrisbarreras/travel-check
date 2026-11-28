@@ -1,0 +1,96 @@
+"""Per-client request limits (specs/006 FR-011, SC-007, research R7)."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+from flight_pipeline.api_models import ApiError
+
+from travelcheck_api.limits import RateLimiter, client_id
+from travelcheck_api.settings import Limits, Settings
+
+
+class Clock:
+    def __init__(self) -> None:
+        self.t = 1000.0
+
+    def __call__(self) -> float:
+        return self.t
+
+
+def test_route_documents_30_a_minute_then_retry_after() -> None:
+    clock = Clock()
+    limiter = RateLimiter(Limits(), clock)
+    for _ in range(30):
+        assert limiter.check("a", "route") is None
+    wait = limiter.check("a", "route")
+    assert wait is not None
+    assert 1 <= wait <= 2
+    assert limiter.check("b", "route") is None  # another client is unaffected
+    clock.t += 2.0
+    assert limiter.check("a", "route") is None
+
+
+def test_whole_dataset_takes_over_24_hours_for_one_client() -> None:
+    """SC-007: one client asking as fast as it is allowed needs over a day for all 24,297
+    routes (600 an hour, after the first hour's full bucket)."""
+    clock = Clock()
+    limiter = RateLimiter(Limits(), clock)
+    served = 0
+    while served < 24_297:
+        wait = limiter.check("a", "route")
+        if wait is None:
+            served += 1
+        else:
+            clock.t += wait
+    assert clock.t - 1000.0 > 24 * 3600
+
+
+def test_other_endpoints_have_their_own_limit() -> None:
+    clock = Clock()
+    limiter = RateLimiter(Limits(), clock)
+    for _ in range(30):
+        limiter.check("a", "route")
+    assert limiter.check("a", "other") is None
+    for _ in range(119):
+        assert limiter.check("a", "other") is None
+    assert limiter.check("a", "other") is not None
+
+
+def test_forgotten_clients_are_dropped() -> None:
+    clock = Clock()
+    limiter = RateLimiter(Limits(), clock, max_clients=10)
+    for i in range(50):
+        limiter.check(f"c{i}", "route")
+        clock.t += 1.0
+    assert len(limiter) <= 10
+
+
+@pytest.mark.parametrize(
+    ("forwarded", "peer", "expected"),
+    [
+        ("203.0.113.7, 10.0.0.1", "10.0.0.2", "203.0.113.7"),
+        (None, "198.51.100.4", "198.51.100.4"),
+        ("", None, "unknown"),
+    ],
+)
+def test_client_id(forwarded: str | None, peer: str | None, expected: str) -> None:
+    assert client_id(forwarded, peer) == expected
+
+
+def test_app_answers_429_with_retry_after(fixture_db: Path) -> None:
+    from travelcheck_api.app import create_app
+
+    app = create_app(Settings(database=fixture_db, limits=Limits(route_per_minute=2)))
+    with TestClient(app) as c:
+        assert c.get("/v1/routes/LIT-LGA").status_code == 200
+        assert c.get("/v1/routes/COS-LGA").status_code == 200
+        r = c.get("/v1/routes/IAH-SFO")
+        assert r.status_code == 429
+        err = ApiError.model_validate(r.json())
+        assert err.error == "too_many_requests"
+        assert r.headers["retry-after"] == str(err.retry_after_s)
+        assert c.get("/v1/health").status_code == 200  # never limited
+        assert c.get("/v1/routes").status_code == 200  # a different limit

@@ -13,6 +13,7 @@ from typing import Any
 
 from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from flight_pipeline.api_models import (
     TRANSFER_MAX_MIN,
@@ -27,6 +28,7 @@ from flight_pipeline.api_models import (
 )
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from travelcheck_api.limits import Kind, RateLimiter, client_id
 from travelcheck_api.rates import transfer_rate
 from travelcheck_api.settings import Settings
 from travelcheck_api.store import Store, StoreError
@@ -36,6 +38,8 @@ log = logging.getLogger("travelcheck_api")
 NO_STORE = {"Cache-Control": "no-store"}
 CACHED = "public, max-age=3600"
 _ROUTE_ID = re.compile(r"^([A-Z0-9]{3})-([A-Z0-9]{3})$")
+# A route document: the requests the hourly limit is for.
+_DOCUMENT_PATH = re.compile(r"^/v1/routes/[^/]+$")
 ROUTE_ERRORS: dict[int | str, dict[str, object]] = {
     400: {"model": ApiError},
     404: {"model": ApiError},
@@ -66,11 +70,12 @@ def error(
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
-    """The app. ``settings`` defaults to the environment (``Settings.from_env``)."""
+    """The app. ``settings`` defaults to the environment (``Settings.from_env``); uvicorn
+    runs it with ``--factory travelcheck_api.app:create_app``."""
+    resolved = settings or Settings.from_env()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
-        resolved = settings or Settings.from_env()
         app.state.settings = resolved
         app.state.store = None
         try:
@@ -88,6 +93,28 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         lifespan=lifespan,
     )
 
+    limiter = RateLimiter(resolved.limits)
+
+    @app.middleware("http")
+    async def limit(  # pyright: ignore[reportUnusedFunction]
+        request: Request, call_next: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
+        """Route documents and other data requests have their own limits; health has none
+        (FR-011, research R7)."""
+        path = request.url.path
+        if path.startswith("/v1/") and path != "/v1/health":
+            kind: Kind = "route" if _DOCUMENT_PATH.match(path) else "other"
+            peer = request.client.host if request.client else None
+            wait = limiter.check(client_id(request.headers.get("x-forwarded-for"), peer), kind)
+            if wait is not None:
+                return error(
+                    429,
+                    "too_many_requests",
+                    f"Too many requests: please wait {wait} seconds.",
+                    retry_after_s=wait,
+                )
+        return await call_next(request)
+
     @app.middleware("http")
     async def version_header(  # pyright: ignore[reportUnusedFunction]
         request: Request, call_next: Callable[[Request], Awaitable[Response]]
@@ -97,6 +124,28 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if store is not None:
             response.headers["X-Data-Version"] = store.meta.data_version.header()
         return response
+
+    @app.middleware("http")
+    async def head_as_get(  # pyright: ignore[reportUnusedFunction]
+        request: Request, call_next: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
+        """HEAD answers as GET would, without the body (contracts/api.md: GET and HEAD)."""
+        if request.method != "HEAD":
+            return await call_next(request)
+        request.scope["method"] = "GET"
+        response = await call_next(request)
+        headers = {k: v for k, v in response.headers.items() if k != "content-length"}
+        return Response(status_code=response.status_code, headers=headers)
+
+    # Outermost, so preflight requests are answered before anything else (FR-013).
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=list(resolved.allowed_origins),
+        allow_methods=["GET", "HEAD"],
+        allow_headers=[],
+        expose_headers=["X-Data-Version", "Retry-After"],
+        max_age=3600,
+    )
 
     @app.exception_handler(StarletteHTTPException)
     async def http_error(  # pyright: ignore[reportUnusedFunction]
