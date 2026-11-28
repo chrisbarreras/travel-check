@@ -7,7 +7,7 @@
 | Source | Reads | Used when |
 |---|---|---|
 | `staticSource(base)` | `index.json`, `landing.json`, `manifest.json`, the showcase routes | always: index, landing, manifest and showcase routes |
-| `apiSource(apiBase)` | `GET /v1/routes/{id}` | for a route id not in `index.routes`, when `VITE_API_BASE` is set |
+| `apiRouteLoader(apiBase, expected)` | `GET /v1/routes/{id}` | for a route id not in `index.routes`, when `VITE_API_BASE` is set (browser tests set `window.__travelCheckApiBase` to a stand-in) |
 | `routedSource(static, api)` | the combination above, behind the existing `DataSource` interface | in production |
 | `memorySource(files)` | in-memory files, as before, plus optional API documents keyed `api/routes/<id>.json` | in tests |
 
@@ -19,7 +19,7 @@
 |---|---|---|
 | `ready(route, airports)` | showcase route from static, or API route validated and version-matched | the route, as for a showcase route |
 | `waking` | the first API attempt timed out (8 s) or failed with a network error, and less than 90 s have passed | "Waking the data service, this can take up to a minute", in a polite live region; retries every 5 s |
-| `unavailable` | 90 s passed, a 5xx or 429 response, or the response failed validation | "This route is unavailable right now", with a Retry button and "Back to the example" |
+| `unavailable` | 90 s passed, a 500, 429 or other error response, or the response failed validation. 502, 503 and 504 are what a waking host answers, so they count as waking until 90 s have passed | "This route is unavailable right now", with a Retry button and "Back to the example" |
 | `version_mismatch` | the API's `data_version` ≠ the static `manifest.json` values | the same as `unavailable` (no mixing of builds, FR-012) |
 | `not_covered` | 404 `not_covered`, or `VITE_API_BASE` unset for a non-showcase id | "This route is not covered in the data period (…)" with "Back to the example" |
 | `reverse_covered(other)` | 404 `reverse_covered` | "Only the other direction is covered" with a link to `?route=<other>` |

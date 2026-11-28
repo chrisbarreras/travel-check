@@ -9,6 +9,7 @@ import { periodText } from "../format";
 import { resolveItinerary } from "../selection/url";
 import { useSelection } from "../selection/useSelection";
 import { DetailPanel } from "./DetailPanel";
+import { RouteStatus } from "./RouteStatus";
 import { ItineraryList } from "./ItineraryList";
 import { MapPanel, wideScreen } from "./MapPanel";
 import { airportLabel, RoutePicker } from "./RoutePicker";
@@ -79,7 +80,15 @@ export function Explorer({ index }: { index: ShowcaseIndex }) {
     [choose, selection.routeId],
   );
 
-  const label = (code: string) => airportLabel(index.airports, code);
+  const airports = route.state === "ready" ? route.view.airports : index.airports;
+  const label = (code: string) => airportLabel(airports, code);
+  const openRoute = useCallback(
+    (routeId: string) => {
+      lastRouteChange.current = Number.NEGATIVE_INFINITY;
+      choose({ routeId, itineraryId: null });
+    },
+    [choose],
+  );
   const [originCode = "", destCode = ""] = selection.routeId.split("-");
   const selected =
     route.state === "ready" && selection.itineraryId !== null
@@ -112,6 +121,13 @@ export function Explorer({ index }: { index: ShowcaseIndex }) {
       </h2>
       {route.state === "loading" ? <Skeleton /> : null}
       {route.state === "error" ? <LoadError /> : null}
+      <RouteStatus
+        state={route}
+        onBack={() => {
+          openRoute(index.landing.route_id);
+        }}
+        onOpen={openRoute}
+      />
       {route.state === "ready" ? (
         <>
           <p className="muted">
@@ -159,7 +175,7 @@ export function Explorer({ index }: { index: ShowcaseIndex }) {
               onToggle={() => {
                 setMapShown((s) => !s);
               }}
-              airports={index.airports}
+              airports={airports}
               origin={originCode}
               dest={destCode}
               itineraries={route.view.itineraries}

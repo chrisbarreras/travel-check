@@ -1,6 +1,93 @@
 {
   "components": {
     "schemas": {
+      "AirportInfo": {
+        "additionalProperties": false,
+        "description": "An airport on the showcase map (specs/004-explorer-core FR-001), from airportsdata.",
+        "properties": {
+          "city": {
+            "minLength": 1,
+            "title": "City",
+            "type": "string"
+          },
+          "code": {
+            "pattern": "^[A-Z0-9]{3}$",
+            "title": "Code",
+            "type": "string"
+          },
+          "lat": {
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Lon",
+            "type": "number"
+          },
+          "name": {
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "city",
+          "lat",
+          "lon"
+        ],
+        "title": "AirportInfo",
+        "type": "object"
+      },
+      "Alternative": {
+        "additionalProperties": false,
+        "description": "A faster comparable itinerary whose feasibility is shown, by the paired interval, to\nbe no more than the margin worse (research R8). Both rates carry their samples\n(Principle I): the alternative may not be in the same file.",
+        "properties": {
+          "ci_high": {
+            "title": "Ci High",
+            "type": "number"
+          },
+          "ci_low": {
+            "title": "Ci Low",
+            "type": "number"
+          },
+          "itinerary_id": {
+            "title": "Itinerary Id",
+            "type": "string"
+          },
+          "minutes_saved": {
+            "minimum": 1.0,
+            "title": "Minutes Saved",
+            "type": "integer"
+          },
+          "rate_other": {
+            "$ref": "#/components/schemas/Rate"
+          },
+          "rate_this": {
+            "$ref": "#/components/schemas/Rate"
+          },
+          "shared_days": {
+            "minimum": 0.0,
+            "title": "Shared Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "itinerary_id",
+          "minutes_saved",
+          "rate_this",
+          "rate_other",
+          "ci_low",
+          "ci_high",
+          "shared_days"
+        ],
+        "title": "Alternative",
+        "type": "object"
+      },
       "ApiError": {
         "additionalProperties": false,
         "properties": {
@@ -55,6 +142,274 @@
         "title": "ApiError",
         "type": "object"
       },
+      "ApiItinerary": {
+        "additionalProperties": false,
+        "properties": {
+          "data_version": {
+            "$ref": "#/components/schemas/DataVersion"
+          },
+          "itinerary": {
+            "$ref": "#/components/schemas/ShowcaseItinerary"
+          },
+          "period": {
+            "$ref": "#/components/schemas/DataPeriod"
+          },
+          "route_id": {
+            "pattern": "^[A-Z0-9]{3}-[A-Z0-9]{3}$",
+            "title": "Route Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "data_version",
+          "route_id",
+          "period",
+          "itinerary"
+        ],
+        "title": "ApiItinerary",
+        "type": "object"
+      },
+      "ApiRoute": {
+        "additionalProperties": false,
+        "properties": {
+          "airports": {
+            "items": {
+              "$ref": "#/components/schemas/AirportInfo"
+            },
+            "title": "Airports",
+            "type": "array"
+          },
+          "data_version": {
+            "$ref": "#/components/schemas/DataVersion"
+          },
+          "route": {
+            "$ref": "#/components/schemas/RouteFile"
+          }
+        },
+        "required": [
+          "data_version",
+          "route",
+          "airports"
+        ],
+        "title": "ApiRoute",
+        "type": "object"
+      },
+      "Buffer": {
+        "additionalProperties": false,
+        "description": "The recommended layover against the scheduled one. ``actual_layover_min`` is the\nmedian scheduled layover; ``scheduled_at_least_share`` is the share of operated days\nwhose scheduled layover was at least the recommendation, since a median hides a layover\nthat varies by day (review round 2).",
+        "properties": {
+          "actual_layover_min": {
+            "minimum": 0.0,
+            "title": "Actual Layover Min",
+            "type": "integer"
+          },
+          "needed_layover_min": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Needed Layover Min"
+          },
+          "operated_days": {
+            "minimum": 0.0,
+            "title": "Operated Days",
+            "type": "integer"
+          },
+          "scheduled_at_least_share": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scheduled At Least Share"
+          },
+          "share": {
+            "exclusiveMaximum": 1.0,
+            "exclusiveMinimum": 0.5,
+            "title": "Share",
+            "type": "number"
+          }
+        },
+        "required": [
+          "share",
+          "needed_layover_min",
+          "actual_layover_min",
+          "scheduled_at_least_share",
+          "operated_days"
+        ],
+        "title": "Buffer",
+        "type": "object"
+      },
+      "ConnectingOption": {
+        "additionalProperties": false,
+        "properties": {
+          "better": {
+            "title": "Better",
+            "type": "boolean"
+          },
+          "ci_high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ci High"
+          },
+          "ci_low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ci Low"
+          },
+          "itinerary_id": {
+            "title": "Itinerary Id",
+            "type": "string"
+          },
+          "outbound_dep_local_min": {
+            "maximum": 1439.0,
+            "minimum": 0.0,
+            "title": "Outbound Dep Local Min",
+            "type": "integer"
+          },
+          "rate": {
+            "$ref": "#/components/schemas/Rate"
+          }
+        },
+        "required": [
+          "itinerary_id",
+          "outbound_dep_local_min",
+          "rate",
+          "better",
+          "ci_low",
+          "ci_high"
+        ],
+        "title": "ConnectingOption",
+        "type": "object"
+      },
+      "CoveredRoute": {
+        "additionalProperties": false,
+        "properties": {
+          "dest": {
+            "pattern": "^[A-Z0-9]{3}$",
+            "title": "Dest",
+            "type": "string"
+          },
+          "itinerary_count": {
+            "minimum": 1.0,
+            "title": "Itinerary Count",
+            "type": "integer"
+          },
+          "origin": {
+            "pattern": "^[A-Z0-9]{3}$",
+            "title": "Origin",
+            "type": "string"
+          },
+          "route_id": {
+            "pattern": "^[A-Z0-9]{3}-[A-Z0-9]{3}$",
+            "title": "Route Id",
+            "type": "string"
+          },
+          "showcase": {
+            "title": "Showcase",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "route_id",
+          "origin",
+          "dest",
+          "itinerary_count",
+          "showcase"
+        ],
+        "title": "CoveredRoute",
+        "type": "object"
+      },
+      "DailySeries": {
+        "additionalProperties": false,
+        "description": "One entry per paired day: offset from the period start, actual slack in whole minutes\n(null for cancelled or diverted days) and an outcome code (F feasible, T too little time,\nC cancelled, D diverted), compact for the transfer-time slider (ADR-0006).",
+        "properties": {
+          "day_offset": {
+            "items": {
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "title": "Day Offset",
+            "type": "array"
+          },
+          "outcome": {
+            "title": "Outcome",
+            "type": "string"
+          },
+          "slack_min": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Slack Min",
+            "type": "array"
+          }
+        },
+        "required": [
+          "day_offset",
+          "slack_min",
+          "outcome"
+        ],
+        "title": "DailySeries",
+        "type": "object"
+      },
+      "DataPeriod": {
+        "additionalProperties": false,
+        "properties": {
+          "db1b_quarters": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Db1B Quarters",
+            "type": "array"
+          },
+          "end": {
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "db1b_quarters"
+        ],
+        "title": "DataPeriod",
+        "type": "object"
+      },
       "DataVersion": {
         "additionalProperties": false,
         "description": "The identities that change the data, as in the Phase 1 manifest (research R4).",
@@ -83,6 +438,197 @@
         "title": "DataVersion",
         "type": "object"
       },
+      "DisruptionNote": {
+        "additionalProperties": false,
+        "description": "A known event shown beside measured values; never used in a calculation.",
+        "properties": {
+          "airlines": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Airlines",
+            "type": "array"
+          },
+          "airports": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Airports",
+            "type": "array"
+          },
+          "end": {
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "note_id": {
+            "title": "Note Id",
+            "type": "string"
+          },
+          "source_url": {
+            "title": "Source Url",
+            "type": "string"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "note_id",
+          "start",
+          "end",
+          "airlines",
+          "airports",
+          "text",
+          "source_url"
+        ],
+        "title": "DisruptionNote",
+        "type": "object"
+      },
+      "ExcludedDays": {
+        "additionalProperties": false,
+        "properties": {
+          "end_of_period": {
+            "minimum": 0.0,
+            "title": "End Of Period",
+            "type": "integer"
+          },
+          "not_connecting": {
+            "minimum": 0.0,
+            "title": "Not Connecting",
+            "type": "integer"
+          },
+          "quality": {
+            "minimum": 0.0,
+            "title": "Quality",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "not_connecting",
+          "quality",
+          "end_of_period"
+        ],
+        "title": "ExcludedDays",
+        "type": "object"
+      },
+      "FailureBreakdown": {
+        "additionalProperties": false,
+        "properties": {
+          "cancelled": {
+            "minimum": 0.0,
+            "title": "Cancelled",
+            "type": "integer"
+          },
+          "diverted": {
+            "minimum": 0.0,
+            "title": "Diverted",
+            "type": "integer"
+          },
+          "dominant": {
+            "enum": [
+              "too_little_time",
+              "cancelled",
+              "diverted",
+              "none"
+            ],
+            "title": "Dominant",
+            "type": "string"
+          },
+          "too_little_time": {
+            "minimum": 0.0,
+            "title": "Too Little Time",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "too_little_time",
+          "cancelled",
+          "diverted",
+          "dominant"
+        ],
+        "title": "FailureBreakdown",
+        "type": "object"
+      },
+      "FindLeg": {
+        "additionalProperties": false,
+        "properties": {
+          "flight_number": {
+            "title": "Flight Number",
+            "type": "string"
+          },
+          "share_of_days": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Share Of Days",
+            "type": "number"
+          }
+        },
+        "required": [
+          "flight_number",
+          "share_of_days"
+        ],
+        "title": "FindLeg",
+        "type": "object"
+      },
+      "FindParams": {
+        "additionalProperties": false,
+        "properties": {
+          "airlines": {
+            "items": {
+              "maxLength": 3,
+              "minLength": 2,
+              "type": "string"
+            },
+            "title": "Airlines",
+            "type": "array"
+          },
+          "dest": {
+            "pattern": "^[A-Z0-9]{3}$",
+            "title": "Dest",
+            "type": "string"
+          },
+          "legs": {
+            "items": {
+              "$ref": "#/components/schemas/FindLeg"
+            },
+            "title": "Legs",
+            "type": "array"
+          },
+          "origin": {
+            "pattern": "^[A-Z0-9]{3}$",
+            "title": "Origin",
+            "type": "string"
+          }
+        },
+        "required": [
+          "origin",
+          "dest",
+          "airlines",
+          "legs"
+        ],
+        "title": "FindParams",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
       "Health": {
         "additionalProperties": false,
         "properties": {
@@ -105,6 +651,574 @@
           "built_at"
         ],
         "title": "Health",
+        "type": "object"
+      },
+      "MonthRate": {
+        "additionalProperties": false,
+        "properties": {
+          "month": {
+            "title": "Month",
+            "type": "string"
+          },
+          "note_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Note Ids",
+            "type": "array"
+          },
+          "paired_days": {
+            "minimum": 0.0,
+            "title": "Paired Days",
+            "type": "integer"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "insufficient_data",
+              "no_flights"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "month",
+          "status",
+          "rate",
+          "paired_days",
+          "note_ids"
+        ],
+        "title": "MonthRate",
+        "type": "object"
+      },
+      "Rate": {
+        "additionalProperties": false,
+        "description": "Connection feasibility with its sample. The data period is the file's ``period``.",
+        "properties": {
+          "count_feasible": {
+            "minimum": 0.0,
+            "title": "Count Feasible",
+            "type": "integer"
+          },
+          "definition": {
+            "const": "connection_feasibility",
+            "title": "Definition",
+            "type": "string"
+          },
+          "paired_days": {
+            "minimum": 0.0,
+            "title": "Paired Days",
+            "type": "integer"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "insufficient_data"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "rate",
+          "paired_days",
+          "count_feasible",
+          "definition"
+        ],
+        "title": "Rate",
+        "type": "object"
+      },
+      "RouteFile": {
+        "additionalProperties": false,
+        "properties": {
+          "comparisons": {
+            "items": {
+              "$ref": "#/components/schemas/ShowcaseComparison"
+            },
+            "title": "Comparisons",
+            "type": "array"
+          },
+          "disruption_notes": {
+            "items": {
+              "$ref": "#/components/schemas/DisruptionNote"
+            },
+            "title": "Disruption Notes",
+            "type": "array"
+          },
+          "itineraries": {
+            "items": {
+              "$ref": "#/components/schemas/ShowcaseItinerary"
+            },
+            "title": "Itineraries",
+            "type": "array"
+          },
+          "period": {
+            "$ref": "#/components/schemas/DataPeriod"
+          },
+          "route_id": {
+            "title": "Route Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "route_id",
+          "period",
+          "itineraries",
+          "comparisons",
+          "disruption_notes"
+        ],
+        "title": "RouteFile",
+        "type": "object"
+      },
+      "RouteList": {
+        "additionalProperties": false,
+        "properties": {
+          "data_version": {
+            "$ref": "#/components/schemas/DataVersion"
+          },
+          "period": {
+            "$ref": "#/components/schemas/DataPeriod"
+          },
+          "routes": {
+            "items": {
+              "$ref": "#/components/schemas/CoveredRoute"
+            },
+            "title": "Routes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "data_version",
+          "period",
+          "routes"
+        ],
+        "title": "RouteList",
+        "type": "object"
+      },
+      "Schedule": {
+        "additionalProperties": false,
+        "description": "Median scheduled times. Local minutes are clock times at each airport. The hub arrival\nand the inbound flight's duration (specs/004-explorer-core FR-002) are medians over the\nitinerary's connecting days, the days `layover_min` and `travel_min` use. The hub\ndeparture is the hub arrival plus `layover_min`, and the outbound flight's duration is\n`travel_min` less the inbound flight and the layover, so the parts agree with the totals.",
+        "properties": {
+          "arr_local_min": {
+            "maximum": 1439.0,
+            "minimum": 0.0,
+            "title": "Arr Local Min",
+            "type": "integer"
+          },
+          "dep_local_min": {
+            "maximum": 1439.0,
+            "minimum": 0.0,
+            "title": "Dep Local Min",
+            "type": "integer"
+          },
+          "hub_arr_local_min": {
+            "maximum": 1439.0,
+            "minimum": 0.0,
+            "title": "Hub Arr Local Min",
+            "type": "integer"
+          },
+          "hub_dep_local_min": {
+            "maximum": 1439.0,
+            "minimum": 0.0,
+            "title": "Hub Dep Local Min",
+            "type": "integer"
+          },
+          "inbound_min": {
+            "minimum": 1.0,
+            "title": "Inbound Min",
+            "type": "integer"
+          },
+          "layover_min": {
+            "minimum": 0.0,
+            "title": "Layover Min",
+            "type": "integer"
+          },
+          "nonstop_median_min": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nonstop Median Min"
+          },
+          "nonstop_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nonstop Ratio"
+          },
+          "outbound_min": {
+            "minimum": 1.0,
+            "title": "Outbound Min",
+            "type": "integer"
+          },
+          "travel_min": {
+            "minimum": 1.0,
+            "title": "Travel Min",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "dep_local_min",
+          "arr_local_min",
+          "layover_min",
+          "travel_min",
+          "nonstop_median_min",
+          "nonstop_ratio",
+          "hub_arr_local_min",
+          "hub_dep_local_min",
+          "inbound_min",
+          "outbound_min"
+        ],
+        "title": "Schedule",
+        "type": "object"
+      },
+      "ScheduleChange": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "from_local_min": {
+            "maximum": 1439.0,
+            "minimum": 0.0,
+            "title": "From Local Min",
+            "type": "integer"
+          },
+          "leg": {
+            "enum": [
+              "inbound",
+              "outbound"
+            ],
+            "title": "Leg",
+            "type": "string"
+          },
+          "to_local_min": {
+            "maximum": 1439.0,
+            "minimum": 0.0,
+            "title": "To Local Min",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "date",
+          "leg",
+          "from_local_min",
+          "to_local_min"
+        ],
+        "title": "ScheduleChange",
+        "type": "object"
+      },
+      "ScheduleWarnings": {
+        "additionalProperties": false,
+        "description": "The connection share with its sample: connecting days of the eligible days (days in\nthe period less end-of-period days).",
+        "properties": {
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/ScheduleChange"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "connect_share": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Connect Share",
+            "type": "number"
+          },
+          "connecting_days": {
+            "minimum": 0.0,
+            "title": "Connecting Days",
+            "type": "integer"
+          },
+          "eligible_days": {
+            "minimum": 0.0,
+            "title": "Eligible Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "connect_share",
+          "connecting_days",
+          "eligible_days",
+          "changes"
+        ],
+        "title": "ScheduleWarnings",
+        "type": "object"
+      },
+      "ShowcaseComparison": {
+        "additionalProperties": false,
+        "properties": {
+          "ci_high": {
+            "title": "Ci High",
+            "type": "number"
+          },
+          "ci_low": {
+            "title": "Ci Low",
+            "type": "number"
+          },
+          "comparison_id": {
+            "title": "Comparison Id",
+            "type": "string"
+          },
+          "cross_hub": {
+            "title": "Cross Hub",
+            "type": "boolean"
+          },
+          "difference": {
+            "title": "Difference",
+            "type": "number"
+          },
+          "itinerary_a": {
+            "title": "Itinerary A",
+            "type": "string"
+          },
+          "itinerary_b": {
+            "title": "Itinerary B",
+            "type": "string"
+          },
+          "landing": {
+            "title": "Landing",
+            "type": "boolean"
+          },
+          "missing_settings_note": {
+            "title": "Missing Settings Note",
+            "type": "string"
+          },
+          "settings_compared": {
+            "minimum": 0.0,
+            "title": "Settings Compared",
+            "type": "integer"
+          },
+          "shared_days": {
+            "minimum": 0.0,
+            "title": "Shared Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "comparison_id",
+          "itinerary_a",
+          "itinerary_b",
+          "difference",
+          "ci_low",
+          "ci_high",
+          "shared_days",
+          "settings_compared",
+          "missing_settings_note",
+          "cross_hub",
+          "landing"
+        ],
+        "title": "ShowcaseComparison",
+        "type": "object"
+      },
+      "ShowcaseItinerary": {
+        "additionalProperties": false,
+        "properties": {
+          "airline": {
+            "maxLength": 3,
+            "minLength": 2,
+            "title": "Airline",
+            "type": "string"
+          },
+          "airline_out": {
+            "maxLength": 3,
+            "minLength": 2,
+            "title": "Airline Out",
+            "type": "string"
+          },
+          "buffer": {
+            "$ref": "#/components/schemas/Buffer"
+          },
+          "connecting_options": {
+            "items": {
+              "$ref": "#/components/schemas/ConnectingOption"
+            },
+            "title": "Connecting Options",
+            "type": "array"
+          },
+          "daily": {
+            "$ref": "#/components/schemas/DailySeries"
+          },
+          "excluded_days": {
+            "$ref": "#/components/schemas/ExcludedDays"
+          },
+          "failures": {
+            "$ref": "#/components/schemas/FailureBreakdown"
+          },
+          "faster_alternatives": {
+            "items": {
+              "$ref": "#/components/schemas/Alternative"
+            },
+            "title": "Faster Alternatives",
+            "type": "array"
+          },
+          "find": {
+            "$ref": "#/components/schemas/FindParams"
+          },
+          "hub": {
+            "pattern": "^[A-Z0-9]{3}$",
+            "title": "Hub",
+            "type": "string"
+          },
+          "itinerary_id": {
+            "title": "Itinerary Id",
+            "type": "string"
+          },
+          "min_connection_min": {
+            "minimum": 0.0,
+            "title": "Min Connection Min",
+            "type": "integer"
+          },
+          "monthly": {
+            "items": {
+              "$ref": "#/components/schemas/MonthRate"
+            },
+            "title": "Monthly",
+            "type": "array"
+          },
+          "partner_connection": {
+            "title": "Partner Connection",
+            "type": "boolean"
+          },
+          "result": {
+            "$ref": "#/components/schemas/Rate"
+          },
+          "schedule": {
+            "$ref": "#/components/schemas/Schedule"
+          },
+          "schedule_warnings": {
+            "$ref": "#/components/schemas/ScheduleWarnings"
+          },
+          "sold": {
+            "$ref": "#/components/schemas/SoldRouting"
+          },
+          "tight_layover": {
+            "title": "Tight Layover",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "itinerary_id",
+          "hub",
+          "airline",
+          "airline_out",
+          "partner_connection",
+          "min_connection_min",
+          "schedule",
+          "result",
+          "failures",
+          "daily",
+          "excluded_days",
+          "monthly",
+          "buffer",
+          "faster_alternatives",
+          "connecting_options",
+          "schedule_warnings",
+          "find",
+          "tight_layover",
+          "sold"
+        ],
+        "title": "ShowcaseItinerary",
+        "type": "object"
+      },
+      "SoldRouting": {
+        "additionalProperties": false,
+        "properties": {
+          "passengers": {
+            "minimum": 0.0,
+            "title": "Passengers",
+            "type": "integer"
+          },
+          "routing_itineraries": {
+            "minimum": 1.0,
+            "title": "Routing Itineraries",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "passengers",
+          "routing_itineraries"
+        ],
+        "title": "SoldRouting",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
         "type": "object"
       }
     }
@@ -142,6 +1256,231 @@
           }
         },
         "summary": "Health"
+      }
+    },
+    "/v1/routes": {
+      "get": {
+        "operationId": "routes_v1_routes_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RouteList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Routes"
+      }
+    },
+    "/v1/routes/{route_id}": {
+      "get": {
+        "operationId": "route_v1_routes__route_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "route_id",
+            "required": true,
+            "schema": {
+              "title": "Route Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiRoute"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Route"
+      }
+    },
+    "/v1/routes/{route_id}/itineraries/{itinerary_id}": {
+      "get": {
+        "operationId": "itinerary_v1_routes__route_id__itineraries__itinerary_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "route_id",
+            "required": true,
+            "schema": {
+              "title": "Route Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "itinerary_id",
+            "required": true,
+            "schema": {
+              "title": "Itinerary Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiItinerary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Itinerary"
       }
     }
   }

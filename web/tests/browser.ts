@@ -72,3 +72,30 @@ export async function settle(page: Page): Promise<void> {
     );
   }
 }
+
+/** The stand-in API's address in browser tests (specs/006 research R10). */
+export const TEST_API = "https://api.test";
+
+/**
+ * Points the page at a stand-in API answered by `handle` (specs/006 research R10). Call
+ * before `page.goto`. Requests to it are fulfilled locally; nothing leaves the machine.
+ */
+export async function stubApi(
+  page: Page,
+  handle: (routeId: string) => { status: number; body: unknown } | "hang",
+): Promise<void> {
+  await page.addInitScript((api) => {
+    window.__travelCheckApiBase = api;
+  }, TEST_API);
+  await page.route(`${TEST_API}/v1/routes/*`, async (route) => {
+    const id = new URL(route.request().url()).pathname.split("/").pop() ?? "";
+    const answer = handle(id);
+    if (answer === "hang") return; // never answered: a sleeping service
+    await route.fulfill({
+      status: answer.status,
+      contentType: "application/json",
+      headers: { "Access-Control-Allow-Origin": "*" },
+      body: JSON.stringify(answer.body),
+    });
+  });
+}

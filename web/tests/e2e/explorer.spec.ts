@@ -157,11 +157,20 @@ test.describe("links (US2, SC-003)", () => {
     );
   });
 
-  test("an unknown route opens the default view with a note", async ({ page }) => {
-    await page.goto("./?route=ZZZ-YYY&itinerary=x");
+  test("a malformed route opens the default view with a note", async ({ page }) => {
+    await page.goto("./?route=ZZZYYY&itinerary=x");
     await expect(page.getByRole("status")).toContainText("was not found");
     await expect(page.getByRole("region", { name: /^The example:/ })).toBeVisible();
     expect(new URL(page.url()).search).toBe("");
+  });
+
+  test("a well-formed route outside the data says it is not covered (specs/006)", async ({
+    page,
+  }) => {
+    await page.goto("./?route=ZZZ-YYY");
+    await expect(page.getByRole("alert")).toContainText("This route is not covered");
+    await page.getByRole("button", { name: "Back to the example" }).click();
+    await expect(page.getByRole("region", { name: /^The example:/ })).toBeVisible();
   });
 
   test("an itinerary not on the route opens the default view with a note", async ({ page }) => {

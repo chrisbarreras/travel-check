@@ -6,3 +6,4 @@ playwright-report
 .lighthouseci
 tests/visual/__screenshots__
 package-lock.json
+tests/fixtures/api

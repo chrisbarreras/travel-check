@@ -1,5 +1,6 @@
 // The selection lives in the address (ADR-0010): ?route=<route_id>&itinerary=<itinerary_id>.
 // Pure functions; the hook in useSelection.ts applies them to the browser's history.
+import { isRouteId } from "../data/route";
 
 export interface Selection {
   routeId: string;
@@ -27,7 +28,9 @@ export function parseSelection(search: string, index: IndexLike): Parsed {
   if (route === null) {
     return { selection: fallback, note: itinerary === null ? null : NOT_FOUND };
   }
-  if (!index.routes.some((r) => r.route_id === route)) {
+  // Any well-formed route id is kept: the data decides whether it is covered (specs/006
+  // FR-018). Anything else falls back, with a note.
+  if (!index.routes.some((r) => r.route_id === route) && !isRouteId(route)) {
     return { selection: fallback, note: NOT_FOUND };
   }
   return {

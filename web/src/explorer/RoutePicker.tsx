@@ -30,6 +30,10 @@ export function RoutePicker({
           onChoose(e.target.value);
         }}
       >
+        {routes.some((r) => r.route_id === routeId) ? null : (
+          // A route opened by its address, outside the showcase (specs/006 US1)
+          <option value={routeId}>{routeId.replace("-", " to ")} (from the address)</option>
+        )}
         {routes.map((r) => (
           <option key={r.route_id} value={r.route_id}>
             {label(r.origin)} to {label(r.dest)}

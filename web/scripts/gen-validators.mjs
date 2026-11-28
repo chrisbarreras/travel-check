@@ -16,6 +16,9 @@ const TARGETS = {
   validateShowcaseIndex: "ShowcaseIndex",
   validateRouteFile: "RouteFile",
   validateShowcaseManifest: "ShowcaseManifest",
+  // API responses (specs/006-risk-api contracts/data-access.md)
+  validateApiRoute: "ApiRoute",
+  validateApiError: "ApiError",
 };
 
 let schema;

@@ -1,7 +1,7 @@
 // How screens reach the data: one source, provided once in main.tsx (contracts/data-access.md,
 // Hooks). Components never load data themselves.
 import type { ShowcaseIndex } from "@contract";
-import { createContext, use, useEffect, useState, type ReactNode } from "react";
+import { createContext, use, useCallback, useEffect, useState, type ReactNode } from "react";
 import { buildLandingView, isTimestamp } from "./landing";
 import { buildRouteView } from "./route";
 import type { DataError, DataSource, LandingView, Result, RouteView } from "./types";
@@ -96,13 +96,78 @@ export function useShowcase(): Loaded<ShowcaseView> {
   });
 }
 
-/** One route's itineraries, loaded the first time the route is shown (FR-011). */
-export function useRouteView(routeId: string): Loaded<RouteView> {
+/** Why a route has no view (specs/006 contracts/data-access.md). */
+export type RouteMissing =
+  | { state: "not_covered"; message: string | null }
+  | { state: "reverse_covered"; reverseRouteId: string }
+  | { state: "unavailable" };
+
+/** A route's load: as `Loaded`, plus waking for a sleeping data service and the reasons a
+ * route has no data. `retry` loads it again (the "Retry" button). */
+export type RouteState = (Loaded<RouteView> | { state: "waking" } | RouteMissing) & {
+  retry: () => void;
+};
+
+function missing(error: DataError): Loaded<never> | RouteMissing {
+  switch (error.kind) {
+    case "not_covered":
+      return { state: "not_covered", message: error.message ?? null };
+    case "reverse_covered":
+      return error.reverseRouteId
+        ? { state: "reverse_covered", reverseRouteId: error.reverseRouteId }
+        : { state: "not_covered", message: null };
+    case "unavailable":
+    case "version_mismatch":
+      console.error("Travel Check: route data is unavailable", error);
+      return { state: "unavailable" };
+    default:
+      return report(error);
+  }
+}
+
+/** One route's itineraries, loaded the first time the route is shown (FR-011). Routes
+ * outside the showcase come from the data service, which may need to wake (FR-017). */
+export function useRouteView(routeId: string): RouteState {
   const source = useSource();
-  return useLoaded(`route:${routeId}`, async () => {
-    const [index, route] = await Promise.all([source.getIndex(), source.getRoute(routeId)]);
-    if (!index.ok) return index;
-    if (!route.ok) return route;
-    return buildRouteView(index.value, route.value, routeId);
-  });
+  const [attempt, setAttempt] = useState(0);
+  const key = `route:${routeId}:${String(attempt)}`;
+  const [state, setState] = useState<{
+    key: string;
+    value: Loaded<RouteView> | { state: "waking" } | RouteMissing;
+  }>({ key, value: { state: "loading" } });
+  useEffect(() => {
+    // An object, so the async steps below read the latest value after awaiting.
+    const live = { current: true };
+    const onWaking = () => {
+      if (live.current) setState({ key, value: { state: "waking" } });
+    };
+    void (async () => {
+      const [index, route] = await Promise.all([
+        source.getIndex(),
+        source.getRoute(routeId, onWaking),
+      ]);
+      if (!live.current) return;
+      if (!index.ok) {
+        setState({ key, value: report(index.error) });
+        return;
+      }
+      if (!route.ok) {
+        setState({ key, value: missing(route.error) });
+        return;
+      }
+      const view = buildRouteView(index.value, route.value.route, routeId, route.value.airports);
+      setState({
+        key,
+        value: view.ok ? { state: "ready", view: view.value } : report(view.error),
+      });
+    })();
+    return () => {
+      live.current = false;
+    };
+  }, [key, routeId, source]);
+  const retry = useCallback(() => {
+    setAttempt((n) => n + 1);
+  }, []);
+  const value = state.key === key ? state.value : { state: "loading" as const };
+  return { ...value, retry };
 }

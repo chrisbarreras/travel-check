@@ -1,7 +1,7 @@
 // The two DataSource implementations (contracts/data-access.md). Both share one loader, so a
 // test source and the production source validate and fail in exactly the same way.
-import type { RouteFile, ShowcaseIndex, ShowcaseManifest } from "@contract";
-import type { DataSource, Result } from "./types";
+import type { ShowcaseIndex, ShowcaseManifest } from "@contract";
+import type { DataSource, Result, RouteData } from "./types";
 import { checkIndex, checkManifest, checkRouteFile } from "./validate";
 
 /** Reads one file's parsed JSON, or reports why it could not. */
@@ -33,7 +33,7 @@ function createSource(load: Load): DataSource {
     getIndex,
     getLanding: () => get("landing.json", checkRouteFile),
     getManifest: (): Promise<Result<ShowcaseManifest>> => get("manifest.json", checkManifest),
-    async getRoute(routeId: string): Promise<Result<RouteFile>> {
+    async getRoute(routeId: string): Promise<Result<RouteData>> {
       // Only routes listed in the index are fetched, at their listed path (Guarantee 3).
       const index = await getIndex();
       if (!index.ok) return index;
@@ -44,7 +44,8 @@ function createSource(load: Load): DataSource {
           error: { kind: "not_found", file: routeId, detail: "not listed in index.json" },
         };
       }
-      return get(route.file, checkRouteFile);
+      const file = await get(route.file, checkRouteFile);
+      return file.ok ? { ok: true, value: { route: file.value, airports: [] } } : file;
     },
   };
 }

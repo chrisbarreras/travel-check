@@ -144,12 +144,23 @@ describe("the address (US2)", () => {
     ).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("falls back to the default view with a note for an unknown route", async () => {
-    open("?route=XXX-YYY");
+  it("falls back to the default view with a note for a malformed route", async () => {
+    open("?route=NOT-A-ROUTE");
     expect(await screen.findByRole("status")).toHaveTextContent("was not found");
     await waitFor(() => {
       expect(window.location.search).toBe("");
     });
+  });
+
+  it("says a well-formed route outside the data is not covered (specs/006 FR-018)", async () => {
+    const user = userEvent.setup();
+    open("?route=XXX-YYY");
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("This route is not covered");
+    expect(alert).not.toHaveTextContent(/\d+%/);
+    expect(window.location.search).toBe("?route=XXX-YYY");
+    await user.click(within(alert).getByRole("button", { name: "Back to the example" }));
+    expect(await screen.findByRole("region", { name: /^The example:/ })).toBeInTheDocument();
   });
 
   it("opens the default view, with a note, for an itinerary not on the route", async () => {
@@ -184,7 +195,7 @@ describe("history (FR-008, FR-010)", () => {
     const user = userEvent.setup();
     const push = vi.spyOn(window.history, "pushState");
     const replace = vi.spyOn(window.history, "replaceState");
-    open("?route=XXX-YYY");
+    open("?route=NOT-A-ROUTE");
     await screen.findByRole("status");
     expect(push).not.toHaveBeenCalled(); // the fallback replaced the address
     expect(replace).toHaveBeenCalled();

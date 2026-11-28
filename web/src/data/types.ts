@@ -9,12 +9,36 @@ import type {
 } from "@contract";
 
 export interface DataError {
-  kind: "network" | "not_found" | "invalid";
-  /** The file's path below data/showcase/, for example "landing.json". */
+  /**
+   * Static files: network, not_found or invalid. API routes (specs/006 contracts/data-access.md)
+   * add not_covered, reverse_covered, unavailable and version_mismatch.
+   */
+  kind:
+    | "network"
+    | "not_found"
+    | "invalid"
+    | "not_covered"
+    | "reverse_covered"
+    | "unavailable"
+    | "version_mismatch";
+  /** The file's path below data/showcase/, for example "landing.json", or an API path. */
   file: string;
   /** For the console and tests only; visitors see a plain message. */
   detail: string;
+  /** For reverse_covered: the covered direction, for example "LIT-LGA". */
+  reverseRouteId?: string;
+  /** For not_covered: the service's plain message, which names the data period. */
+  message?: string;
 }
+
+/** A route and the airports it names beyond the index's (API routes carry their own). */
+export interface RouteData {
+  route: RouteFile;
+  airports: AirportInfo[];
+}
+
+/** Called while a sleeping data service is waking (specs/006 FR-017). */
+export type OnWaking = () => void;
 
 export type Result<T> = { ok: true; value: T } | { ok: false; error: DataError };
 
@@ -22,7 +46,7 @@ export type Result<T> = { ok: true; value: T } | { ok: false; error: DataError }
 export interface DataSource {
   getIndex(): Promise<Result<ShowcaseIndex>>;
   getLanding(): Promise<Result<RouteFile>>;
-  getRoute(routeId: string): Promise<Result<RouteFile>>;
+  getRoute(routeId: string, onWaking?: OnWaking): Promise<Result<RouteData>>;
   getManifest(): Promise<Result<ShowcaseManifest>>;
 }
 
@@ -45,4 +69,6 @@ export interface RouteView {
   origin: AirportInfo;
   dest: AirportInfo;
   itineraries: ShowcaseItinerary[];
+  /** The index's airports and the route's own, for the map and labels. */
+  airports: AirportInfo[];
 }

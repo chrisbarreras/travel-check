@@ -1,0 +1,72 @@
+import type { RouteState } from "../data";
+
+/**
+ * What a route shows when it has no data to show yet (specs/006 FR-017, FR-018): waking,
+ * unavailable, not covered, or covered only in the other direction. Never a number.
+ */
+export function RouteStatus({
+  state,
+  onBack,
+  onOpen,
+}: {
+  state: RouteState;
+  /** Opens the default example. */
+  onBack: () => void;
+  /** Opens another route (the covered direction). */
+  onOpen: (routeId: string) => void;
+}) {
+  const back = (
+    <button type="button" className="link-button" onClick={onBack}>
+      Back to the example
+    </button>
+  );
+  switch (state.state) {
+    case "waking":
+      return (
+        <section className="route-status" role="status" aria-live="polite">
+          <p>Waking the data service, this can take up to a minute.</p>
+        </section>
+      );
+    case "unavailable":
+      return (
+        <section className="route-status" role="alert">
+          <h3>This route is unavailable right now</h3>
+          <p>The data service did not answer. Nothing is shown without its data.</p>
+          <p className="route-status-actions">
+            <button type="button" onClick={state.retry}>
+              Retry
+            </button>{" "}
+            {back}
+          </p>
+        </section>
+      );
+    case "not_covered":
+      return (
+        <section className="route-status" role="alert">
+          <h3>This route is not covered</h3>
+          <p>{state.message ?? "This route is not covered in the data period."}</p>
+          <p className="route-status-actions">{back}</p>
+        </section>
+      );
+    case "reverse_covered":
+      return (
+        <section className="route-status" role="alert">
+          <h3>Only the other direction is covered</h3>
+          <p className="route-status-actions">
+            <button
+              type="button"
+              className="link-button"
+              onClick={() => {
+                onOpen(state.reverseRouteId);
+              }}
+            >
+              Open {state.reverseRouteId.replace("-", " to ")}
+            </button>{" "}
+            {back}
+          </p>
+        </section>
+      );
+    default:
+      return null;
+  }
+}

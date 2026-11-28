@@ -21,12 +21,22 @@ describe("parseSelection (ADR-0010)", () => {
     });
   });
 
-  it("falls back to the default view with a note for an unknown route", () => {
+  it("keeps any well-formed route id: the data decides if it is covered (specs/006 FR-018)", () => {
     expect(parseSelection("?route=XXX-YYY&itinerary=a", index)).toEqual({
-      selection: { routeId: "LIT-LGA", itineraryId: null },
-      note: "The linked example was not found, so the default example is shown.",
+      selection: { routeId: "XXX-YYY", itineraryId: "a" },
+      note: null,
     });
   });
+
+  it.each(["XXXYYY", "xxx-yyy", "LIT-LIT", "LI-LGA", "LIT-LGA-X"])(
+    "falls back to the default view with a note for a malformed route %s",
+    (route) => {
+      expect(parseSelection(`?route=${route}&itinerary=a`, index)).toEqual({
+        selection: { routeId: "LIT-LGA", itineraryId: null },
+        note: "The linked example was not found, so the default example is shown.",
+      });
+    },
+  );
 
   it("ignores unknown parameters", () => {
     expect(parseSelection("?route=MCO-LAS&utm_source=cv", index).note).toBeNull();

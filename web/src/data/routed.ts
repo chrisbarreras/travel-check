@@ -1,0 +1,58 @@
+// One source for the explorer (specs/006-risk-api contracts/data-access.md): the index,
+// landing, manifest and the showcase routes always come from the static files, at once;
+// any other route comes from the API, when one is configured.
+import type { DataVersion } from "@contract";
+import { apiRouteLoader, type ApiRouteLoader } from "./api";
+import { isRouteId } from "./route";
+import type { DataSource, Result } from "./types";
+
+/** The data version of the static files, from their manifest (research R4). */
+export async function staticVersion(source: DataSource): Promise<Result<DataVersion>> {
+  const manifest = await source.getManifest();
+  if (!manifest.ok) return manifest;
+  const m = manifest.value;
+  return {
+    ok: true,
+    value: {
+      code_version: m.code_version,
+      config_sha256: m.config_sha256,
+      notes_sha256: m.notes_sha256,
+    },
+  };
+}
+
+/**
+ * `apiBase` is the API's address (`VITE_API_BASE`), or empty when no API is configured: then
+ * a route outside the showcase is "not covered", as before the API existed.
+ */
+export function routedSource(
+  staticSource: DataSource,
+  apiBase: string | undefined,
+  loader?: ApiRouteLoader,
+): DataSource {
+  const fromApi =
+    loader ?? (apiBase ? apiRouteLoader(apiBase, () => staticVersion(staticSource)) : undefined);
+  return {
+    getIndex: () => staticSource.getIndex(),
+    getLanding: () => staticSource.getLanding(),
+    getManifest: () => staticSource.getManifest(),
+    async getRoute(routeId, onWaking) {
+      const index = await staticSource.getIndex();
+      if (!index.ok) return index;
+      if (index.value.routes.some((r) => r.route_id === routeId)) {
+        return staticSource.getRoute(routeId);
+      }
+      if (!isRouteId(routeId) || !fromApi) {
+        return {
+          ok: false,
+          error: {
+            kind: "not_covered",
+            file: routeId,
+            detail: fromApi ? "not a route id" : "no data service is configured",
+          },
+        };
+      }
+      return fromApi(routeId, onWaking);
+    },
+  };
+}
