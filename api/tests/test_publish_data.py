@@ -2,7 +2,12 @@
 
 from scripts.publish_data import lock_document, release_tag
 
-VERSION = {"code_version": "0.1.0", "config_sha256": "a" * 64, "notes_sha256": "b" * 64}
+VERSION = {
+    "code_version": "0.1.0",
+    "git_commit": "abc123",
+    "config_sha256": "a" * 64,
+    "notes_sha256": "b" * 64,
+}
 
 
 def test_release_tag_names_the_data_version() -> None:

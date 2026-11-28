@@ -7,6 +7,8 @@ import type { OnWaking, Result, RouteData } from "./types";
 import { checkApiError, checkApiRoute } from "./validate";
 
 export interface ApiTiming {
+  /** How long without an answer before the caller is told the service is waking (SC-005). */
+  wakingMs: number;
   /** How long one attempt may take before it counts as "still waking". */
   attemptMs: number;
   /** Pause between attempts while waking. */
@@ -15,7 +17,12 @@ export interface ApiTiming {
   limitMs: number;
 }
 
-export const API_TIMING: ApiTiming = { attemptMs: 8_000, retryMs: 5_000, limitMs: 90_000 };
+export const API_TIMING: ApiTiming = {
+  wakingMs: 1_000,
+  attemptMs: 8_000,
+  retryMs: 5_000,
+  limitMs: 90_000,
+};
 
 export type Fetch = (url: string, init: { signal: AbortSignal }) => Promise<Response>;
 
@@ -45,6 +52,7 @@ async function attempt(fetchImpl: Fetch, url: string, ms: number): Promise<Attem
 function sameVersion(a: DataVersion, b: DataVersion): boolean {
   return (
     a.code_version === b.code_version &&
+    a.git_commit === b.git_commit &&
     a.config_sha256 === b.config_sha256 &&
     a.notes_sha256 === b.notes_sha256
   );
@@ -70,76 +78,100 @@ export function apiRouteLoader(
       error: { kind, file, detail },
     });
     const started = Date.now();
-    for (;;) {
-      const tried = await attempt(fetchImpl, `${base}${file}`, timing.attemptMs);
-      const starting = tried.kind === "response" && STARTING.has(tried.response.status);
-      if (tried.kind === "no_answer" || starting) {
-        if (Date.now() - started + timing.retryMs >= timing.limitMs) {
-          return fail("unavailable", "the data service did not answer in time");
-        }
+    // A sleeping host holds the first request while it wakes: say so after a second of
+    // silence, not only when the attempt times out (SC-005, review round 1).
+    let waking = false;
+    const wake = () => {
+      if (!waking) {
+        waking = true;
         onWaking?.();
-        await sleep(timing.retryMs);
-        continue;
       }
-      const { response } = tried;
-      let body: unknown;
-      try {
-        body = await response.json();
-      } catch (error) {
-        return fail("unavailable", `not JSON: ${String(error)}`);
-      }
-      if (response.status === 404 || response.status === 400) {
-        const err = checkApiError(file, body);
-        if (!err.ok) return fail("unavailable", err.error.detail);
-        if (err.value.error === "reverse_covered" && err.value.reverse_route_id) {
+    };
+    const silence = setTimeout(wake, timing.wakingMs);
+    try {
+      return await load();
+    } finally {
+      clearTimeout(silence);
+    }
+
+    async function load(): Promise<Result<RouteData>> {
+      for (;;) {
+        const tried = await attempt(fetchImpl, `${base}${file}`, timing.attemptMs);
+        const starting = tried.kind === "response" && STARTING.has(tried.response.status);
+        if (tried.kind === "no_answer" || starting) {
+          if (Date.now() - started + timing.retryMs >= timing.limitMs) {
+            return fail("unavailable", "the data service did not answer in time");
+          }
+          wake();
+          await sleep(timing.retryMs);
+          continue;
+        }
+        const { response } = tried;
+        let body: unknown;
+        try {
+          body = await response.json();
+        } catch (error) {
+          return fail("unavailable", `not JSON: ${String(error)}`);
+        }
+        if (response.status === 404 || response.status === 400) {
+          const err = checkApiError(file, body);
+          if (!err.ok) return fail("unavailable", err.error.detail);
+          if (err.value.error === "reverse_covered" && err.value.reverse_route_id) {
+            return {
+              ok: false,
+              error: {
+                kind: "reverse_covered",
+                file,
+                detail: err.value.message,
+                reverseRouteId: err.value.reverse_route_id,
+              },
+            };
+          }
           return {
             ok: false,
             error: {
-              kind: "reverse_covered",
+              kind: "not_covered",
               file,
               detail: err.value.message,
-              reverseRouteId: err.value.reverse_route_id,
+              message: err.value.message,
+            },
+          };
+        }
+        if (!response.ok) return fail("unavailable", `HTTP ${String(response.status)}`);
+        const checked = checkApiRoute(file, body);
+        if (!checked.ok) return fail("unavailable", checked.error.detail);
+        if (checked.value.route.route_id !== routeId) {
+          return fail("unavailable", `the service answered for ${checked.value.route.route_id}`);
+        }
+        // The contract's model rule, which the schema cannot state: the airports are exactly the
+        // route's ends and hubs.
+        const needed = [
+          ...new Set([...routeId.split("-"), ...checked.value.route.itineraries.map((i) => i.hub)]),
+        ].sort();
+        const given = checked.value.airports.map((a) => a.code);
+        if (needed.join() !== given.join()) {
+          return fail(
+            "unavailable",
+            `airports ${given.join()} are not the route's ${needed.join()}`,
+          );
+        }
+        const version = await expected();
+        if (!version.ok) return version;
+        if (!sameVersion(version.value, checked.value.data_version)) {
+          return {
+            ok: false,
+            error: {
+              kind: "version_mismatch",
+              file,
+              detail: "the data service has another data version than the page",
             },
           };
         }
         return {
-          ok: false,
-          error: {
-            kind: "not_covered",
-            file,
-            detail: err.value.message,
-            message: err.value.message,
-          },
+          ok: true,
+          value: { route: checked.value.route, airports: checked.value.airports },
         };
       }
-      if (!response.ok) return fail("unavailable", `HTTP ${String(response.status)}`);
-      const checked = checkApiRoute(file, body);
-      if (!checked.ok) return fail("unavailable", checked.error.detail);
-      if (checked.value.route.route_id !== routeId) {
-        return fail("unavailable", `the service answered for ${checked.value.route.route_id}`);
-      }
-      // The contract's model rule, which the schema cannot state: the airports are exactly the
-      // route's ends and hubs.
-      const needed = [
-        ...new Set([...routeId.split("-"), ...checked.value.route.itineraries.map((i) => i.hub)]),
-      ].sort();
-      const given = checked.value.airports.map((a) => a.code);
-      if (needed.join() !== given.join()) {
-        return fail("unavailable", `airports ${given.join()} are not the route's ${needed.join()}`);
-      }
-      const version = await expected();
-      if (!version.ok) return version;
-      if (!sameVersion(version.value, checked.value.data_version)) {
-        return {
-          ok: false,
-          error: {
-            kind: "version_mismatch",
-            file,
-            detail: "the data service has another data version than the page",
-          },
-        };
-      }
-      return { ok: true, value: { route: checked.value.route, airports: checked.value.airports } };
     }
   };
 }

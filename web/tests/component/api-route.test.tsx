@@ -138,10 +138,45 @@ describe("while the data service sleeps or fails (US3)", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("unavailable right now");
   });
 
-  it("never asks the API for a showcase route (FR-016)", async () => {
-    const api = vi.fn<ApiRouteLoader>();
+  it("shows a showcase route from its file even while the API never answers (FR-016)", async () => {
+    const api = vi.fn<ApiRouteLoader>(() => new Promise(() => undefined));
     open("?route=LIT-LGA", api);
-    await screen.findByRole("region", { name: /Itineraries/ });
-    expect(api).not.toHaveBeenCalled();
+    const list = await screen.findByRole("region", { name: /Itineraries, by departure time/ });
+    expect(within(list).getAllByRole("button")).toHaveLength(12);
+    expect(screen.queryByText(/Waking the data service/)).toBeNull();
+  });
+});
+
+describe("a showcase route's complete list from the API (FR-004, review round 1)", () => {
+  const FULL = apiFixture("routes/LIT-LGA.json") as ApiRoute;
+
+  it("adds the itineraries its file leaves out, with every shown value unchanged", async () => {
+    open("?route=LIT-LGA", () =>
+      Promise.resolve({ ok: true, value: { route: FULL.route, airports: FULL.airports } }),
+    );
+    const list = await screen.findByRole("region", { name: /Itineraries, by departure time/ });
+    await waitFor(() => {
+      expect(within(list).getAllByRole("button")).toHaveLength(FULL.route.itineraries.length);
+    });
+    expect(FULL.route.itineraries.length).toBeGreaterThan(12);
+    expect(screen.getByText(/13 one-stop itineraries/)).toBeInTheDocument();
+  });
+
+  it("keeps the file's list when the API fails or disagrees", async () => {
+    const changed = structuredClone(FULL.route);
+    const [first] = changed.itineraries;
+    if (!first) throw new Error("fixture");
+    first.result = { ...first.result, count_feasible: first.result.count_feasible - 1 };
+    for (const answer of [
+      { ok: false as const, error: { kind: "unavailable" as const, file: "x", detail: "x" } },
+      { ok: true as const, value: { route: changed, airports: FULL.airports } },
+    ]) {
+      window.history.replaceState(null, "", "/?route=LIT-LGA");
+      const { unmount } = renderApp(memorySource(committedFiles()), () => Promise.resolve(answer));
+      const list = await screen.findByRole("region", { name: /Itineraries, by departure time/ });
+      await new Promise((r) => setTimeout(r, 50));
+      expect(within(list).getAllByRole("button")).toHaveLength(12);
+      unmount();
+    }
   });
 });

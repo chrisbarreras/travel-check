@@ -144,12 +144,10 @@ describe("the address (US2)", () => {
     ).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("falls back to the default view with a note for a malformed route", async () => {
+  it("says a malformed route is not covered, with a way back (FR-018)", async () => {
     open("?route=NOT-A-ROUTE");
-    expect(await screen.findByRole("status")).toHaveTextContent("was not found");
-    await waitFor(() => {
-      expect(window.location.search).toBe("");
-    });
+    expect(await screen.findByRole("alert")).toHaveTextContent("This route is not covered");
+    expect(screen.getByRole("heading", { name: "Route not recognized" })).toBeInTheDocument();
   });
 
   it("says a well-formed route outside the data is not covered (specs/006 FR-018)", async () => {
@@ -195,8 +193,8 @@ describe("history (FR-008, FR-010)", () => {
     const user = userEvent.setup();
     const push = vi.spyOn(window.history, "pushState");
     const replace = vi.spyOn(window.history, "replaceState");
-    open("?route=NOT-A-ROUTE");
-    await screen.findByRole("status");
+    open("?route=MCO-LAS&itinerary=nope");
+    await screen.findByText(/linked example was not found/);
     expect(push).not.toHaveBeenCalled(); // the fallback replaced the address
     expect(replace).toHaveBeenCalled();
     await screen.findByRole("region", { name: /Itineraries/ });

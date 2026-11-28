@@ -11,10 +11,11 @@ Every shape here is a Pydantic model in the pipeline package (constitution IV, A
 | Field | Type | Rule |
 |---|---|---|
 | `code_version` | str | equals `manifest.json` `code_version` of the same run |
+| `git_commit` | str | equals `manifest.json` `git_commit`: the commit the data was built from, so a fix without a version bump still changes the version (review round 1). `serve` refuses showcase files published at another commit |
 | `config_sha256` | str, 64 hex characters | equals `manifest.json` `config_sha256` |
 | `notes_sha256` | str, 64 hex characters | equals `manifest.json` `notes_sha256` |
 
-Two versions are equal only when all three fields are equal (research R4).
+Two versions are equal only when all four fields are equal (research R4).
 
 ### Health
 
@@ -23,6 +24,7 @@ Two versions are equal only when all three fields are equal (research R4).
 | `status` | `"ok"` | only returned once the database is open and its `meta` row read |
 | `data_version` | DataVersion | |
 | `built_at` | str (ISO 8601, UTC) | from the run's manifest |
+| `image_commit` | str | the commit the image was built from (build argument `GIT_COMMIT`), or `unknown` |
 
 ### CoveredRoute
 
@@ -102,9 +104,9 @@ The `meta` table holds one row: `schema_version` and the `ServeMeta` JSON docume
 - every `document_gz` decompresses to a valid `RouteFile` whose `route_id` matches;
 - `itinerary_count` equals the document's itinerary count;
 - every hub and endpoint is in `airports`;
-- the 12 showcase rows' documents equal the committed files' bytes.
+- every itinerary, comparison and disruption note of the 12 committed showcase files is identical in their documents (checked by the `serve` stage, which has the committed files).
 
-The API's startup check reads `meta` and validates a sample: the 12 showcase routes and the largest route. It refuses to report healthy if any check fails.
+The API's startup check reads `meta` and validates a sample: the 12 showcase routes' and the largest route's documents, their counts, airports and data version. It cannot repeat the comparison with the committed files, which are not in the image, and it refuses to report healthy if any check fails.
 
 ## Manifest additions (`data/derived/phase1/serve_manifest.json`, `api/data.lock.json`)
 

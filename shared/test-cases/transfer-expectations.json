@@ -3782,6 +3782,51 @@
    "transfer_min": 90
   },
   {
+   "count_feasible": 290,
+   "itinerary_id": "LIT-ATL-LGA:SYNTHETIC-EXTRA",
+   "paired_days": 308,
+   "rate": 0.941558,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 288,
+   "itinerary_id": "LIT-ATL-LGA:SYNTHETIC-EXTRA",
+   "paired_days": 308,
+   "rate": 0.935065,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 285,
+   "itinerary_id": "LIT-ATL-LGA:SYNTHETIC-EXTRA",
+   "paired_days": 308,
+   "rate": 0.925325,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 274,
+   "itinerary_id": "LIT-ATL-LGA:SYNTHETIC-EXTRA",
+   "paired_days": 308,
+   "rate": 0.88961,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 116,
+   "itinerary_id": "LIT-ATL-LGA:SYNTHETIC-EXTRA",
+   "paired_days": 308,
+   "rate": 0.376623,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
    "count_feasible": 320,
    "itinerary_id": "MCO-ATL-LAS:DL0530+DL0830",
    "paired_days": 336,
@@ -6570,8 +6615,323 @@
    "route_id": "LIT-BOS",
    "status": "insufficient_data",
    "transfer_min": 90
+  },
+  {
+   "count_feasible": 0,
+   "itinerary_id": "COS-ATL-BOS:SYNTHETIC",
+   "paired_days": 40,
+   "rate": 0.0,
+   "route_id": "COS-BOS",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 0,
+   "itinerary_id": "COS-ATL-BOS:SYNTHETIC",
+   "paired_days": 40,
+   "rate": 0.0,
+   "route_id": "COS-BOS",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 0,
+   "itinerary_id": "COS-ATL-BOS:SYNTHETIC",
+   "paired_days": 40,
+   "rate": 0.0,
+   "route_id": "COS-BOS",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 0,
+   "itinerary_id": "COS-ATL-BOS:SYNTHETIC",
+   "paired_days": 40,
+   "rate": 0.0,
+   "route_id": "COS-BOS",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 0,
+   "itinerary_id": "COS-ATL-BOS:SYNTHETIC",
+   "paired_days": 40,
+   "rate": 0.0,
+   "route_id": "COS-BOS",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 20,
+   "itinerary_id": "SAT-ATL-BOS:SYNTHETIC",
+   "paired_days": 40,
+   "rate": 0.5,
+   "route_id": "SAT-BOS",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 20,
+   "itinerary_id": "SAT-ATL-BOS:SYNTHETIC",
+   "paired_days": 40,
+   "rate": 0.5,
+   "route_id": "SAT-BOS",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 0,
+   "itinerary_id": "SAT-ATL-BOS:SYNTHETIC",
+   "paired_days": 40,
+   "rate": 0.0,
+   "route_id": "SAT-BOS",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 0,
+   "itinerary_id": "SAT-ATL-BOS:SYNTHETIC",
+   "paired_days": 40,
+   "rate": 0.0,
+   "route_id": "SAT-BOS",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 0,
+   "itinerary_id": "SAT-ATL-BOS:SYNTHETIC",
+   "paired_days": 40,
+   "rate": 0.0,
+   "route_id": "SAT-BOS",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 1,
+   "itinerary_id": "SMF-DEN-LGA:SYNTHETIC",
+   "paired_days": 1,
+   "rate": null,
+   "route_id": "SMF-LGA",
+   "status": "insufficient_data",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 1,
+   "itinerary_id": "SMF-DEN-LGA:SYNTHETIC",
+   "paired_days": 1,
+   "rate": null,
+   "route_id": "SMF-LGA",
+   "status": "insufficient_data",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 1,
+   "itinerary_id": "SMF-DEN-LGA:SYNTHETIC",
+   "paired_days": 1,
+   "rate": null,
+   "route_id": "SMF-LGA",
+   "status": "insufficient_data",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 0,
+   "itinerary_id": "SMF-DEN-LGA:SYNTHETIC",
+   "paired_days": 1,
+   "rate": null,
+   "route_id": "SMF-LGA",
+   "status": "insufficient_data",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 0,
+   "itinerary_id": "SMF-DEN-LGA:SYNTHETIC",
+   "paired_days": 1,
+   "rate": null,
+   "route_id": "SMF-LGA",
+   "status": "insufficient_data",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 60,
+   "itinerary_id": "SJC-DEN-LGA:SYNTHETIC",
+   "paired_days": 60,
+   "rate": 1.0,
+   "route_id": "SJC-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 60,
+   "itinerary_id": "SJC-DEN-LGA:SYNTHETIC",
+   "paired_days": 60,
+   "rate": 1.0,
+   "route_id": "SJC-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 60,
+   "itinerary_id": "SJC-DEN-LGA:SYNTHETIC",
+   "paired_days": 60,
+   "rate": 1.0,
+   "route_id": "SJC-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 60,
+   "itinerary_id": "SJC-DEN-LGA:SYNTHETIC",
+   "paired_days": 60,
+   "rate": 1.0,
+   "route_id": "SJC-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 0,
+   "itinerary_id": "SJC-DEN-LGA:SYNTHETIC",
+   "paired_days": 60,
+   "rate": 0.0,
+   "route_id": "SJC-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 40,
+   "itinerary_id": "IAH-ATL-BOS:SYNTHETIC",
+   "paired_days": 40,
+   "rate": 1.0,
+   "route_id": "IAH-BOS",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 25,
+   "itinerary_id": "IAH-ATL-BOS:SYNTHETIC",
+   "paired_days": 40,
+   "rate": 0.625,
+   "route_id": "IAH-BOS",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 0,
+   "itinerary_id": "IAH-ATL-BOS:SYNTHETIC",
+   "paired_days": 40,
+   "rate": 0.0,
+   "route_id": "IAH-BOS",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 0,
+   "itinerary_id": "IAH-ATL-BOS:SYNTHETIC",
+   "paired_days": 40,
+   "rate": 0.0,
+   "route_id": "IAH-BOS",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 0,
+   "itinerary_id": "IAH-ATL-BOS:SYNTHETIC",
+   "paired_days": 40,
+   "rate": 0.0,
+   "route_id": "IAH-BOS",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 300,
+   "itinerary_id": "MCO-ATL-BOS:SYNTHETIC",
+   "paired_days": 300,
+   "rate": 1.0,
+   "route_id": "MCO-BOS",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 171,
+   "itinerary_id": "MCO-ATL-BOS:SYNTHETIC",
+   "paired_days": 300,
+   "rate": 0.57,
+   "route_id": "MCO-BOS",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 0,
+   "itinerary_id": "MCO-ATL-BOS:SYNTHETIC",
+   "paired_days": 300,
+   "rate": 0.0,
+   "route_id": "MCO-BOS",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 0,
+   "itinerary_id": "MCO-ATL-BOS:SYNTHETIC",
+   "paired_days": 300,
+   "rate": 0.0,
+   "route_id": "MCO-BOS",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 0,
+   "itinerary_id": "MCO-ATL-BOS:SYNTHETIC",
+   "paired_days": 300,
+   "rate": 0.0,
+   "route_id": "MCO-BOS",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 20,
+   "itinerary_id": "HNL-ATL-LGA:SYNTHETIC",
+   "paired_days": 40,
+   "rate": 0.5,
+   "route_id": "HNL-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 10,
+   "itinerary_id": "HNL-ATL-LGA:SYNTHETIC",
+   "paired_days": 40,
+   "rate": 0.25,
+   "route_id": "HNL-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 10,
+   "itinerary_id": "HNL-ATL-LGA:SYNTHETIC",
+   "paired_days": 40,
+   "rate": 0.25,
+   "route_id": "HNL-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 10,
+   "itinerary_id": "HNL-ATL-LGA:SYNTHETIC",
+   "paired_days": 40,
+   "rate": 0.25,
+   "route_id": "HNL-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 0,
+   "itinerary_id": "HNL-ATL-LGA:SYNTHETIC",
+   "paired_days": 40,
+   "rate": 0.0,
+   "route_id": "HNL-LGA",
+   "status": "ok",
+   "transfer_min": 90
   }
  ],
- "description": "Generated by api/scripts/expectations.py (specs/006 SC-003): the API's transfer-time rate for every itinerary of the showcase routes and web/tests/fixtures/api/routes/LIT-BOS.json. The browser's tests must compute the same values. Do not edit.",
+ "description": "Generated by api/scripts/expectations.py (specs/006 SC-003): the API's transfer-time rate for every itinerary of the API's fixture routes (api/tests/fixtures/), which web/tests/fixtures/api/routes/ holds as the API sends them. The browser's tests must compute the same values. Do not edit.",
  "min_sample_days": 30
 }

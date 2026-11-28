@@ -106,10 +106,24 @@ for (const width of [360, 1280]) {
       await expect(page.getByRole("alert")).toContainText(text);
       expect((await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations).toEqual([]);
     }
+    await page.unroute(`${TEST_API}/v1/routes/*`);
+    await page.route(`${TEST_API}/v1/routes/*`, (route) =>
+      route.fulfill({
+        status: 500,
+        contentType: "application/json",
+        headers: { "Access-Control-Allow-Origin": "*" },
+        body: JSON.stringify({ error: "starting", message: "x" }),
+      }),
+    );
+    await page.goto("./?route=LIT-BOS");
+    await expect(page.getByRole("alert")).toContainText("unavailable right now");
+    expect((await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations).toEqual([]);
+    await page.unroute(`${TEST_API}/v1/routes/*`);
+    await page.route(`${TEST_API}/v1/routes/*`, () => undefined); // never answered: waking
     const asked = page.waitForRequest((r) => r.url().startsWith(TEST_API));
     await page.goto("./?route=LIT-BOS");
     await asked;
-    await page.clock.fastForward(8_000);
+    await page.clock.fastForward(1_000);
     await expect(page.getByText("Waking the data service")).toBeVisible();
     expect((await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations).toEqual([]);
   });

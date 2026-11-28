@@ -24,10 +24,13 @@ COPY api/data/travelcheck.duckdb /app/data/travelcheck.duckdb
 RUN chown -R app:app /app/data
 
 USER app
-ENV TRAVELCHECK_DB=/app/data/travelcheck.duckdb \
+ARG GIT_COMMIT=unknown
+ENV GIT_COMMIT=${GIT_COMMIT} \
+    TRAVELCHECK_DB=/app/data/travelcheck.duckdb \
     PATH="/app/api/.venv/bin:${PATH}" \
     PORT=8000
 EXPOSE 8000
-# One worker: the free tier has 0.1 CPU and 512 MB. Proxy headers give the client address
-# for the request limits.
-CMD ["sh", "-c", "exec uvicorn --factory travelcheck_api.app:create_app --host 0.0.0.0 --port ${PORT} --workers 1 --proxy-headers --forwarded-allow-ips '*'"]
+# One worker: the free tier has 0.1 CPU and 512 MB. The request limits read the client
+# address from X-Forwarded-For themselves (the entry the host's proxy appends), so uvicorn's
+# proxy handling, which would trust a client-sent first entry, is off.
+CMD ["sh", "-c", "exec uvicorn --factory travelcheck_api.app:create_app --host 0.0.0.0 --port ${PORT} --workers 1 --no-proxy-headers"]

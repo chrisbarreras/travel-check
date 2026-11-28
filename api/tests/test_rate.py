@@ -84,7 +84,9 @@ def test_thin_itinerary_has_no_rate(client: TestClient) -> None:
     assert (rate.status, rate.rate, rate.paired_days) == ("insufficient_data", None, 10)
 
 
-@pytest.mark.parametrize("transfer", ["", "-1", "241", "30.5", "abc"])
+@pytest.mark.parametrize(
+    "transfer", ["", "-1", "241", "30.5", "abc", "%C2%B2", "%D9%A3%D9%A0", "0030"]
+)
 def test_bad_transfer_is_400(client: TestClient, transfer: str) -> None:
     it = route(client).route.itineraries[0]
     r = client.get(f"/v1/routes/LIT-LGA/itineraries/{it.itinerary_id}/rate?transfer={transfer}")

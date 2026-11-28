@@ -18,15 +18,15 @@
 | `RouteLoad` | When | The explorer shows |
 |---|---|---|
 | `ready(route, airports)` | showcase route from static, or API route validated and version-matched | the route, as for a showcase route |
-| `waking` | the first API attempt timed out (8 s) or failed with a network error, and less than 90 s have passed | "Waking the data service, this can take up to a minute", in a polite live region; retries every 5 s |
+| `waking` | no answer within 1 s (SC-005), or an attempt timed out (8 s) or failed with a network error, and less than 90 s have passed | "Waking the data service, this can take up to a minute", in a polite live region; retries every 5 s |
 | `unavailable` | 90 s passed, a 500, 429 or other error response, or the response failed validation. 502, 503 and 504 are what a waking host answers, so they count as waking until 90 s have passed | "This route is unavailable right now", with a Retry button and "Back to the example" |
 | `version_mismatch` | the API's `data_version` ≠ the static `manifest.json` values | the same as `unavailable` (no mixing of builds, FR-012) |
-| `not_covered` | 404 `not_covered`, or `VITE_API_BASE` unset for a non-showcase id | "This route is not covered in the data period (…)" with "Back to the example" |
+| `not_covered` | 404 `not_covered`, a malformed route id in the address (upper-cased first), or `VITE_API_BASE` unset for a non-showcase id | "This route is not covered in the data period (…)" with "Back to the example" |
 | `reverse_covered(other)` | 404 `reverse_covered` | "Only the other direction is covered" with a link to `?route=<other>` |
 
 ## Guarantees
 
-1. A showcase route never waits for the API, and it never changes after it is shown (FR-016).
+1. A showcase route never waits for the API. Once shown, no value of it changes. When the API answers with the same data version and a document that agrees with every shown itinerary, the list gains the itineraries the file leaves out (`getFullRoute`, FR-004, FR-016).
 2. No number from the API is rendered before validation against the generated validator and the version check.
 3. A well-formed route id in the address is kept as it is. An unknown id is no longer silently replaced by the landing route (FR-018).
 4. All waking and error messages are announced to screen readers and are reachable by keyboard (FR-023).

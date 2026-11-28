@@ -50,7 +50,7 @@ web/src/data/routed.ts: showcase routes from the static files at once;
         any other route from GET /v1/routes/{id}, validated and version-checked
 ```
 
-- **Static files and the API together** ([ADR-0017](adr/0017-static-plus-api.md)). The explorer's `DataSource` is a combination: index, landing, manifest and the 12 showcase routes always come from the static files; any other well-formed route in the address comes from the API. The free tier sleeps after 15 minutes idle. While it wakes, the page says so and retries (8-second attempts, 5-second pauses, 90-second limit), then says the route is unavailable, with Retry. It never shows a partial or guessed number.
+- **Static files and the API together** ([ADR-0017](adr/0017-static-plus-api.md)). The explorer's `DataSource` is a combination: index, landing, manifest and the 12 showcase routes always come from the static files, at once; any other route in the address comes from the API. A showcase file shows at most 12 of its route's itineraries, so once the API answers, the explorer adds the rest, without changing any value shown. The free tier sleeps after 15 minutes idle. While it wakes, the page says so and retries (8-second attempts, 5-second pauses, 90-second limit), then says the route is unavailable, with Retry. It never shows a partial or guessed number.
 - **Precomputed responses.** The `serve` stage writes each route's complete response once, so a request is one lookup that returns the stored gzip bytes. Only the transfer-time rate is computed per request.
 - **The same contract.** The API's response models are Pydantic models in the pipeline package, generated into the same schema and TypeScript types as the showcase files. The OpenAPI document (`shared/schemas/api.openapi.json`) is generated from the app, and CI fails when either is stale.
 - **Private data, public code.** The database is not in this repository or in a public image. Its checksum, size and data version are in `api/data.lock.json`. The API returns one route per request, with per-client limits (30 route documents a minute, 600 an hour), so reading everything takes a client over a day.
@@ -68,7 +68,7 @@ web/src/data/routed.ts: showcase routes from the static files at once;
 | `api` | `api-checks` | ruff, pyright, pytest on a fixture database built from the public showcase files, OpenAPI and transfer-expectation files up to date, image build and probe |
 | `api` | `api-deploy` | On `main` only, once the owner's secrets exist: private database, private image, Render deploy hook, smoke check of the live API |
 
-**Merge blocking** ([ADR-0015](adr/0015-static-hosting-github-pages.md)): a ruleset on `main` requires a pull request and the checks `checks`, `web-checks`, `web-browser` and `web-lighthouse`, and blocks force pushes and deletion. It was set up once with the GitHub CLI:
+**Merge blocking** ([ADR-0015](adr/0015-static-hosting-github-pages.md)): a ruleset on `main` requires a pull request and the checks `checks`, `web-checks`, `web-browser`, `web-lighthouse` and (since feature 006) `api-checks`, and blocks force pushes and deletion. It was set up once with the GitHub CLI:
 
 ```bash
 # Pages, deployed by GitHub Actions

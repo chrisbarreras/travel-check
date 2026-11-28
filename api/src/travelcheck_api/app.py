@@ -48,6 +48,23 @@ ROUTE_ERRORS: dict[int | str, dict[str, object]] = {
 }
 
 
+def accepts_gzip(header: str) -> bool:
+    """Whether an Accept-Encoding header accepts gzip (``gzip;q=0`` refuses it)."""
+    for part in header.split(","):
+        name, _, params = part.strip().partition(";")
+        if name.strip().lower() in ("gzip", "*"):
+            q = (
+                params.strip().removeprefix("q=").strip()
+                if params.strip().startswith("q=")
+                else "1"
+            )
+            try:
+                return float(q) > 0
+            except ValueError:
+                return False
+    return False
+
+
 def error(
     status: int,
     kind: ErrorKind,
@@ -198,8 +215,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         """Cached JSON, sent compressed when the client accepts gzip. A stored document is
         sent as stored (``gz``), decompressed only for a client that does not accept gzip."""
         headers = {"Cache-Control": CACHED, "ETag": f'"{etag}"', "Vary": "Accept-Encoding"}
-        if "gzip" in request.headers.get("accept-encoding", ""):
+        if accepts_gzip(request.headers.get("accept-encoding", "")):
             headers["Content-Encoding"] = "gzip"
+            headers["ETag"] = f'"{etag}-gz"'  # each representation has its own tag
             data = gz if gz is not None else gzip.compress(body or b"", compresslevel=6, mtime=0)
             return Response(data, media_type="application/json", headers=headers)
         plain = body if body is not None else gzip.decompress(gz or b"")
@@ -288,7 +306,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         store = ready(request)
         if isinstance(store, JSONResponse):
             return store
-        minutes = int(transfer) if transfer is not None and transfer.isdigit() else -1
+        ascii_digits = transfer is not None and re.fullmatch(r"[0-9]{1,3}", transfer)
+        minutes = int(transfer) if transfer is not None and ascii_digits else -1
         if not TRANSFER_MIN_MIN <= minutes <= TRANSFER_MAX_MIN:
             return error(
                 400,
@@ -333,7 +352,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if store is None:
             return error(503, "starting", "The data service is starting.")
         body = Health(
-            status="ok", data_version=store.meta.data_version, built_at=store.meta.built_at
+            status="ok",
+            data_version=store.meta.data_version,
+            built_at=store.meta.built_at,
+            image_commit=resolved.image_commit,
         )
         return JSONResponse(body.model_dump(mode="json"), headers=NO_STORE)
 

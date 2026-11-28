@@ -138,15 +138,17 @@ export function useRouteView(routeId: string): RouteState {
   useEffect(() => {
     // An object, so the async steps below read the latest value after awaiting.
     const live = { current: true };
+    // Read through a function: after an await the effect may have been cleaned up.
+    const alive = () => live.current;
     const onWaking = () => {
-      if (live.current) setState({ key, value: { state: "waking" } });
+      if (alive()) setState({ key, value: { state: "waking" } });
     };
     void (async () => {
       const [index, route] = await Promise.all([
         source.getIndex(),
         source.getRoute(routeId, onWaking),
       ]);
-      if (!live.current) return;
+      if (!alive()) return;
       if (!index.ok) {
         setState({ key, value: report(index.error) });
         return;
@@ -160,6 +162,27 @@ export function useRouteView(routeId: string): RouteState {
         key,
         value: view.ok ? { state: "ready", view: view.value } : report(view.error),
       });
+      // A showcase route is shown from its file at once; the data service then adds the
+      // itineraries the file leaves out. Every value shown stays the same (specs/006 FR-004,
+      // US3 scenario 4); on any problem the file's list simply stays.
+      const showcase = index.value.routes.some((r) => r.route_id === routeId);
+      if (!view.ok || !showcase || !source.getFullRoute) return;
+      const full = await source.getFullRoute(routeId);
+      if (!alive() || !full?.ok) return;
+      const shown = new Set(route.value.route.itineraries.map((i) => i.itinerary_id));
+      const fuller = full.value.route.itineraries;
+      if (
+        fuller.length <= shown.size ||
+        !route.value.route.itineraries.every((i) =>
+          fuller.some(
+            (f) => f.itinerary_id === i.itinerary_id && JSON.stringify(f) === JSON.stringify(i),
+          ),
+        )
+      ) {
+        return;
+      }
+      const wider = buildRouteView(index.value, full.value.route, routeId, full.value.airports);
+      if (wider.ok && alive()) setState({ key, value: { state: "ready", view: wider.value } });
     })();
     return () => {
       live.current = false;

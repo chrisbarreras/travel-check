@@ -31,20 +31,29 @@ TRANSFER_MAX_MIN = 240
 
 
 class DataVersion(_Model):
-    """The identities that change the data, as in the Phase 1 manifest (research R4)."""
+    """The identities that change the data, as in the Phase 1 manifest (research R4): the
+    package version, the commit the data was built from (so a fix without a version bump
+    still gives a new version; review round 1), and the configuration and notes checksums."""
 
     code_version: Annotated[str, Field(min_length=1)]
+    git_commit: Annotated[str, Field(min_length=1)]
     config_sha256: Sha256
     notes_sha256: Sha256
 
     def header(self) -> str:
-        return f"{self.code_version}+{self.config_sha256[:12]}+{self.notes_sha256[:12]}"
+        return (
+            f"{self.code_version}+{self.git_commit[:12]}+"
+            f"{self.config_sha256[:12]}+{self.notes_sha256[:12]}"
+        )
 
 
 class Health(_Model):
     status: Literal["ok"]
     data_version: DataVersion
     built_at: str
+    # The commit the running image was built from, so a post-deploy check can tell a new
+    # deploy from the previous one ("unknown" outside a built image).
+    image_commit: Annotated[str, Field(min_length=1)]
 
 
 class CoveredRoute(_Model):

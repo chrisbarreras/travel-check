@@ -318,6 +318,18 @@ main,
   align-items: center;
 }
 
+.route-status-actions button:not(.link-button) {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--control-border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 /* Explorer (specs/004-explorer-core) */
 .explorer {
   margin: 16px 0 32px;

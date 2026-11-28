@@ -35,6 +35,7 @@ def version() -> DataVersion:
     m = json.loads((SHOWCASE / "manifest.json").read_text(encoding="utf-8"))
     return DataVersion(
         code_version=m["code_version"],
+        git_commit=m["git_commit"],
         config_sha256=m["config_sha256"],
         notes_sha256=m["notes_sha256"],
     )
@@ -150,3 +151,28 @@ def test_writer_records_counts_and_largest_route(tmp_path: Path) -> None:
 def test_period_type_is_the_phase1_period() -> None:
     assert ServeMeta.model_fields["period"].annotation is DataPeriod
     assert AirportInfo.model_fields["code"] is not None
+
+
+def test_build_inputs_changed_compares_with_git() -> None:
+    """serve accepts showcase files published at an earlier commit only when no pipeline
+    code or configuration changed since (review round 1)."""
+    import subprocess
+
+    from flight_pipeline.serve_stage import build_inputs_changed
+
+    head = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=REPO, capture_output=True, text=True, check=True
+    ).stdout.strip()
+    first = subprocess.run(
+        ["git", "rev-list", "--max-parents=0", "HEAD"],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.split()[0]
+    dirty = subprocess.run(
+        ["git", "diff", "--quiet", "HEAD", "--", "pipeline/src", "config"], cwd=REPO, check=False
+    ).returncode
+    assert build_inputs_changed(REPO, head) is bool(dirty)
+    assert build_inputs_changed(REPO, first) is True
+    assert build_inputs_changed(REPO, "unknown") is True  # inside git, unknown is not trusted

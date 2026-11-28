@@ -4,7 +4,7 @@ import { itineraryName } from "../components/ItineraryCard";
 import { LandingComparison } from "../components/LandingComparison";
 import { LoadError } from "../components/LoadError";
 import { Skeleton } from "../components/Skeleton";
-import { useLandingView, useRouteView } from "../data";
+import { isRouteId, useLandingView, useRouteView } from "../data";
 import { periodText } from "../format";
 import { resolveItinerary } from "../selection/url";
 import { useSelection } from "../selection/useSelection";
@@ -117,7 +117,9 @@ export function Explorer({ index }: { index: ShowcaseIndex }) {
         {selected ? `Selected: ${itineraryName(selected)}` : ""}
       </p>
       <h2 id="route-heading">
-        {label(originCode)} to {label(destCode)}
+        {isRouteId(selection.routeId)
+          ? `${label(originCode)} to ${label(destCode)}`
+          : "Route not recognized"}
       </h2>
       {route.state === "loading" ? <Skeleton /> : null}
       {route.state === "error" ? <LoadError /> : null}

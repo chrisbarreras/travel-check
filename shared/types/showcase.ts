@@ -80,7 +80,9 @@ export interface ApiItinerary {
   route_id: string;
 }
 /**
- * The identities that change the data, as in the Phase 1 manifest (research R4).
+ * The identities that change the data, as in the Phase 1 manifest (research R4): the
+ * package version, the commit the data was built from (so a fix without a version bump
+ * still gives a new version; review round 1), and the configuration and notes checksums.
  *
  * This interface was referenced by `Showcase`'s JSON-Schema
  * via the `definition` "DataVersion".
@@ -88,6 +90,7 @@ export interface ApiItinerary {
 export interface DataVersion {
   code_version: string;
   config_sha256: string;
+  git_commit: string;
   notes_sha256: string;
 }
 /**
@@ -425,6 +428,7 @@ export interface Definition {
 export interface Health {
   built_at: string;
   data_version: DataVersion;
+  image_commit: string;
   status: "ok";
 }
 /**

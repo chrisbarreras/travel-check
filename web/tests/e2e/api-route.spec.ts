@@ -53,15 +53,23 @@ test.describe("a route from the API (US1)", () => {
     await expect(page.getByRole("alert")).toContainText("July 2024 to June 2025");
   });
 
-  test("never asks the API for a showcase route (FR-016)", async ({ page }) => {
-    let asked = 0;
-    await stubApi(page, () => {
-      asked += 1;
-      return "hang";
-    });
+  test("a showcase route shows from its file at once, then gains the full list (FR-004, FR-016)", async ({
+    page,
+  }) => {
+    const full = apiFixture("routes/LIT-LGA.json") as ApiRoute;
+    let answer = false;
+    await stubApi(page, (id) =>
+      answer && id === "LIT-LGA" ? { status: 200, body: full } : "hang",
+    );
     await page.goto("./?route=MCO-LAS");
-    await expect(list(page)).toBeVisible();
-    expect(asked).toBe(0);
+    await expect(list(page).locator("[data-itinerary]")).toHaveCount(12);
+    await expect(page.getByText("Waking the data service")).toHaveCount(0);
+    answer = true;
+    await page.goto(
+      "./?route=LIT-LGA&itinerary=" +
+        encodeURIComponent(full.route.itineraries[0]?.itinerary_id ?? ""),
+    );
+    await expect(list(page).locator("[data-itinerary]")).toHaveCount(full.route.itineraries.length);
   });
 });
 
@@ -76,9 +84,10 @@ test.describe("while the data service sleeps or fails (US3)", () => {
     let asked = nextApiRequest(page);
     await page.goto("./?route=LIT-BOS");
     await asked;
-    await page.clock.fastForward(8_000); // the first attempt times out
+    await page.clock.fastForward(1_000); // a second of silence (SC-005)
     const waking = page.getByRole("status").filter({ hasText: "Waking the data service" });
     await expect(waking).toBeVisible();
+    await page.clock.fastForward(7_000); // the first attempt times out
     await expect(page.locator("main")).not.toContainText(/worked on \d+%/);
     asked = nextApiRequest(page);
     await page.clock.fastForward(5_000);

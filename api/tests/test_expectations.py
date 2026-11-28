@@ -14,4 +14,4 @@ def test_expectations_cover_every_itinerary_at_every_transfer() -> None:
     ids = {(c["route_id"], c["itinerary_id"]) for c in data["cases"]}
     assert len(data["cases"]) == len(ids) * len(TRANSFERS)
     assert any(c["status"] == "insufficient_data" for c in data["cases"])
-    assert len({c["route_id"] for c in data["cases"]}) == 13
+    assert len({c["route_id"] for c in data["cases"]}) >= 20  # SC-003

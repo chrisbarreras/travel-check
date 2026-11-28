@@ -1,12 +1,12 @@
 // The browser and the API compute the same transfer-time rates (specs/006 SC-003). The
 // expectations were written by the API's code (api/scripts/expectations.py); here the
 // browser's own `slackRate` must reproduce every one from the same daily series.
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { ApiRoute, RouteFile } from "@contract";
 import { slackRate } from "../../src/insights/slackRate";
-import { apiFixture, committedFiles } from "../fixtures/committed";
+import { apiFixture, apiFixtureDir, committedFiles } from "../fixtures/committed";
 
 interface Case {
   route_id: string;
@@ -25,16 +25,20 @@ const data = JSON.parse(
   ),
 ) as { boarding_cutoff_min: number; min_sample_days: number; cases: Case[] };
 
+// Every route of the API's fixture, as the API sent it (tests/fixtures/api/routes/), over the
+// committed showcase files for the showcase routes the API did not export.
 const routes = new Map<string, RouteFile>();
 for (const [name, file] of Object.entries(committedFiles())) {
   if (name.startsWith("routes/")) routes.set((file as RouteFile).route_id, file as RouteFile);
 }
-const api = apiFixture("routes/LIT-BOS.json") as ApiRoute;
-routes.set(api.route.route_id, api.route);
+for (const name of readdirSync(join(apiFixtureDir, "routes"))) {
+  const api = apiFixture(`routes/${name}`) as ApiRoute;
+  routes.set(api.route.route_id, api.route);
+}
 
 describe("slackRate equals the API's rate for every itinerary (SC-003)", () => {
-  it("covers every itinerary of 13 routes", () => {
-    expect(new Set(data.cases.map((c) => c.route_id)).size).toBe(13);
+  it("covers at least 20 routes (SC-003)", () => {
+    expect(new Set(data.cases.map((c) => c.route_id)).size).toBeGreaterThanOrEqual(20);
   });
 
   it.each(

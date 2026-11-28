@@ -35,6 +35,7 @@ def wait_until_up(
     client: httpx.Client,
     expected: DataVersion | None = None,
     *,
+    commit: str | None = None,
     limit_s: float = 180.0,
     pause_s: float = 5.0,
     clock: Callable[[], float] = time.monotonic,
@@ -46,13 +47,17 @@ def wait_until_up(
             r = client.get("/v1/health")
             if r.status_code == 200:
                 health = Health.model_validate(r.json())
-                # After a deploy the previous version may answer until the new one is up.
-                if expected is None or health.data_version == expected:
+                # After a deploy the previous image answers until the new one is up: wait for
+                # the new image's commit and the expected data.
+                same_data = expected is None or health.data_version == expected
+                same_image = commit is None or health.image_commit == commit
+                if same_data and same_image:
                     return health
         except httpx.HTTPError:
             pass
         if clock() - started > limit_s:
             wanted = f" with data version {expected.header()}" if expected else ""
+            wanted += f" from commit {commit[:12]}" if commit else ""
             raise SmokeError(f"the service did not become healthy{wanted} within {limit_s:.0f} s")
         sleep(pause_s)
 
@@ -66,9 +71,11 @@ def timed(client: httpx.Client, path: str) -> tuple[Any, float]:
     return r.json(), elapsed
 
 
-def run(client: httpx.Client, expected: DataVersion, **wait: Any) -> list[str]:
+def run(
+    client: httpx.Client, expected: DataVersion, commit: str | None = None, **wait: Any
+) -> list[str]:
     """Every check, in order; raises SmokeError on the first failure. Returns report lines."""
-    wait_until_up(client, expected, **wait)
+    wait_until_up(client, expected, commit=commit, **wait)
     lines = [f"health ok, data version {expected.header()}"]
     routes_body, t = timed(client, "/v1/routes")
     routes = RouteList.model_validate(routes_body)
@@ -88,12 +95,13 @@ def run(client: httpx.Client, expected: DataVersion, **wait: Any) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) != 1:
-        print("usage: smoke.py <base url>", file=sys.stderr)
+    if len(argv) not in (1, 2):
+        print("usage: smoke.py <base url> [<image commit>]", file=sys.stderr)
         return 2
+    commit = argv[1] if len(argv) == 2 else None
     with httpx.Client(base_url=argv[0].rstrip("/"), timeout=30.0) as client:
         try:
-            for line in run(client, expected_version(), limit_s=600.0, pause_s=10.0):
+            for line in run(client, expected_version(), commit, limit_s=600.0, pause_s=10.0):
                 print(line)
         except SmokeError as exc:
             print(f"smoke check failed: {exc}", file=sys.stderr)

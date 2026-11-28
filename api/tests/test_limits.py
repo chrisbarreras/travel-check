@@ -71,7 +71,8 @@ def test_forgotten_clients_are_dropped() -> None:
 @pytest.mark.parametrize(
     ("forwarded", "peer", "expected"),
     [
-        ("203.0.113.7, 10.0.0.1", "10.0.0.2", "203.0.113.7"),
+        ("203.0.113.7, 198.51.100.9", "10.0.0.2", "198.51.100.9"),
+        ("203.0.113.7", "10.0.0.2", "203.0.113.7"),
         (None, "198.51.100.4", "198.51.100.4"),
         ("", None, "unknown"),
     ],
@@ -94,3 +95,20 @@ def test_app_answers_429_with_retry_after(fixture_db: Path) -> None:
         assert r.headers["retry-after"] == str(err.retry_after_s)
         assert c.get("/v1/health").status_code == 200  # never limited
         assert c.get("/v1/routes").status_code == 200  # a different limit
+
+
+def test_spoofed_first_entries_share_one_bucket(fixture_db: Path) -> None:
+    """A client that invents a new first X-Forwarded-For entry per request is still one
+    client: the proxy-appended last entry decides (review round 1)."""
+    from travelcheck_api.app import create_app
+
+    app = create_app(Settings(database=fixture_db, limits=Limits(route_per_minute=2)))
+    with TestClient(app) as c:
+        codes = [
+            c.get(
+                "/v1/routes/LIT-LGA",
+                headers={"X-Forwarded-For": f"10.9.9.{i}, 203.0.113.50"},
+            ).status_code
+            for i in range(4)
+        ]
+    assert codes == [200, 200, 429, 429]

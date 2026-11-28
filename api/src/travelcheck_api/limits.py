@@ -87,10 +87,11 @@ class RateLimiter:
 
 
 def client_id(forwarded_for: str | None, peer: str | None) -> str:
-    """The client: the first address in ``X-Forwarded-For`` (set by the host's proxy), else
-    the connection's address."""
+    """The client: the last address in ``X-Forwarded-For``, which the host's proxy appends
+    (earlier entries are whatever the client sent, so they cannot be trusted; review round
+    1), else the connection's address."""
     if forwarded_for:
-        first = forwarded_for.split(",")[0].strip()
-        if first:
-            return first
+        last = forwarded_for.split(",")[-1].strip()
+        if last:
+            return last
     return peer or "unknown"

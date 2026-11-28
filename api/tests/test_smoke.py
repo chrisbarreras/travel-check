@@ -19,7 +19,7 @@ def test_smoke_passes_on_a_healthy_service(client: TestClient) -> None:
     lines = run(client, version(client))
     assert lines[0].startswith("health ok")
     assert any("LIT-LGA" in line for line in lines)
-    assert any("LIT-BOS" in line for line in lines)  # the route outside the showcase
+    assert len(lines) == 4  # health, the list, a showcase route and one outside it
 
 
 def test_smoke_waits_for_the_expected_data_version(client: TestClient) -> None:
@@ -53,6 +53,31 @@ def test_waits_then_gives_up(tmp_path: Path) -> None:
 
 def test_expected_version_reads_the_lock(tmp_path: Path) -> None:
     lock = tmp_path / "data.lock.json"
-    v = {"code_version": "0.1.0", "config_sha256": "a" * 64, "notes_sha256": "b" * 64}
+    v = {
+        "code_version": "0.1.0",
+        "git_commit": "abc123",
+        "config_sha256": "a" * 64,
+        "notes_sha256": "b" * 64,
+    }
     lock.write_text(json.dumps({"data_version": v}), encoding="utf-8")
     assert expected_version(lock) == DataVersion.model_validate(v)
+
+
+def test_smoke_waits_for_the_new_image(client: TestClient) -> None:
+    """The previous image answers until the new one is up (review round 1)."""
+    t = [0.0]
+
+    def sleep(s: float) -> None:
+        t[0] += s
+
+    with pytest.raises(SmokeError, match="from commit"):
+        run(
+            client,
+            version(client),
+            "f" * 40,
+            limit_s=30,
+            pause_s=10,
+            clock=lambda: t[0],
+            sleep=sleep,
+        )
+    assert run(client, version(client), "unknown")[0].startswith("health ok")

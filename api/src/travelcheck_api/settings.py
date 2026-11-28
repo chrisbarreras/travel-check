@@ -28,6 +28,8 @@ class Settings:
     database: Path
     allowed_origins: tuple[str, ...] = DEFAULT_ORIGINS
     limits: Limits = field(default_factory=Limits)
+    # The commit the image was built from (build argument GIT_COMMIT), shown by /v1/health.
+    image_commit: str = "unknown"
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -41,4 +43,8 @@ class Settings:
             if origins
             else DEFAULT_ORIGINS
         )
-        return cls(database=Path(db), allowed_origins=allowed)
+        return cls(
+            database=Path(db),
+            allowed_origins=allowed,
+            image_commit=os.environ.get("GIT_COMMIT") or "unknown",
+        )

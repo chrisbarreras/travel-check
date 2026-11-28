@@ -12,6 +12,7 @@ come out identical (FR-004).
 from __future__ import annotations
 
 import json
+import subprocess
 import time
 from collections.abc import Mapping, Sequence
 from pathlib import Path
@@ -77,14 +78,58 @@ def plan_batches(origins: Sequence[str], size: int) -> list[list[str]]:
     return [ordered[i : i + size] for i in range(0, len(ordered), size)]
 
 
-def data_version(cfg: Config, config_path: Path) -> DataVersion:
-    """The identities that change the data, computed as the showcase manifest does."""
-    version, _ = assemble.code_identity(cfg.repo_root)
+# What the published data depends on: if none of it changed between the commit the showcase
+# files were published at and now, the API data built now is the same build.
+BUILD_INPUTS = ("pipeline/src", "pipeline/pyproject.toml", "pipeline/uv.lock", "config")
+
+
+def published_version(cfg: Config) -> DataVersion:
+    """The data version of the published showcase files, from their manifest."""
+    path = cfg.path(cfg.showcase.output_dir) / "manifest.json"
+    if not path.exists():
+        raise ServeError(f"{path} not found: run `publish` before `serve`")
+    m = json.loads(path.read_text(encoding="utf-8"))
     return DataVersion(
+        code_version=m["code_version"],
+        git_commit=m["git_commit"],
+        config_sha256=m["config_sha256"],
+        notes_sha256=m["notes_sha256"],
+    )
+
+
+def build_inputs_changed(repo_root: Path, since: str) -> bool:
+    """Whether the pipeline code, its lock or the configuration changed since ``since``.
+    Outside git both sides are "unknown" and nothing can be compared (test runs); an unknown
+    commit inside git counts as changed."""
+    if since == "unknown":
+        return assemble.code_identity(repo_root)[1] != "unknown"
+    done = subprocess.run(
+        ["git", "diff", "--quiet", since, "--", *BUILD_INPUTS],
+        cwd=repo_root,
+        capture_output=True,
+        check=False,
+    )
+    return done.returncode != 0
+
+
+def data_version(cfg: Config, config_path: Path) -> DataVersion:
+    """The API data's version: the published showcase files' (FR-012), after checking that
+    this run's code version, configuration and notes are theirs, and that no pipeline code
+    or configuration changed since the commit they were published at (review round 1)."""
+    published = published_version(cfg)
+    version, _ = assemble.code_identity(cfg.repo_root)
+    here = DataVersion(
         code_version=version,
+        git_commit=published.git_commit,
         config_sha256=_sha256(config_path),
         notes_sha256=_sha256(cfg.path(cfg.notes.disruption_file)),
     )
+    if here != published or build_inputs_changed(cfg.repo_root, published.git_commit):
+        raise ServeError(
+            "the showcase files were published from another configuration, notes or code: "
+            "run `publish` again, then `serve`"
+        )
+    return here
 
 
 def _rows[M: BaseModel](con: duckdb.DuckDBPyConnection, sql: str, model: type[M]) -> list[M]:
@@ -100,25 +145,6 @@ def published_routes(cfg: Config) -> dict[str, RouteFile]:
         p.stem: RouteFile.model_validate_json(p.read_bytes())
         for p in sorted(routes_dir.glob("*.json"))
     }
-
-
-def check_published_version(cfg: Config, version: DataVersion) -> None:
-    """The showcase files must come from the same configuration, notes and code: the
-    explorer mixes the two only when the versions are equal (FR-012)."""
-    path = cfg.path(cfg.showcase.output_dir) / "manifest.json"
-    if not path.exists():
-        raise ServeError(f"{path} not found: run `publish` before `serve`")
-    m = json.loads(path.read_text(encoding="utf-8"))
-    published = DataVersion(
-        code_version=m["code_version"],
-        config_sha256=m["config_sha256"],
-        notes_sha256=m["notes_sha256"],
-    )
-    if published != version:
-        raise ServeError(
-            "the showcase files were published from another configuration, notes or code "
-            "version: run `publish` again, then `serve`"
-        )
 
 
 def _batch_documents(
@@ -279,8 +305,15 @@ def _batch_documents(
 
 
 def check_showcase_route(route: RouteFile, published: RouteFile) -> None:
-    """FR-004: every itinerary the showcase file publishes, and its comparisons, are
-    identical in the route's document (which may list more itineraries)."""
+    """FR-004: every itinerary the showcase file publishes, its comparisons and its
+    disruption notes are identical in the route's document, which may list more itineraries
+    (and so more notes)."""
+    if route.comparisons != published.comparisons:
+        raise ServeError(f"{route.route_id}: comparisons differ from the published file")
+    notes = {n.note_id: n for n in route.disruption_notes}
+    for n in published.disruption_notes:
+        if notes.get(n.note_id) != n:
+            raise ServeError(f"{route.route_id}: disruption note {n.note_id} differs or is missing")
     ours = {i.itinerary_id: i for i in route.itineraries}
     for it in published.itineraries:
         mine = ours.get(it.itinerary_id)
@@ -327,7 +360,6 @@ def stage_serve(
     ``serve_manifest.json``. Returns a one-line summary."""
     started = time.perf_counter()
     version = data_version(cfg, config_path)
-    check_published_version(cfg, version)
     load_flights(con, cfg)
     load_slots(con, cfg)
     read_table(con, derived(cfg, "itineraries.parquet"), "itineraries")

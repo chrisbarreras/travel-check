@@ -22,7 +22,12 @@ from flight_pipeline.showcase.models import AirportInfo, DataPeriod, RouteFile
 REPO = Path(__file__).resolve().parents[3]
 SHOWCASE = REPO / "site-data" / "showcase"
 SHA = "a" * 64
-VERSION: dict[str, Any] = {"code_version": "0.1.0", "config_sha256": SHA, "notes_sha256": SHA}
+VERSION: dict[str, Any] = {
+    "code_version": "0.1.0",
+    "git_commit": "abc123",
+    "config_sha256": SHA,
+    "notes_sha256": SHA,
+}
 PERIOD: dict[str, Any] = {
     "start": "2024-07-01",
     "end": "2025-06-30",

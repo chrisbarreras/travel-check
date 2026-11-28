@@ -10,7 +10,7 @@ const LIT_BOS = read("routes/LIT-BOS.json") as ApiRoute;
 const REVERSE = read("errors/reverse-LGA-LIT.json");
 const NOT_COVERED = read("errors/not-covered-SEA-MIA.json");
 const VERSION: DataVersion = LIT_BOS.data_version;
-const TIMING: ApiTiming = { attemptMs: 8_000, retryMs: 5_000, limitMs: 90_000 };
+const TIMING: ApiTiming = { wakingMs: 1_000, attemptMs: 8_000, retryMs: 5_000, limitMs: 90_000 };
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), {
@@ -83,6 +83,33 @@ describe("apiRouteLoader: waking (FR-017)", () => {
   });
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it("says it is waking after one second of silence, once (SC-005)", async () => {
+    const onWaking = vi.fn();
+    const pending = loader(asleep)("LIT-BOS", onWaking);
+    await vi.advanceTimersByTimeAsync(999);
+    expect(onWaking).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(onWaking).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(30_000); // timeouts and retries add no more calls
+    expect(onWaking).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(90_000);
+    await pending;
+  });
+
+  it("never says waking when the answer comes within a second", async () => {
+    const onWaking = vi.fn();
+    const fast: Fetch = () =>
+      new Promise((resolve) =>
+        setTimeout(() => {
+          resolve(json(200, LIT_BOS));
+        }, 500),
+      );
+    const pending = loader(fast)("LIT-BOS", onWaking);
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect((await pending).ok).toBe(true);
+    expect(onWaking).not.toHaveBeenCalled();
   });
 
   it("tells the caller it is waking, retries, and returns the route when it answers", async () => {

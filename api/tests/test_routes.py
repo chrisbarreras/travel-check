@@ -10,9 +10,16 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 from flight_pipeline.api_models import ApiError, ApiItinerary, ApiRoute, RouteList
+from flight_pipeline.showcase.models import RouteFile
 from flight_pipeline.showcase.publish import stable_bytes
 
-from tests.fixtures.build_fixture import SHOWCASE, SYNTHETIC_ROUTE, THIN_ITINERARY
+from tests.fixtures.build_fixture import (
+    EXTENDED_SHOWCASE,
+    EXTRA_ITINERARY,
+    SHOWCASE,
+    SYNTHETIC_ROUTE,
+    THIN_ITINERARY,
+)
 
 SHOWCASE_IDS = sorted(p.stem for p in (SHOWCASE / "routes").glob("*.json"))
 
@@ -22,17 +29,30 @@ def test_route_list_has_identities_only(client: TestClient) -> None:
     assert r.status_code == 200
     listed = RouteList.model_validate(r.json())
     ids = [x.route_id for x in listed.routes]
-    assert ids == sorted([*SHOWCASE_IDS, SYNTHETIC_ROUTE])
+    assert ids == sorted(ids)
+    assert len(ids) == 20
+    assert SYNTHETIC_ROUTE in ids
     assert {x.route_id for x in listed.routes if x.showcase} == set(SHOWCASE_IDS)
     assert "itineraries" not in r.text  # no documents in the list (FR-011)
 
 
 @pytest.mark.parametrize("route_id", SHOWCASE_IDS)
-def test_showcase_route_equals_the_committed_file(client: TestClient, route_id: str) -> None:
+def test_showcase_route_contains_the_committed_file(client: TestClient, route_id: str) -> None:
+    """FR-004: every itinerary, comparison and note of the file is identical in the document,
+    which may list more itineraries (a file shows at most 12)."""
     r = client.get(f"/v1/routes/{route_id}")
     assert r.status_code == 200
-    api = ApiRoute.model_validate(r.json())
-    assert stable_bytes(api.route) == (SHOWCASE / "routes" / f"{route_id}.json").read_bytes()
+    doc = ApiRoute.model_validate(r.json()).route
+    committed = RouteFile.model_validate_json(
+        (SHOWCASE / "routes" / f"{route_id}.json").read_bytes()
+    )
+    ours = {i.itinerary_id: i for i in doc.itineraries}
+    for it in committed.itineraries:
+        assert stable_bytes(ours[it.itinerary_id]) == stable_bytes(it)
+    assert doc.comparisons == committed.comparisons
+    assert all(n in doc.disruption_notes for n in committed.disruption_notes)
+    extra = set(ours) - {i.itinerary_id for i in committed.itineraries}
+    assert extra == ({EXTRA_ITINERARY} if route_id == EXTENDED_SHOWCASE else set())
 
 
 def test_route_is_served_gzip_with_cache_headers(client: TestClient) -> None:
@@ -42,10 +62,14 @@ def test_route_is_served_gzip_with_cache_headers(client: TestClient) -> None:
     assert r.headers["content-type"].startswith("application/json")
     assert r.headers["cache-control"] == "public, max-age=3600"
     body = r.content  # httpx decodes gzip transparently
-    assert r.headers["etag"] == f'"{hashlib.sha256(body).hexdigest()}"'
+    sha = hashlib.sha256(body).hexdigest()
+    assert r.headers["etag"] == f'"{sha}-gz"'  # each representation has its own tag
     plain = client.get("/v1/routes/LIT-LGA", headers={"Accept-Encoding": "identity"})
     assert "content-encoding" not in plain.headers
+    assert plain.headers["etag"] == f'"{sha}"'
     assert plain.content == body
+    refused = client.get("/v1/routes/LIT-LGA", headers={"Accept-Encoding": "gzip;q=0"})
+    assert "content-encoding" not in refused.headers
 
 
 def test_route_ids_are_upper_cased(client: TestClient) -> None:

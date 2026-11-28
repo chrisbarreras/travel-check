@@ -57,7 +57,8 @@ A traveler or reviewer opens the explorer with the address of any covered origin
 1. **Given** a covered route that is not a showcase route, **When** a visitor opens its address, **Then** the explorer shows all of the route's itineraries with the same views, definitions, slider and panels as a showcase route.
 2. **Given** an itinerary on that route with fewer than 30 paired days, **When** it is shown, **Then** it shows "insufficient data" with its counts, and no rate, rank or comparison.
 3. **Given** an address naming a pair the data does not cover, or a malformed pair, **When** it is opened, **Then** the explorer says plainly that this route is not covered in the data period, and links back to the showcase. It never shows an empty or guessed result.
-4. **Given** any showcase route, **When** it is read from the service instead of the static files, **Then** every value is identical to the published showcase file.
+4. **Given** any showcase route, **When** it is read from the service instead of the static files, **Then** every itinerary, comparison and disruption note in the published showcase file is identical in the service's document. The document may list more itineraries, because a showcase file shows at most 12 of a route's itineraries (revised in review round 1).
+5. **Given** a showcase route opened by its address, **When** the service answers, **Then** the explorer adds the itineraries the file leaves out, so every built itinerary on that route can be opened too.
 
 ---
 
@@ -90,7 +91,7 @@ A reviewer opens the live site after it has been idle. The free-tier service is 
 1. **Given** the service is unreachable, **When** a visitor opens a showcase route, **Then** it shows from the static files with no error and no delay caused by the service.
 2. **Given** the service is waking, **When** a visitor opens a non-showcase route, **Then** a waking message is shown and announced to screen readers. The route appears without a reload once the service answers.
 3. **Given** the service has not answered within the time limit, or answers with an error, **When** the visitor waits, **Then** the page says the route is unavailable right now and offers a retry and the showcase. No partial or stale number is shown.
-4. **Given** a showcase route already on screen from the static files, **When** the service's data for it arrives, **Then** nothing on screen changes value (User Story 1, scenario 4).
+4. **Given** a showcase route already on screen from the static files, **When** the service's data for it arrives, **Then** no value on screen changes; the list may only gain the itineraries the file left out (User Story 1, scenarios 4 and 5). If the service fails, or its document disagrees with any shown value, the file's list stays.
 
 ---
 
@@ -156,7 +157,7 @@ The service is deployed automatically from `main` and checked after each deploy.
   - the input checksums and the data version.
 
   The verification rerun MUST reproduce the derived data byte for byte.
-- **FR-004**: For the 12 showcase routes, the service's data MUST equal the committed showcase files value for value.
+- **FR-004**: For the 12 showcase routes, every itinerary, comparison and disruption note in a committed showcase file MUST be identical in the service's document, which lists every built itinerary of the route (a showcase file shows at most 12). The pipeline MUST fail when they differ (revised in review round 1).
 
 **Service behavior**
 
@@ -176,16 +177,16 @@ The service is deployed automatically from `main` and checked after each deploy.
 
   A route covered only in the reverse direction MUST be reported as such.
 - **FR-011**: The service MUST offer no bulk export of the dataset. It MUST limit the request rate per client, with a clear "too many requests" response that says when to retry, and the limit MUST stay above normal explorer use.
-- **FR-012**: Every response MUST state its data version and period. The explorer MUST accept service data only when its data version equals the version of the static files it already loaded, so definitions and assumptions never mix across builds.
+- **FR-012**: Every response MUST state its data version (code version, the commit the data was built from, and the configuration and notes checksums) and period. The explorer MUST accept service data only when its data version equals the version of the static files it already loaded, so definitions and assumptions never mix across builds.
 - **FR-013**: The service MUST accept browser requests only from the explorer's own addresses.
 - **FR-014**: The service MUST expose a health check that reports readiness and the data version, for the deployment check and for the explorer's waking logic.
 
 **Explorer**
 
 - **FR-015**: The explorer MUST read routes through its existing data-access module, from the service, for any covered route named in the address. Every view, definition, slider and panel MUST work the same as on a showcase route.
-- **FR-016**: For the 12 showcase routes, the explorer MUST show the static files at once, without waiting for the service.
+- **FR-016**: For the 12 showcase routes, the explorer MUST show the static files at once, without waiting for the service. When the service answers with the same data version, the explorer MUST add the itineraries the file leaves out, without changing any value already shown.
 - **FR-017**: For any other route while the service is asleep or slow, the explorer MUST:
-  - show a waking message announced to screen readers, and retry automatically;
+  - show a waking message announced to screen readers after one second without an answer (SC-005), and retry automatically;
   - after a time limit of about 90 seconds, or on an error, say the route is unavailable right now, with a retry and a link back to the showcase.
 
   It MUST never show a partial, stale or guessed number.
@@ -196,7 +197,7 @@ The service is deployed automatically from `main` and checked after each deploy.
 
 - **FR-020**: The derived dataset MUST NOT be committed to the public repository or published as a download. The deployment MUST obtain it from private storage, and the public repository MUST record its checksum, size, and how to rebuild it.
 - **FR-021**: The service MUST deploy automatically from `main` to the chosen free-tier host. After each deploy, an automated check MUST confirm that the service answers for one showcase route and one non-showcase route with the expected data version.
-- **FR-022**: CI MUST run the service's tests, type checks and build on every pull request and block merges on failure. Service tests MUST use a small fixture dataset and no network (constitution, Principle II).
+- **FR-022**: CI MUST run the service's tests, type checks and build on every pull request and block merges on failure (the `api-checks` job is a required check in the `main` ruleset). Service tests MUST use a small fixture dataset and no network (constitution, Principle II).
 - **FR-023**: Accessibility, keyboard behavior and phone layouts for API-served routes MUST meet the same checks as showcase routes. The explorer's existing performance budgets MUST still hold.
 - **FR-024**: The methodology, architecture and README docs MUST describe the service, its data coverage, and the fallback. A new decision record MUST extend ADR-0001 and ADR-0003 with the static-plus-API decision and the hosting choice.
 
@@ -213,7 +214,7 @@ The service is deployed automatically from `main` and checked after each deploy.
 ### Measurable Outcomes
 
 - **SC-001**: 100% of built itineraries on 100% of covered routes can be opened in the explorer by address, and each shows a rate or "insufficient data", never an empty or guessed value.
-- **SC-002**: For the 12 showcase routes, 100% of values served match the committed showcase files.
+- **SC-002**: For the 12 showcase routes, 100% of the itineraries, comparisons and disruption notes in the committed showcase files are served with identical values.
 - **SC-003**: Over a test sample of at least 20 routes, every itinerary at 5 or more transfer times gives the same rate from the service and from the browser, and 100% of the shared test cases pass in both.
 - **SC-004**: Once the service is awake, 95% of route requests return complete, comparisons included, within 1 second, the largest route included.
 - **SC-005**: With the service unreachable, showcase routes appear as fast as in Phase 1, within the existing performance budgets. Other routes show the waking message within 1 second and never show a number.

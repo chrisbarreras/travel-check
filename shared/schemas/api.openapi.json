@@ -412,7 +412,7 @@
       },
       "DataVersion": {
         "additionalProperties": false,
-        "description": "The identities that change the data, as in the Phase 1 manifest (research R4).",
+        "description": "The identities that change the data, as in the Phase 1 manifest (research R4): the\npackage version, the commit the data was built from (so a fix without a version bump\nstill gives a new version; review round 1), and the configuration and notes checksums.",
         "properties": {
           "code_version": {
             "minLength": 1,
@@ -424,6 +424,11 @@
             "title": "Config Sha256",
             "type": "string"
           },
+          "git_commit": {
+            "minLength": 1,
+            "title": "Git Commit",
+            "type": "string"
+          },
           "notes_sha256": {
             "pattern": "^[0-9a-f]{64}$",
             "title": "Notes Sha256",
@@ -432,6 +437,7 @@
         },
         "required": [
           "code_version",
+          "git_commit",
           "config_sha256",
           "notes_sha256"
         ],
@@ -639,6 +645,11 @@
           "data_version": {
             "$ref": "#/components/schemas/DataVersion"
           },
+          "image_commit": {
+            "minLength": 1,
+            "title": "Image Commit",
+            "type": "string"
+          },
           "status": {
             "const": "ok",
             "title": "Status",
@@ -648,7 +659,8 @@
         "required": [
           "status",
           "data_version",
-          "built_at"
+          "built_at",
+          "image_commit"
         ],
         "title": "Health",
         "type": "object"

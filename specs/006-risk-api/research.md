@@ -68,6 +68,8 @@ Within a batch, every route's documents are validated against `RouteFile` and wr
 - The Phase 1 `_write_itinerary_days` notes that the full year's daily matching for every itinerary is too large to keep in memory at once. Batching by origin bounds memory; at about 44 million connecting days in all, eight origins average about 1.4 million rows.
 - Every batch's itineraries must equal the full build's for those pairs, the same check Phase 1 makes.
 
+**Showcase routes** (revised in review round 1): a showcase file shows at most 12 of a route's itineraries; the route's document lists every one. The stage checks that every itinerary, comparison and disruption note of the file is identical in the document. The explorer shows the file at once and then adds the document's other itineraries, so they can be opened too.
+
 **Showcase comparisons**: the curated comparisons (`RouteFile.comparisons`) exist only for the 12 showcase routes. Every other route has an empty list, which the model already allows. The explorer shows curated comparisons only on the landing view.
 
 **Insufficient data**: itineraries with fewer than 30 paired days are included, with `status = "insufficient_data"`, their counts, and no comparisons (FR-007), as in Phase 1.

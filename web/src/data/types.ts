@@ -47,6 +47,12 @@ export interface DataSource {
   getIndex(): Promise<Result<ShowcaseIndex>>;
   getLanding(): Promise<Result<RouteFile>>;
   getRoute(routeId: string, onWaking?: OnWaking): Promise<Result<RouteData>>;
+  /**
+   * For a showcase route, its complete itinerary list from the data service (a showcase file
+   * holds at most 12; specs/006 FR-004), or null when there is no service. Never waits on a
+   * sleeping service's message: the static file is already shown.
+   */
+  getFullRoute?(routeId: string): Promise<Result<RouteData> | null>;
   getManifest(): Promise<Result<ShowcaseManifest>>;
 }
 

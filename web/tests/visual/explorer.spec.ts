@@ -1,5 +1,6 @@
 // Visual references for the explorer (FR-015). Only inside the pinned container.
-import { expect, settle, test } from "../browser";
+import { expect, settle, stubApi, test } from "../browser";
+import { apiFixture } from "../fixtures/committed";
 
 test("a route with a selected itinerary at 1280 px", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -58,3 +59,28 @@ test("the method view at 360 px", async ({ page }) => {
   await settle(page);
   await expect(page).toHaveScreenshot("method-360.png", { fullPage: true });
 });
+
+// The route messages (specs/006 FR-017, FR-018; review round 1). The stand-in API answers
+// "unavailable" at once with a 500, so no clock is needed.
+for (const width of [360, 1280]) {
+  test(`route messages at ${String(width)} px`, async ({ page }) => {
+    await stubApi(page, (id) =>
+      id === "LGA-LIT"
+        ? { status: 404, body: apiFixture("errors/reverse-LGA-LIT.json") }
+        : { status: 500, body: { error: "starting", message: "x" } },
+    );
+    await page.setViewportSize({ width, height: 800 });
+    for (const [search, name] of [
+      ["./?route=LGA-LIT", "reverse"],
+      ["./?route=ZZZ-YYY", "unavailable"],
+      ["./?route=ZZZYYY", "not-covered"],
+    ] as const) {
+      await page.goto(search);
+      await expect(page.getByRole("alert")).toBeVisible();
+      await settle(page);
+      await expect(page).toHaveScreenshot(`route-${name}-${String(width)}.png`, {
+        fullPage: true,
+      });
+    }
+  });
+}

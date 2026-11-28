@@ -105,7 +105,7 @@
 ## Phase 8: Polish and cross-cutting
 
 - [ ] T042 Write `api/scripts/benchmark.py` and run it on the full database with one thread; record 95th percentile and maximum latency for every route in `validation.md` (SC-004: 95th percentile ≤ 100 ms locally per research R11)
-- [ ] T043 [P] Docs: `docs/methodology.md` (coverage of every built itinerary; precomputation; transfer-time rate on request), `docs/architecture.md` (API, data flow, private data, fallback), `README.md` (run the API; Phase 2 status), `docs/roadmap.md` (risk-api status; revise the Phase 2 exit criterion "no static JSON left" to "the explorer reads every non-showcase route from the API; the static files stay as data format and fallback")
+- [X] T043 [P] Docs: `docs/methodology.md` (coverage of every built itinerary; precomputation; transfer-time rate on request), `docs/architecture.md` (API, data flow, private data, fallback), `README.md` (run the API; Phase 2 status), `docs/roadmap.md` (risk-api status; revise the Phase 2 exit criterion "no static JSON left" to "the explorer reads every non-showcase route from the API; the static files stay as data format and fallback")
 - [ ] T044 Run the full suites (pipeline, api, web unit, component, browser in Docker, Lighthouse) and record results in `specs/006-risk-api/validation.md`
 - [ ] T045 Independent review: `feature-reviewer` on `specs/006-risk-api` against `main`, report saved to `specs/006-risk-api/review.md`; fix BLOCKING and SHOULD-FIX findings; new reviewer rounds until APPROVE
 - [ ] T046 Owner setup and first deploy (blocked on the owner's accounts, quickstart.md section 6): upload the database, add the secrets and the variable, confirm the deploy job's smoke check passes, record the live response times in `validation.md`
@@ -131,3 +131,22 @@
 ## Implementation strategy
 
 MVP is US2 plus US1: every route computed and openable by address against a local API. US4 and US3 make it consistent and robust; US5 delivers it live. Commit after each user story (owner's standing instruction).
+
+## File names as built (review round 1)
+
+Some tests landed in files other than those named above: T022 in `web/tests/unit/selection.test.ts`; T023, T024 and T030 in `web/tests/unit/api-source.test.ts`; T025 and T031 in `web/tests/component/api-route.test.tsx`; T026 and T032 in `web/tests/e2e/api-route.spec.ts`; T029's API-side check in `api/tests/test_expectations.py`.
+
+## Review round 1 fixes
+
+- [X] T047 Showcase routes: documents list every itinerary; `check_showcase_route` also checks comparisons and disruption notes; the explorer adds the itineraries a file leaves out (`getFullRoute`); the fixture's LIT-LGA document has one more itinerary than its file; spec, contracts and data model amended
+- [X] T048 `api-checks` added to the `main` ruleset's required checks
+- [X] T049 Rate limits key on the last `X-Forwarded-For` entry; uvicorn's proxy handling off; spoofing test
+- [X] T050 `transfer` accepts one to three ASCII digits only
+- [X] T051 Deploy job checks the package is private with a data-free placeholder before pushing the data-bearing image
+- [X] T052 `/v1/health` reports `image_commit`; the smoke check waits for the deployed commit
+- [X] T053 `DataVersion.git_commit`; `serve` takes the published files' commit and refuses when pipeline code or configuration changed since
+- [X] T054 The waking message appears after one second without an answer
+- [X] T055 Addresses are upper-cased; a malformed route is told plainly that it is not covered
+- [X] T056 Seven more synthetic routes: the transfer-rate cross-check covers 20 routes
+- [X] T057 Screenshots of the three route messages at 360 and 1280 px; an axe check of "unavailable"; the Retry button has a 44 px target
+- [X] T058 Nits: `gzip;q=0` honored and per-representation ETags; data-model's startup-check text corrected; this file's names

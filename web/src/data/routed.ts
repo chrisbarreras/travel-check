@@ -15,6 +15,7 @@ export async function staticVersion(source: DataSource): Promise<Result<DataVers
     ok: true,
     value: {
       code_version: m.code_version,
+      git_commit: m.git_commit,
       config_sha256: m.config_sha256,
       notes_sha256: m.notes_sha256,
     },
@@ -36,6 +37,9 @@ export function routedSource(
     getIndex: () => staticSource.getIndex(),
     getLanding: () => staticSource.getLanding(),
     getManifest: () => staticSource.getManifest(),
+    async getFullRoute(routeId) {
+      return fromApi ? fromApi(routeId) : null;
+    },
     async getRoute(routeId, onWaking) {
       const index = await staticSource.getIndex();
       if (!index.ok) return index;
