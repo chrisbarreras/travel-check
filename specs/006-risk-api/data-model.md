@@ -1,0 +1,127 @@
+# Data Model: Risk API
+
+**Feature**: [spec.md](spec.md) · **Research**: [research.md](research.md)
+
+Every shape here is a Pydantic model in the pipeline package (constitution IV, ADR-0007). The TypeScript types are generated from the API's OpenAPI document into `shared/types/api.ts`. Phase 1 models are reused unchanged: `RouteFile`, `ShowcaseItinerary`, `Rate`, `DataPeriod`, `AirportInfo`.
+
+## API envelope models (`flight_pipeline/api_models.py`)
+
+### DataVersion
+
+| Field | Type | Rule |
+|---|---|---|
+| `code_version` | str | equals `manifest.json` `code_version` of the same run |
+| `config_sha256` | str, 64 hex characters | equals `manifest.json` `config_sha256` |
+| `notes_sha256` | str, 64 hex characters | equals `manifest.json` `notes_sha256` |
+
+Two versions are equal only when all three fields are equal (research R4).
+
+### Health
+
+| Field | Type | Rule |
+|---|---|---|
+| `status` | `"ok"` | only returned once the database is open and its `meta` row read |
+| `data_version` | DataVersion | |
+| `built_at` | str (ISO 8601, UTC) | from the run's manifest |
+
+### CoveredRoute
+
+| Field | Type | Rule |
+|---|---|---|
+| `route_id` | str | `^[A-Z0-9]{3}-[A-Z0-9]{3}$`, origin before dest |
+| `origin`, `dest` | Iata | origin ≠ dest |
+| `itinerary_count` | int ≥ 1 | itineraries in the route document |
+| `showcase` | bool | true for the 12 showcase routes |
+
+### RouteList
+
+| Field | Type | Rule |
+|---|---|---|
+| `data_version` | DataVersion | |
+| `period` | DataPeriod | |
+| `routes` | list[CoveredRoute] | sorted by `route_id`, unique |
+
+### ApiRoute
+
+| Field | Type | Rule |
+|---|---|---|
+| `data_version` | DataVersion | |
+| `route` | RouteFile | for a showcase route, identical to the committed file (FR-004) |
+| `airports` | list[AirportInfo] | exactly the origin, dest and every hub of `route.itineraries`, sorted by code |
+
+### ApiItinerary
+
+| Field | Type | Rule |
+|---|---|---|
+| `data_version` | DataVersion | |
+| `route_id` | str | |
+| `period` | DataPeriod | |
+| `itinerary` | ShowcaseItinerary | the same object as in the route document |
+
+### TransferRate
+
+| Field | Type | Rule |
+|---|---|---|
+| `data_version` | DataVersion | |
+| `route_id`, `itinerary_id` | str | |
+| `transfer_min` | int | whole minutes in `[0, 240]`: from zero to the maximum layover (`itineraries.max_layover_min`). The explorer's slider range (15–120 in steps of 5) lies inside it |
+| `boarding_cutoff_min` | int | from the assumptions |
+| `paired_days` | int ≥ 0 | the sample |
+| `count_feasible` | int ≥ 0 | ≤ `paired_days` |
+| `status` | `"ok"` or `"insufficient_data"` | `"insufficient_data"` when `paired_days` < `min_sample_days` |
+| `rate` | float in [0, 1] or null | null exactly when status is `"insufficient_data"` (FR-007) |
+| `period` | DataPeriod | |
+| `definition_key` | `"connection_feasibility"` | refers to the published definition |
+
+The rule is `slider.recompute`: a day is feasible when its slack ≥ transfer + cutoff; cancelled and diverted days are never feasible. It is identical to `shared/test-cases/slack-feasibility.json` (FR-006).
+
+### ApiError
+
+| Field | Type | Rule |
+|---|---|---|
+| `error` | `"not_covered"`, `"reverse_covered"`, `"bad_request"`, `"not_found"` or `"too_many_requests"` or `"starting"` | |
+| `message` | str | plain words, shown as is by the explorer |
+| `reverse_route_id` | str or null | set only for `"reverse_covered"` |
+| `retry_after_s` | int or null | set only for `"too_many_requests"`, equal to the `Retry-After` header |
+
+## Database file (`travelcheck.duckdb`, written by the `serve` stage)
+
+Read-only at run time. The schema version is stored in `meta`.
+
+| Table | Columns | Key | Notes |
+|---|---|---|---|
+| `meta` | `schema_version`, `code_version`, `config_sha256`, `notes_sha256`, `built_at`, `period_start`, `period_end`, `measurements` (JSON) | one row | `measurements` holds the itinerary, route and day counts, the largest route and its size, and the stage duration (FR-003) |
+| `airports` | `code`, `name`, `city`, `lat`, `lon` | `code` | every origin, hub and destination of a covered route |
+| `routes` | `route_id`, `origin`, `dest`, `itinerary_count`, `showcase`, `hubs` (list), `document_gz` (BLOB), `document_bytes` (int) | `route_id` | `document_gz` is gzip of `stable_bytes(RouteFile)` with a fixed mtime of 0, so it is reproducible |
+
+**Validation (written by the stage, re-checked by the API at startup)**:
+- every `document_gz` decompresses to a valid `RouteFile` whose `route_id` matches;
+- `itinerary_count` equals the document's itinerary count;
+- every hub and endpoint is in `airports`;
+- the 12 showcase rows' documents equal the committed files' bytes.
+
+The API's startup check reads `meta` and validates a sample: the 12 showcase routes and the largest route. It refuses to report healthy if any check fails.
+
+## Manifest additions (`data/derived/phase1/serve_manifest.json`, `api/data.lock.json`)
+
+| File | Committed | Fields |
+|---|---|---|
+| `serve_manifest.json` | no (derived) | the `meta` row plus `database_sha256` and `database_bytes` |
+| `api/data.lock.json` | yes | `database_sha256`, `database_bytes`, `release_tag`, `data_version`, `measurements`: what the deploy job downloads and checks (FR-020) |
+
+## Configuration additions (`config/phase1.toml`)
+
+| Key | Type | Value | Rule |
+|---|---|---|---|
+| `[serve] batch_origins` | int | 8 | ≥ 1; the number of origin airports per batch (research R3) |
+| `[serve] database` | path | `data/derived/phase1/api/travelcheck.duckdb` | under `derived_dir` |
+| `[serve] max_database_mb` | int | 1024 | the stage fails above it (research R2) |
+
+## Explorer additions (`web/src/data/`)
+
+| Name | What it is |
+|---|---|
+| `apiSource(apiBase, fetchImpl, clock)` | a `DataSource` reading `ApiRoute` documents from the API, with the waking logic (research R9) |
+| `routedSource(staticSource, apiSource)` | showcase routes from static, other routes from the API; one interface for the explorer |
+| `RouteLoad` state | `loading`, `waking`, `ready`, `not_covered`, `reverse_covered(route)`, `unavailable` or `version_mismatch`: what the explorer renders |
+| `isRouteId(text)` | `^[A-Z0-9]{3}-[A-Z0-9]{3}$` with origin ≠ dest; replaces "is in `index.routes`" in `selection/url.ts` |

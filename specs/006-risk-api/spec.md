@@ -36,11 +36,11 @@ The owner asked for recommended decisions to be adopted directly. Each answer be
 
 - Q: Which itineraries does the API cover? → A: Every itinerary the pipeline builds under the Phase 1 rules (sold routing, recurring connection, layover limits), on every origin/destination pair. The 30-paired-day minimum is applied to each rate, not used to drop itineraries, so a thin itinerary appears with "insufficient data" and its counts.
 - Q: Does a route from the API carry the same insights as a showcase route? → A: Yes. The response shape is the same as the Phase 1 route file, and every field means the same thing. That covers failure types, the monthly view, the buffer, connecting options, faster alternatives, schedule warnings and the "Find this itinerary" link. Nothing is dropped silently. A route whose comparisons are still being computed says so (see FR-008).
-- Q: Which numbers are precomputed and which are computed on request? → A: Precomputed: each itinerary's daily slack and outcome, its rate at the published minimum connection time, failure counts, monthly values, buffer and schedule warnings. On first request of a route, then cached: comparisons that need paired bootstrap intervals (faster alternatives and connecting options). This follows the measured costs: about 3 ms per itinerary for the daily matching, and about 1 s for the full statistics.
+- Q: Which numbers are precomputed and which are computed on request? → A: All of them are precomputed by the pipeline, including the comparisons that need paired bootstrap intervals (faster alternatives and connecting options). Only the rate for a requested transfer time is computed on request, because it is a cheap count over the stored daily data. *Revised during planning (research R1):* the feature description proposed computing intervals on first request and caching them. The measurement showed about 311,000 intervals across all routes, at about 0.084 s each, so about 7 CPU-hours in all. Computed offline on the owner's 16-core machine, that is about 30 minutes. On the free tier's fraction of a CPU, the largest route alone would take minutes on first request. Precomputing also removes the cache and its invalidation.
 - Q: How is "the full derived dataset is served only through the API" honored in a public repository? → A: The derived data is not committed and not published as a download. The deployment gets it from private storage; the public repository records its checksum, size and how to rebuild it. The API has no bulk-export operation, and it limits how fast one client can read. The pipeline code stays public, so anyone with the public source data can rebuild the dataset.
 - Q: What does the explorer do while the API is asleep or unreachable? → A: Showcase routes load from the static files at once, then switch to API data silently if it arrives. Any other route shows a plain message: "Waking the data service, this can take up to a minute". It retries automatically, and after the time limit it says the route is unavailable right now, with a link back to the showcase. It never shows a stale or guessed number.
 - Q: How does a visitor reach a non-showcase route in this feature? → A: By address, with the same `?route=ORIGIN-DEST` selection that already exists (ADR-0010). The route picker keeps listing the 12 showcase routes; search comes in `route-search`.
-- Q: What response time is required? → A: Once the service is awake: a route's itineraries and precomputed rates within 1 second for 95% of requests. On first request, a route's comparisons within 10 seconds for the largest route, and within 1 second once cached. Waking from sleep is excluded: it is a property of the free hosting tier, handled by the fallback above.
+- Q: What response time is required? → A: Once the service is awake, a complete route response within 1 second for 95% of requests, the largest route included. Waking from sleep is excluded: it is a property of the free hosting tier, handled by the fallback above.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -128,9 +128,8 @@ The service is deployed automatically from `main` and checked after each deploy.
 
 - **Route with one itinerary, or with a hundred.** Both are served. The largest route's comparisons still meet the first-request target (SC-004).
 - **Reverse direction.** `A-B` and `B-A` are separate routes. A request for a pair covered only in the other direction says so and links to it.
-- **Requests while comparisons compute.** Several visitors open the same uncached route at once. The comparisons are computed once and served to all; partly computed results are never served.
-- **Cache lost on restart.** The free tier may restart at any time. Cached comparisons are recomputed on demand and come out identical, because the computation is deterministic (fixed seed).
-- **Data version change.** After a redeploy with new data, cached results from the old version are never served. Every response states its data version and period.
+- **Restart.** The free tier may restart at any time. Nothing is lost, because every response is read from the precomputed data built into the deployment.
+- **Data version change.** After a redeploy with new data, the explorer compares the service's data version with its static files and treats a mismatch as "unavailable" until both are updated together. Every response states its data version and period.
 - **Too many requests from one client.** The client is slowed down with a clear "too many requests" response and a retry time. Normal explorer use never reaches the limit.
 - **Itinerary not in the route, or unknown itinerary.** A clear "not found" response, never another itinerary's data.
 - **Codeshare and partner connections.** Shown exactly as the pipeline labels them in Phase 1. Nothing new is inferred.
@@ -168,8 +167,8 @@ The service is deployed automatically from `main` and checked after each deploy.
   - a rate for an itinerary at a requested transfer time.
 - **FR-006**: The transfer-time rate MUST use the same rule as the browser, defined by the shared slack-feasibility test cases, and both MUST run those same cases.
 - **FR-007**: Every rate and comparison the service returns MUST carry its definition key, sample size and data period. With fewer than 30 paired days, it MUST return "insufficient data" with counts and no rate, rank or comparison (constitution, Principle I).
-- **FR-008**: Comparisons that need paired intervals MUST be computed on the first request for their route, then cached for that data version. While they are not ready, the response MUST say they are pending rather than omit them silently. Concurrent first requests MUST share a single computation.
-- **FR-009**: Computation MUST be deterministic: the same data version and request give the same response, including bootstrap intervals.
+- **FR-008**: Comparisons that need paired intervals MUST be precomputed by the pipeline for every itinerary, so every route response is complete. A response MUST NOT omit them or mark them pending (see the revised clarification and research R1).
+- **FR-009**: Computation MUST be deterministic: the same inputs give the same derived data, including bootstrap intervals, and the same data version and request give the same response.
 - **FR-010**: Invalid requests MUST get a clear error and no data:
   - an unknown or malformed route;
   - an unknown itinerary;
@@ -177,7 +176,7 @@ The service is deployed automatically from `main` and checked after each deploy.
 
   A route covered only in the reverse direction MUST be reported as such.
 - **FR-011**: The service MUST offer no bulk export of the dataset. It MUST limit the request rate per client, with a clear "too many requests" response that says when to retry, and the limit MUST stay above normal explorer use.
-- **FR-012**: Every response MUST state its data version and period. Cached results MUST never outlive the data version they were computed from.
+- **FR-012**: Every response MUST state its data version and period. The explorer MUST accept service data only when its data version equals the version of the static files it already loaded, so definitions and assumptions never mix across builds.
 - **FR-013**: The service MUST accept browser requests only from the explorer's own addresses.
 - **FR-014**: The service MUST expose a health check that reports readiness and the data version, for the deployment check and for the explorer's waking logic.
 
@@ -204,11 +203,10 @@ The service is deployed automatically from `main` and checked after each deploy.
 ### Key Entities
 
 - **Covered route**: an origin/destination pair with at least one built itinerary. It has the pair, its itinerary count and the data period.
-- **Route result**: everything the explorer shows for a route, in the Phase 1 route-file shape. It has the itineraries with their results and insights, the route's definitions, the data version and period, and the status of any pending comparisons.
+- **Route result**: everything the explorer shows for a route, in the Phase 1 route-file shape. It has the itineraries with their results and insights, the route's definitions, the airports it names, and the data version and period.
 - **Itinerary result**: one itinerary's identity (airline, hub, schedule slots), its daily slack and outcomes, its rate with sample and period, and its insights.
 - **Transfer-time rate**: an itinerary's rate at one transfer time, with its counts, sample, period and definition.
 - **Data version**: identifies one build of the derived data. It has the version, its period, its input checksums, its size measurements, and the time it was built.
-- **Comparison cache entry**: computed comparisons for one route and one data version. Never served for another version.
 
 ## Success Criteria *(mandatory)*
 
@@ -217,7 +215,7 @@ The service is deployed automatically from `main` and checked after each deploy.
 - **SC-001**: 100% of built itineraries on 100% of covered routes can be opened in the explorer by address, and each shows a rate or "insufficient data", never an empty or guessed value.
 - **SC-002**: For the 12 showcase routes, 100% of values served match the committed showcase files.
 - **SC-003**: Over a test sample of at least 20 routes, every itinerary at 5 or more transfer times gives the same rate from the service and from the browser, and 100% of the shared test cases pass in both.
-- **SC-004**: Once the service is awake, 95% of route requests return within 1 second. A route's comparisons are ready within 10 seconds on first request, even for the largest route, and within 1 second after that.
+- **SC-004**: Once the service is awake, 95% of route requests return complete, comparisons included, within 1 second, the largest route included.
 - **SC-005**: With the service unreachable, showcase routes appear as fast as in Phase 1, within the existing performance budgets. Other routes show the waking message within 1 second and never show a number.
 - **SC-006**: The verification rerun reproduces the derived data byte for byte, and the manifest records the total size and the largest route.
 - **SC-007**: No part of the derived dataset is present in the public repository's files or history. Reading the whole dataset through the service is slowed by the request limit to at least 24 hours for one client.
@@ -237,13 +235,13 @@ The service is deployed automatically from `main` and checked after each deploy.
 ## Assumptions
 
 - **Scope of itineraries:** the itineraries are the ones the pipeline already builds under the Phase 1 rules: 146,444 itineraries on 24,297 pairs, from 252 origins through 7 hubs.
-- **Cost estimate:** the per-itinerary costs measured in Phase 1 (about 3 ms of daily matching, about 1 s of full statistics) hold. Computing daily outcomes for every itinerary is expected to take minutes, not hours, on the owner's machine.
+- **Cost estimate:** the daily matching costs about 3 ms per itinerary, and each paired interval about 0.084 s (measured 2026-11-28). A full run is therefore expected to take well under two hours on the owner's 16-core machine.
 - **Free tier:** Render's free web service sleeps after 15 minutes without requests, takes up to about a minute to wake, and provides 750 instance hours a month. It may restart at any time, and it keeps no files between restarts. The derived data is therefore built into the deployment, not written at run time. Hosting terms are rechecked when the deployment is set up (ADR-0002).
 - **Private storage:** for the derived dataset, a private storage location the deployment can read, such as a private repository's release or a private bucket. It is chosen in the plan, with no paid service needed.
 - **Fixture data:** the service's tests run on a small, committed fixture made from synthetic or showcase data, never on the private dataset.
 - **Transfer-time range:** the slider's range from Phase 1 applies to the service.
 - **Request limit:** the per-client limit is set in the plan from measured explorer use. Its purpose is to make bulk reading impractical, not to protect against determined attackers.
-- **Bootstrap cost:** paired bootstrap intervals follow the Phase 1 settings (10,000 resamples, fixed seed). The plan may reduce their cost, but not change their results.
+- **Bootstrap cost:** paired bootstrap intervals follow the Phase 1 settings (10,000 resamples, fixed seed) and are computed in parallel by the pipeline. The plan may reduce their cost, but not change their results.
 - **Dependencies:**
   - the Phase 1 pipeline, data contract and shared test cases (features 002 and 005);
   - the explorer's data-access module (feature 003);

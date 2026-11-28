@@ -1,0 +1,33 @@
+# Contract: Explorer data access with the API (extends specs/003 contracts/data-access.md)
+
+**Feature**: [../spec.md](../spec.md) · **Research**: [../research.md](../research.md) R9
+
+## Sources
+
+| Source | Reads | Used when |
+|---|---|---|
+| `staticSource(base)` | `index.json`, `landing.json`, `manifest.json`, the showcase routes | always: index, landing, manifest and showcase routes |
+| `apiSource(apiBase)` | `GET /v1/routes/{id}` | for a route id not in `index.routes`, when `VITE_API_BASE` is set |
+| `routedSource(static, api)` | the combination above, behind the existing `DataSource` interface | in production |
+| `memorySource(files)` | in-memory files, as before, plus optional API documents keyed `api/routes/<id>.json` | in tests |
+
+## `getRoute(id)` results
+
+`getRoute` returns a `RouteLoad`, which the explorer renders as follows.
+
+| `RouteLoad` | When | The explorer shows |
+|---|---|---|
+| `ready(route, airports)` | showcase route from static, or API route validated and version-matched | the route, as for a showcase route |
+| `waking` | the first API attempt timed out (8 s) or failed with a network error, and less than 90 s have passed | "Waking the data service, this can take up to a minute", in a polite live region; retries every 5 s |
+| `unavailable` | 90 s passed, a 5xx or 429 response, or the response failed validation | "This route is unavailable right now", with a Retry button and "Back to the example" |
+| `version_mismatch` | the API's `data_version` ≠ the static `manifest.json` values | the same as `unavailable` (no mixing of builds, FR-012) |
+| `not_covered` | 404 `not_covered`, or `VITE_API_BASE` unset for a non-showcase id | "This route is not covered in the data period (…)" with "Back to the example" |
+| `reverse_covered(other)` | 404 `reverse_covered` | "Only the other direction is covered" with a link to `?route=<other>` |
+
+## Guarantees
+
+1. A showcase route never waits for the API, and it never changes after it is shown (FR-016).
+2. No number from the API is rendered before validation against the generated validator and the version check.
+3. A well-formed route id in the address is kept as it is. An unknown id is no longer silently replaced by the landing route (FR-018).
+4. All waking and error messages are announced to screen readers and are reachable by keyboard (FR-023).
+5. Timers and fetch are injected, so tests drive waking and timeouts deterministically.
