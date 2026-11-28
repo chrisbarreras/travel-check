@@ -102,9 +102,7 @@ def test_meta_and_manifest_record_the_measurements(served: Path) -> None:
     manifest = json.loads((served / "derived" / "serve_manifest.json").read_text("utf-8"))
     assert manifest["database_bytes"] == db.stat().st_size
     assert manifest["content_sha256"] == content_digest(db)
-    published = json.loads(
-        (served / "site-data" / "showcase" / "manifest.json").read_text("utf-8")
-    )
+    published = json.loads((served / "site-data" / "showcase" / "manifest.json").read_text("utf-8"))
     assert meta.data_version.config_sha256 == published["config_sha256"]
 
 
@@ -119,12 +117,8 @@ def test_serve_refuses_showcase_files_from_another_configuration(
     config = served / "config" / "phase1.toml"
     changed = tmp_path / "config" / "phase1.toml"
     changed.parent.mkdir()
-    text = config.read_text(encoding="utf-8").replace(
-        "batch_origins = 8", "batch_origins = 3"
-    )
-    text = text.replace('derived_dir = "', 'derived_dir = "').replace(
-        "\n[serve]", "\n# changed\n[serve]"
-    )
+    text = config.read_text(encoding="utf-8").replace("batch_origins = 8", "batch_origins = 3")
+    text = text.replace("\n[serve]", "\n# changed\n[serve]")
     changed.write_text(text, encoding="utf-8")
     (tmp_path / "config" / "disruption_notes.toml").write_bytes(
         (config.parent / "disruption_notes.toml").read_bytes()
