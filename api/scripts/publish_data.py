@@ -35,8 +35,8 @@ def sha256(path: Path) -> str:
 
 def release_tag(version: dict[str, str]) -> str:
     return (
-        f"data-{version['code_version']}-{version['config_sha256'][:12]}-"
-        f"{version['notes_sha256'][:12]}"
+        f"data-{version['code_version']}-{version['git_commit'][:12]}-"
+        f"{version['config_sha256'][:12]}-{version['notes_sha256'][:12]}"
     )
 
 
@@ -86,7 +86,21 @@ def main(argv: list[str]) -> int:
             if made.returncode != 0:
                 print(made.stderr, file=sys.stderr)
                 return 1
-        up = gh("release", "upload", tag, str(DATABASE), "--repo", DATA_REPO, "--clobber")
+        # A tag names one build (its data version includes the commit). If it already holds
+        # a database, it must be this one: replacing it would break the deploy of whatever
+        # commit points at it (review round 3).
+        listed = gh("release", "view", tag, "--repo", DATA_REPO, "--json", "assets")
+        names = [a["name"] for a in json.loads(listed.stdout or "{}").get("assets", [])]
+        if DATABASE.name in names:
+            print(f"{tag} already has {DATABASE.name}; not replacing it", file=sys.stderr)
+            lock = json.loads(LOCK.read_text(encoding="utf-8")) if LOCK.exists() else {}
+            if lock.get("release_tag") != tag or lock.get("database_sha256") != sha256(DATABASE):
+                print(
+                    "and it is not this database: rebuild or publish a new version", file=sys.stderr
+                )
+                return 1
+            return 0
+        up = gh("release", "upload", tag, str(DATABASE), "--repo", DATA_REPO)
         if up.returncode != 0:
             print(up.stderr, file=sys.stderr)
             return 1

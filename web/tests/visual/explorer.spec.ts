@@ -77,6 +77,13 @@ for (const width of [360, 1280]) {
     ] as const) {
       await page.goto(search);
       await expect(page.getByRole("alert")).toBeVisible();
+      // The picker gains the address's route as an option; let its layout settle first.
+      await expect(page.getByLabel("Route")).toHaveValue(
+        new URL(search, "http://x").searchParams.get("route") ?? "",
+      );
+      await page.evaluate(
+        () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+      );
       await settle(page);
       await expect(page).toHaveScreenshot(`route-${name}-${String(width)}.png`, {
         fullPage: true,

@@ -57,3 +57,25 @@ Unverified in round 1 because their tasks were open: FR-003, SC-004 and SC-006 o
 | 7 | NIT | "Unavailable" said the service did not answer | Reworded: "The data service could not provide this route right now." Screenshots updated |
 
 Not verified by either round: whether Render's proxy appends the client address last. That is checked once the service exists (T046). If it is not, the limit falls back to visitors sharing buckets, which is safe.
+
+## Round 3 (main...8fe40e2)
+
+**Verdict:** CHANGES REQUIRED. 2 blocking, both failing CI checks; the code itself had no blocking defect. Also 1 should-fix and 4 nits.
+
+**Checks the reviewer ran:**
+- **API:** 105 tests; lint, types and OpenAPI pass.
+- **Pipeline:** lint, types and schemas pass; 145 unit and 7 integration tests pass.
+- **Web:** format, lint, types and 1,195 tests pass.
+- **CI:** `api` and `web-lighthouse` pass. `web-browser` (one screenshot) and the pipeline `checks` job failed.
+
+### Findings and responses
+
+| # | Severity | Finding | Response |
+|---|---|---|---|
+| 1 | BLOCKING | `test_build_inputs_changed_compares_with_git` needed the repository's full history, so it failed in CI's shallow checkout | Fixed: the test builds a throwaway repository in `tmp_path` with commits that change only a non-input file, then pipeline code |
+| 2 | BLOCKING | The "not covered" screenshot at 1280 px differed in CI by one pixel row in the route picker | Fixed: the test waits until the picker shows the address's route, then for two animation frames, before capturing. The references were regenerated in the pinned image and the whole browser suite was rerun there |
+| 3 | SHOULD-FIX | The release tag left out the commit, and the upload replaced assets in place | Fixed: the tag includes `git_commit[:12]`, and `publish_data.py` never replaces an existing database (no `--clobber`). It stops when the tag already holds a different one |
+| 4 | NIT | The contract gave a three-part `X-Data-Version` | Fixed: four parts, with the commit |
+| 5 | NIT | HEAD responses said `Content-Length: 0` | Fixed: HEAD keeps the length a GET would send; tested |
+| 6 | NIT | A route id with a trailing newline passed the format check | Fixed: `fullmatch`; `LIT-LGA%0A` is a 400 in the tests |
+| 7 | NIT | The methodology described the cross-check's coverage out of date | Fixed: 20 routes at 15, 30, 45, 60 and 90 minutes |

@@ -151,8 +151,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             return await call_next(request)
         request.scope["method"] = "GET"
         response = await call_next(request)
-        headers = {k: v for k, v in response.headers.items() if k != "content-length"}
-        return Response(status_code=response.status_code, headers=headers)
+        # The length a GET would send (RFC 9110), not the empty body's.
+        length = response.headers.get("content-length")
+        out = Response(status_code=response.status_code, headers=dict(response.headers))
+        if length is not None:
+            out.headers["content-length"] = length
+        return out
 
     # Outermost, so preflight requests are answered before anything else (FR-013).
     app.add_middleware(
@@ -187,7 +191,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def resolve(store: Store, raw: str) -> str | JSONResponse:
         """The canonical covered route id, or the error response (FR-010)."""
         route_id = raw.upper()
-        m = _ROUTE_ID.match(route_id)
+        m = _ROUTE_ID.fullmatch(route_id)
         if m is None or m.group(1) == m.group(2):
             return error(
                 400,

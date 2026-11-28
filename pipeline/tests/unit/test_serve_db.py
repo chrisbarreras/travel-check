@@ -155,29 +155,39 @@ def test_period_type_is_the_phase1_period() -> None:
     assert AirportInfo.model_fields["code"] is not None
 
 
-def test_build_inputs_changed_compares_with_git() -> None:
+def test_build_inputs_changed_compares_with_git(tmp_path: Path) -> None:
     """serve accepts showcase files published at an earlier commit only when no pipeline
-    code or configuration changed since (review round 1)."""
+    code or configuration changed since (review round 1). A throwaway repository, so the
+    test does not depend on this checkout's history or depth (review round 3)."""
     import subprocess
 
     from flight_pipeline.serve_stage import build_inputs_changed
 
-    head = subprocess.run(
-        ["git", "rev-parse", "HEAD"], cwd=REPO, capture_output=True, text=True, check=True
-    ).stdout.strip()
-    first = subprocess.run(
-        ["git", "rev-list", "--max-parents=0", "HEAD"],
-        cwd=REPO,
-        capture_output=True,
-        text=True,
-        check=True,
-    ).stdout.split()[0]
-    dirty = subprocess.run(
-        ["git", "diff", "--quiet", "HEAD", "--", "pipeline/src", "config"], cwd=REPO, check=False
-    ).returncode
-    assert build_inputs_changed(REPO, head) is bool(dirty)
-    assert build_inputs_changed(REPO, first) is True
-    assert build_inputs_changed(REPO, "unknown") is True  # inside git, unknown is not trusted
+    def git(*args: str) -> str:
+        return subprocess.run(
+            ["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args],
+            cwd=tmp_path,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+
+    git("init", "-q")
+    (tmp_path / "pipeline" / "src").mkdir(parents=True)
+    (tmp_path / "config").mkdir()
+    (tmp_path / "pipeline" / "src" / "a.py").write_text("x = 1\n", encoding="utf-8")
+    (tmp_path / "config" / "c.toml").write_text("a = 1\n", encoding="utf-8")
+    git("add", "-A")
+    git("commit", "-q", "-m", "first")
+    first = git("rev-parse", "HEAD")
+    (tmp_path / "web.txt").write_text("not a build input\n", encoding="utf-8")
+    git("add", "-A")
+    git("commit", "-q", "-m", "docs only")
+    assert build_inputs_changed(tmp_path, first) is False
+    (tmp_path / "pipeline" / "src" / "a.py").write_text("x = 2\n", encoding="utf-8")
+    git("commit", "-q", "-am", "code")
+    assert build_inputs_changed(tmp_path, first) is True
+    assert build_inputs_changed(tmp_path, "unknown") is True  # inside git, not trusted
 
 
 def test_a_showcase_document_may_list_more_itineraries(tmp_path: Path) -> None:

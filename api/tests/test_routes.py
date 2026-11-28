@@ -87,7 +87,9 @@ def test_non_showcase_route_has_every_itinerary(client: TestClient) -> None:
     assert thin.result.rate is None
 
 
-@pytest.mark.parametrize("route_id", ["LITLGA", "LIT-LIT", "LI-LGA", "LIT-LGA-X", "L!T-LGA"])
+@pytest.mark.parametrize(
+    "route_id", ["LITLGA", "LIT-LIT", "LI-LGA", "LIT-LGA-X", "L!T-LGA", "LIT-LGA%0A"]
+)
 def test_malformed_route_is_400(client: TestClient, route_id: str) -> None:
     r = client.get(f"/v1/routes/{route_id}")
     assert r.status_code == 400

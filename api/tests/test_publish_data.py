@@ -11,7 +11,7 @@ VERSION = {
 
 
 def test_release_tag_names_the_data_version() -> None:
-    assert release_tag(VERSION) == f"data-0.1.0-{'a' * 12}-{'b' * 12}"
+    assert release_tag(VERSION) == f"data-0.1.0-abc123-{'a' * 12}-{'b' * 12}"
 
 
 def test_lock_records_what_the_deploy_checks() -> None:

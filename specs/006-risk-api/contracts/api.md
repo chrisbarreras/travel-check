@@ -9,7 +9,7 @@ The API is read-only. Every response is JSON in UTF-8. The machine-readable cont
 | Rule | Detail |
 |---|---|
 | Base path | `/v1` |
-| Data version | every successful body carries `data_version`. The header `X-Data-Version: <code_version>+<config_sha256[:12]>+<notes_sha256[:12]>` is set on every response, errors included |
+| Data version | every successful body carries `data_version`. The header `X-Data-Version: <code_version>+<git_commit[:12]>+<config_sha256[:12]>+<notes_sha256[:12]>` is set on every response, errors included |
 | Compression | route documents are sent as stored, with `Content-Encoding: gzip` when the client accepts gzip (`gzip;q=0` refuses it), otherwise decompressed. The two representations have different ETags |
 | Caching | `Cache-Control: public, max-age=3600` with an `ETag` of the document's sha256 on route and itinerary responses; `no-store` on health and errors |
 | CORS | `GET` allowed from the configured origins only: `https://chrisbarreras.github.io` and, in development, `http://localhost:5173` and `http://localhost:4173`. Any other origin gets no CORS headers |

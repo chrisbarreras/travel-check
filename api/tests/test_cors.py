@@ -49,6 +49,8 @@ def test_writes_are_405(client: TestClient, method: str) -> None:
 
 
 def test_head_is_allowed(client: TestClient) -> None:
-    r = client.head("/v1/routes/LIT-LGA")
+    r = client.head("/v1/routes/LIT-LGA", headers={"Accept-Encoding": "identity"})
     assert r.status_code == 200
     assert r.content == b""
+    full = client.get("/v1/routes/LIT-LGA", headers={"Accept-Encoding": "identity"})
+    assert r.headers["content-length"] == str(len(full.content))
