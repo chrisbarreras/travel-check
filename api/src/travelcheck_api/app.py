@@ -15,15 +15,19 @@ from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from flight_pipeline.api_models import (
+    TRANSFER_MAX_MIN,
+    TRANSFER_MIN_MIN,
     ApiError,
     ApiItinerary,
     ApiRoute,
     ErrorKind,
     Health,
     RouteList,
+    TransferRate,
 )
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from travelcheck_api.rates import transfer_rate
 from travelcheck_api.settings import Settings
 from travelcheck_api.store import Store, StoreError
 
@@ -222,7 +226,55 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 return doc, it
         return error(404, "not_found", f"No itinerary {itinerary_id} on {resolved}.")
 
-    app.state.find_itinerary = find_itinerary
+    @app.get(
+        "/v1/routes/{route_id}/itineraries/{itinerary_id}/rate",
+        response_model=TransferRate,
+        responses=ROUTE_ERRORS,
+    )
+    def rate(  # pyright: ignore[reportUnusedFunction]
+        request: Request, route_id: str, itinerary_id: str, transfer: str | None = None
+    ) -> Response:
+        store = ready(request)
+        if isinstance(store, JSONResponse):
+            return store
+        minutes = int(transfer) if transfer is not None and transfer.isdigit() else -1
+        if not TRANSFER_MIN_MIN <= minutes <= TRANSFER_MAX_MIN:
+            return error(
+                400,
+                "bad_request",
+                f"transfer must be a whole number of minutes from {TRANSFER_MIN_MIN} to "
+                f"{TRANSFER_MAX_MIN}.",
+            )
+        found = find_itinerary(store, route_id, itinerary_id)
+        if isinstance(found, JSONResponse):
+            return found
+        doc, it = found
+        a = store.meta.assumptions
+        got = transfer_rate(
+            it["daily"]["slack_min"],
+            it["daily"]["outcome"],
+            transfer_min=minutes,
+            boarding_cutoff_min=a.boarding_cutoff_min,
+            min_sample_days=a.min_sample_days,
+        )
+        body = (
+            TransferRate(
+                data_version=store.meta.data_version,
+                route_id=doc["route"]["route_id"],
+                itinerary_id=itinerary_id,
+                transfer_min=minutes,
+                boarding_cutoff_min=a.boarding_cutoff_min,
+                paired_days=got.paired_days,
+                count_feasible=got.count_feasible,
+                status=got.status,
+                rate=got.rate,
+                period=store.meta.period,
+                definition_key="connection_feasibility",
+            )
+            .model_dump_json()
+            .encode()
+        )
+        return json_bytes(request, body, None, hashlib.sha256(body).hexdigest())
 
     @app.get("/v1/health", response_model=Health, responses={503: {"model": ApiError}})
     def health(request: Request) -> Response:  # pyright: ignore[reportUnusedFunction]

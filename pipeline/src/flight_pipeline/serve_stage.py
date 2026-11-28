@@ -375,6 +375,7 @@ def stage_serve(
             data_version=version,
             built_at=utc_now(),
             period=assemble.data_period(cfg),
+            assumptions=assemble.assumptions(cfg),
             measurements={**measurements, "duration_s": round(time.perf_counter() - started, 1)},
         )
         used = sorted({c for c in codes if c in airports})

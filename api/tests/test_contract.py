@@ -8,7 +8,6 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 from jsonschema import Draft202012Validator
-
 from scripts.openapi import TARGET
 
 SPEC: dict[str, Any] = json.loads(TARGET.read_text(encoding="utf-8"))
@@ -54,4 +53,14 @@ def test_every_path_is_documented() -> None:
         "/v1/routes",
         "/v1/routes/{route_id}",
         "/v1/routes/{route_id}/itineraries/{itinerary_id}",
+        "/v1/routes/{route_id}/itineraries/{itinerary_id}/rate",
     }
+
+
+def test_rate_response_follows_the_contract(client: TestClient) -> None:
+    route = client.get("/v1/routes/LIT-LGA").json()["route"]
+    iid = route["itineraries"][0]["itinerary_id"]
+    r = client.get(f"/v1/routes/LIT-LGA/itineraries/{iid}/rate?transfer=45")
+    check("TransferRate", r.json())
+    bad = client.get(f"/v1/routes/LIT-LGA/itineraries/{iid}/rate?transfer=500")
+    check("ApiError", bad.json())

@@ -22,7 +22,7 @@ import duckdb
 from pydantic import BaseModel, ConfigDict
 
 from flight_pipeline.api_models import ApiRoute, DataVersion, route_airport_codes
-from flight_pipeline.showcase.models import AirportInfo, DataPeriod, RouteFile
+from flight_pipeline.showcase.models import AirportInfo, Assumptions, DataPeriod, RouteFile
 from flight_pipeline.showcase.publish import stable_bytes
 
 SCHEMA_VERSION = "1.0.0"
@@ -38,6 +38,7 @@ class ServeMeta(BaseModel):
     data_version: DataVersion
     built_at: str
     period: DataPeriod
+    assumptions: Assumptions  # the published ones: cutoff and minimum sample for rates
     measurements: dict[str, Any]
 
 

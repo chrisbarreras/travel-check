@@ -70,9 +70,9 @@
 
 **Goal**: the rate endpoint with the shared rule. **Independent test**: shared cases pass in the API; cross-check file matches browser and service.
 
-- [ ] T027 [US4] Write failing tests in `api/tests/test_rate.py`: every case of `shared/test-cases/slack-feasibility.json` through the endpoint's calculation; 200 `TransferRate` per data-model.md (`TransferRate.transfer_min`, `TransferRate.status`, `TransferRate.rate`); 400 for missing, non-integer and out-of-range `transfer`
-- [ ] T028 [US4] Implement the rate endpoint in `api/src/travelcheck_api/app.py` with `flight_pipeline.showcase.slider.recompute` over the itinerary's `daily` series
-- [ ] T029 [US4] Generate `shared/test-cases/transfer-expectations.json` (`api/scripts/expectations.py`): for every fixture itinerary at transfer times 15, 30, 45, 60 and 90, the rate and counts from `recompute`; a pipeline-side test checks the file is current, and `web/tests/unit/transfer-expectations.test.ts` checks `slackRate` gives the same values (SC-003)
+- [X] T027 [US4] Write failing tests in `api/tests/test_rate.py`: every case of `shared/test-cases/slack-feasibility.json` through the endpoint's calculation; 200 `TransferRate` per data-model.md (`TransferRate.transfer_min`, `TransferRate.status`, `TransferRate.rate`); 400 for missing, non-integer and out-of-range `transfer`
+- [X] T028 [US4] Implement the rate endpoint in `api/src/travelcheck_api/app.py` with `flight_pipeline.showcase.slider.recompute` over the itinerary's `daily` series
+- [X] T029 [US4] Generate `shared/test-cases/transfer-expectations.json` (`api/scripts/expectations.py`): for every fixture itinerary at transfer times 15, 30, 45, 60 and 90, the rate and counts from `recompute`; an API-side test checks the file is current (`api/tests/test_expectations.py`), and `web/tests/unit/transfer-expectations.test.ts` checks `slackRate` gives the same values (SC-003)
 
 ---
 

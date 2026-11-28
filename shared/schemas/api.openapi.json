@@ -1181,6 +1181,90 @@
         "title": "SoldRouting",
         "type": "object"
       },
+      "TransferRate": {
+        "additionalProperties": false,
+        "description": "An itinerary's connection feasibility at one transfer time (the shared rule of\n``shared/test-cases/slack-feasibility.json``).",
+        "properties": {
+          "boarding_cutoff_min": {
+            "minimum": 0.0,
+            "title": "Boarding Cutoff Min",
+            "type": "integer"
+          },
+          "count_feasible": {
+            "minimum": 0.0,
+            "title": "Count Feasible",
+            "type": "integer"
+          },
+          "data_version": {
+            "$ref": "#/components/schemas/DataVersion"
+          },
+          "definition_key": {
+            "const": "connection_feasibility",
+            "title": "Definition Key",
+            "type": "string"
+          },
+          "itinerary_id": {
+            "minLength": 1,
+            "title": "Itinerary Id",
+            "type": "string"
+          },
+          "paired_days": {
+            "minimum": 0.0,
+            "title": "Paired Days",
+            "type": "integer"
+          },
+          "period": {
+            "$ref": "#/components/schemas/DataPeriod"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate"
+          },
+          "route_id": {
+            "pattern": "^[A-Z0-9]{3}-[A-Z0-9]{3}$",
+            "title": "Route Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "insufficient_data"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "transfer_min": {
+            "maximum": 240.0,
+            "minimum": 0.0,
+            "title": "Transfer Min",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "data_version",
+          "route_id",
+          "itinerary_id",
+          "transfer_min",
+          "boarding_cutoff_min",
+          "paired_days",
+          "count_feasible",
+          "status",
+          "rate",
+          "period",
+          "definition_key"
+        ],
+        "title": "TransferRate",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -1481,6 +1565,110 @@
           }
         },
         "summary": "Itinerary"
+      }
+    },
+    "/v1/routes/{route_id}/itineraries/{itinerary_id}/rate": {
+      "get": {
+        "operationId": "rate_v1_routes__route_id__itineraries__itinerary_id__rate_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "route_id",
+            "required": true,
+            "schema": {
+              "title": "Route Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "itinerary_id",
+            "required": true,
+            "schema": {
+              "title": "Itinerary Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "transfer",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Transfer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransferRate"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Rate"
       }
     }
   }

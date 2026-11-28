@@ -110,6 +110,7 @@ def build(path: Path = FIXTURE) -> str:
         data_version=version(),
         built_at="2026-11-28T00:00:00+00:00",
         period=index.period,
+        assumptions=index.assumptions,
         measurements={
             "itineraries": sum(d.itinerary_count for d in docs),
             "routes": len(docs),

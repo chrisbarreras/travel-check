@@ -53,6 +53,7 @@ def meta(**measurements: object) -> ServeMeta:
         data_version=version(),
         built_at="2026-11-28T00:00:00+00:00",
         period=index().period,
+        assumptions=index().assumptions,
         measurements={"routes": 12, "duration_s": 1.0, **measurements},
     )
 
