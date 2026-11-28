@@ -208,3 +208,15 @@ A schedule change is a date from which a leg's scheduled local departure time di
 ### Find this itinerary
 
 Per itinerary: origin, destination, marketing airlines, and for each leg the flight number used on most days with its share of days. The pipeline builds no URLs and fetches no fares or availability; the explorer builds search links from these fields.
+
+## Phase 2: every built itinerary (feature `006-risk-api`)
+
+The showcase covers 12 curated routes. The API covers every itinerary the pipeline builds under the Phase 1 rules: 146,444 itineraries on 24,297 origin/destination pairs, from 252 origins through 7 hubs, July 2024 to June 2025.
+
+- **The same method.** The `serve` stage runs the Phase 1 method unchanged on every pair, at the published assumptions: the daily matching, connection feasibility, failure types, monthly view, buffer, faster alternatives, connecting options and schedule warnings. It works in batches of origin airports, to bound memory. For every itinerary that a showcase file publishes, the stage checks that its values are identical, and it fails otherwise.
+- **Precomputed.** Every value is computed by the pipeline, including about 311,000 paired bootstrap intervals (10,000 resamples each, fixed seed, so they reproduce exactly). The API looks routes up; it computes no statistic except the rate at a requested transfer time.
+- **Transfer time on request.** `GET /v1/routes/{route}/itineraries/{itinerary}/rate?transfer=N` counts the itinerary's paired days whose slack is at least N plus the boarding cutoff, by the rule in `shared/test-cases/slack-feasibility.json`. The pipeline, the API and the browser all pass those cases. `shared/test-cases/transfer-expectations.json` holds the API's answers for every showcase itinerary and a synthetic route at 5 transfer times, and the browser reproduces every one.
+- **Minimum sample.** As everywhere, an itinerary with fewer than 30 paired days shows "insufficient data" with its counts, and no rate, rank or comparison.
+- **One build.** Each API response carries the data version: the code version and the checksums of the configuration and the disruption notes. The explorer uses API data only when it equals the version of the static files, so definitions and assumptions never mix across builds.
+- **Coverage.** A route is covered when at least one itinerary was built for it. Routes are directional: LIT–LGA and LGA–LIT are separate, and the API says when only the other direction is covered. Airports missing from airportsdata are configured with their source (`[airports] overrides`, currently PBI).
+

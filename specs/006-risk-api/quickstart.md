@@ -25,7 +25,7 @@ cd api
 uv sync
 uv run pytest                                     # fixture database, no network
 uv run ruff check . && uv run pyright
-TRAVELCHECK_DB=../data/derived/phase1/api/travelcheck.duckdb uv run uvicorn travelcheck_api.app:app --port 8000
+TRAVELCHECK_DB=../data/derived/phase1/api/travelcheck.duckdb uv run uvicorn --factory travelcheck_api.app:create_app --port 8000
 curl -s localhost:8000/v1/health
 curl -s localhost:8000/v1/routes/LIT-LGA | head -c 300
 curl -s "localhost:8000/v1/routes/LIT-LGA/itineraries/<id>/rate?transfer=45"

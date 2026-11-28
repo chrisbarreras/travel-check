@@ -112,8 +112,8 @@ How Travel Check grows from a static showcase into a full-stack product. The lon
 - **Installable web app (PWA):** a web app manifest and icons so the site installs to a phone's home screen and opens full screen; offline use of the showcase routes from the cached static files (the same files that serve as the API fallback); and a share target, so a flight search result or booking confirmation can be shared from another app straight into the paste box. Must keep the Lighthouse and accessibility budgets.
 - **Google Play, after the PWA:** the PWA packaged as a Trusted Web Activity (Bubblewrap or PWABuilder), so the store app is the live site and updates with every deploy. Needs a Google Play developer account ($25 one-time) and the `assetlinks.json` file above. The Microsoft Store takes the same PWA through PWABuilder at no cost, if wanted.
 
-**Exit criteria**
-- The frontend runs entirely on the API, with no static JSON left.
+**Exit criteria** (revised 2026-11-28 with ADR-0017: the static files stay as the data format and the fallback)
+- The explorer reads every route outside the showcase from the API, and the showcase routes stay instant from the static files, also while the API sleeps or is down.
 - CI passes on every push; the API meets its response-time target for covered routes.
 
 **Decide before planning (raised 2026-11-27)**
@@ -125,7 +125,8 @@ Settle these in `risk-api`'s `/speckit-specify` and `/speckit-plan`, and record 
 - **Spec questions:** must the app work without the API (offline or during an outage), and which routes must that cover?
 - **Plan questions:** what is precomputed and what is computed per request? In the Phase 1 batch run, the daily matching for an itinerary averages about 3 ms, and its full statistics, mostly bootstrap intervals, about 1 s. Recommendation: precompute the daily slack and the cheap statistics; compute the expensive comparisons on first request and cache them.
 - **Measure first:** write the daily data for all built itineraries split per route, and record the total size and the largest file. That number decides whether the all-static option is practical.
-- **Exit criteria:** "no static JSON left" above assumes the API replaces the files. Revise it if the static files stay as the data format or the fallback.
+- **Exit criteria:** revised above (2026-11-28), since the static files stay.
+- **Status:** `risk-api` built (specs/006); its decisions are in [ADR-0017](adr/0017-static-plus-api.md): every value precomputed (about 311,000 intervals made on-request computation too slow for the free tier), private derived data, Render free tier first.
 
 **Spec Kit features:** `risk-api`, `route-search`, `installable-app` (custom domain, PWA and the Google Play package)
 

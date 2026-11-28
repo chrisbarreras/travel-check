@@ -13,7 +13,10 @@ A map-first explorer that compares how reliable flight itineraries are, using re
 - **Web foundation (complete):** the React app, its automated tests and CI, and the deployment to GitHub Pages; the landing view shows one real comparison, with every rate's sample, period and definition ([spec](specs/003-web-foundation/spec.md)).
 - **Explorer core (complete):** all 12 showcase routes in three linked views, a map of curved paths through each hub, an itinerary list and a timeline, with the selection in the address so any view can be linked ([spec](specs/004-explorer-core/spec.md)).
 - **Explorer insights (complete):** a transfer-time slider that recomputes each rate in the browser from the published daily data, a reliability meter, failure bar and monthly view with disruption notes, traveler-insight panels (faster alternatives, better connecting flight, buffer), a "Find this itinerary" link, and a "How the numbers work" page ([spec](specs/005-explorer-insights/spec.md)).
-- **Next:** Phase 2, the API and search across all covered routes. See the [roadmap](docs/roadmap.md).
+
+**Phase 2, the API and search, is in progress.**
+- **Risk API:** a read-only API over every built one-stop itinerary (146,444 on 24,297 origin/destination pairs), precomputed by the pipeline in the Phase 1 shape. The explorer opens any covered route by its address, `?route=ORIGIN-DEST`. The showcase routes stay instant from the static files while the free-tier API wakes ([spec](specs/006-risk-api/spec.md), [ADR-0017](docs/adr/0017-static-plus-api.md)).
+- **Next:** search across routes, the paste box and flight-number links (`route-search`). See the [roadmap](docs/roadmap.md).
 
 ## How the numbers work
 
@@ -53,6 +56,20 @@ uv run flight-pipeline schemas --check    # what CI runs: fails when shared/ is 
 
 The explorer reads `site-data/showcase/`; the data contract is [contracts/outputs.md](specs/002-showcase-data-pipeline/contracts/outputs.md), and every published definition links to [docs/methodology.md](docs/methodology.md#phase-1-showcase-data-feature-002-showcase-data-pipeline). Details: [quickstart](specs/002-showcase-data-pipeline/quickstart.md).
 
+## Run the API
+
+The API serves the database the pipeline's `serve` stage writes (every built itinerary; about an hour on 16 cores). Its tests use a small database built from the public showcase files, so they need neither the raw data nor the private dataset.
+
+```bash
+cd pipeline && uv run flight-pipeline serve      # writes data/derived/phase1/api/travelcheck.duckdb
+cd ../api
+uv sync
+uv run pytest                                    # fixture database, no network
+TRAVELCHECK_DB=../data/derived/phase1/api/travelcheck.duckdb uv run uvicorn --factory travelcheck_api.app:create_app
+```
+
+Contract: [contracts/api.md](specs/006-risk-api/contracts/api.md). Deployment and the one-time setup: [quickstart](specs/006-risk-api/quickstart.md).
+
 ## Run the web app
 
 Requires Node.js 24 (see [web/.nvmrc](web/.nvmrc)). The browser tests also need Docker, because screenshots are compared only inside the pinned Playwright image.
@@ -81,6 +98,7 @@ Every command and CI job is listed in [contracts/checks.md](specs/003-web-founda
 | [specs/](specs/) | Spec Kit feature specifications, plans, tasks and reviews |
 | [pipeline/](pipeline/) | Python data pipeline (`flight_pipeline`) and its tests |
 | [web/](web/) | The Travel Check web app (React, TypeScript, Vite) and its tests |
+| [api/](api/) | The read-only Travel Check API (FastAPI) and its tests |
 | [docs/architecture.md](docs/architecture.md) | System overview and data flow |
 | [reports/phase0/](reports/phase0/) | Committed Phase 0 results, data-quality counts and run manifest |
 | [reports/phase1/](reports/phase1/) | The Phase 1 rerun's results with schedule-slot itineraries |

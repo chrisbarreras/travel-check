@@ -194,14 +194,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             f"This route is not covered in the data period ({p.start:%B %Y} to {p.end:%B %Y}).",
         )
 
-    def json_bytes(request: Request, body: bytes, gz: bytes | None, etag: str) -> Response:
-        """Cached JSON, sent compressed when the client accepts gzip."""
+    def json_bytes(request: Request, body: bytes | None, gz: bytes | None, etag: str) -> Response:
+        """Cached JSON, sent compressed when the client accepts gzip. A stored document is
+        sent as stored (``gz``), decompressed only for a client that does not accept gzip."""
         headers = {"Cache-Control": CACHED, "ETag": f'"{etag}"', "Vary": "Accept-Encoding"}
         if "gzip" in request.headers.get("accept-encoding", ""):
             headers["Content-Encoding"] = "gzip"
-            data = gz if gz is not None else gzip.compress(body, compresslevel=6, mtime=0)
+            data = gz if gz is not None else gzip.compress(body or b"", compresslevel=6, mtime=0)
             return Response(data, media_type="application/json", headers=headers)
-        return Response(body, media_type="application/json", headers=headers)
+        plain = body if body is not None else gzip.decompress(gz or b"")
+        return Response(plain, media_type="application/json", headers=headers)
 
     @app.get("/v1/routes", response_model=RouteList, responses=ROUTE_ERRORS)
     def routes(request: Request) -> Response:  # pyright: ignore[reportUnusedFunction]
@@ -231,7 +233,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if entry is None:  # pragma: no cover - exists() said it is there
             return error(404, "not_found", "There is nothing at this address.")
         gz, sha = entry
-        return json_bytes(request, gzip.decompress(gz), gz, sha)
+        return json_bytes(request, None, gz, sha)
 
     @app.get(
         "/v1/routes/{route_id}/itineraries/{itinerary_id}",
