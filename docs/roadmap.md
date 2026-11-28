@@ -108,6 +108,9 @@ How Travel Check grows from a static showcase into a full-stack product. The lon
 - Connection-risk calculation moves to the API, using the same method and shared test cases as the Phase 1 browser version.
 - More hubs and a longer data period.
 - GitHub Actions CI running tests, type checks and builds; the API deployed as a container.
+- **Custom domain:** the site moves to `travelcheck.barreras.codes` (a subdomain of the owner's domain `barreras.codes`), with the API on the same domain (for example `api.travelcheck.barreras.codes`). The GitHub Pages address redirects there. A domain root of our own is also what the Google Play package needs to verify ownership (`/.well-known/assetlinks.json`).
+- **Installable web app (PWA):** a web app manifest and icons so the site installs to a phone's home screen and opens full screen; offline use of the showcase routes from the cached static files (the same files that serve as the API fallback); and a share target, so a flight search result or booking confirmation can be shared from another app straight into the paste box. Must keep the Lighthouse and accessibility budgets.
+- **Google Play, after the PWA:** the PWA packaged as a Trusted Web Activity (Bubblewrap or PWABuilder), so the store app is the live site and updates with every deploy. Needs a Google Play developer account ($25 one-time) and the `assetlinks.json` file above. The Microsoft Store takes the same PWA through PWABuilder at no cost, if wanted.
 
 **Exit criteria**
 - The frontend runs entirely on the API, with no static JSON left.
@@ -122,7 +125,7 @@ Settle these in `risk-api`'s `/speckit-specify` and `/speckit-plan`, and record 
 - **Measure first:** write the daily data for all built itineraries split per route, and record the total size and the largest file. That number decides whether the all-static option is practical.
 - **Exit criteria:** "no static JSON left" above assumes the API replaces the files. Revise it if the static files stay as the data format or the fallback.
 
-**Spec Kit features:** `risk-api`, `route-search`
+**Spec Kit features:** `risk-api`, `route-search`, `installable-app` (custom domain, PWA and the Google Play package)
 
 ---
 
@@ -169,6 +172,7 @@ Settle these in `risk-api`'s `/speckit-specify` and `/speckit-plan`, and record 
 - Accounts and saved trips, adding Postgres for user data.
 - Alerts for tracked trips.
 - A browser extension that adds risk ratings to existing flight search sites.
+- **Apple App Store.** Apple does not accept a PWA as it is: the site must be wrapped in a native shell (Capacitor or PWABuilder's iOS package), and review rejects apps that only repackage a website (guideline 4.2). Worth doing once there is a native feature that justifies it, most likely a share extension for booking confirmations, alerts for tracked trips, or widgets. Needs the Apple Developer Program ($99 a year) and a Mac or cloud build for Xcode. Until then, iPhone users can add the PWA to the home screen from Safari.
 - Fare data from a licensed provider (written data-rights terms required first). Options, from least to most commitment:
   - affiliate or metasearch APIs (for example Skyscanner partner API, Kayak affiliate, Travelpayouts): fares or cached fares, booking happens elsewhere; partner approval needed and terms limit how prices are stored and shown
   - booking APIs that aggregate airline content (for example Duffel, Travelfusion): live offers with exact flight numbers, fares and baggage rules, and booking; the app becomes a seller of travel (payments, card-data security, refunds, schedule changes, customer service, state seller-of-travel registration)
