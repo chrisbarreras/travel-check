@@ -131,3 +131,28 @@ def test_invalid_notes_rejected(tmp_path: Path, old: str, new: str, message: str
 def test_duplicate_note_ids_rejected(tmp_path: Path) -> None:
     with pytest.raises(ConfigError, match="duplicate"):
         load_disruption_notes(write_notes(tmp_path, GOOD + GOOD), PERIOD)
+
+
+# --- [serve]: the API database stage (specs/006 data-model.md, Configuration additions) ---
+
+
+def test_committed_serve_section_loads() -> None:
+    cfg = load_config(CONFIG_PATH)
+    assert cfg.serve.batch_origins == 8
+    assert cfg.serve.max_database_mb == 1024
+
+
+def test_serve_section_required() -> None:
+    data = raw()
+    del data["serve"]
+    with pytest.raises(ConfigError, match="serve"):
+        parse_config(data, REPO)
+
+
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [("batch_origins", 0), ("max_database_mb", 0), ("colour", "blue")],
+)
+def test_serve_validation(key: str, value: Any) -> None:
+    with pytest.raises(ConfigError, match=key):
+        parse_config(mutated("serve", key, value), REPO)

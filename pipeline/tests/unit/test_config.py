@@ -54,6 +54,7 @@ def test_every_contract_section_present() -> None:
         "showcase",
         "insights",
         "notes",
+        "serve",
     }
 
 

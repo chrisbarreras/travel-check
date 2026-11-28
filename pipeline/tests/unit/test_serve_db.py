@@ -1,0 +1,151 @@
+"""The API database writer and validator (specs/006-risk-api data-model.md, FR-003, FR-004)."""
+
+from __future__ import annotations
+
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+
+from flight_pipeline.api_models import ApiRoute, DataVersion
+from flight_pipeline.serve import (
+    SCHEMA_VERSION,
+    DatabaseWriter,
+    ServeMeta,
+    content_digest,
+    read_document,
+    read_meta,
+    route_doc,
+    validate_database,
+)
+from flight_pipeline.showcase.models import AirportInfo, DataPeriod, RouteFile, ShowcaseIndex
+from flight_pipeline.showcase.publish import stable_bytes
+
+REPO = Path(__file__).resolve().parents[3]
+SHOWCASE = REPO / "site-data" / "showcase"
+CONTEXT = {"min_sample": 30}
+
+
+def index() -> ShowcaseIndex:
+    return ShowcaseIndex.model_validate_json((SHOWCASE / "index.json").read_bytes())
+
+
+def version() -> DataVersion:
+    m = json.loads((SHOWCASE / "manifest.json").read_text(encoding="utf-8"))
+    return DataVersion(
+        code_version=m["code_version"],
+        config_sha256=m["config_sha256"],
+        notes_sha256=m["notes_sha256"],
+    )
+
+
+def routes() -> list[RouteFile]:
+    return [
+        RouteFile.model_validate_json(p.read_bytes())
+        for p in sorted((SHOWCASE / "routes").glob("*.json"))
+    ]
+
+
+def meta(**measurements: object) -> ServeMeta:
+    return ServeMeta(
+        schema_version=SCHEMA_VERSION,
+        data_version=version(),
+        built_at="2026-11-28T00:00:00+00:00",
+        period=index().period,
+        measurements={"routes": 12, "duration_s": 1.0, **measurements},
+    )
+
+
+def build(path: Path, *, built_at: str = "2026-11-28T00:00:00+00:00") -> str:
+    airports = {a.code: a for a in index().airports}
+    writer = DatabaseWriter(path)
+    docs = [route_doc(r, airports, version(), showcase=True) for r in routes()]
+    writer.add(docs[:5])
+    writer.add(docs[5:])
+    m = meta().model_copy(update={"built_at": built_at})
+    return writer.finish(m, list(airports.values()))
+
+
+def test_showcase_database_is_valid_and_matches_committed_files(tmp_path: Path) -> None:
+    db = tmp_path / "travelcheck.duckdb"
+    build(db)
+    assert validate_database(db, SHOWCASE, CONTEXT) == []
+    assert read_meta(db).data_version == version()
+
+
+def test_documents_round_trip_as_api_routes(tmp_path: Path) -> None:
+    import duckdb
+
+    db = tmp_path / "travelcheck.duckdb"
+    build(db)
+    con = duckdb.connect(str(db), read_only=True)
+    try:
+        data = read_document(con, "LIT-LGA")
+        assert read_document(con, "XXX-YYY") is None
+    finally:
+        con.close()
+    assert data is not None
+    api = ApiRoute.model_validate_json(data)
+    assert stable_bytes(api.route) == (SHOWCASE / "routes" / "LIT-LGA.json").read_bytes()
+    assert [a.code for a in api.airports] == sorted(
+        {"LIT", "LGA"} | {i.hub for i in api.route.itineraries}
+    )
+
+
+def test_content_digest_is_reproducible_and_ignores_run_time(tmp_path: Path) -> None:
+    a = build(tmp_path / "a.duckdb")
+    b = build(tmp_path / "b.duckdb", built_at="2030-01-01T00:00:00+00:00")
+    assert a == b == content_digest(tmp_path / "a.duckdb")
+
+
+def test_tampered_showcase_file_is_reported(tmp_path: Path) -> None:
+    db = tmp_path / "travelcheck.duckdb"
+    build(db)
+    copy = tmp_path / "showcase"
+    shutil.copytree(SHOWCASE, copy)
+    target = copy / "routes" / "LIT-LGA.json"
+    target.write_bytes(target.read_bytes().replace(b'"hub":"ATL"', b'"hub":"ORD"', 1))
+    problems = validate_database(db, copy, CONTEXT)
+    assert problems == ["LIT-LGA: differs from the committed showcase file"]
+
+
+def test_missing_committed_showcase_route_is_reported(tmp_path: Path) -> None:
+    db = tmp_path / "travelcheck.duckdb"
+    build(db)
+    copy = tmp_path / "showcase"
+    shutil.copytree(SHOWCASE, copy)
+    (copy / "routes" / "LIT-LGA.json").unlink()
+    problems = validate_database(db, copy, CONTEXT)
+    assert "LIT-LGA: no committed showcase file" in problems
+
+
+def test_route_without_airport_data_is_refused() -> None:
+    route = routes()[0]
+    with pytest.raises(ValueError, match="no airport data"):
+        route_doc(route, {}, version(), showcase=False)
+
+
+def test_unfinished_writer_leaves_no_database(tmp_path: Path) -> None:
+    db = tmp_path / "travelcheck.duckdb"
+    writer = DatabaseWriter(db)
+    writer.abort()
+    assert not db.exists()
+    assert not list(tmp_path.glob("*.partial"))
+
+
+def test_writer_records_counts_and_largest_route(tmp_path: Path) -> None:
+    airports = {a.code: a for a in index().airports}
+    writer = DatabaseWriter(tmp_path / "x.duckdb")
+    docs = [route_doc(r, airports, version(), showcase=True) for r in routes()]
+    writer.add(docs)
+    largest = max(docs, key=lambda d: (len(d.document), d.route_id))
+    assert writer.routes == 12
+    assert writer.document_bytes == sum(len(d.document) for d in docs)
+    assert writer.largest == (len(largest.document), largest.route_id)
+    writer.finish(meta(), list(airports.values()))
+
+
+def test_period_type_is_the_phase1_period() -> None:
+    assert ServeMeta.model_fields["period"].annotation is DataPeriod
+    assert AirportInfo.model_fields["code"] is not None

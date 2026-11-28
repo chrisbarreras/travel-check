@@ -339,6 +339,14 @@ class Notes(_Strict):
     disruption_file: str
 
 
+class Serve(_Strict):
+    """The API database stage (specs/006-risk-api research R3). The database is written to
+    ``<derived_dir>/api/travelcheck.duckdb``."""
+
+    batch_origins: Annotated[int, Field(ge=1)]  # origin airports per batch: bounds memory
+    max_database_mb: Annotated[int, Field(ge=1)]  # the stage fails above this size
+
+
 class Config(_Strict):
     seed: int
     paths: Paths
@@ -356,6 +364,7 @@ class Config(_Strict):
     showcase: Showcase
     insights: Insights
     notes: Notes
+    serve: Serve
     repo_root: Path = Field(exclude=True)
 
     @model_validator(mode="after")

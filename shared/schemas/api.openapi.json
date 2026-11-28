@@ -1,0 +1,148 @@
+{
+  "components": {
+    "schemas": {
+      "ApiError": {
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "enum": [
+              "not_covered",
+              "reverse_covered",
+              "bad_request",
+              "not_found",
+              "too_many_requests",
+              "starting"
+            ],
+            "title": "Error",
+            "type": "string"
+          },
+          "message": {
+            "minLength": 1,
+            "title": "Message",
+            "type": "string"
+          },
+          "retry_after_s": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retry After S"
+          },
+          "reverse_route_id": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Z0-9]{3}-[A-Z0-9]{3}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reverse Route Id"
+          }
+        },
+        "required": [
+          "error",
+          "message",
+          "reverse_route_id",
+          "retry_after_s"
+        ],
+        "title": "ApiError",
+        "type": "object"
+      },
+      "DataVersion": {
+        "additionalProperties": false,
+        "description": "The identities that change the data, as in the Phase 1 manifest (research R4).",
+        "properties": {
+          "code_version": {
+            "minLength": 1,
+            "title": "Code Version",
+            "type": "string"
+          },
+          "config_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Config Sha256",
+            "type": "string"
+          },
+          "notes_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Notes Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code_version",
+          "config_sha256",
+          "notes_sha256"
+        ],
+        "title": "DataVersion",
+        "type": "object"
+      },
+      "Health": {
+        "additionalProperties": false,
+        "properties": {
+          "built_at": {
+            "title": "Built At",
+            "type": "string"
+          },
+          "data_version": {
+            "$ref": "#/components/schemas/DataVersion"
+          },
+          "status": {
+            "const": "ok",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "data_version",
+          "built_at"
+        ],
+        "title": "Health",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "summary": "Connection feasibility for every built one-stop itinerary (read-only).",
+    "title": "Travel Check API",
+    "version": "1.0.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/v1/health": {
+      "get": {
+        "operationId": "health_v1_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Health"
+      }
+    }
+  }
+}

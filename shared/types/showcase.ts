@@ -1,7 +1,7 @@
 /* Generated from shared/schemas/showcase.schema.json by json-schema-to-typescript@15.0.4 (`flight-pipeline schemas`). Do not edit. */
 
 /**
- * Published showcase files (specs/002-showcase-data-pipeline contracts/outputs.md). Generated from flight_pipeline.showcase.models; do not edit.
+ * Published showcase files (specs/002-showcase-data-pipeline contracts/outputs.md) and API responses (specs/006-risk-api contracts/api.md). Generated from flight_pipeline.showcase.models; do not edit.
  */
 export interface Showcase {
   [k: string]: unknown;
@@ -61,6 +61,265 @@ export interface Rate {
 }
 /**
  * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "ApiError".
+ */
+export interface ApiError {
+  error: "not_covered" | "reverse_covered" | "bad_request" | "not_found" | "too_many_requests" | "starting";
+  message: string;
+  retry_after_s: number | null;
+  reverse_route_id: string | null;
+}
+/**
+ * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "ApiItinerary".
+ */
+export interface ApiItinerary {
+  data_version: DataVersion;
+  itinerary: ShowcaseItinerary;
+  period: DataPeriod;
+  route_id: string;
+}
+/**
+ * The identities that change the data, as in the Phase 1 manifest (research R4).
+ *
+ * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "DataVersion".
+ */
+export interface DataVersion {
+  code_version: string;
+  config_sha256: string;
+  notes_sha256: string;
+}
+/**
+ * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "ShowcaseItinerary".
+ */
+export interface ShowcaseItinerary {
+  airline: string;
+  airline_out: string;
+  buffer: Buffer;
+  connecting_options: ConnectingOption[];
+  daily: DailySeries;
+  excluded_days: ExcludedDays;
+  failures: FailureBreakdown;
+  faster_alternatives: Alternative[];
+  find: FindParams;
+  hub: string;
+  itinerary_id: string;
+  min_connection_min: number;
+  monthly: MonthRate[];
+  partner_connection: boolean;
+  result: Rate;
+  schedule: Schedule;
+  schedule_warnings: ScheduleWarnings;
+  sold: SoldRouting;
+  tight_layover: boolean;
+}
+/**
+ * The recommended layover against the scheduled one. ``actual_layover_min`` is the
+ * median scheduled layover; ``scheduled_at_least_share`` is the share of operated days
+ * whose scheduled layover was at least the recommendation, since a median hides a layover
+ * that varies by day (review round 2).
+ *
+ * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "Buffer".
+ */
+export interface Buffer {
+  actual_layover_min: number;
+  needed_layover_min: number | null;
+  operated_days: number;
+  scheduled_at_least_share: number | null;
+  share: number;
+}
+/**
+ * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "ConnectingOption".
+ */
+export interface ConnectingOption {
+  better: boolean;
+  ci_high: number | null;
+  ci_low: number | null;
+  itinerary_id: string;
+  outbound_dep_local_min: number;
+  rate: Rate;
+}
+/**
+ * One entry per paired day: offset from the period start, actual slack in whole minutes
+ * (null for cancelled or diverted days) and an outcome code (F feasible, T too little time,
+ * C cancelled, D diverted), compact for the transfer-time slider (ADR-0006).
+ *
+ * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "DailySeries".
+ */
+export interface DailySeries {
+  day_offset: number[];
+  outcome: string;
+  slack_min: (number | null)[];
+}
+/**
+ * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "ExcludedDays".
+ */
+export interface ExcludedDays {
+  end_of_period: number;
+  not_connecting: number;
+  quality: number;
+}
+/**
+ * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "FailureBreakdown".
+ */
+export interface FailureBreakdown {
+  cancelled: number;
+  diverted: number;
+  dominant: "too_little_time" | "cancelled" | "diverted" | "none";
+  too_little_time: number;
+}
+/**
+ * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "FindParams".
+ */
+export interface FindParams {
+  airlines: string[];
+  dest: string;
+  legs: FindLeg[];
+  origin: string;
+}
+/**
+ * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "FindLeg".
+ */
+export interface FindLeg {
+  flight_number: string;
+  share_of_days: number;
+}
+/**
+ * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "MonthRate".
+ */
+export interface MonthRate {
+  month: string;
+  note_ids: string[];
+  paired_days: number;
+  rate: number | null;
+  status: "ok" | "insufficient_data" | "no_flights";
+}
+/**
+ * Median scheduled times. Local minutes are clock times at each airport. The hub arrival
+ * and the inbound flight's duration (specs/004-explorer-core FR-002) are medians over the
+ * itinerary's connecting days, the days `layover_min` and `travel_min` use. The hub
+ * departure is the hub arrival plus `layover_min`, and the outbound flight's duration is
+ * `travel_min` less the inbound flight and the layover, so the parts agree with the totals.
+ *
+ * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "Schedule".
+ */
+export interface Schedule {
+  arr_local_min: number;
+  dep_local_min: number;
+  hub_arr_local_min: number;
+  hub_dep_local_min: number;
+  inbound_min: number;
+  layover_min: number;
+  nonstop_median_min: number | null;
+  nonstop_ratio: number | null;
+  outbound_min: number;
+  travel_min: number;
+}
+/**
+ * The connection share with its sample: connecting days of the eligible days (days in
+ * the period less end-of-period days).
+ *
+ * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "ScheduleWarnings".
+ */
+export interface ScheduleWarnings {
+  changes: ScheduleChange[];
+  connect_share: number;
+  connecting_days: number;
+  eligible_days: number;
+}
+/**
+ * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "ScheduleChange".
+ */
+export interface ScheduleChange {
+  date: string;
+  from_local_min: number;
+  leg: "inbound" | "outbound";
+  to_local_min: number;
+}
+/**
+ * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "SoldRouting".
+ */
+export interface SoldRouting {
+  passengers: number;
+  routing_itineraries: number;
+}
+/**
+ * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "DataPeriod".
+ */
+export interface DataPeriod {
+  db1b_quarters: string[];
+  end: string;
+  start: string;
+}
+/**
+ * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "ApiRoute".
+ */
+export interface ApiRoute {
+  airports: AirportInfo[];
+  data_version: DataVersion;
+  route: RouteFile;
+}
+/**
+ * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "RouteFile".
+ */
+export interface RouteFile {
+  comparisons: ShowcaseComparison[];
+  disruption_notes: DisruptionNote[];
+  itineraries: ShowcaseItinerary[];
+  period: DataPeriod;
+  route_id: string;
+}
+/**
+ * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "ShowcaseComparison".
+ */
+export interface ShowcaseComparison {
+  ci_high: number;
+  ci_low: number;
+  comparison_id: string;
+  cross_hub: boolean;
+  difference: number;
+  itinerary_a: string;
+  itinerary_b: string;
+  landing: boolean;
+  missing_settings_note: string;
+  settings_compared: number;
+  shared_days: number;
+}
+/**
+ * A known event shown beside measured values; never used in a calculation.
+ *
+ * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "DisruptionNote".
+ */
+export interface DisruptionNote {
+  airlines: string[];
+  airports: string[];
+  end: string;
+  note_id: string;
+  source_url: string;
+  start: string;
+  text: string;
+}
+/**
+ * This interface was referenced by `Showcase`'s JSON-Schema
  * via the `definition` "Assumptions".
  */
 export interface Assumptions {
@@ -115,34 +374,6 @@ export interface BalanceCaps {
   route: number;
 }
 /**
- * The recommended layover against the scheduled one. ``actual_layover_min`` is the
- * median scheduled layover; ``scheduled_at_least_share`` is the share of operated days
- * whose scheduled layover was at least the recommendation, since a median hides a layover
- * that varies by day (review round 2).
- *
- * This interface was referenced by `Showcase`'s JSON-Schema
- * via the `definition` "Buffer".
- */
-export interface Buffer {
-  actual_layover_min: number;
-  needed_layover_min: number | null;
-  operated_days: number;
-  scheduled_at_least_share: number | null;
-  share: number;
-}
-/**
- * This interface was referenced by `Showcase`'s JSON-Schema
- * via the `definition` "ConnectingOption".
- */
-export interface ConnectingOption {
-  better: boolean;
-  ci_high: number | null;
-  ci_low: number | null;
-  itinerary_id: string;
-  outbound_dep_local_min: number;
-  rate: Rate;
-}
-/**
  * This interface was referenced by `Showcase`'s JSON-Schema
  * via the `definition` "Coverage".
  */
@@ -169,25 +400,14 @@ export interface NotCovered {
 }
 /**
  * This interface was referenced by `Showcase`'s JSON-Schema
- * via the `definition` "DataPeriod".
+ * via the `definition` "CoveredRoute".
  */
-export interface DataPeriod {
-  db1b_quarters: string[];
-  end: string;
-  start: string;
-}
-/**
- * One entry per paired day: offset from the period start, actual slack in whole minutes
- * (null for cancelled or diverted days) and an outcome code (F feasible, T too little time,
- * C cancelled, D diverted), compact for the transfer-time slider (ADR-0006).
- *
- * This interface was referenced by `Showcase`'s JSON-Schema
- * via the `definition` "DailySeries".
- */
-export interface DailySeries {
-  day_offset: number[];
-  outcome: string;
-  slack_min: (number | null)[];
+export interface CoveredRoute {
+  dest: string;
+  itinerary_count: number;
+  origin: string;
+  route_id: string;
+  showcase: boolean;
 }
 /**
  * This interface was referenced by `Showcase`'s JSON-Schema
@@ -199,56 +419,13 @@ export interface Definition {
   text: string;
 }
 /**
- * A known event shown beside measured values; never used in a calculation.
- *
  * This interface was referenced by `Showcase`'s JSON-Schema
- * via the `definition` "DisruptionNote".
+ * via the `definition` "Health".
  */
-export interface DisruptionNote {
-  airlines: string[];
-  airports: string[];
-  end: string;
-  note_id: string;
-  source_url: string;
-  start: string;
-  text: string;
-}
-/**
- * This interface was referenced by `Showcase`'s JSON-Schema
- * via the `definition` "ExcludedDays".
- */
-export interface ExcludedDays {
-  end_of_period: number;
-  not_connecting: number;
-  quality: number;
-}
-/**
- * This interface was referenced by `Showcase`'s JSON-Schema
- * via the `definition` "FailureBreakdown".
- */
-export interface FailureBreakdown {
-  cancelled: number;
-  diverted: number;
-  dominant: "too_little_time" | "cancelled" | "diverted" | "none";
-  too_little_time: number;
-}
-/**
- * This interface was referenced by `Showcase`'s JSON-Schema
- * via the `definition` "FindLeg".
- */
-export interface FindLeg {
-  flight_number: string;
-  share_of_days: number;
-}
-/**
- * This interface was referenced by `Showcase`'s JSON-Schema
- * via the `definition` "FindParams".
- */
-export interface FindParams {
-  airlines: string[];
-  dest: string;
-  legs: FindLeg[];
-  origin: string;
+export interface Health {
+  built_at: string;
+  data_version: DataVersion;
+  status: "ok";
 }
 /**
  * This interface was referenced by `Showcase`'s JSON-Schema
@@ -273,120 +450,12 @@ export interface ManifestRef {
 }
 /**
  * This interface was referenced by `Showcase`'s JSON-Schema
- * via the `definition` "MonthRate".
+ * via the `definition` "RouteList".
  */
-export interface MonthRate {
-  month: string;
-  note_ids: string[];
-  paired_days: number;
-  rate: number | null;
-  status: "ok" | "insufficient_data" | "no_flights";
-}
-/**
- * This interface was referenced by `Showcase`'s JSON-Schema
- * via the `definition` "RouteFile".
- */
-export interface RouteFile {
-  comparisons: ShowcaseComparison[];
-  disruption_notes: DisruptionNote[];
-  itineraries: ShowcaseItinerary[];
+export interface RouteList {
+  data_version: DataVersion;
   period: DataPeriod;
-  route_id: string;
-}
-/**
- * This interface was referenced by `Showcase`'s JSON-Schema
- * via the `definition` "ShowcaseComparison".
- */
-export interface ShowcaseComparison {
-  ci_high: number;
-  ci_low: number;
-  comparison_id: string;
-  cross_hub: boolean;
-  difference: number;
-  itinerary_a: string;
-  itinerary_b: string;
-  landing: boolean;
-  missing_settings_note: string;
-  settings_compared: number;
-  shared_days: number;
-}
-/**
- * This interface was referenced by `Showcase`'s JSON-Schema
- * via the `definition` "ShowcaseItinerary".
- */
-export interface ShowcaseItinerary {
-  airline: string;
-  airline_out: string;
-  buffer: Buffer;
-  connecting_options: ConnectingOption[];
-  daily: DailySeries;
-  excluded_days: ExcludedDays;
-  failures: FailureBreakdown;
-  faster_alternatives: Alternative[];
-  find: FindParams;
-  hub: string;
-  itinerary_id: string;
-  min_connection_min: number;
-  monthly: MonthRate[];
-  partner_connection: boolean;
-  result: Rate;
-  schedule: Schedule;
-  schedule_warnings: ScheduleWarnings;
-  sold: SoldRouting;
-  tight_layover: boolean;
-}
-/**
- * Median scheduled times. Local minutes are clock times at each airport. The hub arrival
- * and the inbound flight's duration (specs/004-explorer-core FR-002) are medians over the
- * itinerary's connecting days, the days `layover_min` and `travel_min` use. The hub
- * departure is the hub arrival plus `layover_min`, and the outbound flight's duration is
- * `travel_min` less the inbound flight and the layover, so the parts agree with the totals.
- *
- * This interface was referenced by `Showcase`'s JSON-Schema
- * via the `definition` "Schedule".
- */
-export interface Schedule {
-  arr_local_min: number;
-  dep_local_min: number;
-  hub_arr_local_min: number;
-  hub_dep_local_min: number;
-  inbound_min: number;
-  layover_min: number;
-  nonstop_median_min: number | null;
-  nonstop_ratio: number | null;
-  outbound_min: number;
-  travel_min: number;
-}
-/**
- * The connection share with its sample: connecting days of the eligible days (days in
- * the period less end-of-period days).
- *
- * This interface was referenced by `Showcase`'s JSON-Schema
- * via the `definition` "ScheduleWarnings".
- */
-export interface ScheduleWarnings {
-  changes: ScheduleChange[];
-  connect_share: number;
-  connecting_days: number;
-  eligible_days: number;
-}
-/**
- * This interface was referenced by `Showcase`'s JSON-Schema
- * via the `definition` "ScheduleChange".
- */
-export interface ScheduleChange {
-  date: string;
-  from_local_min: number;
-  leg: "inbound" | "outbound";
-  to_local_min: number;
-}
-/**
- * This interface was referenced by `Showcase`'s JSON-Schema
- * via the `definition` "SoldRouting".
- */
-export interface SoldRouting {
-  passengers: number;
-  routing_itineraries: number;
+  routes: CoveredRoute[];
 }
 /**
  * This interface was referenced by `Showcase`'s JSON-Schema
@@ -448,4 +517,24 @@ export interface SourceRecord {
   name: string;
   pinned: boolean;
   sha256: string;
+}
+/**
+ * An itinerary's connection feasibility at one transfer time (the shared rule of
+ * ``shared/test-cases/slack-feasibility.json``).
+ *
+ * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "TransferRate".
+ */
+export interface TransferRate {
+  boarding_cutoff_min: number;
+  count_feasible: number;
+  data_version: DataVersion;
+  definition_key: "connection_feasibility";
+  itinerary_id: string;
+  paired_days: number;
+  period: DataPeriod;
+  rate: number | null;
+  route_id: string;
+  status: "ok" | "insufficient_data";
+  transfer_min: number;
 }

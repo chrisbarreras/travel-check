@@ -63,3 +63,12 @@ def test_schemas_command_writes_then_check_passes_and_fails(
     assert main(["schemas", "--check", "--config", str(config)]) == 0
     (tmp_path / schemas.TYPES_PATH).write_bytes(b"// stale\n")
     assert main(["schemas", "--check", "--config", str(config)]) == 1
+
+
+def test_schema_covers_every_api_model() -> None:
+    """The API's response models are part of the one generated contract (specs/006 R5)."""
+    from flight_pipeline.api_models import PUBLISHED_API_MODELS
+
+    defs = schemas.json_schema()["$defs"]
+    for model in PUBLISHED_API_MODELS:
+        assert model.__name__ in defs, model.__name__

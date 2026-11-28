@@ -107,6 +107,108 @@
       "title": "Alternative",
       "type": "object"
     },
+    "ApiError": {
+      "additionalProperties": false,
+      "properties": {
+        "error": {
+          "enum": [
+            "not_covered",
+            "reverse_covered",
+            "bad_request",
+            "not_found",
+            "too_many_requests",
+            "starting"
+          ],
+          "type": "string"
+        },
+        "message": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "retry_after_s": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "reverse_route_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Z0-9]{3}-[A-Z0-9]{3}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "error",
+        "message",
+        "reverse_route_id",
+        "retry_after_s"
+      ],
+      "title": "ApiError",
+      "type": "object"
+    },
+    "ApiItinerary": {
+      "additionalProperties": false,
+      "properties": {
+        "data_version": {
+          "$ref": "#/$defs/DataVersion"
+        },
+        "itinerary": {
+          "$ref": "#/$defs/ShowcaseItinerary"
+        },
+        "period": {
+          "$ref": "#/$defs/DataPeriod"
+        },
+        "route_id": {
+          "pattern": "^[A-Z0-9]{3}-[A-Z0-9]{3}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "data_version",
+        "route_id",
+        "period",
+        "itinerary"
+      ],
+      "title": "ApiItinerary",
+      "type": "object"
+    },
+    "ApiRoute": {
+      "additionalProperties": false,
+      "properties": {
+        "airports": {
+          "items": {
+            "$ref": "#/$defs/AirportInfo"
+          },
+          "type": "array"
+        },
+        "data_version": {
+          "$ref": "#/$defs/DataVersion"
+        },
+        "route": {
+          "$ref": "#/$defs/RouteFile"
+        }
+      },
+      "required": [
+        "data_version",
+        "route",
+        "airports"
+      ],
+      "title": "ApiRoute",
+      "type": "object"
+    },
     "Assumptions": {
       "additionalProperties": false,
       "properties": {
@@ -409,6 +511,39 @@
       "title": "Coverage",
       "type": "object"
     },
+    "CoveredRoute": {
+      "additionalProperties": false,
+      "properties": {
+        "dest": {
+          "pattern": "^[A-Z0-9]{3}$",
+          "type": "string"
+        },
+        "itinerary_count": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "origin": {
+          "pattern": "^[A-Z0-9]{3}$",
+          "type": "string"
+        },
+        "route_id": {
+          "pattern": "^[A-Z0-9]{3}-[A-Z0-9]{3}$",
+          "type": "string"
+        },
+        "showcase": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "route_id",
+        "origin",
+        "dest",
+        "itinerary_count",
+        "showcase"
+      ],
+      "title": "CoveredRoute",
+      "type": "object"
+    },
     "DailySeries": {
       "additionalProperties": false,
       "description": "One entry per paired day: offset from the period start, actual slack in whole minutes\n(null for cancelled or diverted days) and an outcome code (F feasible, T too little time,\nC cancelled, D diverted), compact for the transfer-time slider (ADR-0006).",
@@ -469,6 +604,31 @@
         "db1b_quarters"
       ],
       "title": "DataPeriod",
+      "type": "object"
+    },
+    "DataVersion": {
+      "additionalProperties": false,
+      "description": "The identities that change the data, as in the Phase 1 manifest (research R4).",
+      "properties": {
+        "code_version": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "config_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "notes_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code_version",
+        "config_sha256",
+        "notes_sha256"
+      ],
+      "title": "DataVersion",
       "type": "object"
     },
     "Definition": {
@@ -648,6 +808,28 @@
         "legs"
       ],
       "title": "FindParams",
+      "type": "object"
+    },
+    "Health": {
+      "additionalProperties": false,
+      "properties": {
+        "built_at": {
+          "type": "string"
+        },
+        "data_version": {
+          "$ref": "#/$defs/DataVersion"
+        },
+        "status": {
+          "const": "ok",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "data_version",
+        "built_at"
+      ],
+      "title": "Health",
       "type": "object"
     },
     "LandingRef": {
@@ -847,6 +1029,30 @@
         "disruption_notes"
       ],
       "title": "RouteFile",
+      "type": "object"
+    },
+    "RouteList": {
+      "additionalProperties": false,
+      "properties": {
+        "data_version": {
+          "$ref": "#/$defs/DataVersion"
+        },
+        "period": {
+          "$ref": "#/$defs/DataPeriod"
+        },
+        "routes": {
+          "items": {
+            "$ref": "#/$defs/CoveredRoute"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "data_version",
+        "period",
+        "routes"
+      ],
+      "title": "RouteList",
       "type": "object"
     },
     "RouteSummary": {
@@ -1360,9 +1566,84 @@
       ],
       "title": "SourceRecord",
       "type": "object"
+    },
+    "TransferRate": {
+      "additionalProperties": false,
+      "description": "An itinerary's connection feasibility at one transfer time (the shared rule of\n``shared/test-cases/slack-feasibility.json``).",
+      "properties": {
+        "boarding_cutoff_min": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "count_feasible": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "data_version": {
+          "$ref": "#/$defs/DataVersion"
+        },
+        "definition_key": {
+          "const": "connection_feasibility",
+          "type": "string"
+        },
+        "itinerary_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "paired_days": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "period": {
+          "$ref": "#/$defs/DataPeriod"
+        },
+        "rate": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "route_id": {
+          "pattern": "^[A-Z0-9]{3}-[A-Z0-9]{3}$",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "insufficient_data"
+          ],
+          "type": "string"
+        },
+        "transfer_min": {
+          "maximum": 240,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "data_version",
+        "route_id",
+        "itinerary_id",
+        "transfer_min",
+        "boarding_cutoff_min",
+        "paired_days",
+        "count_feasible",
+        "status",
+        "rate",
+        "period",
+        "definition_key"
+      ],
+      "title": "TransferRate",
+      "type": "object"
     }
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "Published showcase files (specs/002-showcase-data-pipeline contracts/outputs.md). Generated from flight_pipeline.showcase.models; do not edit.",
+  "description": "Published showcase files (specs/002-showcase-data-pipeline contracts/outputs.md) and API responses (specs/006-risk-api contracts/api.md). Generated from flight_pipeline.showcase.models; do not edit.",
   "title": "Showcase"
 }

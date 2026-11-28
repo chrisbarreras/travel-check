@@ -46,7 +46,7 @@ FLIGHT_PIPELINE_THREADS=1 uv run python scripts/benchmark.py ../data/derived/pha
 
 ```bash
 cd api && uv run python scripts/openapi.py --check   # shared/schemas/api.openapi.json is current
-cd web && npm run gen:api -- --check                 # shared/types/api.ts is current
+cd pipeline && uv run flight-pipeline schemas --check   # schema and TypeScript types, API models included
 ```
 
 ## 5. Explorer against a local API

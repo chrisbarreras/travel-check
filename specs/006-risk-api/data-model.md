@@ -2,7 +2,7 @@
 
 **Feature**: [spec.md](spec.md) · **Research**: [research.md](research.md)
 
-Every shape here is a Pydantic model in the pipeline package (constitution IV, ADR-0007). The TypeScript types are generated from the API's OpenAPI document into `shared/types/api.ts`. Phase 1 models are reused unchanged: `RouteFile`, `ShowcaseItinerary`, `Rate`, `DataPeriod`, `AirportInfo`.
+Every shape here is a Pydantic model in the pipeline package (constitution IV, ADR-0007). The models are added to the published schema, so `flight-pipeline schemas` generates their TypeScript types into `shared/types/showcase.ts` (research R5). Phase 1 models are reused unchanged: `RouteFile`, `ShowcaseItinerary`, `Rate`, `DataPeriod`, `AirportInfo`.
 
 ## API envelope models (`flight_pipeline/api_models.py`)
 
@@ -92,7 +92,11 @@ Read-only at run time. The schema version is stored in `meta`.
 |---|---|---|---|
 | `meta` | `schema_version`, `code_version`, `config_sha256`, `notes_sha256`, `built_at`, `period_start`, `period_end`, `measurements` (JSON) | one row | `measurements` holds the itinerary, route and day counts, the largest route and its size, and the stage duration (FR-003) |
 | `airports` | `code`, `name`, `city`, `lat`, `lon` | `code` | every origin, hub and destination of a covered route |
-| `routes` | `route_id`, `origin`, `dest`, `itinerary_count`, `showcase`, `hubs` (list), `document_gz` (BLOB), `document_bytes` (int) | `route_id` | `document_gz` is gzip of `stable_bytes(RouteFile)` with a fixed mtime of 0, so it is reproducible |
+| `routes` | `route_id`, `origin`, `dest`, `itinerary_count`, `showcase`, `hubs` (list), `document_gz` (BLOB), `document_bytes` (int), `document_sha256` | `route_id` | `document_gz` is gzip, with a fixed mtime of 0, of `stable_bytes(ApiRoute)`: the complete response, so the API returns it as it is |
+
+The `meta` table holds one row: `schema_version` and the `ServeMeta` JSON document (data version, built time, period, measurements).
+
+**Reproducibility**: a DuckDB file's own bytes are not guaranteed to repeat between writes. Reproducibility is therefore checked on a **content digest**: a sha256 over the meta document without its run time and duration, the airports, and each route's id and document digest, in key order (`serve.content_digest`). The file's sha256 only checks a download.
 
 **Validation (written by the stage, re-checked by the API at startup)**:
 - every `document_gz` decompresses to a valid `RouteFile` whose `route_id` matches;
@@ -114,7 +118,6 @@ The API's startup check reads `meta` and validates a sample: the 12 showcase rou
 | Key | Type | Value | Rule |
 |---|---|---|---|
 | `[serve] batch_origins` | int | 8 | ≥ 1; the number of origin airports per batch (research R3) |
-| `[serve] database` | path | `data/derived/phase1/api/travelcheck.duckdb` | under `derived_dir` |
 | `[serve] max_database_mb` | int | 1024 | the stage fails above it (research R2) |
 
 ## Explorer additions (`web/src/data/`)

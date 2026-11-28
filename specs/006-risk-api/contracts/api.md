@@ -2,7 +2,7 @@
 
 **Feature**: [../spec.md](../spec.md) · **Models**: [../data-model.md](../data-model.md)
 
-The API is read-only. Every response is JSON in UTF-8. The machine-readable contract is the OpenAPI document that FastAPI generates from the models. It is committed as `shared/schemas/api.openapi.json`, and `shared/types/api.ts` is generated from it; CI fails when either is stale.
+The API is read-only. Every response is JSON in UTF-8. The machine-readable contract is the OpenAPI document that FastAPI generates from the models. It is committed as `shared/schemas/api.openapi.json`. The TypeScript types of its response models are generated into `shared/types/showcase.ts` with the other published models (research R5). CI fails when either is stale.
 
 ## Common rules
 

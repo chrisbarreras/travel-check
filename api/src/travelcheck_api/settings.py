@@ -1,0 +1,44 @@
+"""Run-time settings, from the environment (specs/006 contracts/api.md, research R7)."""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass, field
+from pathlib import Path
+
+DEFAULT_ORIGINS = (
+    "https://chrisbarreras.github.io",
+    "http://localhost:5173",
+    "http://localhost:4173",
+)
+
+
+@dataclass(frozen=True)
+class Limits:
+    """Requests per client (research R7): route documents per minute and per hour, and
+    every other endpoint per minute."""
+
+    route_per_minute: int = 30
+    route_per_hour: int = 600
+    other_per_minute: int = 120
+
+
+@dataclass(frozen=True)
+class Settings:
+    database: Path
+    allowed_origins: tuple[str, ...] = DEFAULT_ORIGINS
+    limits: Limits = field(default_factory=Limits)
+
+    @classmethod
+    def from_env(cls) -> Settings:
+        """``TRAVELCHECK_DB`` (required) and ``TRAVELCHECK_ORIGINS`` (comma-separated)."""
+        db = os.environ.get("TRAVELCHECK_DB")
+        if not db:
+            raise RuntimeError("TRAVELCHECK_DB must name the API database file")
+        origins = os.environ.get("TRAVELCHECK_ORIGINS")
+        allowed = (
+            tuple(o.strip() for o in origins.split(",") if o.strip())
+            if origins
+            else DEFAULT_ORIGINS
+        )
+        return cls(database=Path(db), allowed_origins=allowed)
