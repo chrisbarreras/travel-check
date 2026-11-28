@@ -78,7 +78,7 @@ for (const width of [360, 1280]) {
       await page.goto(search);
       await expect(page.getByRole("alert")).toBeVisible();
       // The picker gains the address's route as an option; let its layout settle first.
-      await expect(page.getByLabel("Route")).toHaveValue(
+      await expect(page.getByLabel("Route", { exact: true })).toHaveValue(
         new URL(search, "http://x").searchParams.get("route") ?? "",
       );
       await page.evaluate(
@@ -87,6 +87,9 @@ for (const width of [360, 1280]) {
       await settle(page);
       await expect(page).toHaveScreenshot(`route-${name}-${String(width)}.png`, {
         fullPage: true,
+        // The native select redraws its text a pixel apart when the address's route is
+        // inserted as an option; its content is checked by the component and e2e tests.
+        mask: [page.locator("#route-picker")],
       });
     }
   });
