@@ -31,7 +31,10 @@ export function RouteStatus({
       return (
         <section className="route-status" role="alert">
           <h3>This route is unavailable right now</h3>
-          <p>The data service did not answer. Nothing is shown without its data.</p>
+          <p>
+            The data service could not provide this route right now. Nothing is shown without its
+            data.
+          </p>
           <p className="route-status-actions">
             <button type="button" onClick={state.retry}>
               Retry

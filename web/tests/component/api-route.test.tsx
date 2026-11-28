@@ -162,6 +162,32 @@ describe("a showcase route's complete list from the API (FR-004, review round 1)
     expect(screen.getByText(/13 one-stop itineraries/)).toBeInTheDocument();
   });
 
+  it("opens by address an itinerary only the API's list has (SC-001)", async () => {
+    const extra = FULL.route.itineraries.find((i) => i.itinerary_id.includes("SYNTHETIC-EXTRA"));
+    if (!extra) throw new Error("fixture has the extra itinerary");
+    let answer: (r: Result<RouteData>) => void = () => undefined;
+    open(
+      `?route=LIT-LGA&itinerary=${encodeURIComponent(extra.itinerary_id)}`,
+      () =>
+        new Promise((resolve) => {
+          answer = resolve;
+        }),
+    );
+    await screen.findByRole("region", { name: /Itineraries, by departure time/ });
+    expect(screen.queryByText(/linked example was not found/)).toBeNull();
+    answer({ ok: true, value: { route: FULL.route, airports: FULL.airports } });
+    expect(await screen.findByRole("article")).toBeInTheDocument();
+    expect(window.location.search).toContain("SYNTHETIC-EXTRA");
+    expect(screen.queryByText(/linked example was not found/)).toBeNull();
+  });
+
+  it("falls back, with the note, when the API cannot supply a linked itinerary", async () => {
+    open("?route=LIT-LGA&itinerary=LIT-ATL-LGA%3ANOPE", () =>
+      Promise.resolve({ ok: false, error: { kind: "unavailable", file: "x", detail: "x" } }),
+    );
+    expect(await screen.findByText(/linked example was not found/)).toBeInTheDocument();
+  });
+
   it("keeps the file's list when the API fails or disagrees", async () => {
     const changed = structuredClone(FULL.route);
     const [first] = changed.itineraries;

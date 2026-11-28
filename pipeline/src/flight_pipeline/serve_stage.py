@@ -45,12 +45,13 @@ from flight_pipeline.serve import (
     RouteDoc,
     ServeMeta,
     route_doc,
+    showcase_problems,
     utc_now,
     validate_database,
 )
 from flight_pipeline.showcase import assemble
 from flight_pipeline.showcase.models import AirportInfo, RouteFile
-from flight_pipeline.showcase.publish import notes_for_route, stable_bytes, validation_context
+from flight_pipeline.showcase.publish import notes_for_route, validation_context
 from flight_pipeline.stages import (
     _defaults,  # pyright: ignore[reportPrivateUsage]
     _sha256,  # pyright: ignore[reportPrivateUsage]
@@ -64,6 +65,18 @@ from flight_pipeline.stages import (
 from flight_pipeline.storage import read_models, read_table
 
 SERVE_MANIFEST = "serve_manifest.json"
+# The derived files the stage reads (FR-003: their checksums go in the manifest).
+SERVE_INPUTS = (
+    "flights.parquet",
+    "sold_routings.parquet",
+    "slots.parquet",
+    "slots_days.parquet",
+    "slots_changes.parquet",
+    "itineraries.parquet",
+    "nonstop.parquet",
+    "hub_selection.json",
+    "curation.json",
+)
 
 
 class ServeError(ValueError):
@@ -305,24 +318,10 @@ def _batch_documents(
 
 
 def check_showcase_route(route: RouteFile, published: RouteFile) -> None:
-    """FR-004: every itinerary the showcase file publishes, its comparisons and its
-    disruption notes are identical in the route's document, which may list more itineraries
-    (and so more notes)."""
-    if route.comparisons != published.comparisons:
-        raise ServeError(f"{route.route_id}: comparisons differ from the published file")
-    notes = {n.note_id: n for n in route.disruption_notes}
-    for n in published.disruption_notes:
-        if notes.get(n.note_id) != n:
-            raise ServeError(f"{route.route_id}: disruption note {n.note_id} differs or is missing")
-    ours = {i.itinerary_id: i for i in route.itineraries}
-    for it in published.itineraries:
-        mine = ours.get(it.itinerary_id)
-        if mine is None:
-            raise ServeError(f"{route.route_id}: {it.itinerary_id} is missing from the document")
-        if stable_bytes(mine) != stable_bytes(it):
-            raise ServeError(
-                f"{route.route_id}: {it.itinerary_id} differs from the published showcase file"
-            )
+    """FR-004 (``showcase_problems``); the stage fails on the first problem."""
+    problems = showcase_problems(route, published)
+    if problems:
+        raise ServeError(problems[0])
 
 
 class _Shared:
@@ -427,11 +426,21 @@ def stage_serve(
     missing = sorted(set(shared.published) - set(_route_ids(path)))
     if missing:
         raise ServeError(f"showcase routes missing from the API database: {missing}")
+    inputs = {
+        name: _sha256(derived(cfg, name)) for name in SERVE_INPUTS if derived(cfg, name).exists()
+    }
+    showcase_manifest = json.loads(
+        (cfg.path(cfg.showcase.output_dir) / "manifest.json").read_text(encoding="utf-8")
+    )
     manifest = {
         **json.loads(meta.model_dump_json()),
         "content_sha256": digest,
         "database_sha256": _sha256(path),
         "database_bytes": size,
+        # What the database was built from (FR-003): the derived tables this stage read and
+        # the pinned source files behind them.
+        "inputs": inputs,
+        "sources": showcase_manifest["sources"],
     }
     write_json(derived(cfg, SERVE_MANIFEST), manifest)
     return (

@@ -109,7 +109,9 @@ def test_tampered_showcase_file_is_reported(tmp_path: Path) -> None:
     target = copy / "routes" / "LIT-LGA.json"
     target.write_bytes(target.read_bytes().replace(b'"hub":"ATL"', b'"hub":"ORD"', 1))
     problems = validate_database(db, copy, CONTEXT)
-    assert problems == ["LIT-LGA: differs from the committed showcase file"]
+    assert len(problems) == 1
+    assert problems[0].startswith("LIT-LGA: LIT-ATL-LGA:")
+    assert problems[0].endswith("differs from the published file")
 
 
 def test_missing_committed_showcase_route_is_reported(tmp_path: Path) -> None:
@@ -176,3 +178,21 @@ def test_build_inputs_changed_compares_with_git() -> None:
     assert build_inputs_changed(REPO, head) is bool(dirty)
     assert build_inputs_changed(REPO, first) is True
     assert build_inputs_changed(REPO, "unknown") is True  # inside git, unknown is not trusted
+
+
+def test_a_showcase_document_may_list_more_itineraries(tmp_path: Path) -> None:
+    """FR-004 as revised: a file shows at most 12 of a route's itineraries (review round 2)."""
+    airports = {a.code: a for a in index().airports}
+    docs = []
+    for r in routes():
+        if r.route_id == "LIT-LGA":
+            extra = r.itineraries[0].model_copy(
+                update={"itinerary_id": "LIT-ATL-LGA:EXTRA", "faster_alternatives": []}
+            )
+            r = r.model_copy(update={"itineraries": [*r.itineraries, extra]})
+        docs.append(route_doc(r, airports, version(), showcase=True))
+    db = tmp_path / "wide.duckdb"
+    writer = DatabaseWriter(db)
+    writer.add(docs)
+    writer.finish(meta(), list(airports.values()))
+    assert validate_database(db, SHOWCASE, CONTEXT) == []

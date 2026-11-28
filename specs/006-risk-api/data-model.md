@@ -92,7 +92,7 @@ Read-only at run time. The schema version is stored in `meta`.
 
 | Table | Columns | Key | Notes |
 |---|---|---|---|
-| `meta` | `schema_version`, `code_version`, `config_sha256`, `notes_sha256`, `built_at`, `period_start`, `period_end`, `measurements` (JSON) | one row | `measurements` holds the itinerary, route and day counts, the largest route and its size, and the stage duration (FR-003) |
+| `meta` | `schema_version`, `document` (the `ServeMeta` JSON: data version, built time, period, assumptions, measurements) | one row | `measurements` holds the itinerary, route and day counts, the largest route and its size, and the stage duration (FR-003). The serve manifest adds the database's checksums, the checksum of every derived input the stage read, and the pinned source files |
 | `airports` | `code`, `name`, `city`, `lat`, `lon` | `code` | every origin, hub and destination of a covered route |
 | `routes` | `route_id`, `origin`, `dest`, `itinerary_count`, `showcase`, `hubs` (list), `document_gz` (BLOB), `document_bytes` (int), `document_sha256` | `route_id` | `document_gz` is gzip, with a fixed mtime of 0, of `stable_bytes(ApiRoute)`: the complete response, so the API returns it as it is |
 

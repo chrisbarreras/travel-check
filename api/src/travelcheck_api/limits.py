@@ -64,6 +64,7 @@ class RateLimiter:
             "route_minute": bucket(lim.route_per_minute, 60),
             "route_hour": bucket(lim.route_per_hour, 3600),
             "other_minute": bucket(lim.other_per_minute, 60),
+            "other_hour": bucket(lim.other_per_hour, 3600),
         }
         self._clients[client] = made
         while len(self._clients) > self._max:
@@ -74,7 +75,9 @@ class RateLimiter:
         """None when the request may go ahead; otherwise the whole seconds to wait."""
         now = self._clock()
         buckets = self._buckets(client, now)
-        names = ("route_minute", "route_hour") if kind == "route" else ("other_minute",)
+        names = (
+            ("route_minute", "route_hour") if kind == "route" else ("other_minute", "other_hour")
+        )
         chosen = [buckets[n] for n in names]
         for b in chosen:
             b.refill(now)

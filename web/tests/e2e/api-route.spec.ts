@@ -65,11 +65,13 @@ test.describe("a route from the API (US1)", () => {
     await expect(list(page).locator("[data-itinerary]")).toHaveCount(12);
     await expect(page.getByText("Waking the data service")).toHaveCount(0);
     answer = true;
-    await page.goto(
-      "./?route=LIT-LGA&itinerary=" +
-        encodeURIComponent(full.route.itineraries[0]?.itinerary_id ?? ""),
-    );
+    // An itinerary only the API's list has opens by its address (SC-001, review round 2).
+    const extra = full.route.itineraries.find((i) => i.itinerary_id.includes("SYNTHETIC-EXTRA"));
+    if (!extra) throw new Error("fixture has the extra itinerary");
+    await page.goto(`./?route=LIT-LGA&itinerary=${encodeURIComponent(extra.itinerary_id)}`);
     await expect(list(page).locator("[data-itinerary]")).toHaveCount(full.route.itineraries.length);
+    await expect(page.getByRole("article")).toBeVisible();
+    await expect(page.getByText("linked example was not found")).toHaveCount(0);
   });
 });
 

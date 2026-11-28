@@ -102,6 +102,9 @@ def test_meta_and_manifest_record_the_measurements(served: Path) -> None:
     manifest = json.loads((served / "derived" / "serve_manifest.json").read_text("utf-8"))
     assert manifest["database_bytes"] == db.stat().st_size
     assert manifest["content_sha256"] == content_digest(db)
+    assert set(manifest["inputs"]) >= {"flights.parquet", "itineraries.parquet", "slots.parquet"}
+    assert all(len(v) == 64 for v in manifest["inputs"].values())
+    assert manifest["sources"]  # the pinned source files, as in the showcase manifest
     published = json.loads((served / "site-data" / "showcase" / "manifest.json").read_text("utf-8"))
     assert meta.data_version.config_sha256 == published["config_sha256"]
 

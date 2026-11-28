@@ -50,11 +50,13 @@ export function Explorer({ index }: { index: ShowcaseIndex }) {
   // An itinerary that is not on the route falls back, with a note (FR-010).
   useEffect(() => {
     if (route.state !== "ready") return;
-    const resolved = resolveItinerary(
-      selection,
-      route.view.itineraries.map((i) => i.itinerary_id),
-      index.landing.route_id,
-    );
+    const ids = route.view.itineraries.map((i) => i.itinerary_id);
+    // A linked itinerary missing from a showcase file may be one the data service adds
+    // (specs/006 SC-001): decide only once the full list has settled.
+    if (route.fuller && selection.itineraryId !== null && !ids.includes(selection.itineraryId)) {
+      return;
+    }
+    const resolved = resolveItinerary(selection, ids, index.landing.route_id);
     if (resolved.note !== null) correct(resolved.selection, resolved.note);
   }, [route, selection, correct, index.landing.route_id]);
 

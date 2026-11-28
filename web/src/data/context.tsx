@@ -106,6 +106,9 @@ export type RouteMissing =
  * route has no data. `retry` loads it again (the "Retry" button). */
 export type RouteState = (Loaded<RouteView> | { state: "waking" } | RouteMissing) & {
   retry: () => void;
+  /** A showcase route shown from its file while the data service may still add the
+   * itineraries the file leaves out: an itinerary missing from the list may yet arrive. */
+  fuller: boolean;
 };
 
 function missing(error: DataError): Loaded<never> | RouteMissing {
@@ -134,6 +137,7 @@ export function useRouteView(routeId: string): RouteState {
   const [state, setState] = useState<{
     key: string;
     value: Loaded<RouteView> | { state: "waking" } | RouteMissing;
+    fuller?: boolean;
   }>({ key, value: { state: "loading" } });
   useEffect(() => {
     // An object, so the async steps below read the latest value after awaiting.
@@ -158,17 +162,25 @@ export function useRouteView(routeId: string): RouteState {
         return;
       }
       const view = buildRouteView(index.value, route.value.route, routeId, route.value.airports);
-      setState({
-        key,
-        value: view.ok ? { state: "ready", view: view.value } : report(view.error),
-      });
       // A showcase route is shown from its file at once; the data service then adds the
       // itineraries the file leaves out. Every value shown stays the same (specs/006 FR-004,
       // US3 scenario 4); on any problem the file's list simply stays.
       const showcase = index.value.routes.some((r) => r.route_id === routeId);
-      if (!view.ok || !showcase || !source.getFullRoute) return;
+      const mayGrow = view.ok && showcase && source.getFullRoute !== undefined;
+      setState({
+        key,
+        value: view.ok ? { state: "ready", view: view.value } : report(view.error),
+        fuller: mayGrow,
+      });
+      if (!mayGrow || !source.getFullRoute) return;
+      const settled = (value: Loaded<RouteView>) => {
+        if (alive()) setState({ key, value, fuller: false });
+      };
       const full = await source.getFullRoute(routeId);
-      if (!alive() || !full?.ok) return;
+      if (!full?.ok) {
+        settled({ state: "ready", view: view.value });
+        return;
+      }
       const shown = new Set(route.value.route.itineraries.map((i) => i.itinerary_id));
       const fuller = full.value.route.itineraries;
       if (
@@ -179,10 +191,11 @@ export function useRouteView(routeId: string): RouteState {
           ),
         )
       ) {
+        settled({ state: "ready", view: view.value });
         return;
       }
       const wider = buildRouteView(index.value, full.value.route, routeId, full.value.airports);
-      if (wider.ok && alive()) setState({ key, value: { state: "ready", view: wider.value } });
+      settled({ state: "ready", view: wider.ok ? wider.value : view.value });
     })();
     return () => {
       live.current = false;
@@ -191,6 +204,7 @@ export function useRouteView(routeId: string): RouteState {
   const retry = useCallback(() => {
     setAttempt((n) => n + 1);
   }, []);
-  const value = state.key === key ? state.value : { state: "loading" as const };
-  return { ...value, retry };
+  const current = state.key === key;
+  const value = current ? state.value : { state: "loading" as const };
+  return { ...value, retry, fuller: current && state.fuller === true };
 }

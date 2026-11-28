@@ -76,7 +76,7 @@ Within a batch, every route's documents are validated against `RouteFile` and wr
 
 ## R4. Data version
 
-**Decision**: The data version is three values the Phase 1 `manifest.json` already publishes: `code_version`, `config_sha256` and `notes_sha256`. Every API response carries them as `data_version`. The explorer accepts API data only when they equal those in its loaded static `manifest.json` (FR-012).
+**Decision**: The data version is four values the Phase 1 `manifest.json` already publishes: `code_version`, `git_commit` (added in review round 1, so a fix without a version bump still changes the version), `config_sha256` and `notes_sha256`. Every API response carries them as `data_version`. The explorer accepts API data only when they equal those in its loaded static `manifest.json` (FR-012).
 
 **Rationale**: these are exactly the identities that change the data, as the Phase 1 manifest defines them. Equal versions mean equal definitions, assumptions and period.
 
@@ -111,7 +111,7 @@ The full contract is in [contracts/api.md](contracts/api.md). Route ids are `ORI
 
 **Decision**:
 - **Route documents**: a per-client token bucket allowing 30 route-document requests a minute and 600 an hour. Itinerary and rate requests have their own, more generous limits: 120 a minute.
-- **Client identity**: the client is identified by the first address in `X-Forwarded-For`, which Render sets, or else the socket address.
+- **Client identity**: the client is identified by the last address in `X-Forwarded-For`, the one the host's proxy appends (earlier entries are client-supplied; review round 1), or else the socket address. Itinerary and rate requests also have an hourly cap of 3,000, so the whole set of itineraries takes one client over 48 hours (review round 2).
 - **Over the limit**: `429 Too Many Requests` with `Retry-After`.
 
 **Rationale**:

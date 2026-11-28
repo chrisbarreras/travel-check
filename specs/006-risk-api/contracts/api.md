@@ -13,7 +13,7 @@ The API is read-only. Every response is JSON in UTF-8. The machine-readable cont
 | Compression | route documents are sent as stored, with `Content-Encoding: gzip` when the client accepts gzip (`gzip;q=0` refuses it), otherwise decompressed. The two representations have different ETags |
 | Caching | `Cache-Control: public, max-age=3600` with an `ETag` of the document's sha256 on route and itinerary responses; `no-store` on health and errors |
 | CORS | `GET` allowed from the configured origins only: `https://chrisbarreras.github.io` and, in development, `http://localhost:5173` and `http://localhost:4173`. Any other origin gets no CORS headers |
-| Rate limit | per client: route documents 30 a minute and 600 an hour; itinerary and rate requests 120 a minute. Above the limit: `429` with `Retry-After` and `ApiError` `too_many_requests`. The client is the last `X-Forwarded-For` entry, the one the host's proxy appends; earlier entries are client-supplied and ignored |
+| Rate limit | per client: route documents 30 a minute and 600 an hour; itinerary and rate requests 120 a minute and 3,000 an hour. Above the limit: `429` with `Retry-After` and `ApiError` `too_many_requests`. The client is the last `X-Forwarded-For` entry, the one the host's proxy appends; earlier entries are client-supplied and ignored |
 | Errors | always an `ApiError` body. Status codes: `400` (`bad_request`), `404` (`not_covered`, `reverse_covered`, `not_found`), `429`, `503` (`starting`) |
 | Methods | `GET` and `HEAD` only; anything else gets `405` |
 

@@ -33,3 +33,27 @@ Each round is a new `feature-reviewer` agent, given only `specs/006-risk-api` an
 | 15 | NIT | `[serve] batch_origins` is part of the data version | Accepted. The data version is the whole configuration's checksum, as in Phase 1. A batch-size change is rare, and republishing the static files with it is cheap |
 
 Unverified in round 1 because their tasks were open: FR-003, SC-004 and SC-006 on the full data (T018, T042), and SC-008 (T046, which needs the owner's accounts). They are recorded in validation.md.
+
+## Round 2 (main...d489f1c)
+
+**Verdict:** CHANGES REQUIRED. 2 blocking, 2 should-fix, 3 nits.
+
+**Checks the reviewer ran:**
+- **API:** 103 of 104 tests pass. The one failure was the stale fixture export (finding 1). Lint, types and OpenAPI pass.
+- **Pipeline:** lint, types and `schemas --check` pass; 126 targeted tests pass.
+- **Web:** format, lint, types, 1,192 unit and component tests, build and size pass.
+- **Browser:** 7 tests failed, locally and in CI, all from finding 1.
+
+### Findings and responses
+
+| # | Severity | Finding | Response |
+|---|---|---|---|
+| 1 | BLOCKING | d489f1c republished the manifest at a new commit without regenerating the API fixtures, so every fixture route was refused as `version_mismatch` and 7 browser tests and `api-checks` failed | Fixed: the fixtures and the expectations file were regenerated. A new unit test checks that every exported fixture route carries the committed manifest's data version, so the fast suite catches this before the browser tests do |
+| 2 | BLOCKING | An itinerary only the API's list has could not be opened by address: the file's list was checked first, and the selection fell back | Fixed: `RouteState.fuller` marks a showcase route whose full list may still arrive. The explorer does not resolve a linked itinerary missing from the file until that list has settled, and falls back only if it is still missing or the service fails. A component test and an e2e test open `LIT-ATL-LGA:SYNTHETIC-EXTRA` by address, and a component test checks the fallback when the service fails |
+| 3 | SHOULD-FIX | The itinerary endpoint allowed reading every itinerary in about 20 hours (SC-007) | Fixed: itinerary and rate requests have an hourly cap of 3,000 on top of 120 a minute, so 146,444 itineraries take one client over 48 hours. Tested by simulation. The explorer never calls these endpoints, because the slider computes in the browser |
+| 4 | SHOULD-FIX | The serve manifest lacked input checksums (FR-003) | Fixed: `serve_manifest.json` records the sha256 of every derived file the stage reads (`SERVE_INPUTS`) and the pinned source files from the showcase manifest. Asserted in the stage test |
+| 5 | NIT | `validate_database` still compared whole showcase files | Fixed: the rule now lives in one place, `serve.showcase_problems`, which the stage and `validate_database` both use. A test checks that a wider document validates |
+| 6 | NIT | Docs disagreed with the code | Fixed: research R4 and R7, the data-model `meta` row, ADR-0017 and the methodology now name the commit and the last `X-Forwarded-For` entry. validation.md is written with the full-data run (T018, T044) |
+| 7 | NIT | "Unavailable" said the service did not answer | Reworded: "The data service could not provide this route right now." Screenshots updated |
+
+Not verified by either round: whether Render's proxy appends the client address last. That is checked once the service exists (T046). If it is not, the limit falls back to visitors sharing buckets, which is safe.

@@ -112,3 +112,17 @@ def test_spoofed_first_entries_share_one_bucket(fixture_db: Path) -> None:
             for i in range(4)
         ]
     assert codes == [200, 200, 429, 429]
+
+
+def test_every_itinerary_takes_over_24_hours_for_one_client() -> None:
+    """SC-007 through the itinerary endpoint: 146,444 itineraries (review round 2)."""
+    clock = Clock()
+    limiter = RateLimiter(Limits(), clock)
+    served = 0
+    while served < 146_444:
+        wait = limiter.check("a", "other")
+        if wait is None:
+            served += 1
+        else:
+            clock.t += wait
+    assert clock.t - 1000.0 > 24 * 3600

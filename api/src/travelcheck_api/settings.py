@@ -21,6 +21,10 @@ class Limits:
     route_per_minute: int = 30
     route_per_hour: int = 600
     other_per_minute: int = 120
+    # Itinerary and rate requests also return data (one itinerary's daily series each), so
+    # they get an hourly cap too: 146,444 itineraries take one client over 48 hours
+    # (SC-007; review round 2).
+    other_per_hour: int = 3000
 
 
 @dataclass(frozen=True)

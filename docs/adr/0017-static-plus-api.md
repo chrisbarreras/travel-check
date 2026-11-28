@@ -18,7 +18,7 @@ The owner also decided that the full derived dataset should be served only throu
 - **Everything precomputed.** The pipeline's `serve` stage computes every value the explorer shows for every built itinerary, intervals included, on the owner's machine. It writes one read-only DuckDB file of complete route responses. The API looks routes up and computes only the rate at a requested transfer time, a count over stored daily data.
 - **Hosting.** The API runs as a container on Render's free web service until the site goes public on the custom domain, then on a small paid always-on instance.
 - **Private data.** The database is kept in a release of a private repository. CI downloads it with a read-only token, builds a private container image and triggers the deploy. The public repository records only the database's checksum, size and data version.
-- **One version.** Each API response carries the data version (code version, configuration and notes checksums). The explorer uses API data only when that version equals the static files', so definitions never mix across builds.
+- **One version.** Each API response carries the data version: the code version, the commit the data was built from, and the configuration and notes checksums. The explorer uses API data only when that version equals the static files', so definitions never mix across builds.
 
 ## Consequences
 

@@ -5,7 +5,15 @@ import type { ApiRoute, DataVersion } from "@contract";
 import { apiRouteLoader, type ApiTiming, type Fetch } from "../../src/data/api";
 import { routedSource } from "../../src/data/routed";
 import { memorySource } from "../../src/data";
-import { apiFixture as read, committedFiles } from "../fixtures/committed";
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
+import {
+  apiFixture,
+  apiFixtureDir,
+  apiFixture as read,
+  committedFiles,
+  committedManifest,
+} from "../fixtures/committed";
 const LIT_BOS = read("routes/LIT-BOS.json") as ApiRoute;
 const REVERSE = read("errors/reverse-LGA-LIT.json");
 const NOT_COVERED = read("errors/not-covered-SEA-MIA.json");
@@ -185,5 +193,20 @@ describe("routedSource", () => {
     const b = await withApi.getRoute("lit-bos");
     expect(!b.ok && b.error.kind).toBe("not_covered");
     expect(api).not.toHaveBeenCalled();
+  });
+});
+
+describe("the API fixture files (review round 2)", () => {
+  it("carry the committed manifest's data version, so the browser tests exercise real loads", () => {
+    const m = committedManifest();
+    for (const name of readdirSync(join(apiFixtureDir, "routes"))) {
+      const route = apiFixture(`routes/${name}`) as ApiRoute;
+      expect(route.data_version, name).toEqual({
+        code_version: m.code_version,
+        git_commit: m.git_commit,
+        config_sha256: m.config_sha256,
+        notes_sha256: m.notes_sha256,
+      });
+    }
   });
 });

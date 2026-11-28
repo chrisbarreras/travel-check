@@ -30,7 +30,12 @@ def main(argv: list[str]) -> int:
         print("usage: benchmark.py <database> [--sample N]", file=sys.stderr)
         return 2
     db = Path(argv[0])
-    unlimited = Limits(route_per_minute=10**9, route_per_hour=10**9, other_per_minute=10**9)
+    unlimited = Limits(
+        route_per_minute=10**9,
+        route_per_hour=10**9,
+        other_per_minute=10**9,
+        other_per_hour=10**9,
+    )
     app = create_app(Settings(database=db, limits=unlimited))
     with TestClient(app) as client:
         listed = client.get("/v1/routes").json()["routes"]

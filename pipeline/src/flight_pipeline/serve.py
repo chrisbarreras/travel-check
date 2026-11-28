@@ -203,6 +203,29 @@ def read_document(con: duckdb.DuckDBPyConnection, route_id: str) -> bytes | None
     return None if row is None else gzip.decompress(row[0])
 
 
+def showcase_problems(route: RouteFile, published: RouteFile) -> list[str]:
+    """FR-004 (revised in review round 1): every itinerary the showcase file publishes, its
+    comparisons and its disruption notes are identical in the route's document, which may
+    list more itineraries (and so more notes)."""
+    out: list[str] = []
+    if route.comparisons != published.comparisons:
+        out.append(f"{route.route_id}: comparisons differ from the published file")
+    notes = {n.note_id: n for n in route.disruption_notes}
+    out += [
+        f"{route.route_id}: disruption note {n.note_id} differs or is missing"
+        for n in published.disruption_notes
+        if notes.get(n.note_id) != n
+    ]
+    ours = {i.itinerary_id: i for i in route.itineraries}
+    for it in published.itineraries:
+        mine = ours.get(it.itinerary_id)
+        if mine is None:
+            out.append(f"{route.route_id}: {it.itinerary_id} is missing from the document")
+        elif stable_bytes(mine) != stable_bytes(it):
+            out.append(f"{route.route_id}: {it.itinerary_id} differs from the published file")
+    return out
+
+
 def validate_database(
     path: Path,
     showcase_dir: Path | None,
@@ -212,8 +235,8 @@ def validate_database(
 ) -> list[str]:
     """Every problem found: documents that are not valid ``ApiRoute``s for their row, a
     data version that differs from ``meta``, hubs or ends without airport data, counts that
-    do not match, and showcase routes whose ``route`` differs from the committed file's
-    bytes (FR-004). ``only`` limits the document checks to those routes (the API's startup
+    do not match, and showcase routes that break FR-004 against the committed files
+    (``showcase_problems``). ``only`` limits the document checks to those routes (the API's startup
     check); showcase routes are always checked."""
     meta = read_meta(path)
     con = _open(path)
@@ -252,8 +275,10 @@ def validate_database(
                 committed = showcase_dir / "routes" / f"{route_id}.json"
                 if not committed.exists():
                     problems.append(f"{route_id}: no committed showcase file")
-                elif stable_bytes(api.route) != committed.read_bytes():
-                    problems.append(f"{route_id}: differs from the committed showcase file")
+                else:
+                    problems += showcase_problems(
+                        api.route, RouteFile.model_validate_json(committed.read_bytes())
+                    )
         if showcase_dir is not None:
             committed_ids = {p.stem for p in (showcase_dir / "routes").glob("*.json")}
             if committed_ids != showcase_ids:
