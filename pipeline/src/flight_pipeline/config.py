@@ -171,6 +171,20 @@ class Timezones(_Strict):
     overrides: dict[str, TimezoneOverride]
 
 
+class AirportOverride(_Strict):
+    """Name and coordinates for an airport missing from airportsdata, with its source."""
+
+    name: Annotated[str, Field(min_length=1)]
+    city: Annotated[str, Field(min_length=1)]
+    lat: Annotated[float, Field(ge=-90, le=90)]
+    lon: Annotated[float, Field(ge=-180, le=180)]
+    source: Annotated[str, Field(min_length=1)]
+
+
+class Airports(_Strict):
+    overrides: dict[str, AirportOverride]
+
+
 class HubWeights(_Strict):
     airlines: Annotated[float, Field(ge=0.0)]
     departures: Annotated[float, Field(ge=0.0)]
@@ -353,6 +367,7 @@ class Config(_Strict):
     period: Period
     sources: Sources
     timezones: Timezones
+    airports: Airports
     hubs: Hubs
     itineraries: Itineraries
     feasibility: Feasibility

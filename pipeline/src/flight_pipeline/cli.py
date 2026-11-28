@@ -39,6 +39,7 @@ from flight_pipeline.providers.timezones import AirportsDataTimezones, MissingTi
 from flight_pipeline.showcase.publish import PublishError
 from flight_pipeline.stages import (
     SHOWCASE_MANIFEST,
+    derived,
     stage_analyze,
     stage_build,
     stage_curate,
@@ -213,6 +214,7 @@ def cmd_run(cfg: Config, config_path: Path, client: httpx.Client | None, *, acqu
     ):
         progress(f"{name}: {stage(connect(), cfg)}")
     progress(f"publish: {stage_publish(connect(), cfg, config_path)}")
+    progress(f"serve: {cmd_serve(cfg, config_path, check=False)}")
     runtime_min = (time.perf_counter() - started) / 60
     summary = stage_report(connect(), cfg, config_path, runtime_min)
     write_showcase_manifest(cfg, config_path, runtime_min)
@@ -254,6 +256,26 @@ def compare_showcase(committed: Path, fresh: Path) -> list[str]:
         a, b = json.loads(old[SHOWCASE_MANIFEST]), json.loads(new[SHOWCASE_MANIFEST])
         out += [f"showcase manifest {k} differs" for k in MANIFEST_IDENTITY if a.get(k) != b.get(k)]
     return out
+
+
+def cmd_serve(cfg: Config, config_path: Path, *, check: bool) -> str:
+    """Write the API database (specs/006-risk-api), or with ``check`` rebuild it into a
+    temporary file and compare its content digest with the existing database's."""
+    from flight_pipeline.serve import DATABASE_NAME, content_digest
+    from flight_pipeline.serve_stage import stage_serve
+
+    if not check:
+        return stage_serve(connect(), cfg, config_path, progress=progress)
+    existing = derived(cfg, DATABASE_NAME)
+    if not existing.exists():
+        raise StageError(f"{existing} not found; run `serve` first")
+    with tempfile.TemporaryDirectory(prefix="flight-serve-") as tmp:
+        fresh = Path(tmp) / "travelcheck.duckdb"
+        stage_serve(connect(), cfg, config_path, database=fresh, progress=progress)
+        same = content_digest(fresh) == content_digest(existing)
+    if not same:
+        raise StageError("the rebuilt API database differs from the existing one")
+    return "API database reproduced: same content digest"
 
 
 def cmd_verify(cfg: Config, config_path: Path) -> str:
@@ -346,6 +368,7 @@ def _parser() -> argparse.ArgumentParser:
         ),
         ("publish", "write the validated showcase JSON within the size budgets", False),
         ("schemas", "write the JSON Schema and generated TypeScript types", False),
+        ("serve", "write the API database of every built itinerary (specs/006)", False),
         ("report", "write summary.json, summary.md and manifest.json", False),
         ("run", "run every stage in order", False),
         ("verify", "rerun and compare with the committed reports (SC-001)", False),
@@ -360,7 +383,7 @@ def _parser() -> argparse.ArgumentParser:
                 metavar="YYYY-MM",
                 help="limit on-time data to these months (repeatable; default: whole period)",
             )
-        if name == "schemas":
+        if name in ("schemas", "serve"):
             p.add_argument(
                 "--check",
                 action="store_true",
@@ -390,6 +413,7 @@ def main(argv: Sequence[str] | None = None, *, client: httpx.Client | None = Non
             "insights": lambda: stage_insights(connect(), cfg),
             "publish": lambda: stage_publish(connect(), cfg, args.config),
             "schemas": lambda: cmd_schemas(cfg, check=args.check),
+            "serve": lambda: cmd_serve(cfg, args.config, check=args.check),
             "report": lambda: stage_report(connect(), cfg, args.config),
             "run": lambda: cmd_run(cfg, args.config, client, acquire=not args.no_acquire),
             "verify": lambda: cmd_verify(cfg, args.config),

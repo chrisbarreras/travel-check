@@ -63,6 +63,20 @@ class Store:
             for r, o, d, n, s in rows
         ]
 
+    def entry(self, route_id: str) -> tuple[bytes, str] | None:
+        """The stored, gzip-compressed response for one route and the sha256 of its
+        uncompressed bytes (the ETag)."""
+        if route_id not in self._ids:
+            return None
+        row = (
+            self._con.cursor()
+            .execute(
+                "SELECT document_gz, document_sha256 FROM routes WHERE route_id = ?", [route_id]
+            )
+            .fetchone()
+        )
+        return None if row is None else (bytes(row[0]), str(row[1]))
+
     def document_gz(self, route_id: str) -> bytes | None:
         """The stored, gzip-compressed response for one route. A cursor per call: a DuckDB
         connection is not shared between threads."""

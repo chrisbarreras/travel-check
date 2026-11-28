@@ -349,16 +349,21 @@ def _write_itinerary_days(
 
 
 def _tight(
-    con: duckdb.DuckDBPyConnection, cfg: Config, itineraries: Sequence[Itinerary]
+    con: duckdb.DuckDBPyConnection,
+    cfg: Config,
+    itineraries: Sequence[Itinerary],
+    days_relation: str | None = None,
 ) -> set[str]:
     """Tight itineraries (``compare.tight_itineraries``), with the share of connecting days
-    scheduled below the threshold from itinerary_days.parquet when the configuration sets
-    ``[showcase] tight_day_share_max``."""
+    scheduled below the threshold from ``days_relation`` (ItineraryDay rows; by default
+    itinerary_days.parquet) when the configuration sets ``[showcase] tight_day_share_max``."""
     cutoff = cfg.feasibility.boarding_cutoff_min
     limit = cfg.showcase.tight_day_share_max
     path = derived(cfg, "itinerary_days.parquet")
-    if not path.exists():
-        return tight_itineraries(itineraries, cfg.itineraries, cutoff)
+    if days_relation is None:
+        if not path.exists():
+            return tight_itineraries(itineraries, cfg.itineraries, cutoff)
+        days_relation = f"read_parquet('{path.as_posix()}')"
     con.execute("CREATE OR REPLACE TEMP TABLE _thresholds (itinerary_id VARCHAR, t INTEGER)")
     rows = [
         (i.itinerary_id, feasibility_threshold(i, cfg.itineraries, cutoff)) for i in itineraries
@@ -373,7 +378,7 @@ def _tight(
         str(iid): float(share)
         for iid, share in con.execute(
             "SELECT d.itinerary_id, avg(CAST(d.sched_layover_min < t.t AS INTEGER)) "
-            f"FROM read_parquet('{path.as_posix()}') d JOIN _thresholds t USING (itinerary_id) "
+            f"FROM {days_relation} d JOIN _thresholds t USING (itinerary_id) "
             "WHERE d.match_status = 'connects' GROUP BY 1"
         ).fetchall()
     }

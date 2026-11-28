@@ -43,6 +43,7 @@ def test_every_contract_section_present() -> None:
         "period",
         "sources",
         "timezones",
+        "airports",
         "hubs",
         "itineraries",
         "feasibility",

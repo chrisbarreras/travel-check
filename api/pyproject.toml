@@ -52,3 +52,5 @@ venv = ".venv"
 testpaths = ["tests"]
 addopts = "-ra --strict-markers"
 pythonpath = ["."]
+# The test client still uses httpx; nothing here depends on the transport.
+filterwarnings = ["ignore:Using `httpx` with `starlette.testclient`"]

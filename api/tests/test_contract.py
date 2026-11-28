@@ -1,0 +1,57 @@
+"""Every response validates against the committed OpenAPI document (contracts/api.md)."""
+
+from __future__ import annotations
+
+import json
+from typing import Any
+
+import pytest
+from fastapi.testclient import TestClient
+from jsonschema import Draft202012Validator
+
+from scripts.openapi import TARGET
+
+SPEC: dict[str, Any] = json.loads(TARGET.read_text(encoding="utf-8"))
+
+
+def check(name: str, body: Any) -> None:
+    schema = {"$ref": f"#/components/schemas/{name}", "components": SPEC["components"]}
+    errors = sorted(Draft202012Validator(schema).iter_errors(body), key=str)
+    assert not errors, errors[0].message
+
+
+@pytest.mark.parametrize(
+    ("path", "status", "model"),
+    [
+        ("/v1/health", 200, "Health"),
+        ("/v1/routes", 200, "RouteList"),
+        ("/v1/routes/LIT-LGA", 200, "ApiRoute"),
+        ("/v1/routes/LIT-BOS", 200, "ApiRoute"),
+        ("/v1/routes/bad", 400, "ApiError"),
+        ("/v1/routes/LGA-LIT", 404, "ApiError"),
+        ("/v1/routes/SEA-MIA", 404, "ApiError"),
+        ("/v1/routes/LIT-LGA/itineraries/none", 404, "ApiError"),
+    ],
+)
+def test_responses_follow_the_contract(
+    client: TestClient, path: str, status: int, model: str
+) -> None:
+    r = client.get(path)
+    assert r.status_code == status
+    check(model, r.json())
+
+
+def test_itinerary_response_follows_the_contract(client: TestClient) -> None:
+    route = client.get("/v1/routes/LIT-LGA").json()["route"]
+    iid = route["itineraries"][0]["itinerary_id"]
+    r = client.get(f"/v1/routes/LIT-LGA/itineraries/{iid}")
+    check("ApiItinerary", r.json())
+
+
+def test_every_path_is_documented() -> None:
+    assert set(SPEC["paths"]) >= {
+        "/v1/health",
+        "/v1/routes",
+        "/v1/routes/{route_id}",
+        "/v1/routes/{route_id}/itineraries/{itinerary_id}",
+    }

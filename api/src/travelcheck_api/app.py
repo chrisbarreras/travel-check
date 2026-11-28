@@ -2,14 +2,26 @@
 
 from __future__ import annotations
 
+import gzip
+import hashlib
+import json
 import logging
+import re
 from collections.abc import AsyncGenerator, Awaitable, Callable
 from contextlib import asynccontextmanager
+from typing import Any
 
 from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from flight_pipeline.api_models import ApiError, ErrorKind, Health
+from flight_pipeline.api_models import (
+    ApiError,
+    ApiItinerary,
+    ApiRoute,
+    ErrorKind,
+    Health,
+    RouteList,
+)
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from travelcheck_api.settings import Settings
@@ -18,6 +30,14 @@ from travelcheck_api.store import Store, StoreError
 log = logging.getLogger("travelcheck_api")
 
 NO_STORE = {"Cache-Control": "no-store"}
+CACHED = "public, max-age=3600"
+_ROUTE_ID = re.compile(r"^([A-Z0-9]{3})-([A-Z0-9]{3})$")
+ROUTE_ERRORS: dict[int | str, dict[str, object]] = {
+    400: {"model": ApiError},
+    404: {"model": ApiError},
+    429: {"model": ApiError},
+    503: {"model": ApiError},
+}
 
 
 def error(
@@ -87,6 +107,122 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         request: Request, exc: RequestValidationError
     ) -> JSONResponse:
         return error(400, "bad_request", "The request is not valid.")
+
+    def ready(request: Request) -> Store | JSONResponse:
+        store: Store | None = request.app.state.store
+        if store is None:
+            return error(503, "starting", "The data service is starting.")
+        return store
+
+    def resolve(store: Store, raw: str) -> str | JSONResponse:
+        """The canonical covered route id, or the error response (FR-010)."""
+        route_id = raw.upper()
+        m = _ROUTE_ID.match(route_id)
+        if m is None or m.group(1) == m.group(2):
+            return error(
+                400,
+                "bad_request",
+                "Route ids look like LIT-LGA: two airport codes joined by a hyphen.",
+            )
+        if store.exists(route_id):
+            return route_id
+        reverse = f"{m.group(2)}-{m.group(1)}"
+        if store.exists(reverse):
+            return error(
+                404,
+                "reverse_covered",
+                f"Only the other direction, {reverse}, is covered in the data period.",
+                reverse_route_id=reverse,
+            )
+        p = store.meta.period
+        return error(
+            404,
+            "not_covered",
+            f"This route is not covered in the data period ({p.start:%B %Y} to {p.end:%B %Y}).",
+        )
+
+    def json_bytes(request: Request, body: bytes, gz: bytes | None, etag: str) -> Response:
+        """Cached JSON, sent compressed when the client accepts gzip."""
+        headers = {"Cache-Control": CACHED, "ETag": f'"{etag}"', "Vary": "Accept-Encoding"}
+        if "gzip" in request.headers.get("accept-encoding", ""):
+            headers["Content-Encoding"] = "gzip"
+            data = gz if gz is not None else gzip.compress(body, compresslevel=6, mtime=0)
+            return Response(data, media_type="application/json", headers=headers)
+        return Response(body, media_type="application/json", headers=headers)
+
+    @app.get("/v1/routes", response_model=RouteList, responses=ROUTE_ERRORS)
+    def routes(request: Request) -> Response:  # pyright: ignore[reportUnusedFunction]
+        store = ready(request)
+        if isinstance(store, JSONResponse):
+            return store
+        body = (
+            RouteList(
+                data_version=store.meta.data_version,
+                period=store.meta.period,
+                routes=store.covered_routes(),
+            )
+            .model_dump_json()
+            .encode()
+        )
+        return json_bytes(request, body, None, hashlib.sha256(body).hexdigest())
+
+    @app.get("/v1/routes/{route_id}", response_model=ApiRoute, responses=ROUTE_ERRORS)
+    def route(request: Request, route_id: str) -> Response:  # pyright: ignore[reportUnusedFunction]
+        store = ready(request)
+        if isinstance(store, JSONResponse):
+            return store
+        resolved = resolve(store, route_id)
+        if isinstance(resolved, JSONResponse):
+            return resolved
+        entry = store.entry(resolved)
+        if entry is None:  # pragma: no cover - exists() said it is there
+            return error(404, "not_found", "There is nothing at this address.")
+        gz, sha = entry
+        return json_bytes(request, gzip.decompress(gz), gz, sha)
+
+    @app.get(
+        "/v1/routes/{route_id}/itineraries/{itinerary_id}",
+        response_model=ApiItinerary,
+        responses=ROUTE_ERRORS,
+    )
+    def itinerary(  # pyright: ignore[reportUnusedFunction]
+        request: Request, route_id: str, itinerary_id: str
+    ) -> Response:
+        store = ready(request)
+        if isinstance(store, JSONResponse):
+            return store
+        found = find_itinerary(store, route_id, itinerary_id)
+        if isinstance(found, JSONResponse):
+            return found
+        doc, it = found
+        body = json.dumps(
+            {
+                "data_version": doc["data_version"],
+                "route_id": doc["route"]["route_id"],
+                "period": doc["route"]["period"],
+                "itinerary": it,
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+            ensure_ascii=False,
+        ).encode()
+        return json_bytes(request, body, None, hashlib.sha256(body).hexdigest())
+
+    def find_itinerary(
+        store: Store, route_id: str, itinerary_id: str
+    ) -> tuple[dict[str, Any], dict[str, Any]] | JSONResponse:
+        """The route document and one of its itineraries, or the error response."""
+        resolved = resolve(store, route_id)
+        if isinstance(resolved, JSONResponse):
+            return resolved
+        data = store.document(resolved)
+        doc: dict[str, Any] = json.loads(data) if data is not None else {}
+        for it in doc.get("route", {}).get("itineraries", []):
+            if it["itinerary_id"] == itinerary_id:
+                return doc, it
+        return error(404, "not_found", f"No itinerary {itinerary_id} on {resolved}.")
+
+    app.state.find_itinerary = find_itinerary
 
     @app.get("/v1/health", response_model=Health, responses={503: {"model": ApiError}})
     def health(request: Request) -> Response:  # pyright: ignore[reportUnusedFunction]
