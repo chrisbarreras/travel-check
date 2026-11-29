@@ -24,7 +24,7 @@ export async function staticVersion(source: DataSource): Promise<Result<DataVers
 
 /**
  * `apiBase` is the API's address (`VITE_API_BASE`), or empty when no API is configured: then
- * a route outside the showcase is "not covered", as before the API existed.
+ * a route outside the showcase says only the example routes are available (`no_service`).
  */
 export function routedSource(
   staticSource: DataSource,

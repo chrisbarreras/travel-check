@@ -48,7 +48,7 @@ The same data and pipeline, with [config/phase1.toml](config/phase1.toml) (the d
 
 ```bash
 cd pipeline
-uv run flight-pipeline run --no-acquire    # every stage, through curate, insights and publish
+uv run flight-pipeline run --no-acquire    # every stage: curate, insights, publish, then serve (about 90 min more)
 uv run flight-pipeline schemas            # JSON Schema and TypeScript types into shared/
 uv run flight-pipeline verify             # rerun and compare every output byte for byte
 uv run flight-pipeline schemas --check    # what CI runs: fails when shared/ is stale

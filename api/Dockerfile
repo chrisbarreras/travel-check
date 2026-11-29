@@ -26,6 +26,7 @@ RUN chown -R app:app /app/data
 USER app
 ARG GIT_COMMIT=unknown
 ENV GIT_COMMIT=${GIT_COMMIT} \
+    TRAVELCHECK_ORIGINS=https://chrisbarreras.github.io \
     TRAVELCHECK_DB=/app/data/travelcheck.duckdb \
     PATH="/app/api/.venv/bin:${PATH}" \
     PORT=8000

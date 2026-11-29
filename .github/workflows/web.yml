@@ -130,7 +130,7 @@ jobs:
         env:
           GITHUB_PAGES: "1"
           # The API's address (specs/006 research R9); empty until the owner sets it, and then
-          # routes outside the showcase say they are not covered, as before.
+          # routes outside the showcase say only the example routes are available.
           VITE_API_BASE: ${{ vars.API_BASE }}
       - name: Install Chromium
         run: npx playwright install --with-deps chromium

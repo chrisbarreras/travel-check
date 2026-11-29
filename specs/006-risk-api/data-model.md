@@ -100,7 +100,7 @@ The `meta` table holds one row: `schema_version` and the `ServeMeta` JSON docume
 
 **Reproducibility**: a DuckDB file's own bytes are not guaranteed to repeat between writes. Reproducibility is therefore checked on a **content digest**: a sha256 over the meta document without its run time and duration, the airports, and each route's id and document digest, in key order (`serve.content_digest`). The file's sha256 only checks a download.
 
-**Validation (written by the stage, re-checked by the API at startup)**:
+**Validation** (the stage checks every document, with the contract's sample and margin rules, after writing; the API re-checks a sample at startup):
 - every `document_gz` decompresses to a valid `RouteFile` whose `route_id` matches;
 - `itinerary_count` equals the document's itinerary count;
 - every hub and endpoint is in `airports`;

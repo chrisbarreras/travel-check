@@ -156,3 +156,19 @@ def test_serve_section_required() -> None:
 def test_serve_validation(key: str, value: Any) -> None:
     with pytest.raises(ConfigError, match=key):
         parse_config(mutated("serve", key, value), REPO)
+
+
+def test_committed_manifests_name_the_committed_configuration() -> None:
+    """`verify` compares the committed report manifest's config checksum with a fresh run's,
+    so a config change must come with regenerated reports and showcase files (review round
+    5 of specs/006)."""
+    import hashlib
+    import json
+
+    digest = hashlib.sha256(CONFIG_PATH.read_bytes()).hexdigest()
+    for manifest in (
+        REPO / "reports" / "phase1" / "manifest.json",
+        REPO / "site-data" / "showcase" / "manifest.json",
+    ):
+        recorded = json.loads(manifest.read_text(encoding="utf-8"))["config_sha256"]
+        assert recorded == digest, f"{manifest} names another configuration: rerun `report`"

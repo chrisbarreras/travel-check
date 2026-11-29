@@ -94,3 +94,18 @@ for (const width of [360, 1280]) {
     }
   });
 }
+
+// Without a data service, as the live site is until the API is set up (review round 5).
+for (const width of [360, 1280]) {
+  test(`examples-only message at ${String(width)} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("./?route=ATL-BOS");
+    await expect(page.getByRole("alert")).toContainText("Only the example routes");
+    await expect(page.getByLabel("Route", { exact: true })).toHaveValue("ATL-BOS");
+    await settle(page);
+    await expect(page).toHaveScreenshot(`route-examples-only-${String(width)}.png`, {
+      fullPage: true,
+      mask: [page.locator("#route-picker")],
+    });
+  });
+}

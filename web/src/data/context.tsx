@@ -186,7 +186,15 @@ export function useRouteView(routeId: string): RouteState {
       }
       const shown = new Set(route.value.route.itineraries.map((i) => i.itinerary_id));
       const fuller = full.value.route.itineraries;
+      const sameComparisons =
+        JSON.stringify(full.value.route.comparisons) ===
+        JSON.stringify(route.value.route.comparisons);
+      const notesKept = route.value.route.disruption_notes.every((n) =>
+        full.value.route.disruption_notes.some((f) => JSON.stringify(f) === JSON.stringify(n)),
+      );
       if (
+        !sameComparisons ||
+        !notesKept ||
         fuller.length <= shown.size ||
         !route.value.route.itineraries.every((i) =>
           fuller.some(

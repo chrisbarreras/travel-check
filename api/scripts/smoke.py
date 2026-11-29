@@ -2,7 +2,7 @@
 
     uv run python scripts/smoke.py https://<service>.onrender.com
 
-It waits while the free tier wakes (up to 3 minutes), then checks the health, one showcase
+It waits while the free tier wakes and the new image starts (up to 10 minutes), then checks the health, one showcase
 route and one route outside the showcase, each with the data version recorded in
 api/data.lock.json, and prints each response time.
 """

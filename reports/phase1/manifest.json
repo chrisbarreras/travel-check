@@ -1,5 +1,5 @@
 {
-  "config_sha256": "db850b967337b207ec85dbcf14cfcc403f23bf1dbbac7f65f746124eef000705",
+  "config_sha256": "d16a5fb9d76b506f17372b21a53c8414526a2210b1e4ff9e6de65b8949e900a6",
   "outputs": {
     "airports.parquet": "acc6052914103af35586f0db1540568206bdf6f93afbde5b8bcde7777340b798",
     "comparable_pairs.parquet": "40094bdeea2fa76e07020fb2afb989a82b3aec1c73216a400e50552e7830cffe",
@@ -39,13 +39,13 @@
     "machine": {
       "cpu_count": 16,
       "ram_gb": 15.4,
-      "thread_limit": 4
+      "thread_limit": null
     },
-    "run_at": "2026-11-26T21:10:45+00:00",
-    "runtime_exceeded": false,
+    "run_at": "2026-11-29T02:01:56+00:00",
+    "runtime_exceeded": null,
     "runtime_limit_min": 30.0,
-    "runtime_measured_at": "2026-11-26T21:10:45+00:00",
-    "runtime_min": 24.3
+    "runtime_measured_at": null,
+    "runtime_min": null
   },
   "sources": [
     {

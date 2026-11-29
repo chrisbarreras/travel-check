@@ -420,7 +420,9 @@ def stage_serve(
             f"the API database is {size / 1024 / 1024:.0f} MB, above the "
             f"{cfg.serve.max_database_mb} MB limit ([serve] max_database_mb)"
         )
-    problems = validate_database(path, None, validation_context(cfg), only=[])
+    # Every document, with the contract's sample and margin rules (about 90 s on the full
+    # data; review round 5).
+    problems = validate_database(path, None, validation_context(cfg), only=None)
     if problems:
         raise ServeError("; ".join(problems[:5]))
     missing = sorted(set(shared.published) - set(_route_ids(path)))

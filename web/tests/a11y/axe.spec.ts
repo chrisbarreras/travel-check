@@ -128,3 +128,12 @@ for (const width of [360, 1280]) {
     expect((await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations).toEqual([]);
   });
 }
+
+for (const width of [360, 1280]) {
+  test(`the examples-only message at ${String(width)} px has no violations`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("./?route=ATL-BOS");
+    await expect(page.getByRole("alert")).toContainText("Only the example routes");
+    expect((await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations).toEqual([]);
+  });
+}

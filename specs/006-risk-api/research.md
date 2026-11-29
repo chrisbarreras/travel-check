@@ -113,6 +113,7 @@ The full contract is in [contracts/api.md](contracts/api.md). Route ids are `ORI
 - **Route documents**: a per-client token bucket allowing 30 route-document requests a minute and 600 an hour. Itinerary and rate requests have their own, more generous limits: 120 a minute.
 - **Client identity**: the client is identified by the last address in `X-Forwarded-For`, the one the host's proxy appends (earlier entries are client-supplied; review round 1), or else the socket address. Itinerary and rate requests also have an hourly cap of 3,000, so the whole set of itineraries takes one client over 48 hours (review round 2).
 - **Over the limit**: `429 Too Many Requests` with `Retry-After`.
+- **Restarts**: the buckets are in memory, and the free tier sleeps after 15 idle minutes, which resets them. A client that pauses 15 minutes after each 20-minute burst of 600 documents needs about 24.3 hours for every route, so SC-007 still holds, narrowly. A persisted start would widen it if spin-down rules change (review round 5).
 
 **Rationale**:
 - Normal explorer use is one route document per route visited.
@@ -154,7 +155,7 @@ They need the owner's accounts, so they are the feature's only blocking dependen
 
 **Decision**: The data-access module gains `apiSource(apiBase)` and a combining source, `routedSource(staticSource, apiSource)`:
 - **Index, landing and manifest**: always from the static files.
-- **`getRoute(id)`, showcase route**: from the static files, at once (FR-016). The API copy is not fetched; FR-004 guarantees equality.
+- **`getRoute(id)`, showcase route**: from the static files, at once (FR-016). *Revised in review round 1:* the API's document, which lists every itinerary of the route, is then fetched (`getFullRoute`), and the itineraries the file leaves out are added when every shown value agrees.
 - **`getRoute(id)`, any other well-formed id**:
   - from the API, validated with the same generated validators;
   - its `data_version` is checked against the index (FR-012);
@@ -163,9 +164,9 @@ They need the owner's accounts, so they are the feature's only blocking dependen
 **Selection**: `selection/url.ts` currently replaces any route not in `index.routes` with the landing route. It changes to accept any well-formed `AAA-BBB` id, and the source decides whether it exists. An unknown pair gives the "not covered" message (FR-018).
 
 **Waking logic** (FR-017):
-1. The first API request goes out with an 8-second timeout. If it fails or times out, the page shows "Waking the data service, this can take up to a minute" in a polite live region.
+1. The first API request goes out with an 8-second timeout. After 1 second without an answer (revised in review round 1), the page shows "Waking the data service, this can take up to a minute" in a polite live region.
 2. It retries every 5 seconds, until 90 seconds have passed since the first request.
-3. Then, or on a 5xx error, it shows "This route is unavailable right now" with a Retry button and a link to the showcase.
+3. Then, or on a 500, 429 or invalid answer, it shows "This route is unavailable right now" with a Retry button and a link to the showcase. 502, 503 and 504, which a waking host answers, count as waking until the limit.
 
 A 404 is answered at once, either "not covered" or "covered only in the other direction" with a link.
 

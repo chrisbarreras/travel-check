@@ -102,3 +102,25 @@ Not verified by either round: whether Render's proxy appends the client address 
 | 6 | NIT | `build_inputs_changed` ignores untracked files | Deferred: the fix changes pipeline code, which would force another republish and full rebuild. Recorded in the roadmap's backlog for the next data rebuild. Tracked files are what CI and reviews see |
 | 7 | NIT | The transfer range is a constant | A test now asserts it equals `itineraries.max_layover_min` |
 | 8 | NIT | The attempt timeout did not cover reading the body | Fixed: the body is read inside the same time limit; a stalled-body test shows "unavailable" |
+
+## Round 5 (main...b0b1178)
+
+**Verdict:** CHANGES REQUIRED. 1 blocking, 1 should-fix, 6 nits. The reviewer found no defects in the API, explorer or serve stage that give a wrong result. Every automated check passed:
+- **API:** 108 tests.
+- **Pipeline:** 601 tests.
+- **Web:** 1,196 tests, size budgets, and CI's browser and Lighthouse jobs.
+
+The reviewer also re-checked the full-data lock, the data version and a 2,000-route benchmark (95th percentile 8.5 ms). They validated all 24,297 documents with the contract's rules: 0 problems in 93 s.
+
+### Findings and responses
+
+| # | Severity | Finding | Response |
+|---|---|---|---|
+| 1 | BLOCKING | `reports/phase1/manifest.json` still named the configuration from before the `[serve]` and `[airports]` tables, so `flight-pipeline verify` would fail | Fixed: `flight-pipeline report` rerun. Only the manifest changed: the summaries are identical. Its runtime fields are now null, because this was a report-only run. A unit test checks that both committed Phase 1 manifests name the committed configuration's checksum |
+| 2 | SHOULD-FIX | The stage validated only the showcase documents with the contract's sample rules | Fixed: `stage_serve` validates every document with `validation_context(cfg)`, about 90 s on the full data. data-model.md updated. On the committed database, the reviewer's full validation found 0 problems |
+| 3 | NIT | Wording from before rounds 1 and 4 (workflow comment, `routed.ts`, README `run`, research R9) | Fixed |
+| 4 | NIT | The smoke check's documented wait (3 min) differed from the code (10 min) | Docs aligned with the code: the wait covers the new image starting |
+| 5 | NIT | The production image allowed localhost origins | Fixed: the image sets `TRAVELCHECK_ORIGINS=https://chrisbarreras.github.io` |
+| 6 | NIT | "Only the example routes" had no axe or visual check | Added: axe at 360 and 1280 px, and screenshots at both widths |
+| 7 | NIT | Widening a showcase route did not compare comparisons and notes | Fixed: it widens only when the comparisons are equal and every shown note is kept |
+| 8 | NIT | The limit arithmetic ignores in-memory buckets reset by sleep | Noted in research R7: SC-007 still holds, at about 24.3 hours, and a persisted start would widen the margin if spin-down rules change |
