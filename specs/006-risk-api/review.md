@@ -124,3 +124,20 @@ The reviewer also re-checked the full-data lock, the data version and a 2,000-ro
 | 6 | NIT | "Only the example routes" had no axe or visual check | Added: axe at 360 and 1280 px, and screenshots at both widths |
 | 7 | NIT | Widening a showcase route did not compare comparisons and notes | Fixed: it widens only when the comparisons are equal and every shown note is kept |
 | 8 | NIT | The limit arithmetic ignores in-memory buckets reset by sleep | Noted in research R7: SC-007 still holds, at about 24.3 hours, and a persisted start would widen the margin if spin-down rules change |
+
+## Round 6 (main...5ecb61f)
+
+**Verdict:** CHANGES REQUIRED. 1 blocking, 1 should-fix. The reviewer found no defect in the API, the serve stage or the explorer that gives a wrong number.
+
+**Checks the reviewer ran:**
+- **API:** 108 tests.
+- **Pipeline:** 602 tests.
+- **Web:** 1,196 tests and the size budgets.
+- **CI:** `web-browser` and `web-lighthouse` green at 5ecb61f; `api` failed on lint (finding 1).
+
+### Findings and responses
+
+| # | Severity | Finding | Response |
+|---|---|---|---|
+| 1 | BLOCKING | `api-checks` failed lint: round 5 left a docstring line in `smoke.py` over 100 characters | Fixed in 589ba30 (wrapped). The whole `api` workflow, with the image build and probe, is green again |
+| 2 | SHOULD-FIX | `run` counted the 90-minute serve stage against Phase 1's 30-minute runtime limit (specs/002 SC-008) | Fixed: `run` measures and records the Phase 1 runtime before `serve`, whose duration stays in its own manifest. The runtime test makes `serve` look an hour slow and still sees `runtime_exceeded: false` |

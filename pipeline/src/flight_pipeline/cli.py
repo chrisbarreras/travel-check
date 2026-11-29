@@ -214,7 +214,8 @@ def cmd_run(cfg: Config, config_path: Path, client: httpx.Client | None, *, acqu
     ):
         progress(f"{name}: {stage(connect(), cfg)}")
     progress(f"publish: {stage_publish(connect(), cfg, config_path)}")
-    progress(f"serve: {cmd_serve(cfg, config_path, check=False)}")
+    # The Phase 1 runtime (specs/002 SC-008) covers the showcase pipeline only; the API
+    # database's stage records its own duration (specs/006, review round 6).
     runtime_min = (time.perf_counter() - started) / 60
     summary = stage_report(connect(), cfg, config_path, runtime_min)
     write_showcase_manifest(cfg, config_path, runtime_min)
@@ -223,7 +224,8 @@ def cmd_run(cfg: Config, config_path: Path, client: httpx.Client | None, *, acqu
             f"warning: runtime {runtime_min:.1f} min exceeds the {cfg.runtime.limit_min} min "
             "limit (SC-008)"
         )
-    return f"{summary}; runtime {runtime_min:.1f} min excluding downloads"
+    progress(f"serve: {cmd_serve(cfg, config_path, check=False)}")
+    return f"{summary}; runtime {runtime_min:.1f} min excluding downloads and serve"
 
 
 MANIFEST_IDENTITY = ("config_sha256", "notes_sha256", "sources", "packages")
