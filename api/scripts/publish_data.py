@@ -53,6 +53,12 @@ def lock_document(manifest: dict[str, Any], tag: str) -> dict[str, Any]:
     }
 
 
+def data_repo_is_private(visibility: str) -> bool:
+    """FR-020: the release that holds the database must not be downloadable by anyone
+    (review round 7)."""
+    return visibility.strip().upper() == "PRIVATE"
+
+
 def gh(*args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(["gh", *args], capture_output=True, text=True, check=False)
 
@@ -64,10 +70,18 @@ def main(argv: list[str]) -> int:
         return 1
     tag = release_tag(manifest["data_version"])
     if "--lock-only" not in argv:
-        if gh("repo", "view", DATA_REPO).returncode != 0:
+        seen = gh("repo", "view", DATA_REPO, "--json", "visibility", "--jq", ".visibility")
+        if seen.returncode != 0:
             print(
                 f"{DATA_REPO} is not reachable: create it as a private repository first "
                 "(quickstart.md section 6)",
+                file=sys.stderr,
+            )
+            return 1
+        if not data_repo_is_private(seen.stdout):
+            print(
+                f"{DATA_REPO} is {seen.stdout.strip() or 'of unknown visibility'}: the database "
+                "is uploaded only to a private repository (FR-020)",
                 file=sys.stderr,
             )
             return 1

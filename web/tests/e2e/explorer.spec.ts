@@ -132,7 +132,7 @@ test.describe("links (US2, SC-003)", () => {
           "aria-pressed",
           "true",
         );
-        await expect(page.getByRole("status")).toHaveCount(0);
+        await expect(page.getByRole("status").filter({ hasText: "was not found" })).toHaveCount(0);
       }
     });
   }
@@ -175,7 +175,7 @@ test.describe("links (US2, SC-003)", () => {
 
   test("an itinerary not on the route opens the default view with a note", async ({ page }) => {
     await page.goto("./?route=MCO-LAS&itinerary=nope");
-    await expect(page.getByRole("status")).toContainText("was not found");
+    await expect(page.getByText("was not found")).toBeVisible();
     await expect(page.getByRole("region", { name: /^The example:/ })).toBeVisible();
     expect(new URL(page.url()).search).toBe("");
   });

@@ -191,7 +191,7 @@ The service is deployed automatically from `main` and checked after each deploy.
 
   It MUST never show a partial, stale or guessed number.
 - **FR-018**: An address naming a route outside the data MUST produce a plain "not covered in the data period" message with a link back to the showcase.
-- **FR-019**: The explorer's types for service responses MUST be generated from the service's published description of its interface, and CI MUST fail when they are stale (constitution, Principle IV).
+- **FR-019**: The explorer's types for service responses MUST be generated from the same Pydantic models that define the service's interface, through the generated JSON Schema, and the published OpenAPI description MUST be generated from them too. CI MUST fail when either is stale (constitution, Principle IV; revised with research R5 and in review round 7).
 
 **Privacy of the derived data, delivery and checks**
 

@@ -24,7 +24,10 @@ export const API_TIMING: ApiTiming = {
   limitMs: 90_000,
 };
 
-export type Fetch = (url: string, init: { signal: AbortSignal }) => Promise<Response>;
+export type Fetch = (
+  url: string,
+  init: { signal: AbortSignal; cache: RequestCache },
+) => Promise<Response>;
 
 type Attempt =
   | { kind: "response"; response: Response; body: unknown; parsed: boolean }
@@ -43,7 +46,9 @@ async function attempt(fetchImpl: Fetch, url: string, ms: number): Promise<Attem
     controller.abort();
   }, ms);
   try {
-    const response = await fetchImpl(url, { signal: controller.signal });
+    // Revalidate: after a data update a cached document from the old build would be refused
+    // as another version until the cache expired (review round 7).
+    const response = await fetchImpl(url, { signal: controller.signal, cache: "no-cache" });
     // Read the body inside the same time limit: a host that sends headers and then stalls
     // counts as not answering (review round 4).
     let body: unknown = undefined;

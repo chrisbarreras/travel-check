@@ -70,6 +70,9 @@ def test_route_is_served_gzip_with_cache_headers(client: TestClient) -> None:
     assert plain.content == body
     refused = client.get("/v1/routes/LIT-LGA", headers={"Accept-Encoding": "gzip;q=0"})
     assert "content-encoding" not in refused.headers
+    for accepted in ("*;q=0, gzip", "GZIP;Q=1", "br, *"):
+        r2 = client.get("/v1/routes/LIT-LGA", headers={"Accept-Encoding": accepted})
+        assert r2.headers.get("content-encoding") == "gzip", accepted
 
 
 def test_route_ids_are_upper_cased(client: TestClient) -> None:

@@ -141,3 +141,27 @@ The reviewer also re-checked the full-data lock, the data version and a 2,000-ro
 |---|---|---|---|
 | 1 | BLOCKING | `api-checks` failed lint: round 5 left a docstring line in `smoke.py` over 100 characters | Fixed in 589ba30 (wrapped). The whole `api` workflow, with the image build and probe, is green again |
 | 2 | SHOULD-FIX | `run` counted the 90-minute serve stage against Phase 1's 30-minute runtime limit (specs/002 SC-008) | Fixed: `run` measures and records the Phase 1 runtime before `serve`, whose duration stays in its own manifest. The runtime test makes `serve` look an hour slow and still sees `runtime_exceeded: false` |
+
+## Round 7 (main...076f800)
+
+**Verdict:** APPROVE. No blocking findings; 2 should-fix, 3 nits.
+
+**Checks the reviewer ran, all passing:**
+- **API:** 108 tests, OpenAPI and expectations up to date.
+- **Pipeline:** 602 tests, schemas up to date.
+- **Web:** 1,196 tests and the size budgets.
+- **CI at 076f800:** every job green.
+- **Ruleset:** requires `api-checks`.
+- **SC-007 re-check:** over the full database's route counts, about 39.5 hours to read every route document.
+
+### Findings and responses
+
+| # | Severity | Finding | Response |
+|---|---|---|---|
+| 1 | SHOULD-FIX | Route documents cached for an hour could keep a visitor on "unavailable" for up to an hour after both sides were updated, and Retry would not help | Fixed: the explorer fetches with `cache: "no-cache"`, so the browser revalidates and a new build is seen at once. Unit-tested |
+| 2 | SHOULD-FIX | `publish_data.py` did not check that the data repository is private | Fixed: it refuses to upload unless `gh repo view --json visibility` says `PRIVATE`. Unit-tested |
+| 3 | NIT | The waking live region was mounted with its text already in it | Fixed: `WakingStatus` keeps an empty `role="status"` region on the page and fills it when waking. Two e2e tests now select statuses by their text |
+| 4 | NIT | FR-019's wording predated research R5's revision | Revised |
+| 5 | NIT | `accepts_gzip` gave up at `*;q=0` before an explicit `gzip`, and compared `q` case-sensitively | Fixed: an explicit `gzip` decides, else `*`; parameter names are compared case-insensitively. Tested |
+
+This round approves the feature. These responses change the explorer's fetch, one script and a test helper. They do not change the API's answers or the data.

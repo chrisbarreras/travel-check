@@ -1,6 +1,6 @@
 """The lock file's shape and the release tag (specs/006 FR-020)."""
 
-from scripts.publish_data import lock_document, release_tag
+from scripts.publish_data import data_repo_is_private, lock_document, release_tag
 
 VERSION = {
     "code_version": "0.1.0",
@@ -28,3 +28,9 @@ def test_lock_records_what_the_deploy_checks() -> None:
     assert lock["database_sha256"] == "c" * 64
     assert lock["data_version"] == VERSION
     assert "document" not in str(lock)  # never any of the data itself
+
+
+def test_only_a_private_data_repository_is_accepted() -> None:
+    assert data_repo_is_private("PRIVATE\n")
+    for other in ("PUBLIC", "INTERNAL", "", "private-ish"):
+        assert not data_repo_is_private(other)

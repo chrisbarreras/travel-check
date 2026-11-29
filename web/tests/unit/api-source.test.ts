@@ -55,6 +55,15 @@ describe("apiRouteLoader: answers", () => {
     expect(result.ok && result.value.airports.map((a) => a.code)).toEqual(["ATL", "BOS", "LIT"]);
   });
 
+  it("revalidates instead of reusing a cached document (review round 7)", async () => {
+    const seen: RequestCache[] = [];
+    await loader((_url, init) => {
+      seen.push(init.cache);
+      return Promise.resolve(json(200, LIT_BOS));
+    })("LIT-BOS");
+    expect(seen).toEqual(["no-cache"]);
+  });
+
   it("refuses data of another version (FR-012)", async () => {
     const other = { ...VERSION, notes_sha256: "b".repeat(64) };
     const result = await loader(() => Promise.resolve(json(200, LIT_BOS)), other)("LIT-BOS");

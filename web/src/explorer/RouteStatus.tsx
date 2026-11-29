@@ -4,6 +4,22 @@ import type { RouteState } from "../data";
  * What a route shows when it has no data to show yet (specs/006 FR-017, FR-018): waking,
  * unavailable, not covered, or covered only in the other direction. Never a number.
  */
+/**
+ * The waking message's live region. It stays on the page and only its text changes, so
+ * screen readers announce the message reliably (review round 7).
+ */
+export function WakingStatus({ waking }: { waking: boolean }) {
+  return (
+    <div role="status" aria-live="polite">
+      {waking ? (
+        <section className="route-status">
+          <p>Waking the data service, this can take up to a minute.</p>
+        </section>
+      ) : null}
+    </div>
+  );
+}
+
 export function RouteStatus({
   state,
   onBack,
@@ -22,11 +38,7 @@ export function RouteStatus({
   );
   switch (state.state) {
     case "waking":
-      return (
-        <section className="route-status" role="status" aria-live="polite">
-          <p>Waking the data service, this can take up to a minute.</p>
-        </section>
-      );
+      return null; // in the live region below, which is always on the page
     case "unavailable":
       return (
         <section className="route-status" role="alert">

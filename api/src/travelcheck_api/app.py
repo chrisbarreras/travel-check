@@ -49,20 +49,24 @@ ROUTE_ERRORS: dict[int | str, dict[str, object]] = {
 
 
 def accepts_gzip(header: str) -> bool:
-    """Whether an Accept-Encoding header accepts gzip (``gzip;q=0`` refuses it)."""
+    """Whether an Accept-Encoding header accepts gzip: an explicit ``gzip`` entry decides,
+    else ``*``; ``q=0`` refuses (parameter names compared case-insensitively)."""
+    quality: dict[str, float] = {}
     for part in header.split(","):
-        name, _, params = part.strip().partition(";")
-        if name.strip().lower() in ("gzip", "*"):
-            q = (
-                params.strip().removeprefix("q=").strip()
-                if params.strip().startswith("q=")
-                else "1"
-            )
-            try:
-                return float(q) > 0
-            except ValueError:
-                return False
-    return False
+        name, *params = (p.strip() for p in part.split(";"))
+        q = 1.0
+        for param in params:
+            key, _, value = param.partition("=")
+            if key.strip().lower() == "q":
+                try:
+                    q = float(value)
+                except ValueError:
+                    q = 0.0
+        if name:
+            quality[name.lower()] = q
+    if "gzip" in quality:
+        return quality["gzip"] > 0
+    return quality.get("*", 0.0) > 0
 
 
 def error(

@@ -9,7 +9,7 @@ import { periodText } from "../format";
 import { resolveItinerary } from "../selection/url";
 import { useSelection } from "../selection/useSelection";
 import { DetailPanel } from "./DetailPanel";
-import { RouteStatus } from "./RouteStatus";
+import { RouteStatus, WakingStatus } from "./RouteStatus";
 import { ItineraryList } from "./ItineraryList";
 import { MapPanel, wideScreen } from "./MapPanel";
 import { airportLabel, RoutePicker } from "./RoutePicker";
@@ -125,6 +125,7 @@ export function Explorer({ index }: { index: ShowcaseIndex }) {
       </h2>
       {route.state === "loading" ? <Skeleton /> : null}
       {route.state === "error" ? <LoadError /> : null}
+      <WakingStatus waking={route.state === "waking"} />
       <RouteStatus
         state={route}
         onBack={() => {

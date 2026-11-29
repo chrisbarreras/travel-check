@@ -43,5 +43,5 @@ These values are in `api/data.lock.json`, with the data version: code `0.1.0`, c
 
 ## Checks
 
-- **CI on the branch:** `checks` (pipeline), `api-checks`, `web-checks`, `web-browser` and `web-lighthouse` pass. The pipeline suite has 597+ tests, the API 108, the web unit and component suites 1,196, and the browser suites 129, including 6 new reference screenshots of the route messages.
+- **CI on the branch:** `checks` (pipeline), `api-checks`, `web-checks`, `web-browser` and `web-lighthouse` pass. At the final commit: the pipeline suite has 602 tests, the API 109, the web unit and component suites 1,197, and the browser suites over 130, including 8 new reference screenshots of the route messages.
 - **Image:** 463 MB with the fixture database. It answers health and a route in the CI job. Memory in a local container was 61 MB.
