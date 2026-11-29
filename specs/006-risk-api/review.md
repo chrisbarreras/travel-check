@@ -79,3 +79,26 @@ Not verified by either round: whether Render's proxy appends the client address 
 | 5 | NIT | HEAD responses said `Content-Length: 0` | Fixed: HEAD keeps the length a GET would send; tested |
 | 6 | NIT | A route id with a trailing newline passed the format check | Fixed: `fullmatch`; `LIT-LGA%0A` is a 400 in the tests |
 | 7 | NIT | The methodology described the cross-check's coverage out of date | Fixed: 20 routes at 15, 30, 45, 60 and 90 minutes |
+
+## Round 4 (main...ed69bc5)
+
+**Verdict:** CHANGES REQUIRED. 1 blocking (the full-data evidence was not yet produced), 4 should-fix, 3 nits. The reviewer found no code defects.
+
+**Checks the reviewer ran:**
+- **API:** 106 tests; lint, types and OpenAPI pass.
+- **Pipeline:** lint, types and schemas pass; 579 tests pass.
+- **Web:** format, lint, types, 1,195 tests, build and size pass.
+- **CI at ed69bc5:** all green.
+
+### Findings and responses
+
+| # | Severity | Finding | Response |
+|---|---|---|---|
+| 1 | BLOCKING | The full-data evidence (FR-003, SC-004, SC-006) and the lock were missing | Produced: `serve` and `serve --check` on the full data (same content digest), the benchmark over all 24,297 routes (95th percentile 9.2 ms), validation.md, and `api/data.lock.json` committed |
+| 2 | SHOULD-FIX | Without an API, covered routes were called "not covered in the data period" | Fixed: a `no_service` result shows "Only the example routes are available here". "Not covered" is kept for the API's 404 and malformed ids |
+| 3 | SHOULD-FIX | Nothing tied the lock's version to the published manifest | Fixed: `api/tests/test_lock.py` fails when they name different builds, so `api-checks` blocks a merge that would make every route "unavailable" |
+| 4 | SHOULD-FIX | The API's DuckDB connection did not limit threads, so the benchmark was not a one-core figure | Fixed: the store opens DuckDB with one thread (tested). The benchmark ran after this fix |
+| 5 | SHOULD-FIX | The stage was only tested in one batch | Fixed: one origin per batch gives identical documents and airports. The run also found that `serve --check` overwrote the real manifest, which is now fixed and tested |
+| 6 | NIT | `build_inputs_changed` ignores untracked files | Deferred: the fix changes pipeline code, which would force another republish and full rebuild. Recorded in the roadmap's backlog for the next data rebuild. Tracked files are what CI and reviews see |
+| 7 | NIT | The transfer range is a constant | A test now asserts it equals `itineraries.max_layover_min` |
+| 8 | NIT | The attempt timeout did not cover reading the body | Fixed: the body is read inside the same time limit; a stalled-body test shows "unavailable" |

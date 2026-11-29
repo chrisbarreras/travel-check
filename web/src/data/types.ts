@@ -20,7 +20,8 @@ export interface DataError {
     | "not_covered"
     | "reverse_covered"
     | "unavailable"
-    | "version_mismatch";
+    | "version_mismatch"
+    | "no_service";
   /** The file's path below data/showcase/, for example "landing.json", or an API path. */
   file: string;
   /** For the console and tests only; visitors see a plain message. */

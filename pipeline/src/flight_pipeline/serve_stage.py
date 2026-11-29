@@ -442,7 +442,8 @@ def stage_serve(
         "inputs": inputs,
         "sources": showcase_manifest["sources"],
     }
-    write_json(derived(cfg, SERVE_MANIFEST), manifest)
+    if database is None:  # `serve --check` builds a temporary copy: keep the real manifest
+        write_json(derived(cfg, SERVE_MANIFEST), manifest)
     return (
         f"served {itineraries} itineraries on {writer.routes} routes; database "
         f"{size / 1024 / 1024:.1f} MB; largest route {writer.largest[1]} "

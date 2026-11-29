@@ -136,6 +136,26 @@ describe("apiRouteLoader: waking (FR-017)", () => {
     expect(calls).toBe(3);
   });
 
+  it("counts a body that stalls after the headers as no answer (review round 4)", async () => {
+    const stalled: Fetch = (_url, { signal }) =>
+      Promise.resolve({
+        status: 200,
+        ok: true,
+        json: () =>
+          new Promise((_resolve, reject) => {
+            signal.addEventListener("abort", () => {
+              reject(new DOMException("aborted", "AbortError"));
+            });
+          }),
+      } as unknown as Response);
+    const onWaking = vi.fn();
+    const pending = loader(stalled)("LIT-BOS", onWaking);
+    await vi.advanceTimersByTimeAsync(120_000);
+    const result = await pending;
+    expect(!result.ok && result.error.kind).toBe("unavailable");
+    expect(onWaking).toHaveBeenCalled();
+  });
+
   it("retries while the host answers 502, 503 or 504", async () => {
     const statuses = [503, 502, 504, 200];
     const fetchImpl: Fetch = () => {
@@ -184,10 +204,10 @@ describe("routedSource", () => {
     expect(api).toHaveBeenCalledWith("LIT-BOS", onWaking);
   });
 
-  it("says not covered without an API, or for a malformed id", async () => {
+  it("says only what it knows without an API, and not covered for a malformed id", async () => {
     const none = routedSource(memorySource(files), undefined);
     const a = await none.getRoute("LIT-BOS");
-    expect(!a.ok && a.error.kind).toBe("not_covered");
+    expect(!a.ok && a.error.kind).toBe("no_service");
     const api = vi.fn();
     const withApi = routedSource(memorySource(files), undefined, api);
     const b = await withApi.getRoute("lit-bos");

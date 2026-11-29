@@ -1,9 +1,10 @@
 """Response times over every route of a database (specs/006 SC-004, research R11).
 
-    FLIGHT_PIPELINE_THREADS=1 uv run python scripts/benchmark.py <database> [--sample N]
+    uv run python scripts/benchmark.py <database> [--sample N]
 
-Runs the app in-process with one DuckDB thread and requests each route document once (or a
-sample of N routes, always including the largest), the way a browser that accepts gzip does.
+Runs the app in-process (its DuckDB connection uses one thread) and requests each route
+document once (or a sample of N routes, always including the largest), the way a browser
+that accepts gzip does.
 Prints the median, 95th percentile and maximum, and the slowest routes. The free tier's 0.1
 CPU is expected to be about ten times slower than one local core, so the local 95th
 percentile must be at most 100 ms for the 1-second target.

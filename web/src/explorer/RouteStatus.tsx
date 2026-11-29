@@ -43,6 +43,14 @@ export function RouteStatus({
           </p>
         </section>
       );
+    case "examples_only":
+      return (
+        <section className="route-status" role="alert">
+          <h3>Only the example routes are available here</h3>
+          <p>This site shows the example routes listed in the route picker right now.</p>
+          <p className="route-status-actions">{back}</p>
+        </section>
+      );
     case "not_covered":
       return (
         <section className="route-status" role="alert">

@@ -21,7 +21,8 @@
 | `waking` | no answer within 1 s (SC-005), or an attempt timed out (8 s) or failed with a network error, and less than 90 s have passed | "Waking the data service, this can take up to a minute", in a polite live region; retries every 5 s |
 | `unavailable` | 90 s passed, a 500, 429 or other error response, or the response failed validation. 502, 503 and 504 are what a waking host answers, so they count as waking until 90 s have passed | "This route is unavailable right now", with a Retry button and "Back to the example" |
 | `version_mismatch` | the API's `data_version` ≠ the static `manifest.json` values | the same as `unavailable` (no mixing of builds, FR-012) |
-| `not_covered` | 404 `not_covered`, a malformed route id in the address (upper-cased first), or `VITE_API_BASE` unset for a non-showcase id | "This route is not covered in the data period (…)" with "Back to the example" |
+| `not_covered` | 404 `not_covered`, or a malformed route id in the address (upper-cased first) | "This route is not covered in the data period (…)" with "Back to the example" |
+| `examples_only` | `VITE_API_BASE` unset, for a well-formed id outside the showcase | "Only the example routes are available here" with "Back to the example": without a service the site cannot say whether the route is covered (review round 4) |
 | `reverse_covered(other)` | 404 `reverse_covered` | "Only the other direction is covered" with a link to `?route=<other>` |
 
 ## Guarantees

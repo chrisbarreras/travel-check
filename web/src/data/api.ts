@@ -26,7 +26,9 @@ export const API_TIMING: ApiTiming = {
 
 export type Fetch = (url: string, init: { signal: AbortSignal }) => Promise<Response>;
 
-type Attempt = { kind: "response"; response: Response } | { kind: "no_answer"; detail: string };
+type Attempt =
+  | { kind: "response"; response: Response; body: unknown; parsed: boolean }
+  | { kind: "no_answer"; detail: string };
 
 /** Statuses that mean the service is still starting, as a sleeping host answers. */
 const STARTING = new Set([502, 503, 504]);
@@ -41,7 +43,18 @@ async function attempt(fetchImpl: Fetch, url: string, ms: number): Promise<Attem
     controller.abort();
   }, ms);
   try {
-    return { kind: "response", response: await fetchImpl(url, { signal: controller.signal }) };
+    const response = await fetchImpl(url, { signal: controller.signal });
+    // Read the body inside the same time limit: a host that sends headers and then stalls
+    // counts as not answering (review round 4).
+    let body: unknown = undefined;
+    let parsed = true;
+    try {
+      body = await response.json();
+    } catch (error) {
+      if (controller.signal.aborted) throw error;
+      parsed = false;
+    }
+    return { kind: "response", response, body, parsed };
   } catch (error) {
     return { kind: "no_answer", detail: String(error) };
   } finally {
@@ -106,13 +119,8 @@ export function apiRouteLoader(
           await sleep(timing.retryMs);
           continue;
         }
-        const { response } = tried;
-        let body: unknown;
-        try {
-          body = await response.json();
-        } catch (error) {
-          return fail("unavailable", `not JSON: ${String(error)}`);
-        }
+        const { response, body } = tried;
+        if (!tried.parsed) return fail("unavailable", "the answer is not JSON");
         if (response.status === 404 || response.status === 400) {
           const err = checkApiError(file, body);
           if (!err.ok) return fail("unavailable", err.error.detail);

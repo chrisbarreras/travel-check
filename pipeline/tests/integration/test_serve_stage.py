@@ -111,7 +111,10 @@ def test_meta_and_manifest_record_the_measurements(served: Path) -> None:
 
 def test_check_reproduces_the_database(served: Path) -> None:
     config = served / "config" / "phase1.toml"
+    manifest = served / "derived" / "serve_manifest.json"
+    before = manifest.read_bytes()
     assert main(["serve", "--check", "--config", str(config)]) == 0
+    assert manifest.read_bytes() == before  # the check leaves the real manifest alone
 
 
 def test_serve_refuses_showcase_files_from_another_configuration(
@@ -128,3 +131,34 @@ def test_serve_refuses_showcase_files_from_another_configuration(
     )
     assert main(["serve", "--config", str(changed)]) == 1
     assert "publish" in capsys.readouterr().err
+
+
+def test_batches_do_not_change_the_database(served: Path, tmp_path: Path) -> None:
+    """The full run uses 32 batches; one origin per batch must give the same contents as
+    one batch for all (review round 4)."""
+    from flight_pipeline.config import load_config
+    from flight_pipeline.serve_stage import stage_serve
+    from flight_pipeline.storage import connect
+
+    config = served / "config" / "phase1.toml"
+    cfg = load_config(config)
+    one_each = cfg.model_copy(update={"serve": cfg.serve.model_copy(update={"batch_origins": 1})})
+    db = tmp_path / "batched.duckdb"
+    stage_serve(connect(), one_each, config, database=db)
+
+    # The measurements name the batching itself; every route's document must be the same.
+    def documents_and_airports(
+        path: Path,
+    ) -> tuple[list[tuple[object, ...]], list[tuple[object, ...]]]:
+        con = duckdb.connect(str(path), read_only=True)
+        try:
+            docs = con.execute(
+                "SELECT route_id, document_sha256 FROM routes ORDER BY route_id"
+            ).fetchall()
+            airports = con.execute("SELECT * FROM airports ORDER BY code").fetchall()
+            return docs, airports
+        finally:
+            con.close()
+
+    assert documents_and_airports(db) == documents_and_airports(served / "derived" / DATABASE_NAME)
+    assert read_meta(db).measurements["batches"] > 1

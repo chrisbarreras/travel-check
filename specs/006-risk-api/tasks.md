@@ -43,7 +43,7 @@
 - [X] T015 [US2] Add measurements and manifest: `meta.measurements` (itineraries, routes, connecting days, largest route id and bytes, total `document_bytes`, database bytes, duration, peak batch rows) and `data/derived/phase1/serve_manifest.json` with `database_sha256`; fail above `max_database_mb`; test in `pipeline/tests/test_serve.py`
 - [X] T016 [US2] Add the `serve` command with `--check` (rebuild to a temporary file and compare sha256) to `pipeline/src/flight_pipeline/cli.py`; append `serve` to `cmd_run`; test in `pipeline/tests/test_cli.py`
 - [X] T017 [US2] Assert FR-004 in the stage: every itinerary a committed showcase file publishes must be byte-identical in the route's document (which lists every itinerary of the route, not only the file's 12), and the curated comparisons equal; the stage fails otherwise (`check_showcase_route`); tested on the synthetic run and with a tampered file (`test_serve_db.py`)
-- [ ] T018 [US2] Run `flight-pipeline serve` on the full data, then `serve --check`; record itineraries, routes, sizes, largest route and duration in `specs/006-risk-api/validation.md`; write `api/data.lock.json` (sha256, bytes, data version, measurements; `release_tag` left empty until upload)
+- [X] T018 [US2] Run `flight-pipeline serve` on the full data, then `serve --check`; record itineraries, routes, sizes, largest route and duration in `specs/006-risk-api/validation.md`; write `api/data.lock.json` (sha256, bytes, data version, measurements; `release_tag` left empty until upload)
 
 **Checkpoint**: the full database exists, is measured and reproducible.
 
@@ -104,10 +104,10 @@
 
 ## Phase 8: Polish and cross-cutting
 
-- [ ] T042 Write `api/scripts/benchmark.py` and run it on the full database with one thread; record 95th percentile and maximum latency for every route in `validation.md` (SC-004: 95th percentile ≤ 100 ms locally per research R11)
+- [X] T042 Write `api/scripts/benchmark.py` and run it on the full database with one thread; record 95th percentile and maximum latency for every route in `validation.md` (SC-004: 95th percentile ≤ 100 ms locally per research R11)
 - [X] T043 [P] Docs: `docs/methodology.md` (coverage of every built itinerary; precomputation; transfer-time rate on request), `docs/architecture.md` (API, data flow, private data, fallback), `README.md` (run the API; Phase 2 status), `docs/roadmap.md` (risk-api status; revise the Phase 2 exit criterion "no static JSON left" to "the explorer reads every non-showcase route from the API; the static files stay as data format and fallback")
-- [ ] T044 Run the full suites (pipeline, api, web unit, component, browser in Docker, Lighthouse) and record results in `specs/006-risk-api/validation.md`
-- [ ] T045 Independent review: `feature-reviewer` on `specs/006-risk-api` against `main`, report saved to `specs/006-risk-api/review.md`; fix BLOCKING and SHOULD-FIX findings; new reviewer rounds until APPROVE
+- [X] T044 Run the full suites (pipeline, api, web unit, component, browser in Docker, Lighthouse) and record results in `specs/006-risk-api/validation.md`
+- [X] T045 Independent review: `feature-reviewer` on `specs/006-risk-api` against `main`, report saved to `specs/006-risk-api/review.md`; fix BLOCKING and SHOULD-FIX findings; new reviewer rounds until APPROVE
 - [ ] T046 Owner setup and first deploy (blocked on the owner's accounts, quickstart.md section 6): upload the database, add the secrets and the variable, confirm the deploy job's smoke check passes, record the live response times in `validation.md`
 
 ---
@@ -150,3 +150,4 @@ Some tests landed in files other than those named above: T022 in `web/tests/unit
 - [X] T056 Seven more synthetic routes: the transfer-rate cross-check covers 20 routes
 - [X] T057 Screenshots of the three route messages at 360 and 1280 px; an axe check of "unavailable"; the Retry button has a 44 px target
 - [X] T058 Nits: `gzip;q=0` honored and per-representation ETags; data-model's startup-check text corrected; this file's names
+- [X] T059 Review round 4: a "no service" state ("Only the example routes are available here"); a check that the lock and the published manifest name the same build; the API's DuckDB connection uses one thread; a batch-boundary test; the transfer range tied to `max_layover_min`; the attempt timeout covers the body; `serve --check` no longer writes the manifest

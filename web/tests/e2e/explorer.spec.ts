@@ -167,7 +167,8 @@ test.describe("links (US2, SC-003)", () => {
     page,
   }) => {
     await page.goto("./?route=ZZZ-YYY");
-    await expect(page.getByRole("alert")).toContainText("This route is not covered");
+    // No data service in these tests: the site says only what it knows (review round 4).
+    await expect(page.getByRole("alert")).toContainText("Only the example routes are available");
     await page.getByRole("button", { name: "Back to the example" }).click();
     await expect(page.getByRole("region", { name: /^The example:/ })).toBeVisible();
   });

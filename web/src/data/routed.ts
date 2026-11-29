@@ -46,14 +46,18 @@ export function routedSource(
       if (index.value.routes.some((r) => r.route_id === routeId)) {
         return staticSource.getRoute(routeId);
       }
-      if (!isRouteId(routeId) || !fromApi) {
+      if (!isRouteId(routeId)) {
         return {
           ok: false,
-          error: {
-            kind: "not_covered",
-            file: routeId,
-            detail: fromApi ? "not a route id" : "no data service is configured",
-          },
+          error: { kind: "not_covered", file: routeId, detail: "not a route id" },
+        };
+      }
+      if (!fromApi) {
+        // Without a data service the site cannot tell whether the route is covered: say only
+        // what is true (review round 4).
+        return {
+          ok: false,
+          error: { kind: "no_service", file: routeId, detail: "no data service is configured" },
         };
       }
       return fromApi(routeId, onWaking);

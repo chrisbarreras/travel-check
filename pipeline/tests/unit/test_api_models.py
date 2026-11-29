@@ -192,3 +192,12 @@ def test_api_error_fields_only_for_their_kind() -> None:
 
 def test_period_model_is_the_phase1_one() -> None:
     assert TransferRate.model_fields["period"].annotation is DataPeriod
+
+
+def test_transfer_range_ends_at_the_configured_maximum_layover() -> None:
+    """data-model.md: transfer times run up to itineraries.max_layover_min (review round 4)."""
+    from flight_pipeline.api_models import TRANSFER_MAX_MIN
+    from flight_pipeline.config import load_config
+
+    cfg = load_config(REPO / "config" / "phase1.toml")
+    assert cfg.itineraries.max_layover_min == TRANSFER_MAX_MIN

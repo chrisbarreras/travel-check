@@ -37,7 +37,7 @@ curl -s "localhost:8000/v1/routes/LIT-LGA/itineraries/<id>/rate?transfer=45"
 
 ```bash
 cd api
-FLIGHT_PIPELINE_THREADS=1 uv run python scripts/benchmark.py ../data/derived/phase1/api/travelcheck.duckdb
+uv run python scripts/benchmark.py ../data/derived/phase1/api/travelcheck.duckdb   # one DuckDB thread
 ```
 
 **Expected**: on one core, a 95th percentile of at most 100 ms over every route, the largest route included (research R11).

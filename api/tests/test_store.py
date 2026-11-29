@@ -49,3 +49,12 @@ def test_startup_check_refuses_a_bad_document(fixture_db: Path, tmp_path: Path) 
 def test_missing_database_is_an_error(tmp_path: Path) -> None:
     with pytest.raises(StoreError, match="not found"):
         Store.open(tmp_path / "none.duckdb")
+
+
+def test_store_uses_one_thread(fixture_db: Path) -> None:
+    store = Store.open(fixture_db)
+    try:
+        [(threads,)] = store._con.execute("SELECT current_setting('threads')").fetchall()  # pyright: ignore[reportPrivateUsage]
+    finally:
+        store.close()
+    assert int(threads) == 1

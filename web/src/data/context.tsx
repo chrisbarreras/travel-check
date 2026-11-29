@@ -100,7 +100,8 @@ export function useShowcase(): Loaded<ShowcaseView> {
 export type RouteMissing =
   | { state: "not_covered"; message: string | null }
   | { state: "reverse_covered"; reverseRouteId: string }
-  | { state: "unavailable" };
+  | { state: "unavailable" }
+  | { state: "examples_only" };
 
 /** A route's load: as `Loaded`, plus waking for a sleeping data service and the reasons a
  * route has no data. `retry` loads it again (the "Retry" button). */
@@ -119,6 +120,8 @@ function missing(error: DataError): Loaded<never> | RouteMissing {
       return error.reverseRouteId
         ? { state: "reverse_covered", reverseRouteId: error.reverseRouteId }
         : { state: "not_covered", message: null };
+    case "no_service":
+      return { state: "examples_only" };
     case "unavailable":
     case "version_mismatch":
       console.error("Travel Check: route data is unavailable", error);

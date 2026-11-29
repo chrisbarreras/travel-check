@@ -36,7 +36,11 @@ class Store:
             raise StoreError(f"database {path} is not readable: {exc}") from exc
         if problems:
             raise StoreError("; ".join(problems))
-        con = duckdb.connect(str(path), read_only=True, config={"memory_limit": "256MB"})
+        # One thread: a request is one lookup, and the free tier has a tenth of a CPU even
+        # where the container reports the host's cores (review round 4).
+        con = duckdb.connect(
+            str(path), read_only=True, config={"memory_limit": "256MB", "threads": 1}
+        )
         ids = frozenset(str(r) for (r,) in con.execute("SELECT route_id FROM routes").fetchall())
         return cls(path=path, meta=meta, _con=con, _ids=ids)
 

@@ -201,6 +201,8 @@ Settle these in `risk-api`'s `/speckit-specify` and `/speckit-plan`, and record 
 
 ## Backlog (not assigned to a phase)
 
+- `risk-api` follow-up (review round 4): `serve`'s check that pipeline code and configuration are unchanged since the published commit should also treat untracked files as changes (`git status --porcelain`). Do it with the next data rebuild, since changing pipeline code requires republishing.
+
 - Phase 0 follow-ups from the final review (review.md, round 11): a test that `verify` fails on a hand-edited committed report or a changed config/package; days at the end of the period whose outbound falls past the loaded data should be excluded rather than counted as not connecting; label the notebook's sold-passenger column as a routing total; let `verify` extract DB1B into its temporary directory; run the forbidden-wording check on the whole summary; include code identity in the manifest's runtime provenance
 
 - **Time-of-day guidance.** Phase 0: connections whose first flight leaves before 10:00 were feasible on 93% of days, 10:00-15:00 on 92%, after 15:00 on 84% (235 itineraries, mostly Delta). Show "earlier connections are more reliable on this route" only where the route's own data supports it. Needs: a per-route test before any advice is shown, since the Phase 0 figure is an association across markets

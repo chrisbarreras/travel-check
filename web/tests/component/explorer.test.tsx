@@ -150,11 +150,12 @@ describe("the address (US2)", () => {
     expect(screen.getByRole("heading", { name: "Route not recognized" })).toBeInTheDocument();
   });
 
-  it("says a well-formed route outside the data is not covered (specs/006 FR-018)", async () => {
+  it("without a data service, says only the example routes are available (review round 4)", async () => {
     const user = userEvent.setup();
     open("?route=XXX-YYY");
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent("This route is not covered");
+    expect(alert).toHaveTextContent("Only the example routes are available here");
+    expect(alert).not.toHaveTextContent("not covered");
     expect(alert).not.toHaveTextContent(/\d+%/);
     expect(window.location.search).toBe("?route=XXX-YYY");
     await user.click(within(alert).getByRole("button", { name: "Back to the example" }));
