@@ -106,7 +106,9 @@ def main(argv: list[str]) -> int:
             return 1
         print(f"uploaded {DATABASE.name} to {DATA_REPO} release {tag}")
     document = lock_document(manifest, tag if "--lock-only" not in argv else "")
-    LOCK.write_text(json.dumps(document, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    LOCK.write_text(
+        json.dumps(document, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n"
+    )
     print(f"wrote {LOCK}")
     return 0
 
