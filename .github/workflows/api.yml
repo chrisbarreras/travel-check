@@ -3,6 +3,8 @@ name: api
 on:
   push:
   pull_request:
+  # Lets the owner redeploy after changing a secret or variable, without a commit.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -45,11 +47,15 @@ jobs:
           curl -fsS localhost:8000/v1/routes/LIT-BOS > /dev/null
           docker stop api
 
-  # Deploys the API with the private database (research R8). Skipped, with a notice, until
-  # the owner's one-time setup is done (quickstart.md section 6): the secrets
-  # DATA_REPO_TOKEN and RENDER_DEPLOY_HOOK and the variable API_BASE.
+  # Deploys the API with the private database (research R8), in two stages that follow the
+  # owner's one-time setup (quickstart.md section 6):
+  # - with the secret DATA_REPO_TOKEN, the private image is built and pushed, so a Render
+  #   service can be created from it;
+  # - with the secret RENDER_DEPLOY_HOOK and the variable API_BASE too, Render deploys it and
+  #   the smoke check runs.
+  # Each stage is skipped with a notice until its settings exist.
   api-deploy:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     needs: [api-checks]
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -60,12 +66,16 @@ jobs:
       group: api-deploy
       cancel-in-progress: false
     env:
-      READY: ${{ secrets.DATA_REPO_TOKEN != '' && secrets.RENDER_DEPLOY_HOOK != '' && vars.API_BASE != '' }}
+      READY: ${{ secrets.DATA_REPO_TOKEN != '' }}
+      LIVE: ${{ secrets.DATA_REPO_TOKEN != '' && secrets.RENDER_DEPLOY_HOOK != '' && vars.API_BASE != '' }}
       IMAGE: ghcr.io/chrisbarreras/travel-check-api
     steps:
       - name: Owner setup not done yet
         if: env.READY != 'true'
-        run: echo "::notice::API deploy skipped until DATA_REPO_TOKEN, RENDER_DEPLOY_HOOK and API_BASE are set (specs/006-risk-api quickstart.md section 6)."
+        run: echo "::notice::API image not built until DATA_REPO_TOKEN is set (specs/006-risk-api quickstart.md section 6)."
+      - name: Render not connected yet
+        if: env.READY == 'true' && env.LIVE != 'true'
+        run: echo "::notice::Image pushed; Render deploy and smoke check skipped until RENDER_DEPLOY_HOOK and API_BASE are set (quickstart.md section 6)."
       - uses: actions/checkout@v4
         if: env.READY == 'true'
       - name: Download the private database and check it against api/data.lock.json
@@ -101,12 +111,12 @@ jobs:
           docker push "$IMAGE:${{ github.sha }}"
           docker push "$IMAGE:latest"
       - name: Deploy on Render
-        if: env.READY == 'true'
+        if: env.LIVE == 'true'
         run: curl -fsS -X POST "${{ secrets.RENDER_DEPLOY_HOOK }}" > /dev/null
       - uses: astral-sh/setup-uv@v5
-        if: env.READY == 'true'
+        if: env.LIVE == 'true'
       - name: Smoke check of the live API (FR-021)
-        if: env.READY == 'true'
+        if: env.LIVE == 'true'
         working-directory: api
         run: |
           uv sync --locked

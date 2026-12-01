@@ -66,7 +66,7 @@ web/src/data/routed.ts: showcase routes from the static files at once;
 | `web` | `web-lighthouse` | Lighthouse CI, median of 3 mobile runs: performance ≥ 0.90, accessibility 1.00, LCP ≤ 2.5 s, CLS ≤ 0.1 |
 | `web` | `web-deploy` | On `main` only, after the three web jobs: build for `/travel-check/` (with `VITE_API_BASE` from the variable `API_BASE`), deploy to GitHub Pages, smoke-check the live page |
 | `api` | `api-checks` | ruff, pyright, pytest on a fixture database built from the public showcase files, OpenAPI and transfer-expectation files up to date, image build and probe |
-| `api` | `api-deploy` | On `main` only, once the owner's secrets exist: private database, private image, Render deploy hook, smoke check of the live API |
+| `api` | `api-deploy` | On `main` only (push or manual run), in two stages as the owner's secrets appear: with `DATA_REPO_TOKEN`, the private database and private image; with `RENDER_DEPLOY_HOOK` and `API_BASE` too, the Render deploy hook and the smoke check of the live API |
 
 **Merge blocking** ([ADR-0015](adr/0015-static-hosting-github-pages.md)): a ruleset on `main` requires a pull request and the checks `checks`, `web-checks`, `web-browser`, `web-lighthouse` and (since feature 006) `api-checks`, and blocks force pushes and deletion. It was set up once with the GitHub CLI:
 
