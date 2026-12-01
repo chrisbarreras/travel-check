@@ -60,19 +60,18 @@ Open `http://localhost:5173/?route=<a non-showcase route>`. With the API stopped
 
 ## 6. One-time owner setup for deployment (blocking only the deploy job)
 
-1. Create a **private** repository, `chrisbarreras/travel-check-data`.
-2. Run `uv run python scripts/publish_data.py` from `api/`. It uses `gh` to upload `travelcheck.duckdb` as an asset of a release tagged with the data version, then writes `api/data.lock.json`. Commit that file.
-3. Create a fine-grained token with read access to that repository's contents. Add it to `travel-check` as the Actions secret `DATA_REPO_TOKEN`.
+1. Create a **private** repository, `chrisbarreras/travel-check-data`, with one commit (a README), since a release needs one. *Done 2026-11-30.*
+2. Run `uv run python scripts/publish_data.py` from `api/`. It uses `gh` to upload `travelcheck.duckdb` as an asset of a release tagged with the data version, then writes `api/data.lock.json`. Commit that file. *Done 2026-11-30.*
+3. Create a fine-grained token with read access to that repository's contents. Add it to `travel-check` as the Actions secret `DATA_REPO_TOKEN`. Then run the `api` workflow on `main` (Actions, Run workflow): it builds the private image and pushes it to `ghcr.io/chrisbarreras/travel-check-api`, and skips the Render steps with a notice.
 4. Create a Render account (free) and a **Web Service from an existing image**:
    - image `ghcr.io/chrisbarreras/travel-check-api:latest`;
-   - registry credential: a GitHub token with `read:packages`;
+   - registry credential: a GitHub classic token with only `read:packages`;
    - instance type **Free**;
    - health check path `/v1/health`.
-5. Copy the service's deploy hook URL into the Actions secret `RENDER_DEPLOY_HOOK`. Copy its address (`https://<name>.onrender.com`) into the Actions variable `API_BASE`, which the web build uses as `VITE_API_BASE`.
+5. Copy the service's deploy hook URL into the Actions secret `RENDER_DEPLOY_HOOK`. Copy its address (`https://<name>.onrender.com`) into the Actions variable `API_BASE`, which the web build uses as `VITE_API_BASE`. Run the `api` workflow again (deploy and smoke check), then the `web` workflow (the site, built with the API's address).
+6. Check that the package `travel-check-api` is **private** (GitHub, Packages). The deploy job also fails if it is not.
 
-6. After the first deploy, check that the package `travel-check-api` is **private** (GitHub, Packages). The deploy job also fails if it is not.
-
-Until steps 3–5 are done, the `api-deploy` job is skipped with a notice, and the live explorer keeps working from the static files.
+Until step 3 is done, the `api-deploy` job is skipped with a notice; until step 5, it only pushes the image. The live explorer keeps working from the static files throughout.
 
 ## 7. After deploy
 
