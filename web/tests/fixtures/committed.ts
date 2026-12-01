@@ -31,3 +31,10 @@ export const committedManifest = (): ShowcaseManifest => read("manifest.json") a
 export function clone<T>(value: T): T {
   return structuredClone(value);
 }
+
+/** Responses the API wrote for its fixture database (api/tests/fixtures/export_json.py). */
+export const apiFixtureDir = join(process.cwd(), "tests", "fixtures", "api");
+
+export function apiFixture(name: string): unknown {
+  return JSON.parse(readFileSync(join(apiFixtureDir, name), "utf8"));
+}

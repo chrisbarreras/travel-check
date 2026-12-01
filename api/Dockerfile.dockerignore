@@ -1,0 +1,10 @@
+# The build context is the repository root; send only what the image needs.
+*
+!pipeline/pyproject.toml
+!pipeline/README.md
+!pipeline/src/
+!api/pyproject.toml
+!api/uv.lock
+!api/src/
+!api/data/travelcheck.duckdb
+**/__pycache__

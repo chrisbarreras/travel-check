@@ -1,6 +1,6 @@
 # Architecture
 
-Travel Check shows how often a flight connection actually worked, from public U.S. on-time data. In Phase 1 it is a static site with no server. A Python pipeline computes everything ahead of time, and the browser only loads, checks and formats the results ([ADR-0001](adr/0001-static-first-delivery.md)).
+Travel Check shows how often a flight connection actually worked, from public U.S. on-time data. A Python pipeline computes everything ahead of time. The 12 showcase routes are static files that the browser loads, checks and formats ([ADR-0001](adr/0001-static-first-delivery.md)). Since Phase 2, every other built route comes from a read-only API that serves the pipeline's precomputed results ([ADR-0017](adr/0017-static-plus-api.md)).
 
 ## Data flow
 
@@ -35,9 +35,26 @@ GitHub Pages: https://chrisbarreras.github.io/travel-check/
 - **One calculation in the browser.** The transfer-time slider recomputes a rate from the published daily slack (ADR-0006), by the rule in `shared/test-cases/slack-feasibility.json`. The pipeline and the browser pass the same cases, and the browser reproduces every published rate at its default setting.
 - **Formatting only in the browser.** The page rounds and words values that the pipeline computed: whole percent, whole points, local clock times from the schedule. It does no statistics and no time-zone arithmetic.
 
-## Where Phase 2 plugs in
+## The API (Phase 2, feature `006-risk-api`)
 
-A future API implements the same `DataSource` interface and returns the same response shapes, so screens don't change. Whether the static files stay as the data format or as a fallback is an open Phase 2 decision ([roadmap](roadmap.md), Phase 2, "Decide before planning").
+```text
+pipeline serve  →  data/derived/phase1/api/travelcheck.duckdb   (every route's complete response, gzip)
+        │  publish_data.py: upload to the private repository chrisbarreras/travel-check-data
+        ▼
+api-deploy (GitHub Actions, on main): download, check sha256 against api/data.lock.json,
+        build the private image ghcr.io/chrisbarreras/travel-check-api, deploy hook, smoke check
+        ▼
+Render free web service: FastAPI (api/), one worker, read-only DuckDB
+        ▼
+web/src/data/routed.ts: showcase routes from the static files at once;
+        any other route from GET /v1/routes/{id}, validated and version-checked
+```
+
+- **Static files and the API together** ([ADR-0017](adr/0017-static-plus-api.md)). The explorer's `DataSource` is a combination: index, landing, manifest and the 12 showcase routes always come from the static files, at once; any other route in the address comes from the API. A showcase file shows at most 12 of its route's itineraries, so once the API answers, the explorer adds the rest, without changing any value shown. The free tier sleeps after 15 minutes idle. While it wakes, the page says so and retries (8-second attempts, 5-second pauses, 90-second limit), then says the route is unavailable, with Retry. It never shows a partial or guessed number.
+- **Precomputed responses.** The `serve` stage writes each route's complete response once, so a request is one lookup that returns the stored gzip bytes. Only the transfer-time rate is computed per request.
+- **The same contract.** The API's response models are Pydantic models in the pipeline package, generated into the same schema and TypeScript types as the showcase files. The OpenAPI document (`shared/schemas/api.openapi.json`) is generated from the app, and CI fails when either is stale.
+- **Private data, public code.** The database is not in this repository or in a public image. Its checksum, size and data version are in `api/data.lock.json`. The API returns one route per request, with per-client limits (30 route documents a minute, 600 an hour), so reading everything takes a client over a day.
+- **Endpoints:** `/v1/health`, `/v1/routes`, `/v1/routes/{id}`, `/v1/routes/{id}/itineraries/{id}` and `/v1/routes/{id}/itineraries/{id}/rate?transfer=N` ([contract](../specs/006-risk-api/contracts/api.md)).
 
 ## Checks and delivery
 
@@ -47,9 +64,11 @@ A future API implements the same `DataSource` interface and returns the same res
 | `web` | `web-checks` | Prettier, ESLint, `tsc`, Vitest, build with the data-copy check, size budgets (first-view JS ≤ 150 KB gzip, map scripts ≤ 300 KB gzip, first-view data and each route file ≤ 150 KB gzip) |
 | `web` | `web-browser` | Playwright e2e, visual, axe (WCAG 2.2 AA) and keyboard tests, in the pinned `mcr.microsoft.com/playwright:v1.65.0-noble` image |
 | `web` | `web-lighthouse` | Lighthouse CI, median of 3 mobile runs: performance ≥ 0.90, accessibility 1.00, LCP ≤ 2.5 s, CLS ≤ 0.1 |
-| `web` | `web-deploy` | On `main` only, after the three web jobs: build for `/travel-check/`, deploy to GitHub Pages, smoke-check the live page |
+| `web` | `web-deploy` | On `main` only, after the three web jobs: build for `/travel-check/` (with `VITE_API_BASE` from the variable `API_BASE`), deploy to GitHub Pages, smoke-check the live page |
+| `api` | `api-checks` | ruff, pyright, pytest on a fixture database built from the public showcase files, OpenAPI and transfer-expectation files up to date, image build and probe |
+| `api` | `api-deploy` | On `main` only, once the owner's secrets exist: private database, private image, Render deploy hook, smoke check of the live API |
 
-**Merge blocking** ([ADR-0015](adr/0015-static-hosting-github-pages.md)): a ruleset on `main` requires a pull request and the checks `checks`, `web-checks`, `web-browser` and `web-lighthouse`, and blocks force pushes and deletion. It was set up once with the GitHub CLI:
+**Merge blocking** ([ADR-0015](adr/0015-static-hosting-github-pages.md)): a ruleset on `main` requires a pull request and the checks `checks`, `web-checks`, `web-browser`, `web-lighthouse` and (since feature 006) `api-checks`, and blocks force pushes and deletion. It was set up once with the GitHub CLI:
 
 ```bash
 # Pages, deployed by GitHub Actions

@@ -298,6 +298,38 @@ main,
   border-radius: 12px;
 }
 
+/* A route without data yet (specs/006-risk-api FR-017, FR-018) */
+.route-status {
+  margin: 16px 0;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.route-status h3 {
+  margin: 0 0 8px;
+}
+
+.route-status-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+}
+
+.route-status-actions button:not(.link-button) {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--control-border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 /* Explorer (specs/004-explorer-core) */
 .explorer {
   margin: 16px 0 32px;

@@ -53,6 +53,10 @@ checksum = "35fc4d07c70740e6c7369602a6f5668118fa2605e3df9ec9f1d6928b55e4af1f"  #
 # "IATA" = { tz = "America/...", source = "..." } for airports missing from airportsdata
 overrides = { PBI = { tz = "America/New_York", source = "Palm Beach International (KPBI), West Palm Beach, Florida: US Eastern time; absent from airportsdata 20261123" } }
 
+[airports]
+# "IATA" = { name, city, lat, lon, source } for airports missing from airportsdata (map and labels)
+overrides = { PBI = { name = "Palm Beach International Airport", city = "West Palm Beach", lat = 26.683056, lon = -80.095556, source = "FAA airport data for KPBI (26 40 59 N, 80 05 44 W); absent from airportsdata 20261123" } }
+
 [hubs]
 candidate_pool_size = 30
 airline_share_min = 0.05
@@ -134,3 +138,8 @@ schedule_change_min_days = 7
 
 [notes]
 disruption_file = "config/disruption_notes.toml"
+
+[serve]
+# The API database of every built itinerary (specs/006-risk-api research R2, R3).
+batch_origins = 8                 # origin airports per batch: bounds memory
+max_database_mb = 1024            # the stage fails above this size

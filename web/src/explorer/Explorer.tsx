@@ -4,11 +4,12 @@ import { itineraryName } from "../components/ItineraryCard";
 import { LandingComparison } from "../components/LandingComparison";
 import { LoadError } from "../components/LoadError";
 import { Skeleton } from "../components/Skeleton";
-import { useLandingView, useRouteView } from "../data";
+import { isRouteId, useLandingView, useRouteView } from "../data";
 import { periodText } from "../format";
 import { resolveItinerary } from "../selection/url";
 import { useSelection } from "../selection/useSelection";
 import { DetailPanel } from "./DetailPanel";
+import { RouteStatus, WakingStatus } from "./RouteStatus";
 import { ItineraryList } from "./ItineraryList";
 import { MapPanel, wideScreen } from "./MapPanel";
 import { airportLabel, RoutePicker } from "./RoutePicker";
@@ -49,11 +50,13 @@ export function Explorer({ index }: { index: ShowcaseIndex }) {
   // An itinerary that is not on the route falls back, with a note (FR-010).
   useEffect(() => {
     if (route.state !== "ready") return;
-    const resolved = resolveItinerary(
-      selection,
-      route.view.itineraries.map((i) => i.itinerary_id),
-      index.landing.route_id,
-    );
+    const ids = route.view.itineraries.map((i) => i.itinerary_id);
+    // A linked itinerary missing from a showcase file may be one the data service adds
+    // (specs/006 SC-001): decide only once the full list has settled.
+    if (route.fuller && selection.itineraryId !== null && !ids.includes(selection.itineraryId)) {
+      return;
+    }
+    const resolved = resolveItinerary(selection, ids, index.landing.route_id);
     if (resolved.note !== null) correct(resolved.selection, resolved.note);
   }, [route, selection, correct, index.landing.route_id]);
 
@@ -79,7 +82,15 @@ export function Explorer({ index }: { index: ShowcaseIndex }) {
     [choose, selection.routeId],
   );
 
-  const label = (code: string) => airportLabel(index.airports, code);
+  const airports = route.state === "ready" ? route.view.airports : index.airports;
+  const label = (code: string) => airportLabel(airports, code);
+  const openRoute = useCallback(
+    (routeId: string) => {
+      lastRouteChange.current = Number.NEGATIVE_INFINITY;
+      choose({ routeId, itineraryId: null });
+    },
+    [choose],
+  );
   const [originCode = "", destCode = ""] = selection.routeId.split("-");
   const selected =
     route.state === "ready" && selection.itineraryId !== null
@@ -108,10 +119,20 @@ export function Explorer({ index }: { index: ShowcaseIndex }) {
         {selected ? `Selected: ${itineraryName(selected)}` : ""}
       </p>
       <h2 id="route-heading">
-        {label(originCode)} to {label(destCode)}
+        {isRouteId(selection.routeId)
+          ? `${label(originCode)} to ${label(destCode)}`
+          : "Route not recognized"}
       </h2>
       {route.state === "loading" ? <Skeleton /> : null}
       {route.state === "error" ? <LoadError /> : null}
+      <WakingStatus waking={route.state === "waking"} />
+      <RouteStatus
+        state={route}
+        onBack={() => {
+          openRoute(index.landing.route_id);
+        }}
+        onOpen={openRoute}
+      />
       {route.state === "ready" ? (
         <>
           <p className="muted">
@@ -159,7 +180,7 @@ export function Explorer({ index }: { index: ShowcaseIndex }) {
               onToggle={() => {
                 setMapShown((s) => !s);
               }}
-              airports={index.airports}
+              airports={airports}
               origin={originCode}
               dest={destCode}
               itineraries={route.view.itineraries}

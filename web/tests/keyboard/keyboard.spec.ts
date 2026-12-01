@@ -1,6 +1,8 @@
 // Scripted keyboard use (FR-010, SC-004): every control is reached in order, shows a visible
 // focus outline, and works with the keyboard.
-import { expect, openLanding, settle, test } from "../browser";
+import type { ApiRoute } from "@contract";
+import { expect, openLanding, settle, stubApi, test } from "../browser";
+import { apiFixture } from "../fixtures/committed";
 
 /** Names of the focusable controls, in document order. */
 async function focusableInOrder(page: import("@playwright/test").Page): Promise<string[]> {
@@ -157,4 +159,36 @@ test("every control on a selected itinerary shows a 3 px focus outline", async (
     if (now && now.outline < 3) missing.push(now.text.slice(0, 40));
   }
   expect(missing).toEqual([]);
+});
+
+test("the route messages work by keyboard, with a 3 px outline (specs/006 FR-023)", async ({
+  page,
+}) => {
+  const reverse = apiFixture("errors/reverse-LGA-LIT.json");
+  await stubApi(page, () => ({ status: 404, body: reverse }));
+  await page.goto("./?route=LGA-LIT");
+  const alert = page.getByRole("alert");
+  await expect(alert).toContainText("Only the other direction is covered");
+  const open = alert.getByRole("button", { name: "Open LIT to LGA" });
+  await open.focus();
+  expect((await focused(page))?.outline).toBe(3);
+  await page.keyboard.press("Tab");
+  await expect(alert.getByRole("button", { name: "Back to the example" })).toBeFocused();
+  expect((await focused(page))?.outline).toBe(3);
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("region", { name: /Itineraries, by departure time/ })).toBeVisible();
+  await expect(page.getByLabel("Route")).toHaveValue("LIT-LGA");
+});
+
+test("a route from the API is selected by keyboard alone (specs/006 US1)", async ({ page }) => {
+  const route = apiFixture("routes/LIT-BOS.json") as ApiRoute;
+  await stubApi(page, () => ({ status: 200, body: route }));
+  await page.goto("./?route=LIT-BOS");
+  const list = page.getByRole("region", { name: /Itineraries, by departure time/ });
+  const first = list.getByRole("button").first();
+  await first.focus();
+  await page.keyboard.press("Enter");
+  await expect(first).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("article")).toBeVisible();
 });

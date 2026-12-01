@@ -213,9 +213,23 @@ def test_manifest_records_sources_packages_and_hashes(finished: Path) -> None:
 
 
 def test_run_command_records_runtime(
-    run_root: tuple[Path, Path], capsys: pytest.CaptureFixture[str]
+    run_root: tuple[Path, Path],
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     root, config = run_root
+    import flight_pipeline.cli as cli
+
+    # The Phase 1 runtime excludes the API database's stage (specs/006, review round 6):
+    # a slow serve must not count against the 30-minute limit.
+    real_serve = cli.cmd_serve
+
+    def slow_serve(*args: object, **kwargs: object) -> str:
+        clock = cli.time.perf_counter
+        monkeypatch.setattr(cli.time, "perf_counter", lambda: clock() + 3600.0)
+        return real_serve(*args, **kwargs)  # pyright: ignore[reportArgumentType]
+
+    monkeypatch.setattr(cli, "cmd_serve", slow_serve)
     assert main(["run", "--no-acquire", "--config", str(config)]) == 0
     out, _ = capsys.readouterr()
     assert "runtime" in out

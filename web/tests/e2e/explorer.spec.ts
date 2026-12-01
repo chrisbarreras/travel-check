@@ -132,7 +132,7 @@ test.describe("links (US2, SC-003)", () => {
           "aria-pressed",
           "true",
         );
-        await expect(page.getByRole("status")).toHaveCount(0);
+        await expect(page.getByRole("status").filter({ hasText: "was not found" })).toHaveCount(0);
       }
     });
   }
@@ -157,16 +157,25 @@ test.describe("links (US2, SC-003)", () => {
     );
   });
 
-  test("an unknown route opens the default view with a note", async ({ page }) => {
-    await page.goto("./?route=ZZZ-YYY&itinerary=x");
-    await expect(page.getByRole("status")).toContainText("was not found");
+  test("a malformed route is told plainly it is not covered (FR-018)", async ({ page }) => {
+    await page.goto("./?route=ZZZYYY&itinerary=x");
+    await expect(page.getByRole("alert")).toContainText("This route is not covered");
+    await expect(page.getByRole("heading", { name: "Route not recognized" })).toBeVisible();
+  });
+
+  test("a well-formed route outside the data says it is not covered (specs/006)", async ({
+    page,
+  }) => {
+    await page.goto("./?route=ZZZ-YYY");
+    // No data service in these tests: the site says only what it knows (review round 4).
+    await expect(page.getByRole("alert")).toContainText("Only the example routes are available");
+    await page.getByRole("button", { name: "Back to the example" }).click();
     await expect(page.getByRole("region", { name: /^The example:/ })).toBeVisible();
-    expect(new URL(page.url()).search).toBe("");
   });
 
   test("an itinerary not on the route opens the default view with a note", async ({ page }) => {
     await page.goto("./?route=MCO-LAS&itinerary=nope");
-    await expect(page.getByRole("status")).toContainText("was not found");
+    await expect(page.getByText("was not found")).toBeVisible();
     await expect(page.getByRole("region", { name: /^The example:/ })).toBeVisible();
     expect(new URL(page.url()).search).toBe("");
   });

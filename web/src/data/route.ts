@@ -28,8 +28,10 @@ export function buildRouteView(
   index: ShowcaseIndex,
   route: RouteFile,
   routeId: string,
+  routeAirports: readonly AirportInfo[] = [],
 ): Result<RouteView> {
   const file = `routes/${routeId}.json`;
+  const airports = mergeAirports(index.airports, routeAirports);
   const invalid = (detail: string, where = file): Result<RouteView> => ({
     ok: false,
     error: { kind: "invalid", file: where, detail },
@@ -47,8 +49,7 @@ export function buildRouteView(
       return invalid(`comparison ${comparison.comparison_id} lacks an itinerary`);
     }
   }
-  const airport = (code: string): AirportInfo | undefined =>
-    index.airports.find((a) => a.code === code);
+  const airport = (code: string): AirportInfo | undefined => airports.find((a) => a.code === code);
   const [originCode = "", destCode = ""] = routeId.split("-");
   const origin = airport(originCode);
   const dest = airport(destCode);
@@ -61,6 +62,23 @@ export function buildRouteView(
   if (missing.length > 0) return invalid(`no definition ${missing.join(", ")}`, "index.json");
   return {
     ok: true,
-    value: { route, origin, dest, itineraries: byDeparture(route.itineraries) },
+    value: { route, origin, dest, itineraries: byDeparture(route.itineraries), airports },
   };
+}
+
+/** The index's airports with a route's own added (API routes name airports beyond the
+ * showcase's), sorted by code; the index's record wins for a code in both. */
+export function mergeAirports(
+  index: readonly AirportInfo[],
+  extra: readonly AirportInfo[],
+): AirportInfo[] {
+  const byCode = new Map(extra.map((a) => [a.code, a]));
+  for (const a of index) byCode.set(a.code, a);
+  return [...byCode.values()].sort((a, b) => a.code.localeCompare(b.code));
+}
+
+/** A route id as the address and the API write it: two codes, different (specs/006). */
+export function isRouteId(text: string): boolean {
+  const m = /^([A-Z0-9]{3})-([A-Z0-9]{3})$/.exec(text);
+  return m !== null && m[1] !== m[2];
 }

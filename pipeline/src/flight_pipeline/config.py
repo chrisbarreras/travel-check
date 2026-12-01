@@ -171,6 +171,20 @@ class Timezones(_Strict):
     overrides: dict[str, TimezoneOverride]
 
 
+class AirportOverride(_Strict):
+    """Name and coordinates for an airport missing from airportsdata, with its source."""
+
+    name: Annotated[str, Field(min_length=1)]
+    city: Annotated[str, Field(min_length=1)]
+    lat: Annotated[float, Field(ge=-90, le=90)]
+    lon: Annotated[float, Field(ge=-180, le=180)]
+    source: Annotated[str, Field(min_length=1)]
+
+
+class Airports(_Strict):
+    overrides: dict[str, AirportOverride]
+
+
 class HubWeights(_Strict):
     airlines: Annotated[float, Field(ge=0.0)]
     departures: Annotated[float, Field(ge=0.0)]
@@ -339,12 +353,21 @@ class Notes(_Strict):
     disruption_file: str
 
 
+class Serve(_Strict):
+    """The API database stage (specs/006-risk-api research R3). The database is written to
+    ``<derived_dir>/api/travelcheck.duckdb``."""
+
+    batch_origins: Annotated[int, Field(ge=1)]  # origin airports per batch: bounds memory
+    max_database_mb: Annotated[int, Field(ge=1)]  # the stage fails above this size
+
+
 class Config(_Strict):
     seed: int
     paths: Paths
     period: Period
     sources: Sources
     timezones: Timezones
+    airports: Airports
     hubs: Hubs
     itineraries: Itineraries
     feasibility: Feasibility
@@ -356,6 +379,7 @@ class Config(_Strict):
     showcase: Showcase
     insights: Insights
     notes: Notes
+    serve: Serve
     repo_root: Path = Field(exclude=True)
 
     @model_validator(mode="after")

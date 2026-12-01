@@ -1,0 +1,40 @@
+{
+  "built_at": "2026-11-28T23:38:45+00:00",
+  "content_sha256": "71abb05d1825568ef25575b3693c948f98d189a807dff3a136dc6fd0a0a11de3",
+  "data_repository": "chrisbarreras/travel-check-data",
+  "data_version": {
+    "code_version": "0.1.0",
+    "config_sha256": "d16a5fb9d76b506f17372b21a53c8414526a2210b1e4ff9e6de65b8949e900a6",
+    "git_commit": "c3ce1fce22d2a03a26ccc8b1c6f6177f0bdfd901",
+    "notes_sha256": "6f71211762688725b6a44a423dcd2c79b7f215c2e75317cdf2e2007e122ece6a"
+  },
+  "database_bytes": 249573376,
+  "database_sha256": "d10997cf0592a242e80ebf0a0dd61045fb8ef10671061fdd60d0a8eac78e0dc6",
+  "measurements": {
+    "batch_origins": 8,
+    "batches": 32,
+    "document_bytes": 837029746,
+    "duration_s": 5535.0,
+    "itineraries": 146444,
+    "largest_route": "LAX-LGA",
+    "largest_route_bytes": 373506,
+    "paired_days": 44078513,
+    "peak_batch_paired_days": 2439766,
+    "routes": 24297,
+    "showcase_routes": [
+      "COS-LGA",
+      "HNL-BOS",
+      "IAH-LGA",
+      "IAH-SFO",
+      "LAX-DCA",
+      "LGA-LAX",
+      "LIT-LGA",
+      "MCO-LAS",
+      "MCO-LAX",
+      "SAT-LGA",
+      "SJC-ATL",
+      "SMF-DFW"
+    ]
+  },
+  "release_tag": ""
+}

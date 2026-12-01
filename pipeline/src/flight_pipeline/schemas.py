@@ -20,6 +20,7 @@ from typing import Any
 
 from pydantic.json_schema import GenerateJsonSchema, models_json_schema
 
+from flight_pipeline.api_models import PUBLISHED_API_MODELS
 from flight_pipeline.showcase.models import PUBLISHED_MODELS
 
 GENERATOR = "json-schema-to-typescript@15.0.4"
@@ -49,15 +50,17 @@ class _NoFieldTitles(GenerateJsonSchema):
 
 
 def json_schema() -> dict[str, Any]:
-    """One schema whose definitions cover every published model."""
+    """One schema whose definitions cover every published model: the showcase files and
+    the API's responses (specs/006-risk-api research R5)."""
     _, schema = models_json_schema(
-        [(m, "serialization") for m in PUBLISHED_MODELS],
+        [(m, "serialization") for m in (*PUBLISHED_MODELS, *PUBLISHED_API_MODELS)],
         title="Showcase",
         schema_generator=_NoFieldTitles,
     )
     schema["$schema"] = "https://json-schema.org/draft/2020-12/schema"
     schema["description"] = (
-        "Published showcase files (specs/002-showcase-data-pipeline contracts/outputs.md). "
+        "Published showcase files (specs/002-showcase-data-pipeline contracts/outputs.md) and "
+        "API responses (specs/006-risk-api contracts/api.md). "
         "Generated from flight_pipeline.showcase.models; do not edit."
     )
     return schema

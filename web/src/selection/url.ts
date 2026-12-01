@@ -21,15 +21,16 @@ export const NOT_FOUND = "The linked example was not found, so the default examp
 
 export function parseSelection(search: string, index: IndexLike): Parsed {
   const params = new URLSearchParams(search);
-  const route = params.get("route");
+  const raw = params.get("route");
+  // Hand-typed codes may be lower case; an empty value is no route at all.
+  const route = raw === null || raw.trim() === "" ? null : raw.trim().toUpperCase();
   const itinerary = params.get("itinerary");
   const fallback: Selection = { routeId: index.landing.route_id, itineraryId: null };
   if (route === null) {
     return { selection: fallback, note: itinerary === null ? null : NOT_FOUND };
   }
-  if (!index.routes.some((r) => r.route_id === route)) {
-    return { selection: fallback, note: NOT_FOUND };
-  }
+  // Any route is kept: the data decides whether it is covered, and a malformed one is
+  // told plainly that it is not (specs/006 FR-018, US1 scenario 3).
   return {
     selection: { routeId: route, itineraryId: itinerary === "" ? null : itinerary },
     note: null,

@@ -144,12 +144,22 @@ describe("the address (US2)", () => {
     ).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("falls back to the default view with a note for an unknown route", async () => {
+  it("says a malformed route is not covered, with a way back (FR-018)", async () => {
+    open("?route=NOT-A-ROUTE");
+    expect(await screen.findByRole("alert")).toHaveTextContent("This route is not covered");
+    expect(screen.getByRole("heading", { name: "Route not recognized" })).toBeInTheDocument();
+  });
+
+  it("without a data service, says only the example routes are available (review round 4)", async () => {
+    const user = userEvent.setup();
     open("?route=XXX-YYY");
-    expect(await screen.findByRole("status")).toHaveTextContent("was not found");
-    await waitFor(() => {
-      expect(window.location.search).toBe("");
-    });
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("Only the example routes are available here");
+    expect(alert).not.toHaveTextContent("not covered");
+    expect(alert).not.toHaveTextContent(/\d+%/);
+    expect(window.location.search).toBe("?route=XXX-YYY");
+    await user.click(within(alert).getByRole("button", { name: "Back to the example" }));
+    expect(await screen.findByRole("region", { name: /^The example:/ })).toBeInTheDocument();
   });
 
   it("opens the default view, with a note, for an itinerary not on the route", async () => {
@@ -184,8 +194,8 @@ describe("history (FR-008, FR-010)", () => {
     const user = userEvent.setup();
     const push = vi.spyOn(window.history, "pushState");
     const replace = vi.spyOn(window.history, "replaceState");
-    open("?route=XXX-YYY");
-    await screen.findByRole("status");
+    open("?route=MCO-LAS&itinerary=nope");
+    await screen.findByText(/linked example was not found/);
     expect(push).not.toHaveBeenCalled(); // the fallback replaced the address
     expect(replace).toHaveBeenCalled();
     await screen.findByRole("region", { name: /Itineraries/ });

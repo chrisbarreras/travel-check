@@ -1,0 +1,6937 @@
+{
+ "boarding_cutoff_min": 15,
+ "cases": [
+  {
+   "count_feasible": 211,
+   "itinerary_id": "COS-ATL-LGA:DL0600+DL1130",
+   "paired_days": 266,
+   "rate": 0.793233,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 141,
+   "itinerary_id": "COS-ATL-LGA:DL0600+DL1130",
+   "paired_days": 266,
+   "rate": 0.530075,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 51,
+   "itinerary_id": "COS-ATL-LGA:DL0600+DL1130",
+   "paired_days": 266,
+   "rate": 0.191729,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 26,
+   "itinerary_id": "COS-ATL-LGA:DL0600+DL1130",
+   "paired_days": 266,
+   "rate": 0.097744,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 7,
+   "itinerary_id": "COS-ATL-LGA:DL0600+DL1130",
+   "paired_days": 266,
+   "rate": 0.026316,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 306,
+   "itinerary_id": "COS-ATL-LGA:DL0600+DL1230",
+   "paired_days": 323,
+   "rate": 0.947368,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 305,
+   "itinerary_id": "COS-ATL-LGA:DL0600+DL1230",
+   "paired_days": 323,
+   "rate": 0.944272,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 300,
+   "itinerary_id": "COS-ATL-LGA:DL0600+DL1230",
+   "paired_days": 323,
+   "rate": 0.928793,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 292,
+   "itinerary_id": "COS-ATL-LGA:DL0600+DL1230",
+   "paired_days": 323,
+   "rate": 0.904025,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 176,
+   "itinerary_id": "COS-ATL-LGA:DL0600+DL1230",
+   "paired_days": 323,
+   "rate": 0.544892,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 336,
+   "itinerary_id": "COS-DEN-LGA:UA0530+UA0810",
+   "paired_days": 357,
+   "rate": 0.941176,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 329,
+   "itinerary_id": "COS-DEN-LGA:UA0530+UA0810",
+   "paired_days": 357,
+   "rate": 0.921569,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 319,
+   "itinerary_id": "COS-DEN-LGA:UA0530+UA0810",
+   "paired_days": 357,
+   "rate": 0.893557,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 266,
+   "itinerary_id": "COS-DEN-LGA:UA0530+UA0810",
+   "paired_days": 357,
+   "rate": 0.745098,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 78,
+   "itinerary_id": "COS-DEN-LGA:UA0530+UA0810",
+   "paired_days": 357,
+   "rate": 0.218487,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 302,
+   "itinerary_id": "COS-DEN-LGA:UA0730+UA0958",
+   "paired_days": 329,
+   "rate": 0.917933,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 293,
+   "itinerary_id": "COS-DEN-LGA:UA0730+UA0958",
+   "paired_days": 329,
+   "rate": 0.890578,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 284,
+   "itinerary_id": "COS-DEN-LGA:UA0730+UA0958",
+   "paired_days": 329,
+   "rate": 0.863222,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 274,
+   "itinerary_id": "COS-DEN-LGA:UA0730+UA0958",
+   "paired_days": 329,
+   "rate": 0.832827,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 171,
+   "itinerary_id": "COS-DEN-LGA:UA0730+UA0958",
+   "paired_days": 329,
+   "rate": 0.519757,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 197,
+   "itinerary_id": "COS-DEN-LGA:UA0820+UA0958",
+   "paired_days": 228,
+   "rate": 0.864035,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 168,
+   "itinerary_id": "COS-DEN-LGA:UA0820+UA0958",
+   "paired_days": 228,
+   "rate": 0.736842,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 90,
+   "itinerary_id": "COS-DEN-LGA:UA0820+UA0958",
+   "paired_days": 228,
+   "rate": 0.394737,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 31,
+   "itinerary_id": "COS-DEN-LGA:UA0820+UA0958",
+   "paired_days": 228,
+   "rate": 0.135965,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 10,
+   "itinerary_id": "COS-DEN-LGA:UA0820+UA0958",
+   "paired_days": 228,
+   "rate": 0.04386,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 246,
+   "itinerary_id": "COS-DEN-LGA:UA1335+UA1551",
+   "paired_days": 261,
+   "rate": 0.942529,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 237,
+   "itinerary_id": "COS-DEN-LGA:UA1335+UA1551",
+   "paired_days": 261,
+   "rate": 0.908046,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 220,
+   "itinerary_id": "COS-DEN-LGA:UA1335+UA1551",
+   "paired_days": 261,
+   "rate": 0.842912,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 198,
+   "itinerary_id": "COS-DEN-LGA:UA1335+UA1551",
+   "paired_days": 261,
+   "rate": 0.758621,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 105,
+   "itinerary_id": "COS-DEN-LGA:UA1335+UA1551",
+   "paired_days": 261,
+   "rate": 0.402299,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 219,
+   "itinerary_id": "COS-DEN-LGA:UA1531+UA1740",
+   "paired_days": 282,
+   "rate": 0.776596,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 199,
+   "itinerary_id": "COS-DEN-LGA:UA1531+UA1740",
+   "paired_days": 282,
+   "rate": 0.705674,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 165,
+   "itinerary_id": "COS-DEN-LGA:UA1531+UA1740",
+   "paired_days": 282,
+   "rate": 0.585106,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 139,
+   "itinerary_id": "COS-DEN-LGA:UA1531+UA1740",
+   "paired_days": 282,
+   "rate": 0.492908,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 44,
+   "itinerary_id": "COS-DEN-LGA:UA1531+UA1740",
+   "paired_days": 282,
+   "rate": 0.156028,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 221,
+   "itinerary_id": "COS-DFW-LGA:AA0600+AA0941",
+   "paired_days": 274,
+   "rate": 0.806569,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 164,
+   "itinerary_id": "COS-DFW-LGA:AA0600+AA0941",
+   "paired_days": 274,
+   "rate": 0.59854,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 101,
+   "itinerary_id": "COS-DFW-LGA:AA0600+AA0941",
+   "paired_days": 274,
+   "rate": 0.368613,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 36,
+   "itinerary_id": "COS-DFW-LGA:AA0600+AA0941",
+   "paired_days": 274,
+   "rate": 0.131387,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 11,
+   "itinerary_id": "COS-DFW-LGA:AA0600+AA0941",
+   "paired_days": 274,
+   "rate": 0.040146,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 261,
+   "itinerary_id": "COS-DFW-LGA:AA0600+AA1028",
+   "paired_days": 288,
+   "rate": 0.90625,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 259,
+   "itinerary_id": "COS-DFW-LGA:AA0600+AA1028",
+   "paired_days": 288,
+   "rate": 0.899306,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 253,
+   "itinerary_id": "COS-DFW-LGA:AA0600+AA1028",
+   "paired_days": 288,
+   "rate": 0.878472,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 236,
+   "itinerary_id": "COS-DFW-LGA:AA0600+AA1028",
+   "paired_days": 288,
+   "rate": 0.819444,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 105,
+   "itinerary_id": "COS-DFW-LGA:AA0600+AA1028",
+   "paired_days": 288,
+   "rate": 0.364583,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 181,
+   "itinerary_id": "COS-DFW-LGA:AA1213+AA1645",
+   "paired_days": 230,
+   "rate": 0.786957,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 173,
+   "itinerary_id": "COS-DFW-LGA:AA1213+AA1645",
+   "paired_days": 230,
+   "rate": 0.752174,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 154,
+   "itinerary_id": "COS-DFW-LGA:AA1213+AA1645",
+   "paired_days": 230,
+   "rate": 0.669565,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 125,
+   "itinerary_id": "COS-DFW-LGA:AA1213+AA1645",
+   "paired_days": 230,
+   "rate": 0.543478,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 64,
+   "itinerary_id": "COS-DFW-LGA:AA1213+AA1645",
+   "paired_days": 230,
+   "rate": 0.278261,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 292,
+   "itinerary_id": "COS-ORD-LGA:UA1255+UA1800",
+   "paired_days": 313,
+   "rate": 0.932907,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 290,
+   "itinerary_id": "COS-ORD-LGA:UA1255+UA1800",
+   "paired_days": 313,
+   "rate": 0.926518,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 282,
+   "itinerary_id": "COS-ORD-LGA:UA1255+UA1800",
+   "paired_days": 313,
+   "rate": 0.900958,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 264,
+   "itinerary_id": "COS-ORD-LGA:UA1255+UA1800",
+   "paired_days": 313,
+   "rate": 0.84345,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 127,
+   "itinerary_id": "COS-ORD-LGA:UA1255+UA1800",
+   "paired_days": 313,
+   "rate": 0.405751,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 245,
+   "itinerary_id": "COS-ORD-LGA:UA1255+UA1830",
+   "paired_days": 256,
+   "rate": 0.957031,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 243,
+   "itinerary_id": "COS-ORD-LGA:UA1255+UA1830",
+   "paired_days": 256,
+   "rate": 0.949219,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 242,
+   "itinerary_id": "COS-ORD-LGA:UA1255+UA1830",
+   "paired_days": 256,
+   "rate": 0.945313,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 238,
+   "itinerary_id": "COS-ORD-LGA:UA1255+UA1830",
+   "paired_days": 256,
+   "rate": 0.929688,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 216,
+   "itinerary_id": "COS-ORD-LGA:UA1255+UA1830",
+   "paired_days": 256,
+   "rate": 0.84375,
+   "route_id": "COS-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 210,
+   "itinerary_id": "HNL-ATL-BOS:DL1522+DL0705",
+   "paired_days": 262,
+   "rate": 0.801527,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 168,
+   "itinerary_id": "HNL-ATL-BOS:DL1522+DL0705",
+   "paired_days": 262,
+   "rate": 0.641221,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 132,
+   "itinerary_id": "HNL-ATL-BOS:DL1522+DL0705",
+   "paired_days": 262,
+   "rate": 0.503817,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 94,
+   "itinerary_id": "HNL-ATL-BOS:DL1522+DL0705",
+   "paired_days": 262,
+   "rate": 0.358779,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 14,
+   "itinerary_id": "HNL-ATL-BOS:DL1522+DL0705",
+   "paired_days": 262,
+   "rate": 0.053435,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 324,
+   "itinerary_id": "HNL-DEN-BOS:UA2010+UA0805",
+   "paired_days": 336,
+   "rate": 0.964286,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 309,
+   "itinerary_id": "HNL-DEN-BOS:UA2010+UA0805",
+   "paired_days": 336,
+   "rate": 0.919643,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 281,
+   "itinerary_id": "HNL-DEN-BOS:UA2010+UA0805",
+   "paired_days": 336,
+   "rate": 0.83631,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 217,
+   "itinerary_id": "HNL-DEN-BOS:UA2010+UA0805",
+   "paired_days": 336,
+   "rate": 0.645833,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 76,
+   "itinerary_id": "HNL-DEN-BOS:UA2010+UA0805",
+   "paired_days": 336,
+   "rate": 0.22619,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 332,
+   "itinerary_id": "HNL-DEN-BOS:UA2010+UA0945",
+   "paired_days": 337,
+   "rate": 0.985163,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 332,
+   "itinerary_id": "HNL-DEN-BOS:UA2010+UA0945",
+   "paired_days": 337,
+   "rate": 0.985163,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 331,
+   "itinerary_id": "HNL-DEN-BOS:UA2010+UA0945",
+   "paired_days": 337,
+   "rate": 0.982196,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 330,
+   "itinerary_id": "HNL-DEN-BOS:UA2010+UA0945",
+   "paired_days": 337,
+   "rate": 0.979228,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 328,
+   "itinerary_id": "HNL-DEN-BOS:UA2010+UA0945",
+   "paired_days": 337,
+   "rate": 0.973294,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 207,
+   "itinerary_id": "HNL-DFW-BOS:AA1745+AA0704",
+   "paired_days": 224,
+   "rate": 0.924107,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 200,
+   "itinerary_id": "HNL-DFW-BOS:AA1745+AA0704",
+   "paired_days": 224,
+   "rate": 0.892857,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 171,
+   "itinerary_id": "HNL-DFW-BOS:AA1745+AA0704",
+   "paired_days": 224,
+   "rate": 0.763393,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 112,
+   "itinerary_id": "HNL-DFW-BOS:AA1745+AA0704",
+   "paired_days": 224,
+   "rate": 0.5,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 27,
+   "itinerary_id": "HNL-DFW-BOS:AA1745+AA0704",
+   "paired_days": 224,
+   "rate": 0.120536,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 222,
+   "itinerary_id": "HNL-DFW-BOS:AA1745+AA0845",
+   "paired_days": 233,
+   "rate": 0.95279,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 222,
+   "itinerary_id": "HNL-DFW-BOS:AA1745+AA0845",
+   "paired_days": 233,
+   "rate": 0.95279,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 221,
+   "itinerary_id": "HNL-DFW-BOS:AA1745+AA0845",
+   "paired_days": 233,
+   "rate": 0.948498,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 219,
+   "itinerary_id": "HNL-DFW-BOS:AA1745+AA0845",
+   "paired_days": 233,
+   "rate": 0.939914,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 217,
+   "itinerary_id": "HNL-DFW-BOS:AA1745+AA0845",
+   "paired_days": 233,
+   "rate": 0.93133,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 237,
+   "itinerary_id": "HNL-DFW-BOS:AA1855+AA0845",
+   "paired_days": 253,
+   "rate": 0.936759,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 237,
+   "itinerary_id": "HNL-DFW-BOS:AA1855+AA0845",
+   "paired_days": 253,
+   "rate": 0.936759,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 233,
+   "itinerary_id": "HNL-DFW-BOS:AA1855+AA0845",
+   "paired_days": 253,
+   "rate": 0.920949,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 218,
+   "itinerary_id": "HNL-DFW-BOS:AA1855+AA0845",
+   "paired_days": 253,
+   "rate": 0.86166,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 179,
+   "itinerary_id": "HNL-DFW-BOS:AA1855+AA0845",
+   "paired_days": 253,
+   "rate": 0.70751,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 283,
+   "itinerary_id": "HNL-LAX-BOS:AA2238+AA0820",
+   "paired_days": 303,
+   "rate": 0.933993,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 264,
+   "itinerary_id": "HNL-LAX-BOS:AA2238+AA0820",
+   "paired_days": 303,
+   "rate": 0.871287,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 233,
+   "itinerary_id": "HNL-LAX-BOS:AA2238+AA0820",
+   "paired_days": 303,
+   "rate": 0.768977,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 217,
+   "itinerary_id": "HNL-LAX-BOS:AA2238+AA0820",
+   "paired_days": 303,
+   "rate": 0.716172,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 201,
+   "itinerary_id": "HNL-LAX-BOS:AA2238+AA0820",
+   "paired_days": 303,
+   "rate": 0.663366,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 227,
+   "itinerary_id": "HNL-LAX-BOS:UA1320+UA2255",
+   "paired_days": 247,
+   "rate": 0.919028,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 217,
+   "itinerary_id": "HNL-LAX-BOS:UA1320+UA2255",
+   "paired_days": 247,
+   "rate": 0.878543,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 201,
+   "itinerary_id": "HNL-LAX-BOS:UA1320+UA2255",
+   "paired_days": 247,
+   "rate": 0.813765,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 171,
+   "itinerary_id": "HNL-LAX-BOS:UA1320+UA2255",
+   "paired_days": 247,
+   "rate": 0.692308,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 86,
+   "itinerary_id": "HNL-LAX-BOS:UA1320+UA2255",
+   "paired_days": 247,
+   "rate": 0.348178,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 227,
+   "itinerary_id": "HNL-LAX-BOS:UA2140+UA0835",
+   "paired_days": 234,
+   "rate": 0.970085,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 227,
+   "itinerary_id": "HNL-LAX-BOS:UA2140+UA0835",
+   "paired_days": 234,
+   "rate": 0.970085,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 227,
+   "itinerary_id": "HNL-LAX-BOS:UA2140+UA0835",
+   "paired_days": 234,
+   "rate": 0.970085,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 225,
+   "itinerary_id": "HNL-LAX-BOS:UA2140+UA0835",
+   "paired_days": 234,
+   "rate": 0.961538,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 216,
+   "itinerary_id": "HNL-LAX-BOS:UA2140+UA0835",
+   "paired_days": 234,
+   "rate": 0.923077,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 333,
+   "itinerary_id": "HNL-ORD-BOS:UA1715+UA0730",
+   "paired_days": 352,
+   "rate": 0.946023,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 325,
+   "itinerary_id": "HNL-ORD-BOS:UA1715+UA0730",
+   "paired_days": 352,
+   "rate": 0.923295,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 291,
+   "itinerary_id": "HNL-ORD-BOS:UA1715+UA0730",
+   "paired_days": 352,
+   "rate": 0.826705,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 241,
+   "itinerary_id": "HNL-ORD-BOS:UA1715+UA0730",
+   "paired_days": 352,
+   "rate": 0.684659,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 69,
+   "itinerary_id": "HNL-ORD-BOS:UA1715+UA0730",
+   "paired_days": 352,
+   "rate": 0.196023,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 309,
+   "itinerary_id": "HNL-ORD-BOS:UA1715+UA0920",
+   "paired_days": 313,
+   "rate": 0.98722,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 309,
+   "itinerary_id": "HNL-ORD-BOS:UA1715+UA0920",
+   "paired_days": 313,
+   "rate": 0.98722,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 308,
+   "itinerary_id": "HNL-ORD-BOS:UA1715+UA0920",
+   "paired_days": 313,
+   "rate": 0.984026,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 307,
+   "itinerary_id": "HNL-ORD-BOS:UA1715+UA0920",
+   "paired_days": 313,
+   "rate": 0.980831,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 304,
+   "itinerary_id": "HNL-ORD-BOS:UA1715+UA0920",
+   "paired_days": 313,
+   "rate": 0.971246,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 289,
+   "itinerary_id": "HNL-PHX-BOS:AA2225+AA0855",
+   "paired_days": 293,
+   "rate": 0.986348,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 288,
+   "itinerary_id": "HNL-PHX-BOS:AA2225+AA0855",
+   "paired_days": 293,
+   "rate": 0.982935,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 282,
+   "itinerary_id": "HNL-PHX-BOS:AA2225+AA0855",
+   "paired_days": 293,
+   "rate": 0.962457,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 256,
+   "itinerary_id": "HNL-PHX-BOS:AA2225+AA0855",
+   "paired_days": 293,
+   "rate": 0.87372,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 193,
+   "itinerary_id": "HNL-PHX-BOS:AA2225+AA0855",
+   "paired_days": 293,
+   "rate": 0.658703,
+   "route_id": "HNL-BOS",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 338,
+   "itinerary_id": "IAH-ATL-LGA:DL0600+DL1030",
+   "paired_days": 360,
+   "rate": 0.938889,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 337,
+   "itinerary_id": "IAH-ATL-LGA:DL0600+DL1030",
+   "paired_days": 360,
+   "rate": 0.936111,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 334,
+   "itinerary_id": "IAH-ATL-LGA:DL0600+DL1030",
+   "paired_days": 360,
+   "rate": 0.927778,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 329,
+   "itinerary_id": "IAH-ATL-LGA:DL0600+DL1030",
+   "paired_days": 360,
+   "rate": 0.913889,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 118,
+   "itinerary_id": "IAH-ATL-LGA:DL0600+DL1030",
+   "paired_days": 360,
+   "rate": 0.327778,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 281,
+   "itinerary_id": "IAH-ATL-LGA:DL0705+DL1130",
+   "paired_days": 298,
+   "rate": 0.942953,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 276,
+   "itinerary_id": "IAH-ATL-LGA:DL0705+DL1130",
+   "paired_days": 298,
+   "rate": 0.926174,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 274,
+   "itinerary_id": "IAH-ATL-LGA:DL0705+DL1130",
+   "paired_days": 298,
+   "rate": 0.919463,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 229,
+   "itinerary_id": "IAH-ATL-LGA:DL0705+DL1130",
+   "paired_days": 298,
+   "rate": 0.768456,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 55,
+   "itinerary_id": "IAH-ATL-LGA:DL0705+DL1130",
+   "paired_days": 298,
+   "rate": 0.184564,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 226,
+   "itinerary_id": "IAH-ATL-LGA:DL0936+DL1330",
+   "paired_days": 245,
+   "rate": 0.922449,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 209,
+   "itinerary_id": "IAH-ATL-LGA:DL0936+DL1330",
+   "paired_days": 245,
+   "rate": 0.853061,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 173,
+   "itinerary_id": "IAH-ATL-LGA:DL0936+DL1330",
+   "paired_days": 245,
+   "rate": 0.706122,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 112,
+   "itinerary_id": "IAH-ATL-LGA:DL0936+DL1330",
+   "paired_days": 245,
+   "rate": 0.457143,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 33,
+   "itinerary_id": "IAH-ATL-LGA:DL0936+DL1330",
+   "paired_days": 245,
+   "rate": 0.134694,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 286,
+   "itinerary_id": "IAH-DFW-LGA:AA0500+AA0707",
+   "paired_days": 318,
+   "rate": 0.899371,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 269,
+   "itinerary_id": "IAH-DFW-LGA:AA0500+AA0707",
+   "paired_days": 318,
+   "rate": 0.845912,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 203,
+   "itinerary_id": "IAH-DFW-LGA:AA0500+AA0707",
+   "paired_days": 318,
+   "rate": 0.638365,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 122,
+   "itinerary_id": "IAH-DFW-LGA:AA0500+AA0707",
+   "paired_days": 318,
+   "rate": 0.383648,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 31,
+   "itinerary_id": "IAH-DFW-LGA:AA0500+AA0707",
+   "paired_days": 318,
+   "rate": 0.097484,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 163,
+   "itinerary_id": "IAH-DFW-LGA:AA0743+AA0941",
+   "paired_days": 244,
+   "rate": 0.668033,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 94,
+   "itinerary_id": "IAH-DFW-LGA:AA0743+AA0941",
+   "paired_days": 244,
+   "rate": 0.385246,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 56,
+   "itinerary_id": "IAH-DFW-LGA:AA0743+AA0941",
+   "paired_days": 244,
+   "rate": 0.229508,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 29,
+   "itinerary_id": "IAH-DFW-LGA:AA0743+AA0941",
+   "paired_days": 244,
+   "rate": 0.118852,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 9,
+   "itinerary_id": "IAH-DFW-LGA:AA0743+AA0941",
+   "paired_days": 244,
+   "rate": 0.036885,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 260,
+   "itinerary_id": "IAH-DFW-LGA:AA0743+AA1028",
+   "paired_days": 289,
+   "rate": 0.899654,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 254,
+   "itinerary_id": "IAH-DFW-LGA:AA0743+AA1028",
+   "paired_days": 289,
+   "rate": 0.878893,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 235,
+   "itinerary_id": "IAH-DFW-LGA:AA0743+AA1028",
+   "paired_days": 289,
+   "rate": 0.813149,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 178,
+   "itinerary_id": "IAH-DFW-LGA:AA0743+AA1028",
+   "paired_days": 289,
+   "rate": 0.615917,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 55,
+   "itinerary_id": "IAH-DFW-LGA:AA0743+AA1028",
+   "paired_days": 289,
+   "rate": 0.190311,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 277,
+   "itinerary_id": "IAH-DFW-LGA:AA0908+AA1143",
+   "paired_days": 319,
+   "rate": 0.868339,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 268,
+   "itinerary_id": "IAH-DFW-LGA:AA0908+AA1143",
+   "paired_days": 319,
+   "rate": 0.840125,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 253,
+   "itinerary_id": "IAH-DFW-LGA:AA0908+AA1143",
+   "paired_days": 319,
+   "rate": 0.793103,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 205,
+   "itinerary_id": "IAH-DFW-LGA:AA0908+AA1143",
+   "paired_days": 319,
+   "rate": 0.642633,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 61,
+   "itinerary_id": "IAH-DFW-LGA:AA0908+AA1143",
+   "paired_days": 319,
+   "rate": 0.191223,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 254,
+   "itinerary_id": "IAH-ORD-LGA:AA0620+AA1012",
+   "paired_days": 279,
+   "rate": 0.910394,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 248,
+   "itinerary_id": "IAH-ORD-LGA:AA0620+AA1012",
+   "paired_days": 279,
+   "rate": 0.888889,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 238,
+   "itinerary_id": "IAH-ORD-LGA:AA0620+AA1012",
+   "paired_days": 279,
+   "rate": 0.853047,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 209,
+   "itinerary_id": "IAH-ORD-LGA:AA0620+AA1012",
+   "paired_days": 279,
+   "rate": 0.749104,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 85,
+   "itinerary_id": "IAH-ORD-LGA:AA0620+AA1012",
+   "paired_days": 279,
+   "rate": 0.304659,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 298,
+   "itinerary_id": "IAH-ORD-LGA:UA0630+UA1000",
+   "paired_days": 335,
+   "rate": 0.889552,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 246,
+   "itinerary_id": "IAH-ORD-LGA:UA0630+UA1000",
+   "paired_days": 335,
+   "rate": 0.734328,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 123,
+   "itinerary_id": "IAH-ORD-LGA:UA0630+UA1000",
+   "paired_days": 335,
+   "rate": 0.367164,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 44,
+   "itinerary_id": "IAH-ORD-LGA:UA0630+UA1000",
+   "paired_days": 335,
+   "rate": 0.131343,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 11,
+   "itinerary_id": "IAH-ORD-LGA:UA0630+UA1000",
+   "paired_days": 335,
+   "rate": 0.032836,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 353,
+   "itinerary_id": "IAH-ORD-LGA:UA0630+UA1100",
+   "paired_days": 365,
+   "rate": 0.967123,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 351,
+   "itinerary_id": "IAH-ORD-LGA:UA0630+UA1100",
+   "paired_days": 365,
+   "rate": 0.961644,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 351,
+   "itinerary_id": "IAH-ORD-LGA:UA0630+UA1100",
+   "paired_days": 365,
+   "rate": 0.961644,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 345,
+   "itinerary_id": "IAH-ORD-LGA:UA0630+UA1100",
+   "paired_days": 365,
+   "rate": 0.945205,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 260,
+   "itinerary_id": "IAH-ORD-LGA:UA0630+UA1100",
+   "paired_days": 365,
+   "rate": 0.712329,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 279,
+   "itinerary_id": "IAH-ORD-LGA:UA0720+UA1100",
+   "paired_days": 306,
+   "rate": 0.911765,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 256,
+   "itinerary_id": "IAH-ORD-LGA:UA0720+UA1100",
+   "paired_days": 306,
+   "rate": 0.836601,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 189,
+   "itinerary_id": "IAH-ORD-LGA:UA0720+UA1100",
+   "paired_days": 306,
+   "rate": 0.617647,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 83,
+   "itinerary_id": "IAH-ORD-LGA:UA0720+UA1100",
+   "paired_days": 306,
+   "rate": 0.271242,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 23,
+   "itinerary_id": "IAH-ORD-LGA:UA0720+UA1100",
+   "paired_days": 306,
+   "rate": 0.075163,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 255,
+   "itinerary_id": "IAH-ORD-LGA:UA0835+UA1200",
+   "paired_days": 287,
+   "rate": 0.888502,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 227,
+   "itinerary_id": "IAH-ORD-LGA:UA0835+UA1200",
+   "paired_days": 287,
+   "rate": 0.790941,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 142,
+   "itinerary_id": "IAH-ORD-LGA:UA0835+UA1200",
+   "paired_days": 287,
+   "rate": 0.494774,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 80,
+   "itinerary_id": "IAH-ORD-LGA:UA0835+UA1200",
+   "paired_days": 287,
+   "rate": 0.278746,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 23,
+   "itinerary_id": "IAH-ORD-LGA:UA0835+UA1200",
+   "paired_days": 287,
+   "rate": 0.080139,
+   "route_id": "IAH-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 269,
+   "itinerary_id": "IAH-DEN-SFO:UA0720+UA1005",
+   "paired_days": 289,
+   "rate": 0.930796,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 257,
+   "itinerary_id": "IAH-DEN-SFO:UA0720+UA1005",
+   "paired_days": 289,
+   "rate": 0.889273,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 240,
+   "itinerary_id": "IAH-DEN-SFO:UA0720+UA1005",
+   "paired_days": 289,
+   "rate": 0.83045,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 177,
+   "itinerary_id": "IAH-DEN-SFO:UA0720+UA1005",
+   "paired_days": 289,
+   "rate": 0.612457,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 36,
+   "itinerary_id": "IAH-DEN-SFO:UA0720+UA1005",
+   "paired_days": 289,
+   "rate": 0.124567,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 353,
+   "itinerary_id": "IAH-DEN-SFO:UA0825+UA1133",
+   "paired_days": 364,
+   "rate": 0.96978,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 349,
+   "itinerary_id": "IAH-DEN-SFO:UA0825+UA1133",
+   "paired_days": 364,
+   "rate": 0.958791,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 340,
+   "itinerary_id": "IAH-DEN-SFO:UA0825+UA1133",
+   "paired_days": 364,
+   "rate": 0.934066,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 320,
+   "itinerary_id": "IAH-DEN-SFO:UA0825+UA1133",
+   "paired_days": 364,
+   "rate": 0.879121,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 136,
+   "itinerary_id": "IAH-DEN-SFO:UA0825+UA1133",
+   "paired_days": 364,
+   "rate": 0.373626,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 233,
+   "itinerary_id": "IAH-DEN-SFO:UA1058+UA1336",
+   "paired_days": 265,
+   "rate": 0.879245,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 211,
+   "itinerary_id": "IAH-DEN-SFO:UA1058+UA1336",
+   "paired_days": 265,
+   "rate": 0.796226,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 177,
+   "itinerary_id": "IAH-DEN-SFO:UA1058+UA1336",
+   "paired_days": 265,
+   "rate": 0.667925,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 115,
+   "itinerary_id": "IAH-DEN-SFO:UA1058+UA1336",
+   "paired_days": 265,
+   "rate": 0.433962,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 19,
+   "itinerary_id": "IAH-DEN-SFO:UA1058+UA1336",
+   "paired_days": 265,
+   "rate": 0.071698,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 291,
+   "itinerary_id": "IAH-DEN-SFO:UA1625+UA1902",
+   "paired_days": 345,
+   "rate": 0.843478,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 267,
+   "itinerary_id": "IAH-DEN-SFO:UA1625+UA1902",
+   "paired_days": 345,
+   "rate": 0.773913,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 196,
+   "itinerary_id": "IAH-DEN-SFO:UA1625+UA1902",
+   "paired_days": 345,
+   "rate": 0.568116,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 121,
+   "itinerary_id": "IAH-DEN-SFO:UA1625+UA1902",
+   "paired_days": 345,
+   "rate": 0.350725,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 39,
+   "itinerary_id": "IAH-DEN-SFO:UA1625+UA1902",
+   "paired_days": 345,
+   "rate": 0.113043,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 233,
+   "itinerary_id": "IAH-DFW-SFO:AA1019+AA1309",
+   "paired_days": 260,
+   "rate": 0.896154,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 229,
+   "itinerary_id": "IAH-DFW-SFO:AA1019+AA1309",
+   "paired_days": 260,
+   "rate": 0.880769,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 223,
+   "itinerary_id": "IAH-DFW-SFO:AA1019+AA1309",
+   "paired_days": 260,
+   "rate": 0.857692,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 202,
+   "itinerary_id": "IAH-DFW-SFO:AA1019+AA1309",
+   "paired_days": 260,
+   "rate": 0.776923,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 102,
+   "itinerary_id": "IAH-DFW-SFO:AA1019+AA1309",
+   "paired_days": 260,
+   "rate": 0.392308,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 269,
+   "itinerary_id": "IAH-DFW-SFO:UA1627+UA1950",
+   "paired_days": 285,
+   "rate": 0.94386,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 264,
+   "itinerary_id": "IAH-DFW-SFO:UA1627+UA1950",
+   "paired_days": 285,
+   "rate": 0.926316,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 250,
+   "itinerary_id": "IAH-DFW-SFO:UA1627+UA1950",
+   "paired_days": 285,
+   "rate": 0.877193,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 236,
+   "itinerary_id": "IAH-DFW-SFO:UA1627+UA1950",
+   "paired_days": 285,
+   "rate": 0.82807,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 177,
+   "itinerary_id": "IAH-DFW-SFO:UA1627+UA1950",
+   "paired_days": 285,
+   "rate": 0.621053,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 215,
+   "itinerary_id": "IAH-LAS-SFO:UA0940+UA1151",
+   "paired_days": 255,
+   "rate": 0.843137,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 173,
+   "itinerary_id": "IAH-LAS-SFO:UA0940+UA1151",
+   "paired_days": 255,
+   "rate": 0.678431,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 92,
+   "itinerary_id": "IAH-LAS-SFO:UA0940+UA1151",
+   "paired_days": 255,
+   "rate": 0.360784,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 34,
+   "itinerary_id": "IAH-LAS-SFO:UA0940+UA1151",
+   "paired_days": 255,
+   "rate": 0.133333,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 8,
+   "itinerary_id": "IAH-LAS-SFO:UA0940+UA1151",
+   "paired_days": 255,
+   "rate": 0.031373,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 325,
+   "itinerary_id": "IAH-LAS-SFO:UA1212+UA1555",
+   "paired_days": 343,
+   "rate": 0.947522,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 322,
+   "itinerary_id": "IAH-LAS-SFO:UA1212+UA1555",
+   "paired_days": 343,
+   "rate": 0.938776,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 315,
+   "itinerary_id": "IAH-LAS-SFO:UA1212+UA1555",
+   "paired_days": 343,
+   "rate": 0.918367,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 310,
+   "itinerary_id": "IAH-LAS-SFO:UA1212+UA1555",
+   "paired_days": 343,
+   "rate": 0.90379,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 278,
+   "itinerary_id": "IAH-LAS-SFO:UA1212+UA1555",
+   "paired_days": 343,
+   "rate": 0.810496,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 324,
+   "itinerary_id": "IAH-LAX-SFO:UA0720+UA1030",
+   "paired_days": 335,
+   "rate": 0.967164,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 321,
+   "itinerary_id": "IAH-LAX-SFO:UA0720+UA1030",
+   "paired_days": 335,
+   "rate": 0.958209,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 309,
+   "itinerary_id": "IAH-LAX-SFO:UA0720+UA1030",
+   "paired_days": 335,
+   "rate": 0.922388,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 259,
+   "itinerary_id": "IAH-LAX-SFO:UA0720+UA1030",
+   "paired_days": 335,
+   "rate": 0.773134,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 65,
+   "itinerary_id": "IAH-LAX-SFO:UA0720+UA1030",
+   "paired_days": 335,
+   "rate": 0.19403,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 229,
+   "itinerary_id": "IAH-LAX-SFO:UA1009+UA1345",
+   "paired_days": 244,
+   "rate": 0.938525,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 227,
+   "itinerary_id": "IAH-LAX-SFO:UA1009+UA1345",
+   "paired_days": 244,
+   "rate": 0.930328,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 224,
+   "itinerary_id": "IAH-LAX-SFO:UA1009+UA1345",
+   "paired_days": 244,
+   "rate": 0.918033,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 219,
+   "itinerary_id": "IAH-LAX-SFO:UA1009+UA1345",
+   "paired_days": 244,
+   "rate": 0.897541,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 191,
+   "itinerary_id": "IAH-LAX-SFO:UA1009+UA1345",
+   "paired_days": 244,
+   "rate": 0.782787,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 340,
+   "itinerary_id": "IAH-LAX-SFO:UA1225+UA1610",
+   "paired_days": 353,
+   "rate": 0.963173,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 338,
+   "itinerary_id": "IAH-LAX-SFO:UA1225+UA1610",
+   "paired_days": 353,
+   "rate": 0.957507,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 329,
+   "itinerary_id": "IAH-LAX-SFO:UA1225+UA1610",
+   "paired_days": 353,
+   "rate": 0.932011,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 321,
+   "itinerary_id": "IAH-LAX-SFO:UA1225+UA1610",
+   "paired_days": 353,
+   "rate": 0.909348,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 292,
+   "itinerary_id": "IAH-LAX-SFO:UA1225+UA1610",
+   "paired_days": 353,
+   "rate": 0.827195,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 262,
+   "itinerary_id": "IAH-PHX-SFO:AA0825+AA1032",
+   "paired_days": 303,
+   "rate": 0.864686,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 223,
+   "itinerary_id": "IAH-PHX-SFO:AA0825+AA1032",
+   "paired_days": 303,
+   "rate": 0.735974,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 153,
+   "itinerary_id": "IAH-PHX-SFO:AA0825+AA1032",
+   "paired_days": 303,
+   "rate": 0.50495,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 75,
+   "itinerary_id": "IAH-PHX-SFO:AA0825+AA1032",
+   "paired_days": 303,
+   "rate": 0.247525,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 23,
+   "itinerary_id": "IAH-PHX-SFO:AA0825+AA1032",
+   "paired_days": 303,
+   "rate": 0.075908,
+   "route_id": "IAH-SFO",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 234,
+   "itinerary_id": "LAX-ATL-DCA:DL1056+DL1955",
+   "paired_days": 252,
+   "rate": 0.928571,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 232,
+   "itinerary_id": "LAX-ATL-DCA:DL1056+DL1955",
+   "paired_days": 252,
+   "rate": 0.920635,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 229,
+   "itinerary_id": "LAX-ATL-DCA:DL1056+DL1955",
+   "paired_days": 252,
+   "rate": 0.90873,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 203,
+   "itinerary_id": "LAX-ATL-DCA:DL1056+DL1955",
+   "paired_days": 252,
+   "rate": 0.805556,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 148,
+   "itinerary_id": "LAX-ATL-DCA:DL1056+DL1955",
+   "paired_days": 252,
+   "rate": 0.587302,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 207,
+   "itinerary_id": "LAX-ATL-DCA:DL1215+DL2055",
+   "paired_days": 228,
+   "rate": 0.907895,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 204,
+   "itinerary_id": "LAX-ATL-DCA:DL1215+DL2055",
+   "paired_days": 228,
+   "rate": 0.894737,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 192,
+   "itinerary_id": "LAX-ATL-DCA:DL1215+DL2055",
+   "paired_days": 228,
+   "rate": 0.842105,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 169,
+   "itinerary_id": "LAX-ATL-DCA:DL1215+DL2055",
+   "paired_days": 228,
+   "rate": 0.741228,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 90,
+   "itinerary_id": "LAX-ATL-DCA:DL1215+DL2055",
+   "paired_days": 228,
+   "rate": 0.394737,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 244,
+   "itinerary_id": "LAX-DFW-DCA:AA0055+AA0701",
+   "paired_days": 258,
+   "rate": 0.945736,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 234,
+   "itinerary_id": "LAX-DFW-DCA:AA0055+AA0701",
+   "paired_days": 258,
+   "rate": 0.906977,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 212,
+   "itinerary_id": "LAX-DFW-DCA:AA0055+AA0701",
+   "paired_days": 258,
+   "rate": 0.821705,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 142,
+   "itinerary_id": "LAX-DFW-DCA:AA0055+AA0701",
+   "paired_days": 258,
+   "rate": 0.550388,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 25,
+   "itinerary_id": "LAX-DFW-DCA:AA0055+AA0701",
+   "paired_days": 258,
+   "rate": 0.096899,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 214,
+   "itinerary_id": "LAX-DFW-DCA:AA0915+AA1505",
+   "paired_days": 280,
+   "rate": 0.764286,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 194,
+   "itinerary_id": "LAX-DFW-DCA:AA0915+AA1505",
+   "paired_days": 280,
+   "rate": 0.692857,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 135,
+   "itinerary_id": "LAX-DFW-DCA:AA0915+AA1505",
+   "paired_days": 280,
+   "rate": 0.482143,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 75,
+   "itinerary_id": "LAX-DFW-DCA:AA0915+AA1505",
+   "paired_days": 280,
+   "rate": 0.267857,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 26,
+   "itinerary_id": "LAX-DFW-DCA:AA0915+AA1505",
+   "paired_days": 280,
+   "rate": 0.092857,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 318,
+   "itinerary_id": "LAX-DFW-DCA:AA1228+AA1902",
+   "paired_days": 361,
+   "rate": 0.880886,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 311,
+   "itinerary_id": "LAX-DFW-DCA:AA1228+AA1902",
+   "paired_days": 361,
+   "rate": 0.861496,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 294,
+   "itinerary_id": "LAX-DFW-DCA:AA1228+AA1902",
+   "paired_days": 361,
+   "rate": 0.814404,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 278,
+   "itinerary_id": "LAX-DFW-DCA:AA1228+AA1902",
+   "paired_days": 361,
+   "rate": 0.770083,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 155,
+   "itinerary_id": "LAX-DFW-DCA:AA1228+AA1902",
+   "paired_days": 361,
+   "rate": 0.429363,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 300,
+   "itinerary_id": "LAX-DFW-DCA:AA1440+AA2050",
+   "paired_days": 344,
+   "rate": 0.872093,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 288,
+   "itinerary_id": "LAX-DFW-DCA:AA1440+AA2050",
+   "paired_days": 344,
+   "rate": 0.837209,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 244,
+   "itinerary_id": "LAX-DFW-DCA:AA1440+AA2050",
+   "paired_days": 344,
+   "rate": 0.709302,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 181,
+   "itinerary_id": "LAX-DFW-DCA:AA1440+AA2050",
+   "paired_days": 344,
+   "rate": 0.526163,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 61,
+   "itinerary_id": "LAX-DFW-DCA:AA1440+AA2050",
+   "paired_days": 344,
+   "rate": 0.177326,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 271,
+   "itinerary_id": "LAX-ORD-DCA:AA1327+AA2028",
+   "paired_days": 346,
+   "rate": 0.783237,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 229,
+   "itinerary_id": "LAX-ORD-DCA:AA1327+AA2028",
+   "paired_days": 346,
+   "rate": 0.66185,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 174,
+   "itinerary_id": "LAX-ORD-DCA:AA1327+AA2028",
+   "paired_days": 346,
+   "rate": 0.50289,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 124,
+   "itinerary_id": "LAX-ORD-DCA:AA1327+AA2028",
+   "paired_days": 346,
+   "rate": 0.358382,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 79,
+   "itinerary_id": "LAX-ORD-DCA:AA1327+AA2028",
+   "paired_days": 346,
+   "rate": 0.228324,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 258,
+   "itinerary_id": "LAX-ORD-DCA:AA2259+AA0605",
+   "paired_days": 303,
+   "rate": 0.851485,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 231,
+   "itinerary_id": "LAX-ORD-DCA:AA2259+AA0605",
+   "paired_days": 303,
+   "rate": 0.762376,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 175,
+   "itinerary_id": "LAX-ORD-DCA:AA2259+AA0605",
+   "paired_days": 303,
+   "rate": 0.577558,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 105,
+   "itinerary_id": "LAX-ORD-DCA:AA2259+AA0605",
+   "paired_days": 303,
+   "rate": 0.346535,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 12,
+   "itinerary_id": "LAX-ORD-DCA:AA2259+AA0605",
+   "paired_days": 303,
+   "rate": 0.039604,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 283,
+   "itinerary_id": "LAX-ORD-DCA:UA0820+UA1600",
+   "paired_days": 300,
+   "rate": 0.943333,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 281,
+   "itinerary_id": "LAX-ORD-DCA:UA0820+UA1600",
+   "paired_days": 300,
+   "rate": 0.936667,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 279,
+   "itinerary_id": "LAX-ORD-DCA:UA0820+UA1600",
+   "paired_days": 300,
+   "rate": 0.93,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 263,
+   "itinerary_id": "LAX-ORD-DCA:UA0820+UA1600",
+   "paired_days": 300,
+   "rate": 0.876667,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 129,
+   "itinerary_id": "LAX-ORD-DCA:UA0820+UA1600",
+   "paired_days": 300,
+   "rate": 0.43,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 328,
+   "itinerary_id": "LAX-ORD-DCA:UA1035+UA1800",
+   "paired_days": 352,
+   "rate": 0.931818,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 311,
+   "itinerary_id": "LAX-ORD-DCA:UA1035+UA1800",
+   "paired_days": 352,
+   "rate": 0.883523,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 287,
+   "itinerary_id": "LAX-ORD-DCA:UA1035+UA1800",
+   "paired_days": 352,
+   "rate": 0.815341,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 241,
+   "itinerary_id": "LAX-ORD-DCA:UA1035+UA1800",
+   "paired_days": 352,
+   "rate": 0.684659,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 111,
+   "itinerary_id": "LAX-ORD-DCA:UA1035+UA1800",
+   "paired_days": 352,
+   "rate": 0.315341,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 287,
+   "itinerary_id": "LAX-ORD-DCA:UA1240+UA1940",
+   "paired_days": 353,
+   "rate": 0.813031,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 224,
+   "itinerary_id": "LAX-ORD-DCA:UA1240+UA1940",
+   "paired_days": 353,
+   "rate": 0.634561,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 152,
+   "itinerary_id": "LAX-ORD-DCA:UA1240+UA1940",
+   "paired_days": 353,
+   "rate": 0.430595,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 103,
+   "itinerary_id": "LAX-ORD-DCA:UA1240+UA1940",
+   "paired_days": 353,
+   "rate": 0.291785,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 51,
+   "itinerary_id": "LAX-ORD-DCA:UA1240+UA1940",
+   "paired_days": 353,
+   "rate": 0.144476,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 314,
+   "itinerary_id": "LAX-PHX-DCA:AA0950+AA1309",
+   "paired_days": 338,
+   "rate": 0.928994,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 311,
+   "itinerary_id": "LAX-PHX-DCA:AA0950+AA1309",
+   "paired_days": 338,
+   "rate": 0.920118,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 298,
+   "itinerary_id": "LAX-PHX-DCA:AA0950+AA1309",
+   "paired_days": 338,
+   "rate": 0.881657,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 247,
+   "itinerary_id": "LAX-PHX-DCA:AA0950+AA1309",
+   "paired_days": 338,
+   "rate": 0.730769,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 157,
+   "itinerary_id": "LAX-PHX-DCA:AA0950+AA1309",
+   "paired_days": 338,
+   "rate": 0.464497,
+   "route_id": "LAX-DCA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 184,
+   "itinerary_id": "LGA-ATL-LAX:DL1059+DL1400",
+   "paired_days": 223,
+   "rate": 0.825112,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 131,
+   "itinerary_id": "LGA-ATL-LAX:DL1059+DL1400",
+   "paired_days": 223,
+   "rate": 0.587444,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 53,
+   "itinerary_id": "LGA-ATL-LAX:DL1059+DL1400",
+   "paired_days": 223,
+   "rate": 0.237668,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 21,
+   "itinerary_id": "LGA-ATL-LAX:DL1059+DL1400",
+   "paired_days": 223,
+   "rate": 0.09417,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 6,
+   "itinerary_id": "LGA-ATL-LAX:DL1059+DL1400",
+   "paired_days": 223,
+   "rate": 0.026906,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 235,
+   "itinerary_id": "LGA-ATL-LAX:DL1200+DL1650",
+   "paired_days": 239,
+   "rate": 0.983264,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 234,
+   "itinerary_id": "LGA-ATL-LAX:DL1200+DL1650",
+   "paired_days": 239,
+   "rate": 0.979079,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 233,
+   "itinerary_id": "LGA-ATL-LAX:DL1200+DL1650",
+   "paired_days": 239,
+   "rate": 0.974895,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 231,
+   "itinerary_id": "LGA-ATL-LAX:DL1200+DL1650",
+   "paired_days": 239,
+   "rate": 0.966527,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 223,
+   "itinerary_id": "LGA-ATL-LAX:DL1200+DL1650",
+   "paired_days": 239,
+   "rate": 0.933054,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 217,
+   "itinerary_id": "LGA-ATL-LAX:DL1600+DL1959",
+   "paired_days": 248,
+   "rate": 0.875,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 208,
+   "itinerary_id": "LGA-ATL-LAX:DL1600+DL1959",
+   "paired_days": 248,
+   "rate": 0.83871,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 199,
+   "itinerary_id": "LGA-ATL-LAX:DL1600+DL1959",
+   "paired_days": 248,
+   "rate": 0.802419,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 177,
+   "itinerary_id": "LGA-ATL-LAX:DL1600+DL1959",
+   "paired_days": 248,
+   "rate": 0.71371,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 95,
+   "itinerary_id": "LGA-ATL-LAX:DL1600+DL1959",
+   "paired_days": 248,
+   "rate": 0.383065,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 339,
+   "itinerary_id": "LGA-DEN-LAX:UA1225+UA1600",
+   "paired_days": 364,
+   "rate": 0.931319,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 333,
+   "itinerary_id": "LGA-DEN-LAX:UA1225+UA1600",
+   "paired_days": 364,
+   "rate": 0.914835,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 313,
+   "itinerary_id": "LGA-DEN-LAX:UA1225+UA1600",
+   "paired_days": 364,
+   "rate": 0.85989,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 252,
+   "itinerary_id": "LGA-DEN-LAX:UA1225+UA1600",
+   "paired_days": 364,
+   "rate": 0.692308,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 115,
+   "itinerary_id": "LGA-DEN-LAX:UA1225+UA1600",
+   "paired_days": 364,
+   "rate": 0.315934,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 228,
+   "itinerary_id": "LGA-DEN-LAX:UA1518+UA1935",
+   "paired_days": 245,
+   "rate": 0.930612,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 223,
+   "itinerary_id": "LGA-DEN-LAX:UA1518+UA1935",
+   "paired_days": 245,
+   "rate": 0.910204,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 221,
+   "itinerary_id": "LGA-DEN-LAX:UA1518+UA1935",
+   "paired_days": 245,
+   "rate": 0.902041,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 219,
+   "itinerary_id": "LGA-DEN-LAX:UA1518+UA1935",
+   "paired_days": 245,
+   "rate": 0.893878,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 172,
+   "itinerary_id": "LGA-DEN-LAX:UA1518+UA1935",
+   "paired_days": 245,
+   "rate": 0.702041,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 246,
+   "itinerary_id": "LGA-DEN-LAX:UA1655+UA2120",
+   "paired_days": 271,
+   "rate": 0.907749,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 240,
+   "itinerary_id": "LGA-DEN-LAX:UA1655+UA2120",
+   "paired_days": 271,
+   "rate": 0.885609,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 235,
+   "itinerary_id": "LGA-DEN-LAX:UA1655+UA2120",
+   "paired_days": 271,
+   "rate": 0.867159,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 219,
+   "itinerary_id": "LGA-DEN-LAX:UA1655+UA2120",
+   "paired_days": 271,
+   "rate": 0.808118,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 165,
+   "itinerary_id": "LGA-DEN-LAX:UA1655+UA2120",
+   "paired_days": 271,
+   "rate": 0.608856,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 309,
+   "itinerary_id": "LGA-DFW-LAX:AA0830+AA1311",
+   "paired_days": 328,
+   "rate": 0.942073,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 303,
+   "itinerary_id": "LGA-DFW-LAX:AA0830+AA1311",
+   "paired_days": 328,
+   "rate": 0.92378,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 297,
+   "itinerary_id": "LGA-DFW-LAX:AA0830+AA1311",
+   "paired_days": 328,
+   "rate": 0.905488,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 284,
+   "itinerary_id": "LGA-DFW-LAX:AA0830+AA1311",
+   "paired_days": 328,
+   "rate": 0.865854,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 213,
+   "itinerary_id": "LGA-DFW-LAX:AA0830+AA1311",
+   "paired_days": 328,
+   "rate": 0.64939,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 264,
+   "itinerary_id": "LGA-DFW-LAX:DL1130+DL1600",
+   "paired_days": 307,
+   "rate": 0.859935,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 249,
+   "itinerary_id": "LGA-DFW-LAX:DL1130+DL1600",
+   "paired_days": 307,
+   "rate": 0.811075,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 226,
+   "itinerary_id": "LGA-DFW-LAX:DL1130+DL1600",
+   "paired_days": 307,
+   "rate": 0.736156,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 201,
+   "itinerary_id": "LGA-DFW-LAX:DL1130+DL1600",
+   "paired_days": 307,
+   "rate": 0.654723,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 120,
+   "itinerary_id": "LGA-DFW-LAX:DL1130+DL1600",
+   "paired_days": 307,
+   "rate": 0.390879,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 249,
+   "itinerary_id": "LGA-ORD-LAX:AA1200+AA1515",
+   "paired_days": 278,
+   "rate": 0.895683,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 245,
+   "itinerary_id": "LGA-ORD-LAX:AA1200+AA1515",
+   "paired_days": 278,
+   "rate": 0.881295,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 228,
+   "itinerary_id": "LGA-ORD-LAX:AA1200+AA1515",
+   "paired_days": 278,
+   "rate": 0.820144,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 190,
+   "itinerary_id": "LGA-ORD-LAX:AA1200+AA1515",
+   "paired_days": 278,
+   "rate": 0.683453,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 101,
+   "itinerary_id": "LGA-ORD-LAX:AA1200+AA1515",
+   "paired_days": 278,
+   "rate": 0.363309,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 337,
+   "itinerary_id": "LGA-ORD-LAX:UA1025+UA1255",
+   "paired_days": 364,
+   "rate": 0.925824,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 326,
+   "itinerary_id": "LGA-ORD-LAX:UA1025+UA1255",
+   "paired_days": 364,
+   "rate": 0.895604,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 273,
+   "itinerary_id": "LGA-ORD-LAX:UA1025+UA1255",
+   "paired_days": 364,
+   "rate": 0.75,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 172,
+   "itinerary_id": "LGA-ORD-LAX:UA1025+UA1255",
+   "paired_days": 364,
+   "rate": 0.472527,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 35,
+   "itinerary_id": "LGA-ORD-LAX:UA1025+UA1255",
+   "paired_days": 364,
+   "rate": 0.096154,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 263,
+   "itinerary_id": "LGA-ORD-LAX:UA1525+UA1800",
+   "paired_days": 310,
+   "rate": 0.848387,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 230,
+   "itinerary_id": "LGA-ORD-LAX:UA1525+UA1800",
+   "paired_days": 310,
+   "rate": 0.741935,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 162,
+   "itinerary_id": "LGA-ORD-LAX:UA1525+UA1800",
+   "paired_days": 310,
+   "rate": 0.522581,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 99,
+   "itinerary_id": "LGA-ORD-LAX:UA1525+UA1800",
+   "paired_days": 310,
+   "rate": 0.319355,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 27,
+   "itinerary_id": "LGA-ORD-LAX:UA1525+UA1800",
+   "paired_days": 310,
+   "rate": 0.087097,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 207,
+   "itinerary_id": "LGA-ORD-LAX:UA1715+UA1940",
+   "paired_days": 304,
+   "rate": 0.680921,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 166,
+   "itinerary_id": "LGA-ORD-LAX:UA1715+UA1940",
+   "paired_days": 304,
+   "rate": 0.546053,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 114,
+   "itinerary_id": "LGA-ORD-LAX:UA1715+UA1940",
+   "paired_days": 304,
+   "rate": 0.375,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 68,
+   "itinerary_id": "LGA-ORD-LAX:UA1715+UA1940",
+   "paired_days": 304,
+   "rate": 0.223684,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 18,
+   "itinerary_id": "LGA-ORD-LAX:UA1715+UA1940",
+   "paired_days": 304,
+   "rate": 0.059211,
+   "route_id": "LGA-LAX",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 290,
+   "itinerary_id": "LIT-ATL-LGA:DL0530+DL0930",
+   "paired_days": 308,
+   "rate": 0.941558,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 288,
+   "itinerary_id": "LIT-ATL-LGA:DL0530+DL0930",
+   "paired_days": 308,
+   "rate": 0.935065,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 285,
+   "itinerary_id": "LIT-ATL-LGA:DL0530+DL0930",
+   "paired_days": 308,
+   "rate": 0.925325,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 274,
+   "itinerary_id": "LIT-ATL-LGA:DL0530+DL0930",
+   "paired_days": 308,
+   "rate": 0.88961,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 116,
+   "itinerary_id": "LIT-ATL-LGA:DL0530+DL0930",
+   "paired_days": 308,
+   "rate": 0.376623,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 342,
+   "itinerary_id": "LIT-ATL-LGA:DL0530+DL1030",
+   "paired_days": 360,
+   "rate": 0.95,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 340,
+   "itinerary_id": "LIT-ATL-LGA:DL0530+DL1030",
+   "paired_days": 360,
+   "rate": 0.944444,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 339,
+   "itinerary_id": "LIT-ATL-LGA:DL0530+DL1030",
+   "paired_days": 360,
+   "rate": 0.941667,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 339,
+   "itinerary_id": "LIT-ATL-LGA:DL0530+DL1030",
+   "paired_days": 360,
+   "rate": 0.941667,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 334,
+   "itinerary_id": "LIT-ATL-LGA:DL0530+DL1030",
+   "paired_days": 360,
+   "rate": 0.927778,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 285,
+   "itinerary_id": "LIT-ATL-LGA:DL0725+DL1130",
+   "paired_days": 298,
+   "rate": 0.956376,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 282,
+   "itinerary_id": "LIT-ATL-LGA:DL0725+DL1130",
+   "paired_days": 298,
+   "rate": 0.946309,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 276,
+   "itinerary_id": "LIT-ATL-LGA:DL0725+DL1130",
+   "paired_days": 298,
+   "rate": 0.926174,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 265,
+   "itinerary_id": "LIT-ATL-LGA:DL0725+DL1130",
+   "paired_days": 298,
+   "rate": 0.889262,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 168,
+   "itinerary_id": "LIT-ATL-LGA:DL0725+DL1130",
+   "paired_days": 298,
+   "rate": 0.563758,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 322,
+   "itinerary_id": "LIT-ATL-LGA:DL0725+DL1230",
+   "paired_days": 335,
+   "rate": 0.961194,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 322,
+   "itinerary_id": "LIT-ATL-LGA:DL0725+DL1230",
+   "paired_days": 335,
+   "rate": 0.961194,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 319,
+   "itinerary_id": "LIT-ATL-LGA:DL0725+DL1230",
+   "paired_days": 335,
+   "rate": 0.952239,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 319,
+   "itinerary_id": "LIT-ATL-LGA:DL0725+DL1230",
+   "paired_days": 335,
+   "rate": 0.952239,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 316,
+   "itinerary_id": "LIT-ATL-LGA:DL0725+DL1230",
+   "paired_days": 335,
+   "rate": 0.943284,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 300,
+   "itinerary_id": "LIT-ATL-LGA:DL0937+DL1330",
+   "paired_days": 310,
+   "rate": 0.967742,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 299,
+   "itinerary_id": "LIT-ATL-LGA:DL0937+DL1330",
+   "paired_days": 310,
+   "rate": 0.964516,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 291,
+   "itinerary_id": "LIT-ATL-LGA:DL0937+DL1330",
+   "paired_days": 310,
+   "rate": 0.93871,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 282,
+   "itinerary_id": "LIT-ATL-LGA:DL0937+DL1330",
+   "paired_days": 310,
+   "rate": 0.909677,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 133,
+   "itinerary_id": "LIT-ATL-LGA:DL0937+DL1330",
+   "paired_days": 310,
+   "rate": 0.429032,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 278,
+   "itinerary_id": "LIT-ATL-LGA:DL1238+DL1700",
+   "paired_days": 298,
+   "rate": 0.932886,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 275,
+   "itinerary_id": "LIT-ATL-LGA:DL1238+DL1700",
+   "paired_days": 298,
+   "rate": 0.922819,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 273,
+   "itinerary_id": "LIT-ATL-LGA:DL1238+DL1700",
+   "paired_days": 298,
+   "rate": 0.916107,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 264,
+   "itinerary_id": "LIT-ATL-LGA:DL1238+DL1700",
+   "paired_days": 298,
+   "rate": 0.885906,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 205,
+   "itinerary_id": "LIT-ATL-LGA:DL1238+DL1700",
+   "paired_days": 298,
+   "rate": 0.687919,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 227,
+   "itinerary_id": "LIT-DFW-LGA:AA0500+AA0707",
+   "paired_days": 278,
+   "rate": 0.816547,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 189,
+   "itinerary_id": "LIT-DFW-LGA:AA0500+AA0707",
+   "paired_days": 278,
+   "rate": 0.679856,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 125,
+   "itinerary_id": "LIT-DFW-LGA:AA0500+AA0707",
+   "paired_days": 278,
+   "rate": 0.44964,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 82,
+   "itinerary_id": "LIT-DFW-LGA:AA0500+AA0707",
+   "paired_days": 278,
+   "rate": 0.294964,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 16,
+   "itinerary_id": "LIT-DFW-LGA:AA0500+AA0707",
+   "paired_days": 278,
+   "rate": 0.057554,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 266,
+   "itinerary_id": "LIT-DFW-LGA:AA0600+AA0823",
+   "paired_days": 321,
+   "rate": 0.82866,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 230,
+   "itinerary_id": "LIT-DFW-LGA:AA0600+AA0823",
+   "paired_days": 321,
+   "rate": 0.716511,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 141,
+   "itinerary_id": "LIT-DFW-LGA:AA0600+AA0823",
+   "paired_days": 321,
+   "rate": 0.439252,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 79,
+   "itinerary_id": "LIT-DFW-LGA:AA0600+AA0823",
+   "paired_days": 321,
+   "rate": 0.246106,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 26,
+   "itinerary_id": "LIT-DFW-LGA:AA0600+AA0823",
+   "paired_days": 321,
+   "rate": 0.080997,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 209,
+   "itinerary_id": "LIT-DFW-LGA:AA1215+AA1440",
+   "paired_days": 242,
+   "rate": 0.863636,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 192,
+   "itinerary_id": "LIT-DFW-LGA:AA1215+AA1440",
+   "paired_days": 242,
+   "rate": 0.793388,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 151,
+   "itinerary_id": "LIT-DFW-LGA:AA1215+AA1440",
+   "paired_days": 242,
+   "rate": 0.623967,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 86,
+   "itinerary_id": "LIT-DFW-LGA:AA1215+AA1440",
+   "paired_days": 242,
+   "rate": 0.355372,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 35,
+   "itinerary_id": "LIT-DFW-LGA:AA1215+AA1440",
+   "paired_days": 242,
+   "rate": 0.144628,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 212,
+   "itinerary_id": "LIT-ORD-LGA:AA0700+AA1012",
+   "paired_days": 236,
+   "rate": 0.898305,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 210,
+   "itinerary_id": "LIT-ORD-LGA:AA0700+AA1012",
+   "paired_days": 236,
+   "rate": 0.889831,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 202,
+   "itinerary_id": "LIT-ORD-LGA:AA0700+AA1012",
+   "paired_days": 236,
+   "rate": 0.855932,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 159,
+   "itinerary_id": "LIT-ORD-LGA:AA0700+AA1012",
+   "paired_days": 236,
+   "rate": 0.673729,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 100,
+   "itinerary_id": "LIT-ORD-LGA:AA0700+AA1012",
+   "paired_days": 236,
+   "rate": 0.423729,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 209,
+   "itinerary_id": "LIT-ORD-LGA:UA1120+UA1400",
+   "paired_days": 278,
+   "rate": 0.751799,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 139,
+   "itinerary_id": "LIT-ORD-LGA:UA1120+UA1400",
+   "paired_days": 278,
+   "rate": 0.5,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 63,
+   "itinerary_id": "LIT-ORD-LGA:UA1120+UA1400",
+   "paired_days": 278,
+   "rate": 0.226619,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 33,
+   "itinerary_id": "LIT-ORD-LGA:UA1120+UA1400",
+   "paired_days": 278,
+   "rate": 0.118705,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 19,
+   "itinerary_id": "LIT-ORD-LGA:UA1120+UA1400",
+   "paired_days": 278,
+   "rate": 0.068345,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 219,
+   "itinerary_id": "LIT-ORD-LGA:UA1515+UA1800",
+   "paired_days": 291,
+   "rate": 0.752577,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 186,
+   "itinerary_id": "LIT-ORD-LGA:UA1515+UA1800",
+   "paired_days": 291,
+   "rate": 0.639175,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 117,
+   "itinerary_id": "LIT-ORD-LGA:UA1515+UA1800",
+   "paired_days": 291,
+   "rate": 0.402062,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 67,
+   "itinerary_id": "LIT-ORD-LGA:UA1515+UA1800",
+   "paired_days": 291,
+   "rate": 0.230241,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 35,
+   "itinerary_id": "LIT-ORD-LGA:UA1515+UA1800",
+   "paired_days": 291,
+   "rate": 0.120275,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 290,
+   "itinerary_id": "LIT-ATL-LGA:SYNTHETIC-EXTRA",
+   "paired_days": 308,
+   "rate": 0.941558,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 288,
+   "itinerary_id": "LIT-ATL-LGA:SYNTHETIC-EXTRA",
+   "paired_days": 308,
+   "rate": 0.935065,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 285,
+   "itinerary_id": "LIT-ATL-LGA:SYNTHETIC-EXTRA",
+   "paired_days": 308,
+   "rate": 0.925325,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 274,
+   "itinerary_id": "LIT-ATL-LGA:SYNTHETIC-EXTRA",
+   "paired_days": 308,
+   "rate": 0.88961,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 116,
+   "itinerary_id": "LIT-ATL-LGA:SYNTHETIC-EXTRA",
+   "paired_days": 308,
+   "rate": 0.376623,
+   "route_id": "LIT-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 320,
+   "itinerary_id": "MCO-ATL-LAS:DL0530+DL0830",
+   "paired_days": 336,
+   "rate": 0.952381,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 319,
+   "itinerary_id": "MCO-ATL-LAS:DL0530+DL0830",
+   "paired_days": 336,
+   "rate": 0.949405,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 317,
+   "itinerary_id": "MCO-ATL-LAS:DL0530+DL0830",
+   "paired_days": 336,
+   "rate": 0.943452,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 310,
+   "itinerary_id": "MCO-ATL-LAS:DL0530+DL0830",
+   "paired_days": 336,
+   "rate": 0.922619,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 124,
+   "itinerary_id": "MCO-ATL-LAS:DL0530+DL0830",
+   "paired_days": 336,
+   "rate": 0.369048,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 306,
+   "itinerary_id": "MCO-ATL-LAS:DL0615+DL0830",
+   "paired_days": 341,
+   "rate": 0.897361,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 204,
+   "itinerary_id": "MCO-ATL-LAS:DL0615+DL0830",
+   "paired_days": 341,
+   "rate": 0.59824,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 64,
+   "itinerary_id": "MCO-ATL-LAS:DL0615+DL0830",
+   "paired_days": 341,
+   "rate": 0.187683,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 28,
+   "itinerary_id": "MCO-ATL-LAS:DL0615+DL0830",
+   "paired_days": 341,
+   "rate": 0.082111,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 9,
+   "itinerary_id": "MCO-ATL-LAS:DL0615+DL0830",
+   "paired_days": 341,
+   "rate": 0.026393,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 252,
+   "itinerary_id": "MCO-ATL-LAS:DL0700+DL0959",
+   "paired_days": 263,
+   "rate": 0.958175,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 247,
+   "itinerary_id": "MCO-ATL-LAS:DL0700+DL0959",
+   "paired_days": 263,
+   "rate": 0.939163,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 241,
+   "itinerary_id": "MCO-ATL-LAS:DL0700+DL0959",
+   "paired_days": 263,
+   "rate": 0.91635,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 190,
+   "itinerary_id": "MCO-ATL-LAS:DL0700+DL0959",
+   "paired_days": 263,
+   "rate": 0.722433,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 40,
+   "itinerary_id": "MCO-ATL-LAS:DL0700+DL0959",
+   "paired_days": 263,
+   "rate": 0.152091,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 257,
+   "itinerary_id": "MCO-ATL-LAS:DL0800+DL1058",
+   "paired_days": 273,
+   "rate": 0.941392,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 248,
+   "itinerary_id": "MCO-ATL-LAS:DL0800+DL1058",
+   "paired_days": 273,
+   "rate": 0.908425,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 231,
+   "itinerary_id": "MCO-ATL-LAS:DL0800+DL1058",
+   "paired_days": 273,
+   "rate": 0.846154,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 179,
+   "itinerary_id": "MCO-ATL-LAS:DL0800+DL1058",
+   "paired_days": 273,
+   "rate": 0.655678,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 80,
+   "itinerary_id": "MCO-ATL-LAS:DL0800+DL1058",
+   "paired_days": 273,
+   "rate": 0.29304,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 201,
+   "itinerary_id": "MCO-ATL-LAS:DL1000+DL1215",
+   "paired_days": 226,
+   "rate": 0.889381,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 146,
+   "itinerary_id": "MCO-ATL-LAS:DL1000+DL1215",
+   "paired_days": 226,
+   "rate": 0.646018,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 62,
+   "itinerary_id": "MCO-ATL-LAS:DL1000+DL1215",
+   "paired_days": 226,
+   "rate": 0.274336,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 21,
+   "itinerary_id": "MCO-ATL-LAS:DL1000+DL1215",
+   "paired_days": 226,
+   "rate": 0.09292,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 5,
+   "itinerary_id": "MCO-ATL-LAS:DL1000+DL1215",
+   "paired_days": 226,
+   "rate": 0.022124,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 313,
+   "itinerary_id": "MCO-DEN-LAS:UA0801+UA1124",
+   "paired_days": 326,
+   "rate": 0.960123,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 303,
+   "itinerary_id": "MCO-DEN-LAS:UA0801+UA1124",
+   "paired_days": 326,
+   "rate": 0.929448,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 279,
+   "itinerary_id": "MCO-DEN-LAS:UA0801+UA1124",
+   "paired_days": 326,
+   "rate": 0.855828,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 198,
+   "itinerary_id": "MCO-DEN-LAS:UA0801+UA1124",
+   "paired_days": 326,
+   "rate": 0.607362,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 59,
+   "itinerary_id": "MCO-DEN-LAS:UA0801+UA1124",
+   "paired_days": 326,
+   "rate": 0.180982,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 241,
+   "itinerary_id": "MCO-DEN-LAS:UA1712+UA2100",
+   "paired_days": 272,
+   "rate": 0.886029,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 235,
+   "itinerary_id": "MCO-DEN-LAS:UA1712+UA2100",
+   "paired_days": 272,
+   "rate": 0.863971,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 219,
+   "itinerary_id": "MCO-DEN-LAS:UA1712+UA2100",
+   "paired_days": 272,
+   "rate": 0.805147,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 202,
+   "itinerary_id": "MCO-DEN-LAS:UA1712+UA2100",
+   "paired_days": 272,
+   "rate": 0.742647,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 115,
+   "itinerary_id": "MCO-DEN-LAS:UA1712+UA2100",
+   "paired_days": 272,
+   "rate": 0.422794,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 243,
+   "itinerary_id": "MCO-DFW-LAS:AA0515+AA0840",
+   "paired_days": 267,
+   "rate": 0.910112,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 242,
+   "itinerary_id": "MCO-DFW-LAS:AA0515+AA0840",
+   "paired_days": 267,
+   "rate": 0.906367,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 223,
+   "itinerary_id": "MCO-DFW-LAS:AA0515+AA0840",
+   "paired_days": 267,
+   "rate": 0.835206,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 194,
+   "itinerary_id": "MCO-DFW-LAS:AA0515+AA0840",
+   "paired_days": 267,
+   "rate": 0.726592,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 113,
+   "itinerary_id": "MCO-DFW-LAS:AA0515+AA0840",
+   "paired_days": 267,
+   "rate": 0.423221,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 239,
+   "itinerary_id": "MCO-DFW-LAS:AA0810+AA1104",
+   "paired_days": 276,
+   "rate": 0.865942,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 209,
+   "itinerary_id": "MCO-DFW-LAS:AA0810+AA1104",
+   "paired_days": 276,
+   "rate": 0.757246,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 147,
+   "itinerary_id": "MCO-DFW-LAS:AA0810+AA1104",
+   "paired_days": 276,
+   "rate": 0.532609,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 90,
+   "itinerary_id": "MCO-DFW-LAS:AA0810+AA1104",
+   "paired_days": 276,
+   "rate": 0.326087,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 30,
+   "itinerary_id": "MCO-DFW-LAS:AA0810+AA1104",
+   "paired_days": 276,
+   "rate": 0.108696,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 315,
+   "itinerary_id": "MCO-DFW-LAS:AA0930+AA1257",
+   "paired_days": 347,
+   "rate": 0.907781,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 314,
+   "itinerary_id": "MCO-DFW-LAS:AA0930+AA1257",
+   "paired_days": 347,
+   "rate": 0.904899,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 306,
+   "itinerary_id": "MCO-DFW-LAS:AA0930+AA1257",
+   "paired_days": 347,
+   "rate": 0.881844,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 287,
+   "itinerary_id": "MCO-DFW-LAS:AA0930+AA1257",
+   "paired_days": 347,
+   "rate": 0.827089,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 144,
+   "itinerary_id": "MCO-DFW-LAS:AA0930+AA1257",
+   "paired_days": 347,
+   "rate": 0.414986,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 278,
+   "itinerary_id": "MCO-LAX-LAS:UA1918+UA2242",
+   "paired_days": 317,
+   "rate": 0.876972,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 230,
+   "itinerary_id": "MCO-LAX-LAS:UA1918+UA2242",
+   "paired_days": 317,
+   "rate": 0.725552,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 142,
+   "itinerary_id": "MCO-LAX-LAS:UA1918+UA2242",
+   "paired_days": 317,
+   "rate": 0.44795,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 79,
+   "itinerary_id": "MCO-LAX-LAS:UA1918+UA2242",
+   "paired_days": 317,
+   "rate": 0.249211,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 37,
+   "itinerary_id": "MCO-LAX-LAS:UA1918+UA2242",
+   "paired_days": 317,
+   "rate": 0.116719,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 221,
+   "itinerary_id": "MCO-PHX-LAS:AA0715+AA1116",
+   "paired_days": 230,
+   "rate": 0.96087,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 217,
+   "itinerary_id": "MCO-PHX-LAS:AA0715+AA1116",
+   "paired_days": 230,
+   "rate": 0.943478,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 193,
+   "itinerary_id": "MCO-PHX-LAS:AA0715+AA1116",
+   "paired_days": 230,
+   "rate": 0.83913,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 168,
+   "itinerary_id": "MCO-PHX-LAS:AA0715+AA1116",
+   "paired_days": 230,
+   "rate": 0.730435,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 125,
+   "itinerary_id": "MCO-PHX-LAS:AA0715+AA1116",
+   "paired_days": 230,
+   "rate": 0.543478,
+   "route_id": "MCO-LAS",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 259,
+   "itinerary_id": "MCO-ATL-LAX:DL0615+DL0855",
+   "paired_days": 271,
+   "rate": 0.95572,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 254,
+   "itinerary_id": "MCO-ATL-LAX:DL0615+DL0855",
+   "paired_days": 271,
+   "rate": 0.937269,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 235,
+   "itinerary_id": "MCO-ATL-LAX:DL0615+DL0855",
+   "paired_days": 271,
+   "rate": 0.867159,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 157,
+   "itinerary_id": "MCO-ATL-LAX:DL0615+DL0855",
+   "paired_days": 271,
+   "rate": 0.579336,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 35,
+   "itinerary_id": "MCO-ATL-LAX:DL0615+DL0855",
+   "paired_days": 271,
+   "rate": 0.129151,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 340,
+   "itinerary_id": "MCO-ATL-LAX:DL0700+DL1020",
+   "paired_days": 353,
+   "rate": 0.963173,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 340,
+   "itinerary_id": "MCO-ATL-LAX:DL0700+DL1020",
+   "paired_days": 353,
+   "rate": 0.963173,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 336,
+   "itinerary_id": "MCO-ATL-LAX:DL0700+DL1020",
+   "paired_days": 353,
+   "rate": 0.951841,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 326,
+   "itinerary_id": "MCO-ATL-LAX:DL0700+DL1020",
+   "paired_days": 353,
+   "rate": 0.923513,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 198,
+   "itinerary_id": "MCO-ATL-LAX:DL0700+DL1020",
+   "paired_days": 353,
+   "rate": 0.560907,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 235,
+   "itinerary_id": "MCO-ATL-LAX:DL0800+DL1020",
+   "paired_days": 272,
+   "rate": 0.863971,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 213,
+   "itinerary_id": "MCO-ATL-LAX:DL0800+DL1020",
+   "paired_days": 272,
+   "rate": 0.783088,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 127,
+   "itinerary_id": "MCO-ATL-LAX:DL0800+DL1020",
+   "paired_days": 272,
+   "rate": 0.466912,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 62,
+   "itinerary_id": "MCO-ATL-LAX:DL0800+DL1020",
+   "paired_days": 272,
+   "rate": 0.227941,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 18,
+   "itinerary_id": "MCO-ATL-LAX:DL0800+DL1020",
+   "paired_days": 272,
+   "rate": 0.066176,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 230,
+   "itinerary_id": "MCO-ATL-LAX:DL0800+DL1125",
+   "paired_days": 237,
+   "rate": 0.970464,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 227,
+   "itinerary_id": "MCO-ATL-LAX:DL0800+DL1125",
+   "paired_days": 237,
+   "rate": 0.957806,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 226,
+   "itinerary_id": "MCO-ATL-LAX:DL0800+DL1125",
+   "paired_days": 237,
+   "rate": 0.953586,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 220,
+   "itinerary_id": "MCO-ATL-LAX:DL0800+DL1125",
+   "paired_days": 237,
+   "rate": 0.92827,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 192,
+   "itinerary_id": "MCO-ATL-LAX:DL0800+DL1125",
+   "paired_days": 237,
+   "rate": 0.810127,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 220,
+   "itinerary_id": "MCO-ATL-LAX:DL0900+DL1125",
+   "paired_days": 243,
+   "rate": 0.90535,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 186,
+   "itinerary_id": "MCO-ATL-LAX:DL0900+DL1125",
+   "paired_days": 243,
+   "rate": 0.765432,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 114,
+   "itinerary_id": "MCO-ATL-LAX:DL0900+DL1125",
+   "paired_days": 243,
+   "rate": 0.469136,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 47,
+   "itinerary_id": "MCO-ATL-LAX:DL0900+DL1125",
+   "paired_days": 243,
+   "rate": 0.193416,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 16,
+   "itinerary_id": "MCO-ATL-LAX:DL0900+DL1125",
+   "paired_days": 243,
+   "rate": 0.065844,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 239,
+   "itinerary_id": "MCO-ATL-LAX:DL1400+DL1650",
+   "paired_days": 262,
+   "rate": 0.912214,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 231,
+   "itinerary_id": "MCO-ATL-LAX:DL1400+DL1650",
+   "paired_days": 262,
+   "rate": 0.881679,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 215,
+   "itinerary_id": "MCO-ATL-LAX:DL1400+DL1650",
+   "paired_days": 262,
+   "rate": 0.820611,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 178,
+   "itinerary_id": "MCO-ATL-LAX:DL1400+DL1650",
+   "paired_days": 262,
+   "rate": 0.679389,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 51,
+   "itinerary_id": "MCO-ATL-LAX:DL1400+DL1650",
+   "paired_days": 262,
+   "rate": 0.194656,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 250,
+   "itinerary_id": "MCO-ATL-LAX:DL1545+DL1836",
+   "paired_days": 325,
+   "rate": 0.769231,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 212,
+   "itinerary_id": "MCO-ATL-LAX:DL1545+DL1836",
+   "paired_days": 325,
+   "rate": 0.652308,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 167,
+   "itinerary_id": "MCO-ATL-LAX:DL1545+DL1836",
+   "paired_days": 325,
+   "rate": 0.513846,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 124,
+   "itinerary_id": "MCO-ATL-LAX:DL1545+DL1836",
+   "paired_days": 325,
+   "rate": 0.381538,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 86,
+   "itinerary_id": "MCO-ATL-LAX:DL1545+DL1836",
+   "paired_days": 325,
+   "rate": 0.264615,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 336,
+   "itinerary_id": "MCO-DEN-LAX:UA1545+UA1935",
+   "paired_days": 362,
+   "rate": 0.928177,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 327,
+   "itinerary_id": "MCO-DEN-LAX:UA1545+UA1935",
+   "paired_days": 362,
+   "rate": 0.903315,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 316,
+   "itinerary_id": "MCO-DEN-LAX:UA1545+UA1935",
+   "paired_days": 362,
+   "rate": 0.872928,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 294,
+   "itinerary_id": "MCO-DEN-LAX:UA1545+UA1935",
+   "paired_days": 362,
+   "rate": 0.812155,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 207,
+   "itinerary_id": "MCO-DEN-LAX:UA1545+UA1935",
+   "paired_days": 362,
+   "rate": 0.571823,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 285,
+   "itinerary_id": "MCO-DFW-LAX:AA0810+AA1311",
+   "paired_days": 293,
+   "rate": 0.972696,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 285,
+   "itinerary_id": "MCO-DFW-LAX:AA0810+AA1311",
+   "paired_days": 293,
+   "rate": 0.972696,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 283,
+   "itinerary_id": "MCO-DFW-LAX:AA0810+AA1311",
+   "paired_days": 293,
+   "rate": 0.96587,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 283,
+   "itinerary_id": "MCO-DFW-LAX:AA0810+AA1311",
+   "paired_days": 293,
+   "rate": 0.96587,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 279,
+   "itinerary_id": "MCO-DFW-LAX:AA0810+AA1311",
+   "paired_days": 293,
+   "rate": 0.952218,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 273,
+   "itinerary_id": "MCO-DFW-LAX:AA1333+AA1730",
+   "paired_days": 301,
+   "rate": 0.906977,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 267,
+   "itinerary_id": "MCO-DFW-LAX:AA1333+AA1730",
+   "paired_days": 301,
+   "rate": 0.887043,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 263,
+   "itinerary_id": "MCO-DFW-LAX:AA1333+AA1730",
+   "paired_days": 301,
+   "rate": 0.873754,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 249,
+   "itinerary_id": "MCO-DFW-LAX:AA1333+AA1730",
+   "paired_days": 301,
+   "rate": 0.827243,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 215,
+   "itinerary_id": "MCO-DFW-LAX:AA1333+AA1730",
+   "paired_days": 301,
+   "rate": 0.714286,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 286,
+   "itinerary_id": "MCO-ORD-LAX:AA0656+AA0951",
+   "paired_days": 309,
+   "rate": 0.925566,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 261,
+   "itinerary_id": "MCO-ORD-LAX:AA0656+AA0951",
+   "paired_days": 309,
+   "rate": 0.84466,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 178,
+   "itinerary_id": "MCO-ORD-LAX:AA0656+AA0951",
+   "paired_days": 309,
+   "rate": 0.576052,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 75,
+   "itinerary_id": "MCO-ORD-LAX:AA0656+AA0951",
+   "paired_days": 309,
+   "rate": 0.242718,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 23,
+   "itinerary_id": "MCO-ORD-LAX:AA0656+AA0951",
+   "paired_days": 309,
+   "rate": 0.074434,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 297,
+   "itinerary_id": "MCO-ORD-LAX:UA1615+UA1940",
+   "paired_days": 364,
+   "rate": 0.815934,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 289,
+   "itinerary_id": "MCO-ORD-LAX:UA1615+UA1940",
+   "paired_days": 364,
+   "rate": 0.793956,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 260,
+   "itinerary_id": "MCO-ORD-LAX:UA1615+UA1940",
+   "paired_days": 364,
+   "rate": 0.714286,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 203,
+   "itinerary_id": "MCO-ORD-LAX:UA1615+UA1940",
+   "paired_days": 364,
+   "rate": 0.557692,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 60,
+   "itinerary_id": "MCO-ORD-LAX:UA1615+UA1940",
+   "paired_days": 364,
+   "rate": 0.164835,
+   "route_id": "MCO-LAX",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 279,
+   "itinerary_id": "SAT-ATL-LGA:DL0525+DL0930",
+   "paired_days": 308,
+   "rate": 0.905844,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 230,
+   "itinerary_id": "SAT-ATL-LGA:DL0525+DL0930",
+   "paired_days": 308,
+   "rate": 0.746753,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 114,
+   "itinerary_id": "SAT-ATL-LGA:DL0525+DL0930",
+   "paired_days": 308,
+   "rate": 0.37013,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 47,
+   "itinerary_id": "SAT-ATL-LGA:DL0525+DL0930",
+   "paired_days": 308,
+   "rate": 0.152597,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 11,
+   "itinerary_id": "SAT-ATL-LGA:DL0525+DL0930",
+   "paired_days": 308,
+   "rate": 0.035714,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 344,
+   "itinerary_id": "SAT-ATL-LGA:DL0525+DL1030",
+   "paired_days": 360,
+   "rate": 0.955556,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 342,
+   "itinerary_id": "SAT-ATL-LGA:DL0525+DL1030",
+   "paired_days": 360,
+   "rate": 0.95,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 339,
+   "itinerary_id": "SAT-ATL-LGA:DL0525+DL1030",
+   "paired_days": 360,
+   "rate": 0.941667,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 334,
+   "itinerary_id": "SAT-ATL-LGA:DL0525+DL1030",
+   "paired_days": 360,
+   "rate": 0.927778,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 249,
+   "itinerary_id": "SAT-ATL-LGA:DL0525+DL1030",
+   "paired_days": 360,
+   "rate": 0.691667,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 279,
+   "itinerary_id": "SAT-ATL-LGA:DL0700+DL1130",
+   "paired_days": 296,
+   "rate": 0.942568,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 279,
+   "itinerary_id": "SAT-ATL-LGA:DL0700+DL1130",
+   "paired_days": 296,
+   "rate": 0.942568,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 267,
+   "itinerary_id": "SAT-ATL-LGA:DL0700+DL1130",
+   "paired_days": 296,
+   "rate": 0.902027,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 211,
+   "itinerary_id": "SAT-ATL-LGA:DL0700+DL1130",
+   "paired_days": 296,
+   "rate": 0.712838,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 54,
+   "itinerary_id": "SAT-ATL-LGA:DL0700+DL1130",
+   "paired_days": 296,
+   "rate": 0.182432,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 211,
+   "itinerary_id": "SAT-ATL-LGA:DL1210+DL1700",
+   "paired_days": 228,
+   "rate": 0.925439,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 208,
+   "itinerary_id": "SAT-ATL-LGA:DL1210+DL1700",
+   "paired_days": 228,
+   "rate": 0.912281,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 198,
+   "itinerary_id": "SAT-ATL-LGA:DL1210+DL1700",
+   "paired_days": 228,
+   "rate": 0.868421,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 173,
+   "itinerary_id": "SAT-ATL-LGA:DL1210+DL1700",
+   "paired_days": 228,
+   "rate": 0.758772,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 85,
+   "itinerary_id": "SAT-ATL-LGA:DL1210+DL1700",
+   "paired_days": 228,
+   "rate": 0.372807,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 197,
+   "itinerary_id": "SAT-ATL-LGA:DL1405+DL1830",
+   "paired_days": 222,
+   "rate": 0.887387,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 179,
+   "itinerary_id": "SAT-ATL-LGA:DL1405+DL1830",
+   "paired_days": 222,
+   "rate": 0.806306,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 151,
+   "itinerary_id": "SAT-ATL-LGA:DL1405+DL1830",
+   "paired_days": 222,
+   "rate": 0.68018,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 130,
+   "itinerary_id": "SAT-ATL-LGA:DL1405+DL1830",
+   "paired_days": 222,
+   "rate": 0.585586,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 54,
+   "itinerary_id": "SAT-ATL-LGA:DL1405+DL1830",
+   "paired_days": 222,
+   "rate": 0.243243,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 319,
+   "itinerary_id": "SAT-ATL-LGA:DL1405+DL1930",
+   "paired_days": 342,
+   "rate": 0.932749,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 316,
+   "itinerary_id": "SAT-ATL-LGA:DL1405+DL1930",
+   "paired_days": 342,
+   "rate": 0.923977,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 311,
+   "itinerary_id": "SAT-ATL-LGA:DL1405+DL1930",
+   "paired_days": 342,
+   "rate": 0.909357,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 300,
+   "itinerary_id": "SAT-ATL-LGA:DL1405+DL1930",
+   "paired_days": 342,
+   "rate": 0.877193,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 224,
+   "itinerary_id": "SAT-ATL-LGA:DL1405+DL1930",
+   "paired_days": 342,
+   "rate": 0.654971,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 286,
+   "itinerary_id": "SAT-DFW-LGA:AA0500+AA0707",
+   "paired_days": 316,
+   "rate": 0.905063,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 270,
+   "itinerary_id": "SAT-DFW-LGA:AA0500+AA0707",
+   "paired_days": 316,
+   "rate": 0.85443,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 205,
+   "itinerary_id": "SAT-DFW-LGA:AA0500+AA0707",
+   "paired_days": 316,
+   "rate": 0.648734,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 131,
+   "itinerary_id": "SAT-DFW-LGA:AA0500+AA0707",
+   "paired_days": 316,
+   "rate": 0.414557,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 26,
+   "itinerary_id": "SAT-DFW-LGA:AA0500+AA0707",
+   "paired_days": 316,
+   "rate": 0.082278,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 277,
+   "itinerary_id": "SAT-DFW-LGA:AA0500+AA0823",
+   "paired_days": 299,
+   "rate": 0.926421,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 275,
+   "itinerary_id": "SAT-DFW-LGA:AA0500+AA0823",
+   "paired_days": 299,
+   "rate": 0.919732,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 274,
+   "itinerary_id": "SAT-DFW-LGA:AA0500+AA0823",
+   "paired_days": 299,
+   "rate": 0.916388,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 272,
+   "itinerary_id": "SAT-DFW-LGA:AA0500+AA0823",
+   "paired_days": 299,
+   "rate": 0.909699,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 265,
+   "itinerary_id": "SAT-DFW-LGA:AA0500+AA0823",
+   "paired_days": 299,
+   "rate": 0.886288,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 276,
+   "itinerary_id": "SAT-DFW-LGA:AA0500+AA0941",
+   "paired_days": 289,
+   "rate": 0.955017,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 276,
+   "itinerary_id": "SAT-DFW-LGA:AA0500+AA0941",
+   "paired_days": 289,
+   "rate": 0.955017,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 276,
+   "itinerary_id": "SAT-DFW-LGA:AA0500+AA0941",
+   "paired_days": 289,
+   "rate": 0.955017,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 276,
+   "itinerary_id": "SAT-DFW-LGA:AA0500+AA0941",
+   "paired_days": 289,
+   "rate": 0.955017,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 274,
+   "itinerary_id": "SAT-DFW-LGA:AA0500+AA0941",
+   "paired_days": 289,
+   "rate": 0.948097,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 305,
+   "itinerary_id": "SAT-DFW-LGA:AA0600+AA0823",
+   "paired_days": 342,
+   "rate": 0.891813,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 295,
+   "itinerary_id": "SAT-DFW-LGA:AA0600+AA0823",
+   "paired_days": 342,
+   "rate": 0.862573,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 239,
+   "itinerary_id": "SAT-DFW-LGA:AA0600+AA0823",
+   "paired_days": 342,
+   "rate": 0.69883,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 153,
+   "itinerary_id": "SAT-DFW-LGA:AA0600+AA0823",
+   "paired_days": 342,
+   "rate": 0.447368,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 39,
+   "itinerary_id": "SAT-DFW-LGA:AA0600+AA0823",
+   "paired_days": 342,
+   "rate": 0.114035,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 309,
+   "itinerary_id": "SAT-DFW-LGA:AA0600+AA0941",
+   "paired_days": 331,
+   "rate": 0.933535,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 309,
+   "itinerary_id": "SAT-DFW-LGA:AA0600+AA0941",
+   "paired_days": 331,
+   "rate": 0.933535,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 308,
+   "itinerary_id": "SAT-DFW-LGA:AA0600+AA0941",
+   "paired_days": 331,
+   "rate": 0.930514,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 307,
+   "itinerary_id": "SAT-DFW-LGA:AA0600+AA0941",
+   "paired_days": 331,
+   "rate": 0.927492,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 293,
+   "itinerary_id": "SAT-DFW-LGA:AA0600+AA0941",
+   "paired_days": 331,
+   "rate": 0.885196,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 180,
+   "itinerary_id": "SAT-DFW-LGA:AA1430+AA1645",
+   "paired_days": 226,
+   "rate": 0.79646,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 159,
+   "itinerary_id": "SAT-DFW-LGA:AA1430+AA1645",
+   "paired_days": 226,
+   "rate": 0.70354,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 112,
+   "itinerary_id": "SAT-DFW-LGA:AA1430+AA1645",
+   "paired_days": 226,
+   "rate": 0.495575,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 57,
+   "itinerary_id": "SAT-DFW-LGA:AA1430+AA1645",
+   "paired_days": 226,
+   "rate": 0.252212,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 20,
+   "itinerary_id": "SAT-DFW-LGA:AA1430+AA1645",
+   "paired_days": 226,
+   "rate": 0.088496,
+   "route_id": "SAT-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 232,
+   "itinerary_id": "SJC-DEN-ATL:UA0830+UA1336",
+   "paired_days": 236,
+   "rate": 0.983051,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 232,
+   "itinerary_id": "SJC-DEN-ATL:UA0830+UA1336",
+   "paired_days": 236,
+   "rate": 0.983051,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 231,
+   "itinerary_id": "SJC-DEN-ATL:UA0830+UA1336",
+   "paired_days": 236,
+   "rate": 0.978814,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 227,
+   "itinerary_id": "SJC-DEN-ATL:UA0830+UA1336",
+   "paired_days": 236,
+   "rate": 0.961864,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 149,
+   "itinerary_id": "SJC-DEN-ATL:UA0830+UA1336",
+   "paired_days": 236,
+   "rate": 0.631356,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 217,
+   "itinerary_id": "SJC-DEN-ATL:UA1255+UA1745",
+   "paired_days": 226,
+   "rate": 0.960177,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 213,
+   "itinerary_id": "SJC-DEN-ATL:UA1255+UA1745",
+   "paired_days": 226,
+   "rate": 0.942478,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 202,
+   "itinerary_id": "SJC-DEN-ATL:UA1255+UA1745",
+   "paired_days": 226,
+   "rate": 0.893805,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 161,
+   "itinerary_id": "SJC-DEN-ATL:UA1255+UA1745",
+   "paired_days": 226,
+   "rate": 0.712389,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 65,
+   "itinerary_id": "SJC-DEN-ATL:UA1255+UA1745",
+   "paired_days": 226,
+   "rate": 0.287611,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 299,
+   "itinerary_id": "SJC-DFW-ATL:AA0610+AA1228",
+   "paired_days": 338,
+   "rate": 0.884615,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 245,
+   "itinerary_id": "SJC-DFW-ATL:AA0610+AA1228",
+   "paired_days": 338,
+   "rate": 0.724852,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 118,
+   "itinerary_id": "SJC-DFW-ATL:AA0610+AA1228",
+   "paired_days": 338,
+   "rate": 0.349112,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 70,
+   "itinerary_id": "SJC-DFW-ATL:AA0610+AA1228",
+   "paired_days": 338,
+   "rate": 0.207101,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 35,
+   "itinerary_id": "SJC-DFW-ATL:AA0610+AA1228",
+   "paired_days": 338,
+   "rate": 0.10355,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 290,
+   "itinerary_id": "SJC-DFW-ATL:AA1158+AA1859",
+   "paired_days": 329,
+   "rate": 0.881459,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 283,
+   "itinerary_id": "SJC-DFW-ATL:AA1158+AA1859",
+   "paired_days": 329,
+   "rate": 0.860182,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 268,
+   "itinerary_id": "SJC-DFW-ATL:AA1158+AA1859",
+   "paired_days": 329,
+   "rate": 0.81459,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 238,
+   "itinerary_id": "SJC-DFW-ATL:AA1158+AA1859",
+   "paired_days": 329,
+   "rate": 0.723404,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 136,
+   "itinerary_id": "SJC-DFW-ATL:AA1158+AA1859",
+   "paired_days": 329,
+   "rate": 0.413374,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 242,
+   "itinerary_id": "SJC-DFW-ATL:AA1419+AA2048",
+   "paired_days": 295,
+   "rate": 0.820339,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 222,
+   "itinerary_id": "SJC-DFW-ATL:AA1419+AA2048",
+   "paired_days": 295,
+   "rate": 0.752542,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 187,
+   "itinerary_id": "SJC-DFW-ATL:AA1419+AA2048",
+   "paired_days": 295,
+   "rate": 0.633898,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 141,
+   "itinerary_id": "SJC-DFW-ATL:AA1419+AA2048",
+   "paired_days": 295,
+   "rate": 0.477966,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 67,
+   "itinerary_id": "SJC-DFW-ATL:AA1419+AA2048",
+   "paired_days": 295,
+   "rate": 0.227119,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 278,
+   "itinerary_id": "SJC-LAX-ATL:DL0700+DL1056",
+   "paired_days": 283,
+   "rate": 0.982332,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 277,
+   "itinerary_id": "SJC-LAX-ATL:DL0700+DL1056",
+   "paired_days": 283,
+   "rate": 0.978799,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 276,
+   "itinerary_id": "SJC-LAX-ATL:DL0700+DL1056",
+   "paired_days": 283,
+   "rate": 0.975265,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 275,
+   "itinerary_id": "SJC-LAX-ATL:DL0700+DL1056",
+   "paired_days": 283,
+   "rate": 0.971731,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 266,
+   "itinerary_id": "SJC-LAX-ATL:DL0700+DL1056",
+   "paired_days": 283,
+   "rate": 0.939929,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 259,
+   "itinerary_id": "SJC-LAX-ATL:DL0700+DL1215",
+   "paired_days": 263,
+   "rate": 0.984791,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 259,
+   "itinerary_id": "SJC-LAX-ATL:DL0700+DL1215",
+   "paired_days": 263,
+   "rate": 0.984791,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 259,
+   "itinerary_id": "SJC-LAX-ATL:DL0700+DL1215",
+   "paired_days": 263,
+   "rate": 0.984791,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 259,
+   "itinerary_id": "SJC-LAX-ATL:DL0700+DL1215",
+   "paired_days": 263,
+   "rate": 0.984791,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 259,
+   "itinerary_id": "SJC-LAX-ATL:DL0700+DL1215",
+   "paired_days": 263,
+   "rate": 0.984791,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 239,
+   "itinerary_id": "SJC-LAX-ATL:DL0900+DL1215",
+   "paired_days": 246,
+   "rate": 0.971545,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 238,
+   "itinerary_id": "SJC-LAX-ATL:DL0900+DL1215",
+   "paired_days": 246,
+   "rate": 0.96748,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 230,
+   "itinerary_id": "SJC-LAX-ATL:DL0900+DL1215",
+   "paired_days": 246,
+   "rate": 0.934959,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 216,
+   "itinerary_id": "SJC-LAX-ATL:DL0900+DL1215",
+   "paired_days": 246,
+   "rate": 0.878049,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 182,
+   "itinerary_id": "SJC-LAX-ATL:DL0900+DL1215",
+   "paired_days": 246,
+   "rate": 0.739837,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 232,
+   "itinerary_id": "SJC-LAX-ATL:DL0900+DL1325",
+   "paired_days": 239,
+   "rate": 0.970711,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 231,
+   "itinerary_id": "SJC-LAX-ATL:DL0900+DL1325",
+   "paired_days": 239,
+   "rate": 0.966527,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 231,
+   "itinerary_id": "SJC-LAX-ATL:DL0900+DL1325",
+   "paired_days": 239,
+   "rate": 0.966527,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 231,
+   "itinerary_id": "SJC-LAX-ATL:DL0900+DL1325",
+   "paired_days": 239,
+   "rate": 0.966527,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 228,
+   "itinerary_id": "SJC-LAX-ATL:DL0900+DL1325",
+   "paired_days": 239,
+   "rate": 0.953975,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 261,
+   "itinerary_id": "SJC-LAX-ATL:DL0900+DL1426",
+   "paired_days": 266,
+   "rate": 0.981203,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 261,
+   "itinerary_id": "SJC-LAX-ATL:DL0900+DL1426",
+   "paired_days": 266,
+   "rate": 0.981203,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 260,
+   "itinerary_id": "SJC-LAX-ATL:DL0900+DL1426",
+   "paired_days": 266,
+   "rate": 0.977444,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 259,
+   "itinerary_id": "SJC-LAX-ATL:DL0900+DL1426",
+   "paired_days": 266,
+   "rate": 0.973684,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 259,
+   "itinerary_id": "SJC-LAX-ATL:DL0900+DL1426",
+   "paired_days": 266,
+   "rate": 0.973684,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 304,
+   "itinerary_id": "SJC-LAX-ATL:DL1400+DL1715",
+   "paired_days": 314,
+   "rate": 0.968153,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 302,
+   "itinerary_id": "SJC-LAX-ATL:DL1400+DL1715",
+   "paired_days": 314,
+   "rate": 0.961783,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 296,
+   "itinerary_id": "SJC-LAX-ATL:DL1400+DL1715",
+   "paired_days": 314,
+   "rate": 0.942675,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 278,
+   "itinerary_id": "SJC-LAX-ATL:DL1400+DL1715",
+   "paired_days": 314,
+   "rate": 0.88535,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 185,
+   "itinerary_id": "SJC-LAX-ATL:DL1400+DL1715",
+   "paired_days": 314,
+   "rate": 0.589172,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 234,
+   "itinerary_id": "SJC-PHX-ATL:AA1248+AA1538",
+   "paired_days": 272,
+   "rate": 0.860294,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 205,
+   "itinerary_id": "SJC-PHX-ATL:AA1248+AA1538",
+   "paired_days": 272,
+   "rate": 0.753676,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 145,
+   "itinerary_id": "SJC-PHX-ATL:AA1248+AA1538",
+   "paired_days": 272,
+   "rate": 0.533088,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 90,
+   "itinerary_id": "SJC-PHX-ATL:AA1248+AA1538",
+   "paired_days": 272,
+   "rate": 0.330882,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 39,
+   "itinerary_id": "SJC-PHX-ATL:AA1248+AA1538",
+   "paired_days": 272,
+   "rate": 0.143382,
+   "route_id": "SJC-ATL",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 344,
+   "itinerary_id": "SMF-DEN-DFW:UA0517+UA0945",
+   "paired_days": 356,
+   "rate": 0.966292,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 335,
+   "itinerary_id": "SMF-DEN-DFW:UA0517+UA0945",
+   "paired_days": 356,
+   "rate": 0.941011,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 295,
+   "itinerary_id": "SMF-DEN-DFW:UA0517+UA0945",
+   "paired_days": 356,
+   "rate": 0.828652,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 185,
+   "itinerary_id": "SMF-DEN-DFW:UA0517+UA0945",
+   "paired_days": 356,
+   "rate": 0.519663,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 34,
+   "itinerary_id": "SMF-DEN-DFW:UA0517+UA0945",
+   "paired_days": 356,
+   "rate": 0.095506,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 340,
+   "itinerary_id": "SMF-DEN-DFW:UA0845+UA1328",
+   "paired_days": 363,
+   "rate": 0.936639,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 337,
+   "itinerary_id": "SMF-DEN-DFW:UA0845+UA1328",
+   "paired_days": 363,
+   "rate": 0.928375,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 335,
+   "itinerary_id": "SMF-DEN-DFW:UA0845+UA1328",
+   "paired_days": 363,
+   "rate": 0.922865,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 294,
+   "itinerary_id": "SMF-DEN-DFW:UA0845+UA1328",
+   "paired_days": 363,
+   "rate": 0.809917,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 99,
+   "itinerary_id": "SMF-DEN-DFW:UA0845+UA1328",
+   "paired_days": 363,
+   "rate": 0.272727,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 221,
+   "itinerary_id": "SMF-DEN-DFW:UA0845+UA1545",
+   "paired_days": 227,
+   "rate": 0.973568,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 220,
+   "itinerary_id": "SMF-DEN-DFW:UA0845+UA1545",
+   "paired_days": 227,
+   "rate": 0.969163,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 220,
+   "itinerary_id": "SMF-DEN-DFW:UA0845+UA1545",
+   "paired_days": 227,
+   "rate": 0.969163,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 220,
+   "itinerary_id": "SMF-DEN-DFW:UA0845+UA1545",
+   "paired_days": 227,
+   "rate": 0.969163,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 220,
+   "itinerary_id": "SMF-DEN-DFW:UA0845+UA1545",
+   "paired_days": 227,
+   "rate": 0.969163,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 352,
+   "itinerary_id": "SMF-DEN-DFW:UA1300+UA1750",
+   "paired_days": 364,
+   "rate": 0.967033,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 349,
+   "itinerary_id": "SMF-DEN-DFW:UA1300+UA1750",
+   "paired_days": 364,
+   "rate": 0.958791,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 343,
+   "itinerary_id": "SMF-DEN-DFW:UA1300+UA1750",
+   "paired_days": 364,
+   "rate": 0.942308,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 323,
+   "itinerary_id": "SMF-DEN-DFW:UA1300+UA1750",
+   "paired_days": 364,
+   "rate": 0.887363,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 157,
+   "itinerary_id": "SMF-DEN-DFW:UA1300+UA1750",
+   "paired_days": 364,
+   "rate": 0.431319,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 302,
+   "itinerary_id": "SMF-DEN-DFW:UA1605+UA2045",
+   "paired_days": 328,
+   "rate": 0.920732,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 291,
+   "itinerary_id": "SMF-DEN-DFW:UA1605+UA2045",
+   "paired_days": 328,
+   "rate": 0.887195,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 278,
+   "itinerary_id": "SMF-DEN-DFW:UA1605+UA2045",
+   "paired_days": 328,
+   "rate": 0.847561,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 215,
+   "itinerary_id": "SMF-DEN-DFW:UA1605+UA2045",
+   "paired_days": 328,
+   "rate": 0.655488,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 99,
+   "itinerary_id": "SMF-DEN-DFW:UA1605+UA2045",
+   "paired_days": 328,
+   "rate": 0.301829,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 311,
+   "itinerary_id": "SMF-LAX-DFW:DL1459+DL1830",
+   "paired_days": 329,
+   "rate": 0.945289,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 307,
+   "itinerary_id": "SMF-LAX-DFW:DL1459+DL1830",
+   "paired_days": 329,
+   "rate": 0.933131,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 299,
+   "itinerary_id": "SMF-LAX-DFW:DL1459+DL1830",
+   "paired_days": 329,
+   "rate": 0.908815,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 293,
+   "itinerary_id": "SMF-LAX-DFW:DL1459+DL1830",
+   "paired_days": 329,
+   "rate": 0.890578,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 229,
+   "itinerary_id": "SMF-LAX-DFW:DL1459+DL1830",
+   "paired_days": 329,
+   "rate": 0.696049,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 228,
+   "itinerary_id": "SMF-PHX-DFW:AA0600+AA0952",
+   "paired_days": 240,
+   "rate": 0.95,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 215,
+   "itinerary_id": "SMF-PHX-DFW:AA0600+AA0952",
+   "paired_days": 240,
+   "rate": 0.895833,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 173,
+   "itinerary_id": "SMF-PHX-DFW:AA0600+AA0952",
+   "paired_days": 240,
+   "rate": 0.720833,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 148,
+   "itinerary_id": "SMF-PHX-DFW:AA0600+AA0952",
+   "paired_days": 240,
+   "rate": 0.616667,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 120,
+   "itinerary_id": "SMF-PHX-DFW:AA0600+AA0952",
+   "paired_days": 240,
+   "rate": 0.5,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 224,
+   "itinerary_id": "SMF-PHX-DFW:AA0600+AA1127",
+   "paired_days": 240,
+   "rate": 0.933333,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 224,
+   "itinerary_id": "SMF-PHX-DFW:AA0600+AA1127",
+   "paired_days": 240,
+   "rate": 0.933333,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 224,
+   "itinerary_id": "SMF-PHX-DFW:AA0600+AA1127",
+   "paired_days": 240,
+   "rate": 0.933333,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 224,
+   "itinerary_id": "SMF-PHX-DFW:AA0600+AA1127",
+   "paired_days": 240,
+   "rate": 0.933333,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 224,
+   "itinerary_id": "SMF-PHX-DFW:AA0600+AA1127",
+   "paired_days": 240,
+   "rate": 0.933333,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 222,
+   "itinerary_id": "SMF-PHX-DFW:AA0955+AA1521",
+   "paired_days": 226,
+   "rate": 0.982301,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 222,
+   "itinerary_id": "SMF-PHX-DFW:AA0955+AA1521",
+   "paired_days": 226,
+   "rate": 0.982301,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 222,
+   "itinerary_id": "SMF-PHX-DFW:AA0955+AA1521",
+   "paired_days": 226,
+   "rate": 0.982301,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 220,
+   "itinerary_id": "SMF-PHX-DFW:AA0955+AA1521",
+   "paired_days": 226,
+   "rate": 0.973451,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 218,
+   "itinerary_id": "SMF-PHX-DFW:AA0955+AA1521",
+   "paired_days": 226,
+   "rate": 0.964602,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 277,
+   "itinerary_id": "SMF-PHX-DFW:AA1257+AA1635",
+   "paired_days": 304,
+   "rate": 0.911184,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 261,
+   "itinerary_id": "SMF-PHX-DFW:AA1257+AA1635",
+   "paired_days": 304,
+   "rate": 0.858553,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 235,
+   "itinerary_id": "SMF-PHX-DFW:AA1257+AA1635",
+   "paired_days": 304,
+   "rate": 0.773026,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 216,
+   "itinerary_id": "SMF-PHX-DFW:AA1257+AA1635",
+   "paired_days": 304,
+   "rate": 0.710526,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 167,
+   "itinerary_id": "SMF-PHX-DFW:AA1257+AA1635",
+   "paired_days": 304,
+   "rate": 0.549342,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 321,
+   "itinerary_id": "SMF-PHX-DFW:AA1257+AA1725",
+   "paired_days": 334,
+   "rate": 0.961078,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 319,
+   "itinerary_id": "SMF-PHX-DFW:AA1257+AA1725",
+   "paired_days": 334,
+   "rate": 0.95509,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 319,
+   "itinerary_id": "SMF-PHX-DFW:AA1257+AA1725",
+   "paired_days": 334,
+   "rate": 0.95509,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 317,
+   "itinerary_id": "SMF-PHX-DFW:AA1257+AA1725",
+   "paired_days": 334,
+   "rate": 0.949102,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 291,
+   "itinerary_id": "SMF-PHX-DFW:AA1257+AA1725",
+   "paired_days": 334,
+   "rate": 0.871257,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 197,
+   "itinerary_id": "SMF-PHX-DFW:AA1623+AA2000",
+   "paired_days": 229,
+   "rate": 0.860262,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 167,
+   "itinerary_id": "SMF-PHX-DFW:AA1623+AA2000",
+   "paired_days": 229,
+   "rate": 0.729258,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 132,
+   "itinerary_id": "SMF-PHX-DFW:AA1623+AA2000",
+   "paired_days": 229,
+   "rate": 0.576419,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 115,
+   "itinerary_id": "SMF-PHX-DFW:AA1623+AA2000",
+   "paired_days": 229,
+   "rate": 0.502183,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 101,
+   "itinerary_id": "SMF-PHX-DFW:AA1623+AA2000",
+   "paired_days": 229,
+   "rate": 0.441048,
+   "route_id": "SMF-DFW",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 290,
+   "itinerary_id": "LIT-ATL-BOS:SYNTHETIC-OK",
+   "paired_days": 308,
+   "rate": 0.941558,
+   "route_id": "LIT-BOS",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 288,
+   "itinerary_id": "LIT-ATL-BOS:SYNTHETIC-OK",
+   "paired_days": 308,
+   "rate": 0.935065,
+   "route_id": "LIT-BOS",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 285,
+   "itinerary_id": "LIT-ATL-BOS:SYNTHETIC-OK",
+   "paired_days": 308,
+   "rate": 0.925325,
+   "route_id": "LIT-BOS",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 274,
+   "itinerary_id": "LIT-ATL-BOS:SYNTHETIC-OK",
+   "paired_days": 308,
+   "rate": 0.88961,
+   "route_id": "LIT-BOS",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 116,
+   "itinerary_id": "LIT-ATL-BOS:SYNTHETIC-OK",
+   "paired_days": 308,
+   "rate": 0.376623,
+   "route_id": "LIT-BOS",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 8,
+   "itinerary_id": "LIT-ATL-BOS:SYNTHETIC-THIN",
+   "paired_days": 10,
+   "rate": null,
+   "route_id": "LIT-BOS",
+   "status": "insufficient_data",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 8,
+   "itinerary_id": "LIT-ATL-BOS:SYNTHETIC-THIN",
+   "paired_days": 10,
+   "rate": null,
+   "route_id": "LIT-BOS",
+   "status": "insufficient_data",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 8,
+   "itinerary_id": "LIT-ATL-BOS:SYNTHETIC-THIN",
+   "paired_days": 10,
+   "rate": null,
+   "route_id": "LIT-BOS",
+   "status": "insufficient_data",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 0,
+   "itinerary_id": "LIT-ATL-BOS:SYNTHETIC-THIN",
+   "paired_days": 10,
+   "rate": null,
+   "route_id": "LIT-BOS",
+   "status": "insufficient_data",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 0,
+   "itinerary_id": "LIT-ATL-BOS:SYNTHETIC-THIN",
+   "paired_days": 10,
+   "rate": null,
+   "route_id": "LIT-BOS",
+   "status": "insufficient_data",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 0,
+   "itinerary_id": "COS-ATL-BOS:SYNTHETIC",
+   "paired_days": 40,
+   "rate": 0.0,
+   "route_id": "COS-BOS",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 0,
+   "itinerary_id": "COS-ATL-BOS:SYNTHETIC",
+   "paired_days": 40,
+   "rate": 0.0,
+   "route_id": "COS-BOS",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 0,
+   "itinerary_id": "COS-ATL-BOS:SYNTHETIC",
+   "paired_days": 40,
+   "rate": 0.0,
+   "route_id": "COS-BOS",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 0,
+   "itinerary_id": "COS-ATL-BOS:SYNTHETIC",
+   "paired_days": 40,
+   "rate": 0.0,
+   "route_id": "COS-BOS",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 0,
+   "itinerary_id": "COS-ATL-BOS:SYNTHETIC",
+   "paired_days": 40,
+   "rate": 0.0,
+   "route_id": "COS-BOS",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 20,
+   "itinerary_id": "SAT-ATL-BOS:SYNTHETIC",
+   "paired_days": 40,
+   "rate": 0.5,
+   "route_id": "SAT-BOS",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 20,
+   "itinerary_id": "SAT-ATL-BOS:SYNTHETIC",
+   "paired_days": 40,
+   "rate": 0.5,
+   "route_id": "SAT-BOS",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 0,
+   "itinerary_id": "SAT-ATL-BOS:SYNTHETIC",
+   "paired_days": 40,
+   "rate": 0.0,
+   "route_id": "SAT-BOS",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 0,
+   "itinerary_id": "SAT-ATL-BOS:SYNTHETIC",
+   "paired_days": 40,
+   "rate": 0.0,
+   "route_id": "SAT-BOS",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 0,
+   "itinerary_id": "SAT-ATL-BOS:SYNTHETIC",
+   "paired_days": 40,
+   "rate": 0.0,
+   "route_id": "SAT-BOS",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 1,
+   "itinerary_id": "SMF-DEN-LGA:SYNTHETIC",
+   "paired_days": 1,
+   "rate": null,
+   "route_id": "SMF-LGA",
+   "status": "insufficient_data",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 1,
+   "itinerary_id": "SMF-DEN-LGA:SYNTHETIC",
+   "paired_days": 1,
+   "rate": null,
+   "route_id": "SMF-LGA",
+   "status": "insufficient_data",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 1,
+   "itinerary_id": "SMF-DEN-LGA:SYNTHETIC",
+   "paired_days": 1,
+   "rate": null,
+   "route_id": "SMF-LGA",
+   "status": "insufficient_data",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 0,
+   "itinerary_id": "SMF-DEN-LGA:SYNTHETIC",
+   "paired_days": 1,
+   "rate": null,
+   "route_id": "SMF-LGA",
+   "status": "insufficient_data",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 0,
+   "itinerary_id": "SMF-DEN-LGA:SYNTHETIC",
+   "paired_days": 1,
+   "rate": null,
+   "route_id": "SMF-LGA",
+   "status": "insufficient_data",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 60,
+   "itinerary_id": "SJC-DEN-LGA:SYNTHETIC",
+   "paired_days": 60,
+   "rate": 1.0,
+   "route_id": "SJC-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 60,
+   "itinerary_id": "SJC-DEN-LGA:SYNTHETIC",
+   "paired_days": 60,
+   "rate": 1.0,
+   "route_id": "SJC-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 60,
+   "itinerary_id": "SJC-DEN-LGA:SYNTHETIC",
+   "paired_days": 60,
+   "rate": 1.0,
+   "route_id": "SJC-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 60,
+   "itinerary_id": "SJC-DEN-LGA:SYNTHETIC",
+   "paired_days": 60,
+   "rate": 1.0,
+   "route_id": "SJC-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 0,
+   "itinerary_id": "SJC-DEN-LGA:SYNTHETIC",
+   "paired_days": 60,
+   "rate": 0.0,
+   "route_id": "SJC-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 40,
+   "itinerary_id": "IAH-ATL-BOS:SYNTHETIC",
+   "paired_days": 40,
+   "rate": 1.0,
+   "route_id": "IAH-BOS",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 25,
+   "itinerary_id": "IAH-ATL-BOS:SYNTHETIC",
+   "paired_days": 40,
+   "rate": 0.625,
+   "route_id": "IAH-BOS",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 0,
+   "itinerary_id": "IAH-ATL-BOS:SYNTHETIC",
+   "paired_days": 40,
+   "rate": 0.0,
+   "route_id": "IAH-BOS",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 0,
+   "itinerary_id": "IAH-ATL-BOS:SYNTHETIC",
+   "paired_days": 40,
+   "rate": 0.0,
+   "route_id": "IAH-BOS",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 0,
+   "itinerary_id": "IAH-ATL-BOS:SYNTHETIC",
+   "paired_days": 40,
+   "rate": 0.0,
+   "route_id": "IAH-BOS",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 300,
+   "itinerary_id": "MCO-ATL-BOS:SYNTHETIC",
+   "paired_days": 300,
+   "rate": 1.0,
+   "route_id": "MCO-BOS",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 171,
+   "itinerary_id": "MCO-ATL-BOS:SYNTHETIC",
+   "paired_days": 300,
+   "rate": 0.57,
+   "route_id": "MCO-BOS",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 0,
+   "itinerary_id": "MCO-ATL-BOS:SYNTHETIC",
+   "paired_days": 300,
+   "rate": 0.0,
+   "route_id": "MCO-BOS",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 0,
+   "itinerary_id": "MCO-ATL-BOS:SYNTHETIC",
+   "paired_days": 300,
+   "rate": 0.0,
+   "route_id": "MCO-BOS",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 0,
+   "itinerary_id": "MCO-ATL-BOS:SYNTHETIC",
+   "paired_days": 300,
+   "rate": 0.0,
+   "route_id": "MCO-BOS",
+   "status": "ok",
+   "transfer_min": 90
+  },
+  {
+   "count_feasible": 20,
+   "itinerary_id": "HNL-ATL-LGA:SYNTHETIC",
+   "paired_days": 40,
+   "rate": 0.5,
+   "route_id": "HNL-LGA",
+   "status": "ok",
+   "transfer_min": 15
+  },
+  {
+   "count_feasible": 10,
+   "itinerary_id": "HNL-ATL-LGA:SYNTHETIC",
+   "paired_days": 40,
+   "rate": 0.25,
+   "route_id": "HNL-LGA",
+   "status": "ok",
+   "transfer_min": 30
+  },
+  {
+   "count_feasible": 10,
+   "itinerary_id": "HNL-ATL-LGA:SYNTHETIC",
+   "paired_days": 40,
+   "rate": 0.25,
+   "route_id": "HNL-LGA",
+   "status": "ok",
+   "transfer_min": 45
+  },
+  {
+   "count_feasible": 10,
+   "itinerary_id": "HNL-ATL-LGA:SYNTHETIC",
+   "paired_days": 40,
+   "rate": 0.25,
+   "route_id": "HNL-LGA",
+   "status": "ok",
+   "transfer_min": 60
+  },
+  {
+   "count_feasible": 0,
+   "itinerary_id": "HNL-ATL-LGA:SYNTHETIC",
+   "paired_days": 40,
+   "rate": 0.0,
+   "route_id": "HNL-LGA",
+   "status": "ok",
+   "transfer_min": 90
+  }
+ ],
+ "description": "Generated by api/scripts/expectations.py (specs/006 SC-003): the API's transfer-time rate for every itinerary of the API's fixture routes (api/tests/fixtures/), which web/tests/fixtures/api/routes/ holds as the API sends them. The browser's tests must compute the same values. Do not edit.",
+ "min_sample_days": 30
+}

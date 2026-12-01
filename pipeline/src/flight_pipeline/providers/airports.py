@@ -3,12 +3,13 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from functools import cache
 from typing import Any
 
 import airportsdata
 
+from flight_pipeline.config import AirportOverride
 from flight_pipeline.showcase.models import AirportInfo
 
 
@@ -25,9 +26,13 @@ def _iata() -> dict[str, Any]:
     return dict(airportsdata.load("IATA"))
 
 
-def airport_infos(codes: Iterable[str]) -> list[AirportInfo]:
-    """One record per distinct code, sorted by code."""
-    table = _iata()
+def airport_infos(
+    codes: Iterable[str], overrides: Mapping[str, AirportOverride] | None = None
+) -> list[AirportInfo]:
+    """One record per distinct code, sorted by code. ``overrides`` supplies airports that
+    airportsdata lacks (configured with their source, as for time zones)."""
+    extra = dict(overrides or {})
+    table = {**_iata(), **{c: o.model_dump() for c, o in extra.items()}}
     wanted = sorted(set(codes))
     missing = [c for c in wanted if c not in table]
     if missing:

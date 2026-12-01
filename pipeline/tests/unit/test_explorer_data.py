@@ -114,3 +114,20 @@ def test_hub_schedule_agrees_with_layover_and_travel(
     hub_dep, outbound = hub_schedule(hub_arr, inbound, layover, travel)
     assert (hub_dep, outbound) == expected
     assert inbound + layover + outbound == travel
+
+
+def test_airport_override_supplies_a_missing_airport() -> None:
+    """PBI is absent from airportsdata; the configured override fills it (specs/006)."""
+    from flight_pipeline.config import AirportOverride
+
+    with pytest.raises(MissingAirportError):
+        airport_infos(["PBI"])
+    pbi = AirportOverride(
+        name="Palm Beach International Airport",
+        city="West Palm Beach",
+        lat=26.683056,
+        lon=-80.095556,
+        source="FAA",
+    )
+    [info] = airport_infos(["PBI"], {"PBI": pbi})
+    assert (info.code, info.city, info.lat) == ("PBI", "West Palm Beach", 26.683056)

@@ -1,6 +1,8 @@
 // Automated accessibility rules at WCAG 2.2 AA (FR-020, SC-004).
 import AxeBuilder from "@axe-core/playwright";
-import { expect, openLanding, test } from "../browser";
+import type { ApiRoute } from "@contract";
+import { expect, openLanding, stubApi, test, TEST_API } from "../browser";
+import { apiFixture } from "../fixtures/committed";
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
@@ -65,3 +67,73 @@ test("the method view has no violations", async ({ page }) => {
   const results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
   expect(results.violations).toEqual([]);
 });
+
+// Routes from the API and their messages (specs/006 FR-023).
+const API_ROUTE = apiFixture("routes/LIT-BOS.json") as ApiRoute;
+
+for (const width of [360, 1280]) {
+  test(`a route from the API with a selected itinerary at ${String(width)} px has no violations`, async ({
+    page,
+  }) => {
+    await stubApi(page, () => ({ status: 200, body: API_ROUTE }));
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("./?route=LIT-BOS");
+    const list = page.getByRole("region", { name: /Itineraries, by departure time/ });
+    await list.getByRole("button").first().click();
+    await expect(page.getByRole("article")).toBeVisible();
+    await page.evaluate(() => {
+      for (const d of document.querySelectorAll("details")) d.open = true;
+    });
+    const results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+    expect(results.violations).toEqual([]);
+  });
+
+  test(`the route messages at ${String(width)} px have no violations`, async ({ page }) => {
+    await page.clock.install();
+    await stubApi(page, (id) =>
+      id === "LGA-LIT"
+        ? { status: 404, body: apiFixture("errors/reverse-LGA-LIT.json") }
+        : id === "SEA-MIA"
+          ? { status: 404, body: apiFixture("errors/not-covered-SEA-MIA.json") }
+          : "hang",
+    );
+    await page.setViewportSize({ width, height: 900 });
+    for (const [search, text] of [
+      ["./?route=LGA-LIT", "Only the other direction is covered"],
+      ["./?route=SEA-MIA", "This route is not covered"],
+    ] as const) {
+      await page.goto(search);
+      await expect(page.getByRole("alert")).toContainText(text);
+      expect((await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations).toEqual([]);
+    }
+    await page.unroute(`${TEST_API}/v1/routes/*`);
+    await page.route(`${TEST_API}/v1/routes/*`, (route) =>
+      route.fulfill({
+        status: 500,
+        contentType: "application/json",
+        headers: { "Access-Control-Allow-Origin": "*" },
+        body: JSON.stringify({ error: "starting", message: "x" }),
+      }),
+    );
+    await page.goto("./?route=LIT-BOS");
+    await expect(page.getByRole("alert")).toContainText("unavailable right now");
+    expect((await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations).toEqual([]);
+    await page.unroute(`${TEST_API}/v1/routes/*`);
+    await page.route(`${TEST_API}/v1/routes/*`, () => undefined); // never answered: waking
+    const asked = page.waitForRequest((r) => r.url().startsWith(TEST_API));
+    await page.goto("./?route=LIT-BOS");
+    await asked;
+    await page.clock.fastForward(1_000);
+    await expect(page.getByText("Waking the data service")).toBeVisible();
+    expect((await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations).toEqual([]);
+  });
+}
+
+for (const width of [360, 1280]) {
+  test(`the examples-only message at ${String(width)} px has no violations`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("./?route=ATL-BOS");
+    await expect(page.getByRole("alert")).toContainText("Only the example routes");
+    expect((await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations).toEqual([]);
+  });
+}

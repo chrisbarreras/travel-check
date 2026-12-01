@@ -1,0 +1,370 @@
+"""The Travel Check API (specs/006-risk-api contracts/api.md)."""
+
+from __future__ import annotations
+
+import gzip
+import hashlib
+import json
+import logging
+import re
+from collections.abc import AsyncGenerator, Awaitable, Callable
+from contextlib import asynccontextmanager
+from typing import Any
+
+from fastapi import FastAPI, Request, Response
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from flight_pipeline.api_models import (
+    TRANSFER_MAX_MIN,
+    TRANSFER_MIN_MIN,
+    ApiError,
+    ApiItinerary,
+    ApiRoute,
+    ErrorKind,
+    Health,
+    RouteList,
+    TransferRate,
+)
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from travelcheck_api.limits import Kind, RateLimiter, client_id
+from travelcheck_api.rates import transfer_rate
+from travelcheck_api.settings import Settings
+from travelcheck_api.store import Store, StoreError
+
+log = logging.getLogger("travelcheck_api")
+
+NO_STORE = {"Cache-Control": "no-store"}
+CACHED = "public, max-age=3600"
+_ROUTE_ID = re.compile(r"^([A-Z0-9]{3})-([A-Z0-9]{3})$")
+# A route document: the requests the hourly limit is for.
+_DOCUMENT_PATH = re.compile(r"^/v1/routes/[^/]+$")
+ROUTE_ERRORS: dict[int | str, dict[str, object]] = {
+    400: {"model": ApiError},
+    404: {"model": ApiError},
+    429: {"model": ApiError},
+    503: {"model": ApiError},
+}
+
+
+def accepts_gzip(header: str) -> bool:
+    """Whether an Accept-Encoding header accepts gzip: an explicit ``gzip`` entry decides,
+    else ``*``; ``q=0`` refuses (parameter names compared case-insensitively)."""
+    quality: dict[str, float] = {}
+    for part in header.split(","):
+        name, *params = (p.strip() for p in part.split(";"))
+        q = 1.0
+        for param in params:
+            key, _, value = param.partition("=")
+            if key.strip().lower() == "q":
+                try:
+                    q = float(value)
+                except ValueError:
+                    q = 0.0
+        if name:
+            quality[name.lower()] = q
+    if "gzip" in quality:
+        return quality["gzip"] > 0
+    return quality.get("*", 0.0) > 0
+
+
+def error(
+    status: int,
+    kind: ErrorKind,
+    message: str,
+    *,
+    reverse_route_id: str | None = None,
+    retry_after_s: int | None = None,
+) -> JSONResponse:
+    """An ``ApiError`` response; errors are never cached."""
+    body = ApiError(
+        error=kind,
+        message=message,
+        reverse_route_id=reverse_route_id,
+        retry_after_s=retry_after_s,
+    )
+    headers = dict(NO_STORE)
+    if retry_after_s is not None:
+        headers["Retry-After"] = str(retry_after_s)
+    return JSONResponse(body.model_dump(mode="json"), status_code=status, headers=headers)
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    """The app. ``settings`` defaults to the environment (``Settings.from_env``); uvicorn
+    runs it with ``--factory travelcheck_api.app:create_app``."""
+    resolved = settings or Settings.from_env()
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
+        app.state.settings = resolved
+        app.state.store = None
+        try:
+            app.state.store = Store.open(resolved.database)
+        except StoreError as exc:
+            log.error("database failed its startup checks: %s", exc)
+        yield
+        if app.state.store is not None:
+            app.state.store.close()
+
+    app = FastAPI(
+        title="Travel Check API",
+        version="1.0.0",
+        summary="Connection feasibility for every built one-stop itinerary (read-only).",
+        lifespan=lifespan,
+    )
+
+    limiter = RateLimiter(resolved.limits)
+
+    @app.middleware("http")
+    async def limit(  # pyright: ignore[reportUnusedFunction]
+        request: Request, call_next: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
+        """Route documents and other data requests have their own limits; health has none
+        (FR-011, research R7)."""
+        path = request.url.path
+        if path.startswith("/v1/") and path != "/v1/health":
+            kind: Kind = "route" if _DOCUMENT_PATH.match(path) else "other"
+            peer = request.client.host if request.client else None
+            wait = limiter.check(client_id(request.headers.get("x-forwarded-for"), peer), kind)
+            if wait is not None:
+                return error(
+                    429,
+                    "too_many_requests",
+                    f"Too many requests: please wait {wait} seconds.",
+                    retry_after_s=wait,
+                )
+        return await call_next(request)
+
+    @app.middleware("http")
+    async def version_header(  # pyright: ignore[reportUnusedFunction]
+        request: Request, call_next: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
+        response = await call_next(request)
+        store: Store | None = request.app.state.store
+        if store is not None:
+            response.headers["X-Data-Version"] = store.meta.data_version.header()
+        return response
+
+    @app.middleware("http")
+    async def head_as_get(  # pyright: ignore[reportUnusedFunction]
+        request: Request, call_next: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
+        """HEAD answers as GET would, without the body (contracts/api.md: GET and HEAD)."""
+        if request.method != "HEAD":
+            return await call_next(request)
+        request.scope["method"] = "GET"
+        response = await call_next(request)
+        # The length a GET would send (RFC 9110), not the empty body's.
+        length = response.headers.get("content-length")
+        out = Response(status_code=response.status_code, headers=dict(response.headers))
+        if length is not None:
+            out.headers["content-length"] = length
+        return out
+
+    # Outermost, so preflight requests are answered before anything else (FR-013).
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=list(resolved.allowed_origins),
+        allow_methods=["GET", "HEAD"],
+        allow_headers=[],
+        expose_headers=["X-Data-Version", "Retry-After"],
+        max_age=3600,
+    )
+
+    @app.exception_handler(StarletteHTTPException)
+    async def http_error(  # pyright: ignore[reportUnusedFunction]
+        request: Request, exc: StarletteHTTPException
+    ) -> JSONResponse:
+        if exc.status_code == 405:
+            return error(405, "bad_request", "Only GET and HEAD requests are supported.")
+        return error(404, "not_found", "There is nothing at this address.")
+
+    @app.exception_handler(RequestValidationError)
+    async def bad_request(  # pyright: ignore[reportUnusedFunction]
+        request: Request, exc: RequestValidationError
+    ) -> JSONResponse:
+        return error(400, "bad_request", "The request is not valid.")
+
+    def ready(request: Request) -> Store | JSONResponse:
+        store: Store | None = request.app.state.store
+        if store is None:
+            return error(503, "starting", "The data service is starting.")
+        return store
+
+    def resolve(store: Store, raw: str) -> str | JSONResponse:
+        """The canonical covered route id, or the error response (FR-010)."""
+        route_id = raw.upper()
+        m = _ROUTE_ID.fullmatch(route_id)
+        if m is None or m.group(1) == m.group(2):
+            return error(
+                400,
+                "bad_request",
+                "Route ids look like LIT-LGA: two airport codes joined by a hyphen.",
+            )
+        if store.exists(route_id):
+            return route_id
+        reverse = f"{m.group(2)}-{m.group(1)}"
+        if store.exists(reverse):
+            return error(
+                404,
+                "reverse_covered",
+                f"Only the other direction, {reverse}, is covered in the data period.",
+                reverse_route_id=reverse,
+            )
+        p = store.meta.period
+        return error(
+            404,
+            "not_covered",
+            f"This route is not covered in the data period ({p.start:%B %Y} to {p.end:%B %Y}).",
+        )
+
+    def json_bytes(request: Request, body: bytes | None, gz: bytes | None, etag: str) -> Response:
+        """Cached JSON, sent compressed when the client accepts gzip. A stored document is
+        sent as stored (``gz``), decompressed only for a client that does not accept gzip."""
+        headers = {"Cache-Control": CACHED, "ETag": f'"{etag}"', "Vary": "Accept-Encoding"}
+        if accepts_gzip(request.headers.get("accept-encoding", "")):
+            headers["Content-Encoding"] = "gzip"
+            headers["ETag"] = f'"{etag}-gz"'  # each representation has its own tag
+            data = gz if gz is not None else gzip.compress(body or b"", compresslevel=6, mtime=0)
+            return Response(data, media_type="application/json", headers=headers)
+        plain = body if body is not None else gzip.decompress(gz or b"")
+        return Response(plain, media_type="application/json", headers=headers)
+
+    @app.get("/v1/routes", response_model=RouteList, responses=ROUTE_ERRORS)
+    def routes(request: Request) -> Response:  # pyright: ignore[reportUnusedFunction]
+        store = ready(request)
+        if isinstance(store, JSONResponse):
+            return store
+        body = (
+            RouteList(
+                data_version=store.meta.data_version,
+                period=store.meta.period,
+                routes=store.covered_routes(),
+            )
+            .model_dump_json()
+            .encode()
+        )
+        return json_bytes(request, body, None, hashlib.sha256(body).hexdigest())
+
+    @app.get("/v1/routes/{route_id}", response_model=ApiRoute, responses=ROUTE_ERRORS)
+    def route(request: Request, route_id: str) -> Response:  # pyright: ignore[reportUnusedFunction]
+        store = ready(request)
+        if isinstance(store, JSONResponse):
+            return store
+        resolved = resolve(store, route_id)
+        if isinstance(resolved, JSONResponse):
+            return resolved
+        entry = store.entry(resolved)
+        if entry is None:  # pragma: no cover - exists() said it is there
+            return error(404, "not_found", "There is nothing at this address.")
+        gz, sha = entry
+        return json_bytes(request, None, gz, sha)
+
+    @app.get(
+        "/v1/routes/{route_id}/itineraries/{itinerary_id}",
+        response_model=ApiItinerary,
+        responses=ROUTE_ERRORS,
+    )
+    def itinerary(  # pyright: ignore[reportUnusedFunction]
+        request: Request, route_id: str, itinerary_id: str
+    ) -> Response:
+        store = ready(request)
+        if isinstance(store, JSONResponse):
+            return store
+        found = find_itinerary(store, route_id, itinerary_id)
+        if isinstance(found, JSONResponse):
+            return found
+        doc, it = found
+        body = json.dumps(
+            {
+                "data_version": doc["data_version"],
+                "route_id": doc["route"]["route_id"],
+                "period": doc["route"]["period"],
+                "itinerary": it,
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+            ensure_ascii=False,
+        ).encode()
+        return json_bytes(request, body, None, hashlib.sha256(body).hexdigest())
+
+    def find_itinerary(
+        store: Store, route_id: str, itinerary_id: str
+    ) -> tuple[dict[str, Any], dict[str, Any]] | JSONResponse:
+        """The route document and one of its itineraries, or the error response."""
+        resolved = resolve(store, route_id)
+        if isinstance(resolved, JSONResponse):
+            return resolved
+        data = store.document(resolved)
+        doc: dict[str, Any] = json.loads(data) if data is not None else {}
+        for it in doc.get("route", {}).get("itineraries", []):
+            if it["itinerary_id"] == itinerary_id:
+                return doc, it
+        return error(404, "not_found", f"No itinerary {itinerary_id} on {resolved}.")
+
+    @app.get(
+        "/v1/routes/{route_id}/itineraries/{itinerary_id}/rate",
+        response_model=TransferRate,
+        responses=ROUTE_ERRORS,
+    )
+    def rate(  # pyright: ignore[reportUnusedFunction]
+        request: Request, route_id: str, itinerary_id: str, transfer: str | None = None
+    ) -> Response:
+        store = ready(request)
+        if isinstance(store, JSONResponse):
+            return store
+        ascii_digits = transfer is not None and re.fullmatch(r"[0-9]{1,3}", transfer)
+        minutes = int(transfer) if transfer is not None and ascii_digits else -1
+        if not TRANSFER_MIN_MIN <= minutes <= TRANSFER_MAX_MIN:
+            return error(
+                400,
+                "bad_request",
+                f"transfer must be a whole number of minutes from {TRANSFER_MIN_MIN} to "
+                f"{TRANSFER_MAX_MIN}.",
+            )
+        found = find_itinerary(store, route_id, itinerary_id)
+        if isinstance(found, JSONResponse):
+            return found
+        doc, it = found
+        a = store.meta.assumptions
+        got = transfer_rate(
+            it["daily"]["slack_min"],
+            it["daily"]["outcome"],
+            transfer_min=minutes,
+            boarding_cutoff_min=a.boarding_cutoff_min,
+            min_sample_days=a.min_sample_days,
+        )
+        body = (
+            TransferRate(
+                data_version=store.meta.data_version,
+                route_id=doc["route"]["route_id"],
+                itinerary_id=itinerary_id,
+                transfer_min=minutes,
+                boarding_cutoff_min=a.boarding_cutoff_min,
+                paired_days=got.paired_days,
+                count_feasible=got.count_feasible,
+                status=got.status,
+                rate=got.rate,
+                period=store.meta.period,
+                definition_key="connection_feasibility",
+            )
+            .model_dump_json()
+            .encode()
+        )
+        return json_bytes(request, body, None, hashlib.sha256(body).hexdigest())
+
+    @app.get("/v1/health", response_model=Health, responses={503: {"model": ApiError}})
+    def health(request: Request) -> Response:  # pyright: ignore[reportUnusedFunction]
+        store: Store | None = request.app.state.store
+        if store is None:
+            return error(503, "starting", "The data service is starting.")
+        body = Health(
+            status="ok",
+            data_version=store.meta.data_version,
+            built_at=store.meta.built_at,
+            image_commit=resolved.image_commit,
+        )
+        return JSONResponse(body.model_dump(mode="json"), headers=NO_STORE)
+
+    return app

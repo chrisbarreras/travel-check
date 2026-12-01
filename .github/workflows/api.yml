@@ -1,0 +1,113 @@
+name: api
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  api-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Install
+        run: uv sync --locked
+      - name: Lint
+        run: uv run ruff check .
+      - name: Format
+        run: uv run ruff format --check .
+      - name: Types
+        run: uv run pyright
+      - name: Tests (fixture database built from public showcase data; no network)
+        run: uv run pytest
+      - name: OpenAPI document up to date (FR-019)
+        run: uv run python scripts/openapi.py --check
+      - name: Transfer-rate expectations up to date (SC-003)
+        run: uv run python -m scripts.expectations --check
+      - name: Image builds and answers, with the fixture database
+        run: |
+          uv run python -c "from pathlib import Path; from tests.fixtures.build_fixture import build; build(Path('data/travelcheck.duckdb'))"
+          docker build -f Dockerfile -t travel-check-api:ci ..
+          docker run -d --rm -p 8000:8000 --name api travel-check-api:ci
+          for i in $(seq 1 30); do
+            curl -fsS localhost:8000/v1/health && break
+            sleep 2
+          done
+          curl -fsS localhost:8000/v1/routes/LIT-BOS > /dev/null
+          docker stop api
+
+  # Deploys the API with the private database (research R8). Skipped, with a notice, until
+  # the owner's one-time setup is done (quickstart.md section 6): the secrets
+  # DATA_REPO_TOKEN and RENDER_DEPLOY_HOOK and the variable API_BASE.
+  api-deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [api-checks]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    concurrency:
+      group: api-deploy
+      cancel-in-progress: false
+    env:
+      READY: ${{ secrets.DATA_REPO_TOKEN != '' && secrets.RENDER_DEPLOY_HOOK != '' && vars.API_BASE != '' }}
+      IMAGE: ghcr.io/chrisbarreras/travel-check-api
+    steps:
+      - name: Owner setup not done yet
+        if: env.READY != 'true'
+        run: echo "::notice::API deploy skipped until DATA_REPO_TOKEN, RENDER_DEPLOY_HOOK and API_BASE are set (specs/006-risk-api quickstart.md section 6)."
+      - uses: actions/checkout@v4
+        if: env.READY == 'true'
+      - name: Download the private database and check it against api/data.lock.json
+        if: env.READY == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
+        run: |
+          tag=$(jq -r .release_tag api/data.lock.json)
+          want=$(jq -r .database_sha256 api/data.lock.json)
+          test -n "$tag" && test "$tag" != "null"
+          mkdir -p api/data
+          gh release download "$tag" --repo chrisbarreras/travel-check-data \
+            --pattern travelcheck.duckdb --dir api/data --clobber
+          echo "$want  api/data/travelcheck.duckdb" | sha256sum --check
+      - name: The package must be private before any data goes into it (FR-020)
+        if: env.READY == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          # A data-free placeholder creates the package on the first run, so its visibility
+          # can be checked before the image with the database is pushed.
+          echo 'FROM busybox:1.37' | docker build -t "$IMAGE:placeholder" -
+          docker push "$IMAGE:placeholder"
+          visibility=$(gh api users/chrisbarreras/packages/container/travel-check-api --jq .visibility)
+          echo "package visibility: $visibility"
+          test "$visibility" = "private"
+      - name: Build and push the private image
+        if: env.READY == 'true'
+        run: |
+          docker build -f api/Dockerfile --build-arg GIT_COMMIT=${{ github.sha }} \
+            -t "$IMAGE:${{ github.sha }}" -t "$IMAGE:latest" .
+          docker push "$IMAGE:${{ github.sha }}"
+          docker push "$IMAGE:latest"
+      - name: Deploy on Render
+        if: env.READY == 'true'
+        run: curl -fsS -X POST "${{ secrets.RENDER_DEPLOY_HOOK }}" > /dev/null
+      - uses: astral-sh/setup-uv@v5
+        if: env.READY == 'true'
+      - name: Smoke check of the live API (FR-021)
+        if: env.READY == 'true'
+        working-directory: api
+        run: |
+          uv sync --locked
+          uv run python scripts/smoke.py "${{ vars.API_BASE }}" "${{ github.sha }}"
