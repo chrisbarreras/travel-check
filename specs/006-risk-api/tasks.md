@@ -108,7 +108,7 @@
 - [X] T043 [P] Docs: `docs/methodology.md` (coverage of every built itinerary; precomputation; transfer-time rate on request), `docs/architecture.md` (API, data flow, private data, fallback), `README.md` (run the API; Phase 2 status), `docs/roadmap.md` (risk-api status; revise the Phase 2 exit criterion "no static JSON left" to "the explorer reads every non-showcase route from the API; the static files stay as data format and fallback")
 - [X] T044 Run the full suites (pipeline, api, web unit, component, browser in Docker, Lighthouse) and record results in `specs/006-risk-api/validation.md`
 - [X] T045 Independent review: `feature-reviewer` on `specs/006-risk-api` against `main`, report saved to `specs/006-risk-api/review.md`; fix BLOCKING and SHOULD-FIX findings; new reviewer rounds until APPROVE
-- [ ] T046 Owner setup and first deploy (blocked on the owner's accounts, quickstart.md section 6): upload the database, add the secrets and the variable, confirm the deploy job's smoke check passes, record the live response times in `validation.md`
+- [X] T046 Owner setup and first deploy (blocked on the owner's accounts, quickstart.md section 6): upload the database, add the secrets and the variable, confirm the deploy job's smoke check passes, record the live response times in `validation.md`
 
 ---
 

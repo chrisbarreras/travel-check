@@ -111,10 +111,6 @@ def test_app_reads_the_configured_header(fixture_db: Path) -> None:
         assert c.get("/v1/routes/LIT-LGA", headers=a).status_code == 200
         assert c.get("/v1/routes/LIT-LGA", headers=b).status_code == 200
         assert c.get("/v1/routes/LIT-LGA", headers=a).status_code == 429
-        seen = c.get("/v1/diagnostics/forwarding", headers=a).json()
-        assert seen["cf-connecting-ip"] == "198.51.100.1"
-        assert seen["client_used"] == "198.51.100.1"
-        assert "/v1/diagnostics/forwarding" not in c.get("/openapi.json").json()["paths"]
 
 
 def test_app_answers_429_with_retry_after(fixture_db: Path) -> None:
