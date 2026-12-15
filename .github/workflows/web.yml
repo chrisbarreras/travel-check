@@ -140,11 +140,11 @@ jobs:
         run: npx playwright test --project=e2e
         env:
           PREVIEW_BASE: /travel-check/
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: web/dist
       - name: Deploy
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
       - name: Smoke check of the live site
         run: npm run smoke -- "${{ steps.deployment.outputs.page_url }}"
