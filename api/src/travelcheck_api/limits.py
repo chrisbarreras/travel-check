@@ -89,12 +89,32 @@ class RateLimiter:
         return None
 
 
-def client_id(forwarded_for: str | None, peer: str | None) -> str:
-    """The client: the last address in ``X-Forwarded-For``, which the host's proxy appends
-    (earlier entries are whatever the client sent, so they cannot be trusted; review round
-    1), else the connection's address."""
+def client_id(
+    forwarded_for: str | None,
+    peer: str | None,
+    *,
+    trusted_hops: int = 0,
+    client_header: str | None = None,
+) -> str:
+    """The client, for the request limits.
+
+    - ``client_header``: the value of a header the host's edge sets and overwrites (such as
+      ``CF-Connecting-IP``), when configured and present.
+    - Else the entry of ``X-Forwarded-For`` that is ``trusted_hops`` places from the right:
+      the host's proxies append their own entries after the client's, and entries further
+      left are whatever the client sent, so they cannot be trusted (review round 1). With
+      ``trusted_hops=0`` that is the last entry.
+    - Else the connection's address.
+
+    On Render, the last entry turned out to vary per request (2026-12-15), so the setting
+    comes from what the host is seen to send (research R7)."""
+    if client_header:
+        value = client_header.strip()
+        if value:
+            return value
     if forwarded_for:
-        last = forwarded_for.split(",")[-1].strip()
-        if last:
-            return last
+        entries = [e.strip() for e in forwarded_for.split(",")]
+        index = len(entries) - 1 - trusted_hops
+        if index >= 0 and entries[index]:
+            return entries[index]
     return peer or "unknown"

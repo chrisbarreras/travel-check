@@ -34,10 +34,16 @@ class Settings:
     limits: Limits = field(default_factory=Limits)
     # The commit the image was built from (build argument GIT_COMMIT), shown by /v1/health.
     image_commit: str = "unknown"
+    # Where the request limits read the client's address (limits.client_id): a header the
+    # host's edge sets (TRAVELCHECK_CLIENT_HEADER), else the X-Forwarded-For entry this many
+    # places from the right (TRAVELCHECK_FORWARDED_HOPS).
+    client_header: str | None = None
+    trusted_hops: int = 0
 
     @classmethod
     def from_env(cls) -> Settings:
-        """``TRAVELCHECK_DB`` (required) and ``TRAVELCHECK_ORIGINS`` (comma-separated)."""
+        """``TRAVELCHECK_DB`` (required), ``TRAVELCHECK_ORIGINS`` (comma-separated),
+        ``TRAVELCHECK_CLIENT_HEADER`` and ``TRAVELCHECK_FORWARDED_HOPS``."""
         db = os.environ.get("TRAVELCHECK_DB")
         if not db:
             raise RuntimeError("TRAVELCHECK_DB must name the API database file")
@@ -51,4 +57,7 @@ class Settings:
             database=Path(db),
             allowed_origins=allowed,
             image_commit=os.environ.get("GIT_COMMIT") or "unknown",
+            client_header=(os.environ.get("TRAVELCHECK_CLIENT_HEADER") or "").strip().lower()
+            or None,
+            trusted_hops=int(os.environ.get("TRAVELCHECK_FORWARDED_HOPS") or "0"),
         )

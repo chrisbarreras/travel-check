@@ -81,6 +81,42 @@ def test_client_id(forwarded: str | None, peer: str | None, expected: str) -> No
     assert client_id(forwarded, peer) == expected
 
 
+@pytest.mark.parametrize(
+    ("forwarded", "hops", "header", "expected"),
+    [
+        ("203.0.113.7, 198.51.100.9, 10.1.2.3", 1, None, "198.51.100.9"),
+        ("forged, 198.51.100.9, 10.1.2.3", 1, None, "198.51.100.9"),
+        ("10.1.2.3", 1, None, "peer"),  # fewer entries than trusted hops
+        ("forged, 10.1.2.3", 0, "198.51.100.9", "198.51.100.9"),
+        ("forged, 10.1.2.3", 0, "  ", "10.1.2.3"),  # empty header: fall back
+    ],
+)
+def test_client_id_on_a_host(forwarded: str, hops: int, header: str | None, expected: str) -> None:
+    assert client_id(forwarded, "peer", trusted_hops=hops, client_header=header) == expected
+
+
+def test_app_reads_the_configured_header(fixture_db: Path) -> None:
+    from travelcheck_api.app import create_app
+
+    app = create_app(
+        Settings(
+            database=fixture_db,
+            limits=Limits(route_per_minute=1),
+            client_header="cf-connecting-ip",
+        )
+    )
+    with TestClient(app) as c:
+        a = {"CF-Connecting-IP": "198.51.100.1", "X-Forwarded-For": "1.1.1.1"}
+        b = {"CF-Connecting-IP": "198.51.100.2", "X-Forwarded-For": "1.1.1.1"}
+        assert c.get("/v1/routes/LIT-LGA", headers=a).status_code == 200
+        assert c.get("/v1/routes/LIT-LGA", headers=b).status_code == 200
+        assert c.get("/v1/routes/LIT-LGA", headers=a).status_code == 429
+        seen = c.get("/v1/diagnostics/forwarding", headers=a).json()
+        assert seen["cf-connecting-ip"] == "198.51.100.1"
+        assert seen["client_used"] == "198.51.100.1"
+        assert "/v1/diagnostics/forwarding" not in c.get("/openapi.json").json()["paths"]
+
+
 def test_app_answers_429_with_retry_after(fixture_db: Path) -> None:
     from travelcheck_api.app import create_app
 
