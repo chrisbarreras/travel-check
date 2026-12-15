@@ -38,8 +38,8 @@ These values are in `api/data.lock.json`, with the data version: code `0.1.0`, c
 | SC-004: response time | Pass. All 24,297 route documents in-process on the full database, with one DuckDB thread: median 7.7 ms, 95th percentile 9.2 ms, maximum 35.3 ms (DTW-OMA). The local limit is 100 ms for the 1-second target at 0.1 CPU (research R11). The live service is measured after deployment (T046) |
 | SC-005: fallback speed | Pass. Showcase routes come from the static files, and the budgets hold: first-view scripts 99.0 KB gzip (limit 150), map 279.4 KB (limit 300). Lighthouse passes in CI. The waking message appears after 1 s without an answer (unit, e2e and axe tests) |
 | SC-006: reproducible | Pass (above) |
-| SC-007: no quick bulk copy | Pass. Simulated one client at the limits: every route document takes over 24 hours, every itinerary over 48. Neither the repository nor its history contains derived data (`git log --name-only` checked in reviews 2–4) |
-| SC-008: post-deploy check | Pending owner setup (T046). The deploy job and smoke check are built and tested against the fixture app |
+| SC-007: no quick bulk copy | Pass. **Live on Render (2026-12-15):** 45 quick route requests from one address gave 30 × 200 and 15 × 429 with `Retry-After`; a forged `X-Forwarded-For` was still refused, and health and the route list still answered. (Before the client-address fix, all 45 succeeded.) Simulated one client at the limits: every route document takes over 24 hours, every itinerary over 48. Neither the repository nor its history contains derived data (`git log --name-only` checked in reviews 2–4) |
+| SC-008: post-deploy check | Pass. The deploy job's smoke check against https://travel-check-api.onrender.com, awake: health and data version ok; the route list (24,297 routes) in 1,450 ms; LIT-LGA (36 itineraries) in 141 ms; ABE-ABQ (3 itineraries) in 107 ms, within the 1-second target (SC-004). The image package is private (anonymous pulls refused). The site, rebuilt with `API_BASE`, is allowed by CORS |
 
 ## Checks
 

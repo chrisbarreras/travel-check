@@ -362,24 +362,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         )
         return json_bytes(request, body, None, hashlib.sha256(body).hexdigest())
 
-    # Shows a caller only their own forwarding headers, as the API received them, to set
-    # where the limits read the client's address on the host (research R7). Not part of the
-    # published contract; limited like any other request.
-    @app.get("/v1/diagnostics/forwarding", include_in_schema=False)
-    def forwarding(request: Request) -> JSONResponse:  # pyright: ignore[reportUnusedFunction]
-        names = ("x-forwarded-for", "cf-connecting-ip", "true-client-ip", "x-real-ip", "forwarded")
-        seen = {n: request.headers.get(n) for n in names}
-        seen["peer"] = request.client.host if request.client else None
-        seen["client_used"] = client_id(
-            request.headers.get("x-forwarded-for"),
-            seen["peer"],
-            trusted_hops=resolved.trusted_hops,
-            client_header=(
-                request.headers.get(resolved.client_header) if resolved.client_header else None
-            ),
-        )
-        return JSONResponse(seen, headers=NO_STORE)
-
     @app.get("/v1/health", response_model=Health, responses={503: {"model": ApiError}})
     def health(request: Request) -> Response:  # pyright: ignore[reportUnusedFunction]
         store: Store | None = request.app.state.store

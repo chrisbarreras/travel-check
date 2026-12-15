@@ -27,6 +27,7 @@ USER app
 ARG GIT_COMMIT=unknown
 ENV GIT_COMMIT=${GIT_COMMIT} \
     TRAVELCHECK_ORIGINS=https://chrisbarreras.github.io \
+    TRAVELCHECK_CLIENT_HEADER=cf-connecting-ip \
     TRAVELCHECK_DB=/app/data/travelcheck.duckdb \
     PATH="/app/api/.venv/bin:${PATH}" \
     PORT=8000
