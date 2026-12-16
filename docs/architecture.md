@@ -68,6 +68,11 @@ web/src/data/routed.ts: showcase routes from the static files at once;
   - **Lookup:** it returns each flight's records. For two flights that form no covered itinerary, it also returns the reason, the hub pool and covered alternatives.
   - **New endpoints:** `/v1/routes/{id}/small-samples` (counts for thin itineraries in browse) and `/v1/coverage/{pair}` (the other direction and the hubs serving each end).
 
+- **Trips with two stops (feature `010-multi-stop`).**
+  - **Tables:** `serve-search` also writes `two_stop_trips` (one JSON document per trip, with a paired-day mask) and `two_stop_slots` (the numbers each flight flew under) in schema 1.3.0. `pipeline/src/flight_pipeline/two_stop.py` runs each connection through the one-stop matching and joins the two on the middle flight's day.
+  - **Endpoints:** `/v1/two-stop/lookup?flights=…&date=…`, `/v1/two-stop/routes/{pair}` and `/v1/two-stop/airports` ([contract](../specs/010-multi-stop/contracts/api.md)). The one-stop endpoints are unchanged.
+  - **On the page:** `web/src/search/TwoStop.tsx`, in "Find a trip" only. The explorer, the map and the offline copy stay one-stop.
+
 ## Installed app and offline copy (Phase 2, feature `009-installable-app`)
 
 The rules are in the [contract](../specs/009-installable-app/contracts/worker.md), the reasons in [ADR-0019](adr/0019-own-service-worker.md):

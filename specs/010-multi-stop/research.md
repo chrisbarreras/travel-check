@@ -4,7 +4,7 @@
 
 **Decision:** build the distinct connections (pairs of schedule slots) of all candidate trips, run them through the one-stop matching (`itineraries.py`) and outcomes (`feasibility.py`), then join the two connections of a trip where the first one's outgoing flight-day is the second one's incoming flight-day.
 
-**Why:** "the one-stop rule" is then the same code, not a copy. Many trips share connections, so the work is smaller: about 16,000 workable connections for about 19,000 trips.
+**Why:** "the one-stop rule" is then the same code, not a copy. Many trips share connections, so the work is smaller: about 16,000 workable connections for about 19,000 candidate trips (10,289 remain after the recurrence rule).
 
 **Rejected:** a separate three-flight matching query (two versions of the rules); combining precomputed one-stop results (only the 7 hubs have them, and rates cannot be combined).
 

@@ -22,19 +22,22 @@ Measured on the data period (July 2024 to June 2025), in the government's 10% ti
 | 10 or more | 6,965 | about 19,000 | 17% |
 | 5 or more | 25,159 | about 61,000 | 33% |
 
+The trips in this table are estimates from usual times, before checking that all three flights connect on enough days. The build at 10 or more gives 10,289 covered trips on 2,388 airport pairs, 1,050 of them without a one-stop itinerary.
+
 Trips with three stops: no routing reaches 30 sampled passengers.
 
 ## Clarifications
 
 ### Session 2026-12-16
 
-Recommended answers, adopted directly (decisions D37 to D41).
+Recommended answers, adopted directly (decisions D37 to D42).
 
 - Q: Which routings count as sold? → A: 10 or more sampled passengers over the period (about 100 real ones). The minimum shows only that the routing is really sold. How reliable a result is depends on the number of days, which keeps its minimum of 30.
 - Q: Which connecting airports? → A: Any. The 7 analyzed hubs limited the number of one-stop trips; the sold routings already limit this feature.
 - Q: What does "worked" mean for a trip? → A: On that day, both connections worked by the one-stop rule: no flight cancelled or diverted, and enough time at each stop. Each failed day is counted once, at the first connection that failed.
 - Q: Where is a two-stop trip shown? → A: In "Find a trip", as a card that opens to its details. Not on the map or in the explorer.
 - Q: What if the three flights are not a covered trip? → A: The page says so, shows each flight's own record, and offers to look up each of the two connections. It never combines their rates.
+- Q: Which flights of a longer booking are looked up? → A: Of four, the first two, with the other two offered as the way back: most four-flight bookings are a one-stop trip there and back. Of five or more, the first three.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -53,13 +56,13 @@ A visitor pastes a booking with three flights, or opens a link with three flight
 3. **Given** three flights in another order than flown, **When** they are looked up, **Then** the trip is found and the page says that the order was different.
 4. **Given** three flights that are in the data but form no covered trip, **When** they are looked up, **Then** the page says so and why that happens, shows each flight's own record, and offers each connection as its own lookup. No combined figure is shown.
 5. **Given** a date in the period, **When** the trip is looked up, **Then** each match says whether it connected that day and whether the flights had these numbers that day. **Given** a date outside it, **Then** the same calendar month's history is shown, labelled as history.
-6. **Given** a text with more than three flight numbers, **When** it is read, **Then** the first three are looked up and the rest are listed.
+6. **Given** a text with exactly four flight numbers, **When** it is read, **Then** the first two are looked up and the other two are offered together. **Given** a text with five or more, **Then** the first three are looked up and the rest are offered.
 
 ### User Story 2 - Browse two-stop trips between two airports (Priority: P2)
 
 A visitor chooses two airports. Below the one-stop itineraries, or instead of them when there are none, the page lists the covered two-stop trips, the most reliable first.
 
-**Why this priority**: about 1,100 airport pairs have sold two-stop routings but no one-stop routing. For them the page says "not covered" today.
+**Why this priority**: 1,050 airport pairs have covered two-stop trips but no covered one-stop itinerary. For them the page says "not covered" today.
 
 **Independent Test**: browse a fixture pair with both kinds, one with only two-stop trips, and one with neither.
 
@@ -102,7 +105,7 @@ A visitor chooses two airports. Below the one-stop itineraries, or instead of th
 **Page**
 
 - **FR-011**: Every two-stop rate MUST be shown with its sample, period and definition ("the whole trip worked").
-- **FR-012**: The paste box and the link format MUST accept three flights.
+- **FR-012**: The paste box and the link format MUST accept three flights. Of four pasted flights, the first two MUST be looked up and the other two offered together; of five or more, the first three, with the rest offered.
 - **FR-013**: One-stop and two-stop results MUST be shown in separate lists, never ranked or compared with each other.
 - **FR-014**: The parameters (the sold minimum, and the rules used) MUST be published in the service's metadata and the methodology, as for the fallbacks (D24).
 - **FR-015**: The new states MUST meet the accessibility, phone-layout and performance budgets of feature 007.

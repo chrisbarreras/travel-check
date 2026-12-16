@@ -29,7 +29,8 @@ A map-first explorer that compares how reliable flight itineraries are, using re
   - On an iPhone, use Share → Add to Home Screen. Sharing text to the app is not supported there.
 
   The custom domain and Google Play are prepared for the owner ([guide](docs/app-release.md), [spec](specs/009-installable-app/spec.md)).
-- **Next:** itineraries with two or more stops (`multi-stop`). See the [roadmap](docs/roadmap.md) and the [Phase 2 decision log](specs/phase2-decisions.md).
+- **Trips with two stops:** paste three flight numbers, or choose two airports, to see on what share of days the whole trip worked and which connection failed more often. It covers 10,289 sold trips on 2,388 pairs. The rate is counted day by day over all three flights, never by multiplying two rates ([spec](specs/010-multi-stop/spec.md)).
+- **Next:** more hubs and a longer period (`more-data`). See the [roadmap](docs/roadmap.md) and the [Phase 2 decision log](specs/phase2-decisions.md).
 
 ## How the numbers work
 
