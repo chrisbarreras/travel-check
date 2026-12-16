@@ -33,10 +33,13 @@ def sha256(path: Path) -> str:
     return h.hexdigest()
 
 
-def release_tag(version: dict[str, str]) -> str:
+def release_tag(version: dict[str, str], content_sha256: str) -> str:
+    """The data version's parts, then the content digest: tables added without changing the
+    data version (``serve-search``, specs/007 research R2) give a new tag."""
     return (
         f"data-{version['code_version']}-{version['git_commit'][:12]}-"
-        f"{version['config_sha256'][:12]}-{version['notes_sha256'][:12]}"
+        f"{version['config_sha256'][:12]}-{version['notes_sha256'][:12]}-"
+        f"c{content_sha256[:12]}"
     )
 
 
@@ -68,7 +71,7 @@ def main(argv: list[str]) -> int:
     if sha256(DATABASE) != manifest["database_sha256"]:
         print(f"{DATABASE} does not match {MANIFEST}: run `flight-pipeline serve`", file=sys.stderr)
         return 1
-    tag = release_tag(manifest["data_version"])
+    tag = release_tag(manifest["data_version"], manifest["content_sha256"])
     if "--lock-only" not in argv:
         seen = gh("repo", "view", DATA_REPO, "--json", "visibility", "--jq", ".visibility")
         if seen.returncode != 0:

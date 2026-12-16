@@ -303,6 +303,26 @@ def cmd_serve_search(cfg: Config, *, validate: bool, sample: int | None) -> str:
     started = time.perf_counter()
     counts = build(path, con, progress=progress)
     meta = read_meta(path)
+    # The manifest publish_data reads: the new file's digests and measurements.
+    manifest_path = derived(cfg, "serve_manifest.json")
+    if manifest_path.exists():
+        import hashlib
+
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        h = hashlib.sha256()
+        with path.open("rb") as f:
+            while chunk := f.read(1 << 20):
+                h.update(chunk)
+        manifest.update(
+            schema_version=meta.schema_version,
+            measurements=meta.measurements,
+            content_sha256=content_digest(path),
+            database_sha256=h.hexdigest(),
+            database_bytes=path.stat().st_size,
+        )
+        manifest_path.write_text(
+            json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
     return (
         f"search tables: {counts}; data version {meta.data_version.header()}; "
         f"content {content_digest(path)[:12]}; {path.stat().st_size / 1024 / 1024:.1f} MB; "

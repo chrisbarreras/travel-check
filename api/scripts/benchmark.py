@@ -1,6 +1,6 @@
 """Response times over every route of a database (specs/006 SC-004, research R11).
 
-    uv run python scripts/benchmark.py <database> [--sample N]
+    uv run python scripts/benchmark.py <database> [--sample N] [--search]
 
 Runs the app in-process (its DuckDB connection uses one thread) and requests each route
 document once (or a sample of N routes, always including the largest), the way a browser
@@ -8,6 +8,10 @@ that accepts gzip does.
 Prints the median, 95th percentile and maximum, and the slowest routes. The free tier's 0.1
 CPU is expected to be about ten times slower than one local core, so the local 95th
 percentile must be at most 100 ms for the 1-second target.
+
+With ``--search`` (specs/007-route-search SC-004, research R9) it times the search endpoints
+instead: the airport list, 200 two-number lookups of random itineraries' most common numbers,
+200 one-number lookups and 50 lookups of numbers that are not in the data.
 """
 
 from __future__ import annotations
@@ -26,6 +30,54 @@ from travelcheck_api.settings import Limits, Settings
 LOCAL_P95_MAX_MS = 100.0
 
 
+def report(name: str, timings: list[tuple[float, str]]) -> bool:
+    ms = sorted(t for t, _ in timings)
+    p95 = ms[max(0, round(0.95 * len(ms)) - 1)]
+    print(f"{name}: {len(ms)} requests")
+    print(f"  median: {statistics.median(ms):.1f} ms")
+    print(f"  95th percentile: {p95:.1f} ms (local limit {LOCAL_P95_MAX_MS:.0f} ms)")
+    print(f"  maximum: {ms[-1]:.1f} ms")
+    for t, what in sorted(timings, reverse=True)[:3]:
+        print(f"    slowest: {what} {t:.1f} ms")
+    return p95 <= LOCAL_P95_MAX_MS
+
+
+def search(db: Path, app_settings: Settings) -> int:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from scripts.lookup_coverage import most_common
+
+    rng = random.Random(0)
+    cases = rng.sample(most_common(db), 200)
+    pairs = [f"{a[0]}{a[1]},{b[0]}{b[1]}" for _, a, b in cases]
+    singles = [p.split(",")[rng.randrange(2)] for p in pairs]
+    missing = [f"ZZ{n}" for n in rng.sample(range(1, 10000), 50)]
+    groups = {"two numbers": pairs, "one number": singles, "not in the data": missing}
+    ok = True
+    with TestClient(create_app(app_settings)) as client:
+        client.get("/v1/health")
+        timings: list[tuple[float, str]] = []
+        for _ in range(5):
+            started = time.perf_counter()
+            r = client.get("/v1/airports", headers={"Accept-Encoding": "gzip"})
+            timings.append(((time.perf_counter() - started) * 1000, "airports"))
+            if r.status_code != 200:
+                return 1
+        ok &= report("airports", timings)
+        for name, queries in groups.items():
+            timings = []
+            for q in queries:
+                started = time.perf_counter()
+                r = client.get(
+                    "/v1/lookup", params={"flights": q}, headers={"Accept-Encoding": "gzip"}
+                )
+                timings.append(((time.perf_counter() - started) * 1000, q))
+                if r.status_code != 200:
+                    print(f"{q}: HTTP {r.status_code}", file=sys.stderr)
+                    return 1
+            ok &= report(f"lookup, {name}", timings)
+    return 0 if ok else 1
+
+
 def main(argv: list[str]) -> int:
     if not argv:
         print("usage: benchmark.py <database> [--sample N]", file=sys.stderr)
@@ -37,6 +89,8 @@ def main(argv: list[str]) -> int:
         other_per_minute=10**9,
         other_per_hour=10**9,
     )
+    if "--search" in argv:
+        return search(db, Settings(database=db, limits=unlimited))
     app = create_app(Settings(database=db, limits=unlimited))
     with TestClient(app) as client:
         listed = client.get("/v1/routes").json()["routes"]

@@ -111,5 +111,12 @@ def test_serve_search_again_gives_the_same_contents(served: Path) -> None:
     before = content_digest(db(served))
     assert main(["serve-search", "--config", str(config)]) == 0
     assert content_digest(db(served)) == before
+    # publish_data reads the manifest: it describes the file as it now is.
+    import json
+
+    manifest = json.loads((served / "derived" / "serve_manifest.json").read_text("utf-8"))
+    assert manifest["content_sha256"] == before
+    assert manifest["schema_version"] == "1.1.0"
+    assert manifest["measurements"]["search_itineraries"] > 0
     assert main(["serve-search", "--config", str(config), "--validate"]) == 0
     assert main(["serve-search", "--config", str(config), "--validate", "--sample", "3"]) == 0
