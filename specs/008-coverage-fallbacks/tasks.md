@@ -6,7 +6,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Record feature 007's live check in `specs/007-route-search/validation.md`, and tick T038 in its tasks.md
+- [X] T001 Record feature 007's live check in `specs/007-route-search/validation.md`, and tick T038 in its tasks.md
 
 ## Phase 2: Foundational
 

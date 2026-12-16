@@ -54,3 +54,20 @@ Before the caching, the "no covered connection" lookup's 95th percentile was 132
 - Vitest: 1,291 tests, including the 12 real-world paste fixtures and the negative cases (SC-005).
 - Playwright: 142 e2e, axe and keyboard tests, including the search waking, unavailable and Retry states (SC-006, SC-007). The visual references were updated in the pinned container and checked by eye.
 - Bundle: first-view scripts 110.9 kB gzip (limit 150 kB).
+
+## Live (T038, 2026-12-16)
+
+PR #21 was merged as 6ad62df, and both deploy runs passed.
+
+**API smoke check** (`api-deploy`, https://travel-check-api.onrender.com):
+
+| Check | Result |
+|---|---|
+| Health | data version `0.1.0+c3ce1fce22d2+d16a5fb9d76b+6f7121176268` |
+| Route list | 24,297 routes in 1,629 ms |
+| LIT-LGA | 36 itineraries in 304 ms |
+| `/v1/airports` | 255 airports in 372 ms |
+| `/v1/lookup?flights=DL1565,DL557` | found in 122 ms |
+| `/v1/lookup?flights=ZZ9999` | not in the data, in 77 ms |
+
+**Site smoke check** (`web-deploy`): the landing figures, `./check?flights=DL988,DL1497` and `./check/?flights=DL988,DL1497` all pass. GitHub Pages answers `/check?…` with a 301 to `/check/?…` and keeps the query.
