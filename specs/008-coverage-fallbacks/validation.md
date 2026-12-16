@@ -66,3 +66,10 @@ The built page was run against the API on the full database, and the results of 
 - shares that round to 0% now read "under 1%" (live since feature 007);
 - the hub figure's sample is given as scheduled connections, with thousands separators, not as days;
 - a flight's own record comes before the long list of itineraries that use it.
+
+## Live (T022, 2026-12-16)
+
+PR #22 was merged as c7f2c72. The API and the site deployed.
+
+- **Site:** the live smoke test passed. Five lookups and a browse of LIT to Dallas were then run on the live page with the real service: the reasons, times, compared legs, hub figures and hub facts match the local results, with no console errors. Answers took 0.3 to 0.9 s once awake, and 4 s for the first.
+- **API deploy run:** marked failed, although the new image was live and correct. The smoke check expected LGA–LIT not to be covered, which holds on the test fixture only; the published data covers both directions. The check now compares coverage with the route list. Run against the live API, it passes: coverage 94 ms, a found lookup 107 ms, airports 96 ms.
