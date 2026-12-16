@@ -30,7 +30,7 @@
 
 - [X] T011 Browser tests: `web/tests/e2e/search.spec.ts`, `web/tests/a11y/axe.spec.ts`, `web/tests/keyboard/keyboard.spec.ts`, `web/tests/visual/search.spec.ts` (FR-015, SC-005)
 - [X] T012 Build the tables on the full data, validate, and time the endpoints in `api/scripts/benchmark.py` (SC-001 to SC-004). Extend `api/scripts/smoke.py`
-- [ ] T013 Publish the database and commit `api/data.lock.json`
+- [X] T013 Publish the database and commit `api/data.lock.json`
 - [X] T014 Docs: `docs/methodology.md` (FR-014), `docs/architecture.md`, `docs/roadmap.md`, `README.md`
 - [ ] T015 `validation.md`; review rounds until APPROVE, recorded in `review.md`
 - [ ] T016 PR, merge when the checks pass, live check; record it
