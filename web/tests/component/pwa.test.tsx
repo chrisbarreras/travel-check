@@ -25,8 +25,17 @@ function setOnline(value: boolean) {
   });
 }
 /** Stands in for Cache Storage and the worker; jsdom has neither. */
-function browserWith(names: string[], controlled: boolean) {
-  vi.stubGlobal("caches", { keys: () => Promise.resolve(names) });
+const version = import.meta.env.VITE_DATA_VERSION as string;
+const COMPLETE = [`data/showcase/index.json?v=${version}`, "index.html"];
+function browserWith(copies: Record<string, string[]>, controlled: boolean) {
+  vi.stubGlobal("caches", {
+    keys: () => Promise.resolve(Object.keys(copies)),
+    open: (name: string) =>
+      Promise.resolve({
+        match: (url: string) =>
+          Promise.resolve(copies[name]?.some((f) => url === `${window.location.origin}/${f}`)),
+      }),
+  });
   Object.defineProperty(navigator, "serviceWorker", {
     configurable: true,
     value: { controller: controlled ? {} : null },
@@ -50,7 +59,7 @@ function open(path: string, search: SearchApi = offlineSearch) {
 
 describe("the offline notice (FR-006)", () => {
   it("appears and disappears with the connection, in a live region that stays", async () => {
-    browserWith(["travel-check-copy-abc"], true);
+    browserWith({ "travel-check-copy-abc": COMPLETE }, true);
     open("/");
     await screen.findByRole("contentinfo");
     const region = within(screen.getByRole("banner")).getByRole("status");
@@ -66,18 +75,27 @@ describe("the offline notice (FR-006)", () => {
   });
 
   it.each([
-    ["no copy exists", ["travel-check-share", "another-site"], true],
-    ["the page has no worker", ["travel-check-copy-abc"], false],
-  ])("does not claim a saved copy when %s", async (_name, names, controlled) => {
-    browserWith(names, controlled);
-    open("/");
-    await screen.findByRole("contentinfo");
-    setOnline(false);
-    await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
-    expect(within(screen.getByRole("banner")).getByRole("status")).toHaveTextContent(
-      /^You are offline\. Search and other routes need a connection\.$/,
-    );
-  });
+    ["no copy exists", { "travel-check-share": COMPLETE }, true],
+    ["the page has no worker", { "travel-check-copy-abc": COMPLETE }, false],
+    ["the copy is still being saved", { "travel-check-copy-abc": COMPLETE.slice(0, 1) }, true],
+    [
+      "the copy is of another data version",
+      { "travel-check-copy-abc": ["data/showcase/index.json?v=other", "index.html"] },
+      true,
+    ],
+  ] as [string, Record<string, string[]>, boolean][])(
+    "does not claim a saved copy when %s",
+    async (_name, names, controlled) => {
+      browserWith(names, controlled);
+      open("/");
+      await screen.findByRole("contentinfo");
+      setOnline(false);
+      await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
+      expect(within(screen.getByRole("banner")).getByRole("status")).toHaveTextContent(
+        /^You are offline\. Search and other routes need a connection\.$/,
+      );
+    },
+  );
 });
 
 describe("offline answers (FR-007)", () => {

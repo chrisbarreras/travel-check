@@ -110,8 +110,10 @@ The owner follows one guide to move the site to `travelcheck.barreras.codes` and
 - **The site itself fails** (a server error): the saved copy is shown.
 - **A saved file is damaged or of another version:** the copy is checked when it is made. If any file does not match, none of the new copy is kept, and the earlier copy stays.
 - **The browser removes the copy** (storage cleared, or not used for a long time): the site works as on a first visit.
+- **A new version with new data was published, and the visitor then loses the connection:** the new page works offline too, although the earlier version's part is still running.
+- **The browser asks to save data for a time:** an earlier copy stays in use, and the copy is saved on a later visit.
 - **The browser cannot save a copy** (private window, old browser): the site works as today.
-- **A share when the app's saved part is missing** (the browser's storage was cleared): the phone then sends the text to the site's host, which refuses it. The page cannot prevent this; the guide and the methodology say so. The next visit repairs it.
+- **A share when the app's part on the device is missing** (a store app never opened before, or the browser's storage was cleared): the phone then sends the text to the site's host, which refuses it. The page cannot prevent this; the guide and the methodology say so. The next visit repairs it.
 - **Shared text is very long:** the first 20,000 characters are used.
 - **A share of only a link:** the link is put in the box and read like any other text.
 - **The browser reports "online" wrongly:** the page behaves as today: it waits for the data service, then says that search is unavailable.
@@ -152,7 +154,7 @@ The owner follows one guide to move the site to `travelcheck.barreras.codes` and
 **Quality**
 
 - **FR-018**: The existing budgets for speed, size and accessibility MUST hold. The offline notice and the install button MUST work with the keyboard and at 320 px width.
-- **FR-019**: A single documented change MUST be able to remove the offline part from every visitor's browser.
+- **FR-019**: A single documented change MUST be able to remove the offline copy from every visitor's browser, and shared text MUST still stay on the device.
 
 ### Key Entities
 

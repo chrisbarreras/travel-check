@@ -29,9 +29,7 @@ const files = staticSource(
   import.meta.env.VITE_DATA_VERSION as string,
 );
 listenForInstall();
-if (import.meta.env.PROD && import.meta.env.VITE_OFFLINE_COPY === "on") {
-  registerWorker(import.meta.env.BASE_URL);
-}
+if (import.meta.env.PROD) registerWorker(import.meta.env.BASE_URL);
 
 const shared = takeSharedText(import.meta.env.BASE_URL);
 

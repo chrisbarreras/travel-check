@@ -190,7 +190,14 @@ export async function openOfflineWithInstall(page: Page, width: number): Promise
       configurable: true,
       value: { controller: {} },
     });
-    return caches.open("travel-check-copy-test");
+  });
+  await page.evaluate(async () => {
+    // A complete copy of this page's data, as the worker would save it.
+    const used = performance.getEntriesByType("resource").map((e) => e.name);
+    const copy = await caches.open("travel-check-copy-test");
+    const data = used.find((u) => u.includes("data/showcase/index.json")) ?? "";
+    await copy.put(data, new Response("{}"));
+    await copy.put(new URL("../../index.html", data), new Response(""));
   });
   await page.evaluate(() => {
     window.dispatchEvent(new Event("offline"));

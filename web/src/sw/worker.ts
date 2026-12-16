@@ -31,6 +31,8 @@ export interface WorkerDeps {
 export const COPY_PREFIX = "travel-check-copy-";
 export const SHARE_CACHE = "travel-check-share";
 export const SHARE_KEY = "shared-text";
+/** What the page sends after loading, so a missing copy is saved. */
+export const SAVE_MESSAGE = "save-offline-copy";
 export const PAGE_TIMEOUT_MS = 4_000;
 export const MAX_SHARED_CHARS = 20_000;
 
@@ -59,40 +61,71 @@ export function createWorker(config: WorkerConfig, deps: WorkerDeps) {
   const saved = new Map(config.files.map((f) => [absolute(f.url), f]));
   const page = absolute("index.html");
 
-  const fromCopy = async (url: string): Promise<Response | undefined> => {
-    // Only this build's copy, and never creating one by asking.
-    if (!(await deps.caches.has(copy))) return undefined;
-    return (await deps.caches.open(copy)).match(url);
+  /** This build's copy first, then the others: a page can be of a newer or older build than
+   * the worker that answers it (contract, rule 3; review round 1). */
+  const copyNames = async (): Promise<string[]> => {
+    const names = (await deps.caches.keys()).filter((n) => n.startsWith(COPY_PREFIX));
+    return names.includes(copy) ? [copy, ...names.filter((n) => n !== copy)] : names;
   };
+  const fromCopies = async (url: string): Promise<Response | undefined> => {
+    for (const name of await copyNames()) {
+      const found = await (await deps.caches.open(name)).match(url);
+      if (found) return found;
+    }
+    return undefined;
+  };
+  const hasOwnCopy = async (): Promise<boolean> =>
+    (await deps.caches.has(copy)) &&
+    (await (await deps.caches.open(copy)).match(page)) !== undefined;
+
+  /** Addresses that name their content, of any build: the same address is the same file. */
+  const namesContent = (url: string): boolean =>
+    saved.get(url)?.immutable === true ||
+    url.startsWith(absolute("assets/")) ||
+    (url.startsWith(absolute("data/")) && new URL(url).searchParams.has("v"));
+
+  async function fetchSaved(f: SavedFile): Promise<readonly [string, Response]> {
+    const url = absolute(f.url);
+    const response = await deps.fetch(url, { integrity: f.integrity, cache: "no-cache" });
+    if (!response.ok) throw new Error(`${f.url}: HTTP ${String(response.status)}`);
+    return [url, response];
+  }
 
   /** Saves every file of this build, or nothing (contract, Saving 1 to 3). */
   async function install(): Promise<void> {
     if (deps.saveData()) return;
-    const fetched = await Promise.all(
-      config.files.map(async (f) => {
-        const url = absolute(f.url);
-        const response = await deps.fetch(url, { integrity: f.integrity, cache: "no-cache" });
-        if (!response.ok) throw new Error(`${f.url}: HTTP ${String(response.status)}`);
-        return [url, response] as const;
-      }),
+    // The page alone first: when the site has moved on to another build, stop there.
+    const first = config.files.filter((f) => absolute(f.url) === page);
+    const pages = await Promise.all(first.map(fetchSaved));
+    const rest = await Promise.all(
+      config.files.filter((f) => absolute(f.url) !== page).map(fetchSaved),
     );
     const cache = await deps.caches.open(copy);
     try {
-      await Promise.all(fetched.map(([url, response]) => cache.put(url, response)));
+      await Promise.all(rest.map(([url, response]) => cache.put(url, response)));
+      // The page last: a copy that has its page is complete.
+      for (const [url, response] of pages) await cache.put(url, response);
     } catch (error) {
       await deps.caches.delete(copy); // storage full: no partial copy
       throw error;
     }
   }
 
-  /** Deletes other builds' copies (contract, Saving 4). */
+  let saving: Promise<void> | undefined;
+  /** Saves the copy on a later visit when the install left it out (data saver was on). */
+  async function saveMissing(): Promise<void> {
+    if (await hasOwnCopy()) return;
+    saving ??= install().finally(() => {
+      saving = undefined;
+    });
+    await saving.catch(() => undefined); // tried again on the next visit
+  }
+
+  /** Deletes other builds' copies once this build has its own (contract, Saving 4). */
   async function activate(): Promise<void> {
-    const names = await deps.caches.keys();
-    await Promise.all(
-      names
-        .filter((n) => n.startsWith(COPY_PREFIX) && n !== copy)
-        .map((n) => deps.caches.delete(n)),
-    );
+    if (!(await hasOwnCopy())) return;
+    const others = (await copyNames()).filter((n) => n !== copy);
+    await Promise.all(others.map((n) => deps.caches.delete(n)));
   }
 
   /** Rule 2: the site's page, or the saved one when the site does not answer. */
@@ -112,7 +145,7 @@ export function createWorker(config: WorkerConfig, deps: WorkerDeps) {
     } finally {
       clearTimeout(timer);
     }
-    const own = await fromCopy(page);
+    const own = await fromCopies(page);
     if (own) {
       network.catch(() => undefined); // a late failure has no reader
       return own;
@@ -142,17 +175,16 @@ export function createWorker(config: WorkerConfig, deps: WorkerDeps) {
     }
     if (method !== "GET" || !url.startsWith(config.base)) return null;
     if (mode === "navigate") return openPage(request as Request);
-    const file = saved.get(url);
-    if (!file) return null;
-    if (file.immutable) {
-      return fromCopy(url).then((own) => own ?? deps.fetch(request as Request));
+    if (namesContent(url)) {
+      return fromCopies(url).then((own) => own ?? deps.fetch(request as Request));
     }
+    if (!saved.has(url)) return null;
     return deps.fetch(request as Request).catch(async (error: unknown) => {
-      const own = await fromCopy(url);
+      const own = await fromCopies(url);
       if (own) return own;
       throw error;
     });
   }
 
-  return { install, activate, respond };
+  return { install, activate, saveMissing, respond };
 }

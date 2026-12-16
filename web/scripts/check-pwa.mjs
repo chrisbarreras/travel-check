@@ -29,6 +29,9 @@ function check(dist, offline) {
   for (const key of ["name", "short_name", "description", "start_url", "scope", "display"]) {
     if (!manifest[key]) problems.push(`manifest: no ${key}`);
   }
+  // Browsers read an id against the host, not the manifest: "./" would name the host's root
+  // (review round 1). Without one, the start address identifies the app.
+  if (manifest.id !== undefined) problems.push("manifest: leave out id");
   // Relative addresses work at the present address and at the root of a domain.
   for (const url of [manifest.start_url, manifest.scope, ...manifest.icons.map((i) => i.src)]) {
     if (/^(\/|[a-z]+:)/.test(url)) problems.push(`manifest: ${url} is not relative`);
@@ -49,15 +52,14 @@ function check(dist, offline) {
     if (!new RegExp(`<link [^>]*href="[^"]*${file}"`).test(html))
       problems.push(`index.html: no link to ${file}`);
 
-  const files = offlineFiles(dist);
-  if (!offline) {
-    if (files.length > 0) problems.push("sw.js: OFFLINE_COPY=off, but it saves files");
-    if (manifest.share_target) problems.push("manifest: a share entry without the worker");
-    return { problems, files };
-  }
   const share = manifest.share_target;
   if (share?.method !== "POST" || share.action !== "./share" || share.params.files)
     problems.push("manifest: the share entry must be a POST to ./share, without files");
+  const files = offlineFiles(dist);
+  if (!offline) {
+    if (files.length > 0) problems.push("sw.js: OFFLINE_COPY=off, but it saves files");
+    return { problems, files };
+  }
   for (const f of files) {
     const path = join(dist, f.url.replace(/\?.*/, ""));
     const sha = existsSync(path)

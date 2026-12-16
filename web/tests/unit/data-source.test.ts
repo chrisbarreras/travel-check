@@ -130,6 +130,17 @@ describe("staticSource (with an injected fetch; no network)", () => {
     expect(fetchImpl).toHaveBeenCalledTimes(2);
   });
 
+  it("asks again after a failed request, but keeps an invalid answer (specs/009)", async () => {
+    const fetchImpl = vi
+      .fn<(url: string) => Promise<Response>>()
+      .mockRejectedValueOnce(new TypeError("Failed to fetch"))
+      .mockImplementation(() => Promise.resolve(jsonResponse(files["index.json"])));
+    const source = staticSource("/base/", fetchImpl);
+    expect((await source.getIndex()).ok).toBe(false);
+    expect((await source.getIndex()).ok).toBe(true);
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+  });
+
   it("fetches only routes listed in the index (Guarantee 3)", async () => {
     const fetchImpl = fetchFrom(files);
     const source = staticSource("/base/", fetchImpl);

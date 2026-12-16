@@ -70,10 +70,10 @@ web/src/data/routed.ts: showcase routes from the static files at once;
 
 ## Installed app and offline copy (Phase 2, feature `009-installable-app`)
 
-The rules are in the [contract(../specs/009-installable-app/contracts/worker.md), the reasons in [ADR-0019](adr/0019-own-service-worker.md):
+The rules are in the [contract](../specs/009-installable-app/contracts/worker.md), the reasons in [ADR-0019](adr/0019-own-service-worker.md):
 - **Build:** `web/build/pwa.ts` runs after the other build steps. It lists the files of the offline copy with their checksums (about 670 KB compressed: the page, the 12 example routes, the map's code), and bundles `web/src/sw/` into `sw.js` with that list.
 - **In the browser:** `web/src/app/register.ts` registers the worker after the page has loaded. The worker saves all files or none. Online, pages still come from the site; the copy is used when the site is unreachable, fails, or is silent for 4 seconds.
-- **Same build only:** data files are requested as `…json?v=<data version>`, so a page never reads saved data of another build.
+- **Same build only:** data files are requested as `…json?v=<data version>`, so a page never reads saved data of another build. The worker answers such addresses from any build's copy: after a deploy, the new page works offline while the old worker still runs.
 - **Offline answers:** when the browser reports no network, the API client answers `offline` at once instead of waiting for the service to wake. The page says what needs a connection.
 - **Shared text:** the manifest's share entry posts to `share`. The worker answers on the device, keeps the text until the page has read it, and deletes it. Nothing is sent to the host.
 - **Owner settings:** `SITE_DOMAIN`, `ANDROID_CERT_SHA256` and `OFFLINE_COPY` are repository variables ([guide](app-release.md)).

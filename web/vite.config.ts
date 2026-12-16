@@ -44,14 +44,13 @@ function checkShell(): Plugin {
 
 /** Part of every data file's address, so a page only ever meets its own build's data. */
 const version = dataVersion(showcase);
-/** The way to remove the offline part from every browser (specs/009 FR-019). */
+/** The way to remove the offline copy from every browser (specs/009 FR-019). */
 const offline = process.env.OFFLINE_COPY !== "off";
 
 export default defineConfig({
   base: process.env.GITHUB_PAGES === "1" ? "/travel-check/" : "/",
   define: {
     "import.meta.env.VITE_DATA_VERSION": JSON.stringify(version),
-    "import.meta.env.VITE_OFFLINE_COPY": JSON.stringify(offline ? "on" : "off"),
   },
   plugins: [
     react(),

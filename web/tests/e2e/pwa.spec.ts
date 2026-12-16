@@ -197,23 +197,78 @@ test.describe("offline (US1)", () => {
   });
 });
 
-test("OFFLINE_COPY=off removes the copy and the worker on the next visit (FR-019)", async ({
+test("after a data update, the new page works offline while the old worker still runs", async ({
   page,
   site,
+  context,
 }) => {
   await visit(page, site);
-  const removal = await bundleWorker("remove.ts");
-  site.replace("sw.js", () => removal);
-  await page.goto(site.url); // the browser asks for sw.js again when a page opens
-  await page.evaluate(async () => {
-    await (await navigator.serviceWorker.getRegistration())?.update();
-  });
+  await site.deploy("feedfacecafe");
+  await page.reload(); // the new page, answered by the old worker
+  await expect.poll(async () => (await copies(page)).length).toBe(2);
+  await page.waitForFunction(
+    async () => (await navigator.serviceWorker.getRegistration())?.waiting != null,
+  );
+  await context.setOffline(true);
+  await expect(notice(page)).toContainText("The example routes work from the copy saved");
+  for (const { route_id: id } of index.routes) {
+    await page.getByLabel("Route").selectOption(id);
+    await expect(list(page).getByRole("button")).toHaveCount(
+      (files[`routes/${id}.json`] as RouteFile).itineraries.length,
+    );
+  }
+  await expect(page.getByText("could not be loaded")).toHaveCount(0);
+  await page.reload();
+  await expect(list(page)).toBeVisible();
+});
+
+test("a route that failed to load opens once there is a connection, without a reload", async ({
+  page,
+  site,
+  context,
+}) => {
+  site.replace("sw.js", () => "throw new Error('no worker');"); // a browser without the copy
+  await page.goto(site.url);
+  await expect(list(page)).toBeVisible();
+  await context.setOffline(true);
+  const other = index.routes.find((r) => r.route_id !== index.landing.route_id)?.route_id ?? "";
+  await page.getByLabel("Route").selectOption(other);
+  await expect(page.getByText("This example could not be loaded")).toBeVisible();
+  await context.setOffline(false);
+  await page.getByLabel("Route").selectOption(index.landing.route_id);
+  await page.getByLabel("Route").selectOption(other);
+  await expect(list(page)).toBeVisible();
+});
+
+test("OFFLINE_COPY=off deletes the copy and still keeps shares on the device (FR-019)", async ({
+  page: first,
+  site,
+  context,
+}) => {
+  await visit(first, site);
+  const off = await bundleWorker("share-only.ts");
+  site.replace("sw.js", () => off);
+  await first.reload(); // the browser asks for sw.js again when a page opens
+  await first.waitForFunction(
+    async () => (await navigator.serviceWorker.getRegistration())?.waiting != null,
+  );
+  // It takes over once the site's pages are closed.
+  await first.goto("about:blank");
+  const page = await context.newPage();
+  await expect(async () => {
+    await page.goto("about:blank");
+    await page.waitForTimeout(1_000); // closed for a moment, as between two visits
+    await page.goto(site.url);
+    expect(await copies(page)).toEqual([]);
+  }).toPass();
+  // A copy that the replaced worker finished late is deleted on the next visit.
+  await page.evaluate(() => caches.open("travel-check-copy-late"));
+  await page.reload();
   await expect.poll(() => copies(page)).toEqual([]);
-  await expect
-    .poll(() =>
-      page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length),
-    )
-    .toBe(0);
+  site.requests.length = 0;
+  await share(page, site, { text: "Ann Example DL 3080 DL 524" });
+  await expect(findTrip(page).getByText("Read: DL 3080, DL 524")).toBeVisible();
+  expect(site.requests.filter((r) => r.line.startsWith("POST"))).toEqual([]);
 });
 
 test.describe("a share from another app (US2)", () => {
@@ -299,6 +354,8 @@ test("the browser finds nothing missing for installation (US3, SC-005)", async (
   const manifest = await cdp.send("Page.getAppManifest");
   expect(manifest.errors).toEqual([]);
   expect(manifest.url).toBe(`${site.url}manifest.webmanifest`);
+  // The app is this site, not the whole host it shares with other projects (review round 1).
+  expect(manifest.manifest.id).toBe(site.url);
   const { installabilityErrors } = await cdp.send("Page.getInstallabilityErrors");
   // A test browser runs in a private window, where browsers never offer installation.
   expect(installabilityErrors.map((e) => e.errorId).filter((e) => e !== "in-incognito")).toEqual(

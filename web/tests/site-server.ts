@@ -1,12 +1,15 @@
 // A small web server for the tests of the offline copy and sharing (specs/009): it serves the
 // built site at the build's base address, records every request with its body, and can change
 // or damage a file, so a test can stand in for a new version, a broken file or a failing host.
+// Nothing it sends may be cached, so the browser's own cache cannot hide a missing copy.
 // Playwright's own request hooks do not see what a service worker handles.
+import { createHash } from "node:crypto";
 import { createServer, type IncomingMessage } from "node:http";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import { extname, join } from "node:path";
 import { expect, type Page } from "@playwright/test";
+import { bundleWorker, savedFiles } from "../build/pwa.ts";
 
 const DIST = join(process.cwd(), "dist");
 const API = join(process.cwd(), "tests", "fixtures", "api");
@@ -29,6 +32,8 @@ export interface SiteServer {
   requests: { line: string; body: string }[];
   /** Replaces a built file's content, for example a new version of the page. */
   replace: (file: string, change: (content: string) => string) => void;
+  /** Publishes another build: another data version, script name and worker; the old script is gone. */
+  deploy: (dataVersion: string) => Promise<void>;
   /** Answers page openings with this: a status, or no answer at all. */
   pages: { answer: "normal" | "silent" | 503 };
   close: () => Promise<void>;
@@ -42,6 +47,7 @@ async function bodyOf(request: IncomingMessage): Promise<string> {
 
 export async function startSite(): Promise<SiteServer> {
   const replaced = new Map<string, string>();
+  const gone = new Set<string>();
   const requests: SiteServer["requests"] = [];
   const pages: SiteServer["pages"] = { answer: "normal" };
 
@@ -53,7 +59,7 @@ export async function startSite(): Promise<SiteServer> {
         body: await bodyOf(request),
       });
       const send = (status: number, content: string | Buffer, type = "text/plain") => {
-        response.writeHead(status, { "Content-Type": type, "Cache-Control": "max-age=600" });
+        response.writeHead(status, { "Content-Type": type, "Cache-Control": "no-store" });
         response.end(content);
       };
       if (url.pathname === "/api/v1/lookup") {
@@ -79,11 +85,15 @@ export async function startSite(): Promise<SiteServer> {
         return;
       }
       const path = join(DIST, file);
-      if (!existsSync(path) || !statSync(path).isFile()) {
+      const made = replaced.get(file);
+      if (
+        gone.has(file) ||
+        (made === undefined && !(existsSync(path) && statSync(path).isFile()))
+      ) {
         send(404, "not found");
         return;
       }
-      send(200, replaced.get(file) ?? readFileSync(path), TYPES[extname(file)]);
+      send(200, made ?? readFileSync(path), TYPES[extname(file)]);
     })();
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -93,6 +103,33 @@ export async function startSite(): Promise<SiteServer> {
     requests,
     replace: (file, change) => {
       replaced.set(file, change(readFileSync(join(DIST, file), "utf8")));
+    },
+    deploy: async (dataVersion) => {
+      const files = savedFiles(DIST, "old");
+      const script = files.find((f) => /^assets\/index-.*\.js$/.test(f.url))?.url ?? "";
+      const renamed = script.replace(".js", `-${dataVersion}.js`);
+      const read = (file: string) => readFileSync(join(DIST, file), "utf8");
+      const old = /data\/showcase\/index\.json\?v=([0-9a-f]{12})/.exec(read("sw.js"))?.[1] ?? "";
+      const made: Record<string, string> = {
+        [renamed]: read(script).replaceAll(old, dataVersion),
+        "index.html": read("index.html").replaceAll(script, renamed),
+      };
+      const sha = (content: string) =>
+        `sha256-${createHash("sha256").update(content).digest("base64")}`;
+      const list = savedFiles(DIST, dataVersion).map((f) => {
+        const url = f.url === script ? renamed : f.url;
+        return { ...f, url, integrity: made[url] === undefined ? f.integrity : sha(made[url]) };
+      });
+      for (const [file, content] of Object.entries(made)) replaced.set(file, content);
+      replaced.set("check/index.html", made["index.html"] ?? "");
+      replaced.set(
+        "sw.js",
+        await bundleWorker("index.ts", {
+          __BUILD__: JSON.stringify(dataVersion),
+          __SAVED_FILES__: JSON.stringify(list),
+        }),
+      );
+      gone.add(script);
     },
     pages,
     close: () =>

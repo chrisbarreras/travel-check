@@ -8,13 +8,16 @@ interface FetchEvent extends ExtendableEvent {
   respondWith(response: Promise<Response>): void;
 }
 export interface WorkerScope {
-  readonly registration: { readonly scope: string; unregister(): Promise<boolean> };
+  readonly registration: { readonly scope: string };
   readonly clients: { claim(): Promise<void> };
   readonly caches: CacheStorage;
   readonly navigator: Navigator & { connection?: { saveData?: boolean } };
   fetch: typeof fetch;
-  skipWaiting(): Promise<void>;
   addEventListener(type: "install" | "activate", run: (event: ExtendableEvent) => void): void;
+  addEventListener(
+    type: "message",
+    run: (event: ExtendableEvent & { data: unknown }) => void,
+  ): void;
   addEventListener(type: "fetch", run: (event: FetchEvent) => void): void;
 }
 

@@ -70,13 +70,46 @@ beforeEach(() => {
 });
 
 describe("saving (contract, Saving)", () => {
-  it("fetches every file with its checksum, past the HTTP cache, then stores all", async () => {
+  it("fetches every file with its checksum, past the HTTP cache, the page first", async () => {
     await worker().install();
     expect(network.mock.calls.map(([url, init]) => [url, init])).toEqual(
       FILES.map((f) => [BASE + f.url, { integrity: f.integrity, cache: "no-cache" }]),
     );
+    // Stored last: a copy that has its page is complete.
     expect([...(memory.stores.get(`${COPY_PREFIX}one`)?.keys() ?? [])]).toEqual(
-      FILES.map((f) => BASE + f.url),
+      [...FILES.slice(1), ...FILES.slice(0, 1)].map((f) => BASE + f.url),
+    );
+  });
+
+  it("stops after the page when the site has moved on to another build", async () => {
+    network.mockImplementation(offline);
+    await expect(worker().install()).rejects.toThrow();
+    expect(network).toHaveBeenCalledTimes(1);
+  });
+
+  it("saves a missing copy on a later visit, once data saver is off", async () => {
+    saveData = true;
+    const w = worker();
+    await w.install();
+    await w.saveMissing();
+    expect(network).not.toHaveBeenCalled();
+    saveData = false;
+    await Promise.all([w.saveMissing(), w.saveMissing()]);
+    expect(network).toHaveBeenCalledTimes(FILES.length);
+    await w.saveMissing();
+    expect(network).toHaveBeenCalledTimes(FILES.length);
+    expect(memory.stores.has(`${COPY_PREFIX}one`)).toBe(true);
+  });
+
+  it("keeps the earlier copy, and uses it, while its own is missing (data saver)", async () => {
+    await worker("one").install();
+    saveData = true;
+    await worker("two").install();
+    await worker("two").activate();
+    expect([...memory.stores.keys()]).toEqual([`${COPY_PREFIX}one`]);
+    network.mockImplementation(offline);
+    expect(await (await worker("two").respond(open("./")))?.text()).toBe(
+      `network ${BASE}index.html`,
     );
   });
 
@@ -196,10 +229,20 @@ describe("files (rules 3 to 5)", () => {
     expect(network).not.toHaveBeenCalled();
   });
 
-  it("never answers another data version from the copy (FR-003)", async () => {
+  it("never answers another data version with a saved file (FR-003)", async () => {
     await worker().install();
-    expect(worker().respond(get("data/showcase/index.json?v=two"))).toBeNull();
+    network.mockImplementation(offline);
+    await expect(worker().respond(get("data/showcase/index.json?v=two"))).rejects.toThrow();
     expect(worker().respond(get("data/showcase/index.json"))).toBeNull();
+  });
+
+  it("answers a newer page from the newer copy while it still waits to take over", async () => {
+    await worker("one").install();
+    const newer = FILES.map((f) => ({ ...f, url: f.url.replace("v=one", "v=two") }));
+    await worker("two", newer).install();
+    network.mockImplementation(offline);
+    const answer = await worker("one").respond(get("data/showcase/index.json?v=two"));
+    expect(await answer?.text()).toBe(`network ${BASE}data/showcase/index.json?v=two`);
   });
 
   it("uses the network for a saved file that is missing", async () => {
@@ -223,7 +266,6 @@ describe("files (rules 3 to 5)", () => {
     get("https://travel-check-api.example/v1/airports"),
     get("https://tiles.example/planet"),
     get("https://site.example/another-site/"),
-    get("assets/inter-greek-wght.woff2"),
     request("assets/index-abc.js", "HEAD"),
     request("check", "POST"),
     request("https://elsewhere.example/share", "POST"),

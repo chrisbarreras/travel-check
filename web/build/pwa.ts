@@ -84,7 +84,7 @@ export function assetLinks(fingerprints: string): unknown[] {
 
 /** One of src/sw/'s entries as a classic script, with its constants filled in. */
 export async function bundleWorker(
-  entry: "index.ts" | "remove.ts",
+  entry: "index.ts" | "share-only.ts",
   define: Record<string, string> = {},
 ): Promise<string> {
   const result = await build({
@@ -115,7 +115,7 @@ export async function bundleWorker(
 
 export interface PwaOptions {
   version: string;
-  /** False with OFFLINE_COPY=off: sw.js removes the offline part (FR-019). */
+  /** False with OFFLINE_COPY=off: sw.js deletes the copies and only receives shares (FR-019). */
   offline: boolean;
   /** ANDROID_CERT_SHA256; empty for no ownership file. */
   androidCerts: string;
@@ -134,18 +134,11 @@ export function pwa({ version, offline, androidCerts }: PwaOptions): Plugin {
       order: "post",
       sequential: true,
       async handler() {
-        if (!offline) {
-          // Without the worker a shared text would go to the host, so it is not offered.
-          const path = join(outDir, "manifest.webmanifest");
-          const manifest = JSON.parse(readFileSync(path, "utf8")) as Record<string, unknown>;
-          delete manifest.share_target;
-          writeFileSync(path, `${JSON.stringify(manifest, null, 2)}\n`);
-        }
         const files = savedFiles(outDir, version);
         const name = createHash("sha256").update(JSON.stringify(files)).digest("hex").slice(0, 12);
         writeFileSync(
           join(outDir, "sw.js"),
-          await bundleWorker(offline ? "index.ts" : "remove.ts", {
+          await bundleWorker(offline ? "index.ts" : "share-only.ts", {
             __BUILD__: JSON.stringify(name),
             __SAVED_FILES__: JSON.stringify(files),
           }),

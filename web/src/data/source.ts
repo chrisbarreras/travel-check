@@ -15,6 +15,11 @@ function createSource(load: Load): DataSource {
     if (!pending) {
       pending = load(file);
       cache.set(file, pending);
+      // A failed request is not kept: the file can be asked for again once there is a
+      // connection, without a reload (specs/009 review round 1).
+      void pending.then((result) => {
+        if (!result.ok && result.error.kind === "network") cache.delete(file);
+      });
     }
     return pending;
   };

@@ -16,7 +16,8 @@ The list holds: `index.html`, every script and style, the Latin fonts, every sho
 
 - **Name:** `travel-check-copy-<first 12 hex of the list's SHA-256>`. At most one per worker.
 - **States:** absent → complete. There is no partial state: files are stored only after all were fetched and verified.
-- **Deleted:** when a newer worker starts, or by the removal worker.
+- **Complete:** when it holds `index.html`, which is stored last.
+- **Deleted:** when a newer worker that has its own copy starts, or by the worker of `OFFLINE_COPY=off`.
 
 ## SharedText (Cache Storage, `travel-check-share`)
 
@@ -31,7 +32,7 @@ Written by the worker; read once and deleted by the next page load, whatever its
 | State | Values |
 |---|---|
 | Connection | online, offline (from the browser) |
-| Saved | true only when the page has a worker and a copy exists |
+| Saved | true only when the page has a worker and a complete copy holds this page's own data version |
 | Load error | + `offline` beside `unavailable` (specs/006) |
 | Search fallback reason | + `offline` beside `no_service` and `unavailable` (specs/007) |
 | Install offer | none, offered |

@@ -12,7 +12,7 @@
 
 - [X] T002 Data version in the address: `staticSource` takes a version and requests `?v=…`; `web/vite.config.ts` computes it from the showcase files; tests in `web/tests/unit/data-source.test.ts`; browser tests' interceptions accept the query
 - [X] T003 The worker's rules in `web/src/sw/worker.ts` with `web/tests/unit/worker.test.ts`: saving, lifecycle and rules 1 to 5 of contracts/worker.md, for data-model.md `SavedFile.url`, `SavedFile.integrity`, `SavedFile.immutable` and `SharedText.text`
-- [X] T004 `web/build/pwa.ts`: the saved list, the bundled `sw.js`, `OFFLINE_COPY=off`; `web/src/sw/index.ts` and `remove.ts`; `web/scripts/check-pwa.mjs` in `npm run build`, and the 800 KB budget in `npm run size`
+- [X] T004 `web/build/pwa.ts`: the saved list, the bundled `sw.js`, `OFFLINE_COPY=off`; `web/src/sw/index.ts` and `share-only.ts`; `web/scripts/check-pwa.mjs` in `npm run build`, and the 800 KB budget in `npm run size`
 
 ## Phase 3: US1, offline (P1)
 

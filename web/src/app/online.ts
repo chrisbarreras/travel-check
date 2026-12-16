@@ -16,11 +16,21 @@ export function useOnline(): boolean {
   return useSyncExternalStore(subscribe, () => navigator.onLine);
 }
 
-/** True when this page has the worker and a complete copy exists: copies are never partial. */
+/**
+ * True when this page has the worker and a complete copy holds this page's own data: a copy of
+ * another build alone would not serve it (review round 1). A copy with its page is complete.
+ */
 export async function hasSavedCopy(): Promise<boolean> {
   if (!("serviceWorker" in navigator) || !navigator.serviceWorker.controller) return false;
   try {
-    return (await caches.keys()).some((name) => name.startsWith(COPY_PREFIX));
+    const base = new URL(import.meta.env.BASE_URL, window.location.origin).href;
+    const data = `${base}data/showcase/index.json?v=${import.meta.env.VITE_DATA_VERSION as string}`;
+    for (const name of await caches.keys()) {
+      if (!name.startsWith(COPY_PREFIX)) continue;
+      const copy = await caches.open(name);
+      if ((await copy.match(data)) && (await copy.match(`${base}index.html`))) return true;
+    }
+    return false;
   } catch {
     return false; // storage is blocked
   }

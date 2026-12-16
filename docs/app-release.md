@@ -13,8 +13,9 @@ Do part 1 before telling people to install the app. An app installed from the ol
 | 3 | A terminal | `nslookup travelcheck.barreras.codes` names `chrisbarreras.github.io`. This can take from minutes to a few hours |
 | 4 | https://github.com/chrisbarreras/travel-check/settings/pages | **Custom domain:** `travelcheck.barreras.codes`, **Save**. The site is broken from here until step 6 ends, about 10 minutes |
 | 5 | https://github.com/chrisbarreras/travel-check/settings/variables/actions | **New repository variable:** name `SITE_DOMAIN`, value `travelcheck.barreras.codes` |
-| 6 | https://github.com/chrisbarreras/travel-check/actions/workflows/web.yml | **Run workflow** on `main`. Its last step checks the live site |
+| 6 | https://github.com/chrisbarreras/travel-check/actions/workflows/web.yml | **Run workflow** on `main`. This puts the site at the new address. Its last step, "Smoke check of the live site", probably fails this time, because the certificate is not ready: that is expected |
 | 7 | The Pages settings again | When the certificate is ready (up to a day), tick **Enforce HTTPS**. Installing and the offline copy need HTTPS |
+| 8 | The workflow again | **Run workflow** on `main`. Now every step must pass |
 
 **Check:** https://travelcheck.barreras.codes opens the example, a search works, and https://chrisbarreras.github.io/travel-check/ redirects there.
 
@@ -57,7 +58,7 @@ Needs part 1. The store app is the live site in its own window (a Trusted Web Ac
 
 **Undo:** unpublish the app in the Console and delete the variable.
 
-For the data safety form: the site has no accounts, advertising or analytics. A search sends airport codes, flight numbers and a date to the data service. Text that is pasted or shared stays on the device.
+For the data safety form: the site has no accounts, advertising or analytics. A search sends airport codes, flight numbers and a date to the data service. Text that is pasted, or shared to the app, is read on the device. In two cases a share is sent to the site's host (GitHub Pages), which refuses it and does not use it: when the app was never opened before the share, and when the browser's storage was cleared since. Say so in the form if it asks about data sent off the device.
 
 ## 4. Switching the offline part off
 
@@ -65,4 +66,4 @@ If a fault in the offline part ever reaches visitors:
 1. At https://github.com/chrisbarreras/travel-check/settings/variables/actions, add the variable `OFFLINE_COPY` with the value `off`.
 2. Run the `web` workflow on `main`.
 
-On each visitor's next visit, the browser deletes the saved copy and the site works as an ordinary page. Sharing to the app is switched off with it. Delete the variable and run the workflow again to switch both back on.
+Each visitor's browser fetches the change on their next visit and applies it once all the site's tabs are closed. It deletes the saved copy, and pages and files come from the site as before this feature. Only a small part stays, which keeps shared text on the device: an installed app keeps its share entry, and without that part the text would be sent to the host. Delete the variable and run the workflow again to switch the offline copy back on.

@@ -1,12 +1,12 @@
 # Validation: Installable App
 
-Run on 2026-12-16, before the review.
+Run on 2026-12-16, after the fixes of review round 1.
 
 | Check | Result |
 |---|---|
-| Unit and component tests (web) | 1,419 passed |
-| Browser tests in the pinned container (e2e, visual, axe, keyboard) | 185 passed |
-| The e2e tests on the build for `/travel-check/` | 119 passed (before the removal test was added) |
+| Unit and component tests (web) | 1,425 passed |
+| Browser tests in the pinned container (e2e, visual, axe, keyboard) | 187 passed |
+| The e2e tests on the build for `/travel-check/` | 122 passed |
 | API tests, with the new origin | 205 passed; pyright clean |
 | Lighthouse (median of 3) | Performance 1.00 for the landing page and 0.99 for an itinerary; accessibility 1.00 |
 | First view | Scripts 120 KB and data 22.5 KB compressed, unchanged budgets (150 KB each) |
@@ -29,6 +29,8 @@ Both new reference images (the notice and the footer button at 360 px) and the m
 ## A test that failed now and then
 
 Under load, about 1 in 7 offline openings right after the first visit failed in the tests. A log inside the worker showed that Chromium had not passed the opening to it. With a 1-second wait, 160 of 160 succeeded. The tests now wait until the browser reports that a page came through the worker; 240 of 240 runs under the same load then passed. A visitor would have to lose the connection within about a second of their first visit to meet this.
+
+While fixing review round 1, the switch-off worker first took over at once (`skipWaiting`). About 1 in 20 page openings during that change then stayed unanswered in Chromium, so it now takes over when the site's pages are closed, as every new version does. 40 of 40 runs passed.
 
 ## Not checked
 

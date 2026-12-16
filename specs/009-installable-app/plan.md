@@ -45,7 +45,7 @@ web/
   build/pwa.ts                     build plugins: saved list, worker build, ownership file
   src/sw/worker.ts                 the worker's rules, as plain functions over caches and fetch
   src/sw/index.ts                  connects the rules to the browser's events
-  src/sw/remove.ts                 the replacement that removes the offline part (FR-019)
+  src/sw/share-only.ts             the worker of OFFLINE_COPY=off (FR-019)
   src/app/register.ts              registers the worker after load
   src/app/online.ts                online state, and whether a copy is saved
   src/app/share.ts                 takes the shared text once
