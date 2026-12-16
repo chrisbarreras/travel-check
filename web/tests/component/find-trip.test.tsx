@@ -517,6 +517,15 @@ describe("coverage fallbacks, review round 1 (specs/008)", () => {
     expect(link).toHaveAttribute("href", "/?route=LIT-LGA");
   });
 
+  it("links to the full list also when every alternative is shown (FR-007)", async () => {
+    open("/");
+    await paste("DL7031 DL7032");
+    const link = await screen.findByRole("link", {
+      name: /All 2 covered itineraries from LIT to BOS/,
+    });
+    expect(link).toHaveAttribute("href", "/?route=LIT-BOS");
+  });
+
   it.each([
     ["HNL", "SFO", 5],
     ["SMF", "BOS", 29],

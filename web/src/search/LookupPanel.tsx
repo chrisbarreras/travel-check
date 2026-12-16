@@ -326,16 +326,16 @@ function ServiceResults({
                 onOpen={onOpen}
                 plain
               />
-              {lookup.alternatives_total > lookup.alternatives.length ? (
-                <p>
-                  <a
-                    href={`${import.meta.env.BASE_URL}?route=${lookup.not_covered.first.origin}-${lookup.not_covered.second.dest}`}
-                  >
-                    All {lookup.alternatives_total} covered itineraries from{" "}
-                    {lookup.not_covered.first.origin} to {lookup.not_covered.second.dest}
-                  </a>
-                </p>
-              ) : null}
+              <p>
+                <a
+                  href={`${import.meta.env.BASE_URL}?route=${lookup.not_covered.first.origin}-${lookup.not_covered.second.dest}`}
+                >
+                  {lookup.alternatives_total === 1
+                    ? "The covered itinerary"
+                    : `All ${String(lookup.alternatives_total)} covered itineraries`}{" "}
+                  from {lookup.not_covered.first.origin} to {lookup.not_covered.second.dest}
+                </a>
+              </p>
             </>
           ) : null}
           {lookup.using_either.length > 0 ? (

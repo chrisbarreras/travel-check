@@ -476,3 +476,53 @@ def test_a_configured_minimum_sample_decides_rates_and_small_samples() -> None:
     )
     assert leg.status == "insufficient_data"
     assert leg.small_sample is not None
+
+
+# --- Review round 4 -----------------------------------------------------------------------
+
+
+def _schedules(*schedules: tuple[int, int, int]):  # type: ignore[no-untyped-def]
+    """DL1 MSP-GTF flown ``count`` times at each (departure, arrival, count)."""
+    return _flights_con(
+        [
+            ("DL", 1, "MSP", "GTF", dep, arr, 0, 0, False, False)
+            for dep, arr, count in schedules
+            for _ in range(count)
+        ]
+    )
+
+
+def test_usual_times_are_one_schedule_never_two_mixed() -> None:
+    """DL3847's case: 21:35 is the most frequent departure and 20:32 the most frequent
+    arrival, but of different schedules. Together they would land before taking off."""
+    from flight_pipeline.serve_search import flight_record_rows
+
+    con = _schedules((1135, 1232, 4), (1295, 1397, 3), (1295, 1398, 3), (1100, 1232, 1))
+    [row] = flight_record_rows(con, "flights", 15)
+    assert (row[9], row[10]) == (1135, 1232)
+    [tied] = flight_record_rows(_schedules((700, 800, 2), (600, 900, 2)), "flights", 15)
+    assert (tied[9], tied[10]) == (600, 900)  # ties to the earliest departure
+
+
+def test_the_recount_rejects_times_that_were_never_one_schedule(tmp_path: Path) -> None:
+    import duckdb
+
+    from flight_pipeline.serve_search import flight_record_rows, record_recount_problems
+
+    source = _schedules((1135, 1232, 4), (1295, 1397, 3))
+    [row] = flight_record_rows(source, "flights", 15)
+    db = tmp_path / "records.duckdb"
+    con = duckdb.connect(str(db))
+    con.execute(
+        "CREATE TABLE flight_records (airline VARCHAR, number INTEGER, origin VARCHAR, "
+        "dest VARCHAR, scheduled_days INTEGER, on_time INTEGER, cancelled INTEGER, "
+        "diverted INTEGER, excluded INTEGER, dep_local_min INTEGER, arr_local_min INTEGER)"
+    )
+    con.execute("INSERT INTO flight_records VALUES (?,?,?,?,?,?,?,?,?,?,?)", list(row))
+    con.close()
+    assert record_recount_problems(db, source) == []
+    for dep, arr in ((1295, 1232), (1295, 1397)):  # mixed; real but not the most frequent
+        con = duckdb.connect(str(db))
+        con.execute("UPDATE flight_records SET dep_local_min = ?, arr_local_min = ?", [dep, arr])
+        con.close()
+        assert any("usual times" in x for x in record_recount_problems(db, source))

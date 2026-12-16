@@ -53,3 +53,14 @@
 | 6 | SHOULD-FIX | Itineraries at 4 and 30 days were untested | Fixed: fixture routes at both, with API and browse tests |
 | 7 | NIT | The fixture counted a number more than once a day | Fixed: one flight per number, leg and day. The validator also rejects a record with more days than the period |
 | 8 | NIT | A stale docstring said schema 1.1.0 | Fixed |
+
+## Round 4 (2026-12-16, reviewer: a new `feature-reviewer` agent, at 98a168e)
+
+**Verdict:** CHANGES REQUIRED (1 blocking, 1 should-fix, 2 nits). Every automated check it ran passed: pipeline 709 tests, API 201, web 1,348, and 149 Playwright tests.
+
+| # | Severity | Finding | Answer |
+|---|---|---|---|
+| 1 | BLOCKING | A flight's usual departure and arrival were picked separately, so 7,051 records showed a pair that was never scheduled, some landing before taking off. This came from the round 1 fix | Fixed: the most frequent departure and arrival pair, with ties to the earliest. The failing tests were written first. `serve-search --validate` now checks every record's times against the on-time data, not a sample |
+| 2 | SHOULD-FIX | No link to the full browse list at 5 or fewer alternatives (FR-007) | Fixed: the link always shows. Component test for a pair with 2 |
+| 3 | NIT | No published itinerary is below the minimum, but the README described thin itineraries as live | Fixed: the README names flights seen on too few days, and US3 says that no current itinerary is thin |
+| 4 | NIT | The spec, research and D19 still had the old on-time rule | Fixed |

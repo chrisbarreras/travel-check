@@ -6,10 +6,10 @@
 
 **Decision**: `serve-search` adds a table `flight_records`: one row per (marketing airline, flight number, origin, destination) in the data. It has 222,038 rows on the full data. Columns:
 - `scheduled_days`;
-- `on_time`: not cancelled, not diverted, and arrived no more than 15 minutes after the scheduled arrival in UTC;
+- `on_time`: not cancelled, not diverted, and arrived less than 15 minutes after the scheduled arrival in UTC (revised in review round 1);
 - `cancelled`, `diverted`;
 - `excluded`: no actual arrival time although neither cancelled nor diverted (0 on the full data, but handled);
-- the median scheduled local departure and arrival minutes.
+- the usual scheduled local departure and arrival minutes: the most frequent pair, with ties to the earliest (revised in review rounds 1 and 4: a median breaks across midnight, and choosing each time alone can mix two schedules).
 
 The share's denominator is `scheduled_days − excluded`.
 

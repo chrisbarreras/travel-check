@@ -42,7 +42,7 @@ The owner asked for recommended decisions to be adopted directly. Each is also i
 
 - Q: What is "a flight's own history"? → A: For one flight number on one leg (airline, number, origin, destination), over the data period:
   - the days it flew as scheduled;
-  - how many of those arrived within 15 minutes of schedule (the U.S. DOT on-time standard);
+  - how many of those arrived less than 15 minutes after schedule (the U.S. DOT on-time standard);
   - how many were cancelled, and how many diverted.
 
   The minimum sample is 30 scheduled days. Below it, small-sample counts apply (FR-008). It is labelled as that flight's record, not the connection's.
@@ -109,7 +109,7 @@ A visitor looks up one flight number. Besides the covered itineraries that use i
 
 A visitor finds an itinerary with fewer than 30 paired days. Instead of "insufficient data" alone, the page also says what was seen, when there are at least 5 days.
 
-**Why this priority**: hiding a small but clear pattern is also a failure of honesty (constitution I). It is lower priority because thin itineraries are a minority.
+**Why this priority**: hiding a small but clear pattern is also a failure of honesty (constitution I). It is lower priority because no itinerary in the current data is thin: all 146,444 have at least 218 paired days. Thin flight records are common and use the same wording, and thinner itineraries can come with `more-data`.
 
 **Independent Test**: check thin fixture itineraries at 4, 5 and 29 paired days in a lookup and in browse. Below 5, only the count is shown. From 5, counts and a range are shown. Never a percentage, a place in the ranking, or a filter that treats it as a rate.
 
@@ -150,10 +150,10 @@ A visitor browses two airports with no covered itinerary. The page explains the 
 
 - **FR-001**: For every flight number and leg in the data, the service MUST provide over the data period:
   - the scheduled days;
-  - the arrivals within 15 minutes of schedule;
+  - the arrivals less than 15 minutes after schedule;
   - the cancellations and the diversions;
   - the days excluded for a missing arrival time;
-  - the usual scheduled departure and arrival times, local.
+  - the usual scheduled departure and arrival times, local: the pair the flight was scheduled at most often (review round 4).
 
   The counts are precomputed (ADR-0017); shares and ranges are derived from them with the pipeline's own functions (ADR-0018).
 - **FR-002**: The on-time arrival share MUST be shown as a rate only from 30 scheduled days. It MUST be labelled as the flight's own record ("this flight, not the connection") with its definition, sample and period. Cancellations and diversions count as not on time.
@@ -217,7 +217,7 @@ A visitor browses two airports with no covered itinerary. The page explains the 
 ## Assumptions
 
 - The tables are added by the search step (`serve-search`, decision D8) without changing the data version or the route documents.
-- "On time" follows the DOT standard: arrival within 15 minutes of schedule, cancelled and diverted flights not on time.
+- "On time" follows the DOT standard: arrival less than 15 minutes after schedule, cancelled and diverted flights not on time.
 - The hub pool uses the itineraries' full-period results already published. It is a new statistic with its own definition, written in the methodology.
 - The usual leg of a number is the origin and destination it flew on the most days.
 

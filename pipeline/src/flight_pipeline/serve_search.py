@@ -202,7 +202,8 @@ def flight_record_rows(
     scheduled; arrivals less than ``on_time_minutes`` after schedule (the DOT standard: 15
     minutes late is late; review round 1); cancellations; diversions; days with no arrival
     time though neither cancelled nor diverted; and the usual scheduled local times, the
-    most frequent minute with ties to the earliest (a median breaks across midnight).
+    most frequent departure and arrival together, with ties to the earliest: a median breaks
+    across midnight, and choosing each alone can mix two schedules (review round 4).
     Sorted by airline and number."""
     return [
         tuple(r)
@@ -220,32 +221,24 @@ def flight_record_rows(
                            AND actual_arr_utc IS NULL)::INTEGER AS excluded
                 FROM {flights} GROUP BY 1, 2, 3, 4
             ),
-            deps AS (
+            schedules AS (
                 SELECT marketing_airline, flight_number::INTEGER AS flight_number, origin, dest,
-                       sched_dep_local_min AS m, count(*) AS c
+                       sched_dep_local_min AS dep, sched_arr_local_min AS arr, count(*) AS c
                 FROM {flights} GROUP BY ALL
             ),
-            arrs AS (
-                SELECT marketing_airline, flight_number::INTEGER AS flight_number, origin, dest,
-                       sched_arr_local_min AS m, count(*) AS c
-                FROM {flights} GROUP BY ALL
-            ),
-            dep AS (
-                SELECT marketing_airline, flight_number, origin, dest,
-                       arg_max(m, c * 10000 - m) AS m
-                FROM deps GROUP BY 1, 2, 3, 4
-            ),
-            arr AS (
-                SELECT marketing_airline, flight_number, origin, dest,
-                       arg_max(m, c * 10000 - m) AS m
-                FROM arrs GROUP BY 1, 2, 3, 4
+            usual AS (
+                SELECT marketing_airline, flight_number, origin, dest, dep, arr
+                FROM schedules
+                QUALIFY row_number() OVER (
+                    PARTITION BY marketing_airline, flight_number, origin, dest
+                    ORDER BY c DESC, dep, arr
+                ) = 1
             )
             SELECT k.marketing_airline, k.flight_number, k.origin, k.dest, k.scheduled,
-                   k.on_time, k.cancelled, k.diverted, k.excluded, dep.m::INTEGER,
-                   arr.m::INTEGER
+                   k.on_time, k.cancelled, k.diverted, k.excluded, usual.dep::INTEGER,
+                   usual.arr::INTEGER
             FROM counts k
-            JOIN dep USING (marketing_airline, flight_number, origin, dest)
-            JOIN arr USING (marketing_airline, flight_number, origin, dest)
+            JOIN usual USING (marketing_airline, flight_number, origin, dest)
             ORDER BY 1, 2, 3, 4
             """,
             [on_time_minutes],
@@ -257,12 +250,17 @@ def record_recount_problems(
     database: Path, source: duckdb.DuckDBPyConnection, flights: str = "flights", every: int = 50
 ) -> list[str]:
     """specs/008 SC-002: every ``every``-th flight record, recounted from the on-time data
-    with a query written apart from ``flight_record_rows`` (``ArrDelay < 15`` in minutes)."""
+    with a query written apart from ``flight_record_rows`` (``ArrDelay < 15`` in minutes);
+    and every record's usual times, which must be one schedule the leg flew, and none flown
+    more often (review round 4)."""
     con = duckdb.connect(str(database), read_only=True)
     try:
         stored = con.execute(
             "SELECT airline, number, origin, dest, scheduled_days, on_time, cancelled, "
             "diverted, excluded FROM flight_records ORDER BY airline, number, origin, dest"
+        ).fetchall()
+        times = con.execute(
+            "SELECT airline, number, origin, dest, dep_local_min, arr_local_min FROM flight_records"
         ).fetchall()
     finally:
         con.close()
@@ -300,6 +298,16 @@ def record_recount_problems(
         want = tuple(int(x) for x in recount.get(tuple(r[:4]), ()))
         if want != tuple(int(x) for x in r[4:]):
             out.append(f"{r[0]}{r[1]} {r[2]}-{r[3]}: record {tuple(r[4:])} but recount {want}")
+    flown: dict[tuple[Any, ...], dict[tuple[int, int], int]] = {}
+    for a, n, o, d, dep, arr, c in source.execute(
+        f"SELECT marketing_airline, flight_number::INTEGER, origin, dest, sched_dep_local_min, "
+        f"sched_arr_local_min, count(*) FROM {flights} GROUP BY ALL"
+    ).fetchall():
+        flown.setdefault((a, n, o, d), {})[(int(dep), int(arr))] = int(c)
+    for a, n, o, d, dep, arr in times:
+        schedules = flown.get((a, n, o, d), {})
+        if not schedules or schedules.get((dep, arr), 0) < max(schedules.values()):
+            out.append(f"{a}{n} {o}-{d}: usual times {dep} to {arr} are not its usual schedule")
     return out
 
 

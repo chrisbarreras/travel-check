@@ -21,7 +21,7 @@ One flight number on one leg over the period.
 |---|---|---|
 | `flight_number` | str | for example `DL988` |
 | `origin`, `dest` | Iata | differ |
-| `dep_local_min`, `arr_local_min` | LocalMinute | median scheduled times, local |
+| `dep_local_min`, `arr_local_min` | LocalMinute | the most frequent scheduled pair, local (review round 4) |
 | `scheduled_days` | int ≥ 1 | |
 | `on_time` | int | ≤ `scheduled_days − excluded − cancelled − diverted` |
 | `cancelled`, `diverted`, `excluded` | int ≥ 0 | sum with `on_time` ≤ `scheduled_days` |

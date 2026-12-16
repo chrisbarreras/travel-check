@@ -22,7 +22,7 @@ A map-first explorer that compares how reliable flight itineraries are, using re
   - how similar connections at that hub worked, labelled as not these flights;
   - covered alternatives between the same airports.
 
-  Thin itineraries show their counts with a plain uncertainty range, never a rate ([spec](specs/008-coverage-fallbacks/spec.md)).
+  Flights seen on too few days show their counts with a plain uncertainty range, never a rate ([spec](specs/008-coverage-fallbacks/spec.md)).
 - **Next:** the installable app (`installable-app`). See the [roadmap](docs/roadmap.md) and the [Phase 2 decision log](specs/phase2-decisions.md).
 
 ## How the numbers work

@@ -238,7 +238,7 @@ When a search finds no covered itinerary, the page says why and shows what the d
   - **Days counted:** scheduled days, less days with no reported arrival time although the flight was neither cancelled nor diverted.
   - **On time:** flights that arrived less than 15 minutes after the scheduled arrival. This is the U.S. DOT standard: arriving 15 minutes late is late (BTS `ArrDel15`). A cancelled or diverted flight is not on time.
   - **Rate:** the share on time, from 30 counted days. A number reused through the day is several legs, each with its own record.
-- **Why two flights are not covered.** A flight number usually flies several legs (6.4 on average), so the reason is chosen from every leg of both numbers, each at its most frequent scheduled times:
+- **Why two flights are not covered.** A flight number usually flies several legs (6.4 on average), so the reason is chosen from every leg of both numbers, each at its usual times (the departure and arrival it was scheduled at together most often):
   - legs that meet are preferred, in the asked order first and then reversed (the page says when the order was reversed);
   - among those, the reason closest to a connection wins, then the most combined days;
   - when no legs meet in either order, the legs each number flew on the most days are compared.
