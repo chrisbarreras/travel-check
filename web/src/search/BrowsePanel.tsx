@@ -47,10 +47,12 @@ export function Browse({
           <p>
             {airports.reason === "unavailable"
               ? "Search is unavailable right now, so only the example routes are offered."
-              : "Only the example routes are available here."}
+              : airports.reason === "offline"
+                ? "Searching all routes needs a connection, so only the example routes are offered."
+                : "Only the example routes are available here."}
           </p>
         ) : null}
-        {airports.state === "examples" && airports.reason === "unavailable" ? (
+        {airports.state === "examples" && airports.reason !== "no_service" ? (
           <p className="route-status-actions">
             <button type="button" className="retry" onClick={retry}>
               Retry
@@ -230,10 +232,14 @@ function BrowseResults({
       </div>
     );
   }
-  if (route.state === "unavailable") {
+  if (route.state === "unavailable" || route.state === "offline") {
     return (
       <div role="alert" className="route-status">
-        <p>Search is unavailable right now.</p>
+        <p>
+          {route.state === "offline"
+            ? "These itineraries need a connection."
+            : "Search is unavailable right now."}
+        </p>
         <button type="button" onClick={route.retry}>
           Retry
         </button>

@@ -307,3 +307,34 @@ describe("apiSearch", () => {
     });
   });
 });
+
+describe("without a connection (specs/009 FR-007)", () => {
+  it("answers offline at once, without a request or a waking message", async () => {
+    vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    const fetchImpl = vi.fn<Fetch>();
+    const onWaking = vi.fn();
+    expect(await loader(fetchImpl)("LIT-BOS", onWaking)).toMatchObject({
+      ok: false,
+      error: { kind: "offline" },
+    });
+    const search = apiSearch(
+      "https://api.example",
+      () => Promise.resolve({ ok: true, value: VERSION }),
+      fetchImpl,
+      TIMING,
+    );
+    expect(await search.airports(onWaking)).toMatchObject({ error: { kind: "offline" } });
+    expect(fetchImpl).not.toHaveBeenCalled();
+    expect(onWaking).not.toHaveBeenCalled();
+  });
+
+  it("stops waiting when the connection drops during a request", async () => {
+    const online = vi.spyOn(navigator, "onLine", "get").mockReturnValue(true);
+    const fetchImpl = vi.fn<Fetch>(() => {
+      online.mockReturnValue(false);
+      return Promise.reject(new TypeError("Failed to fetch"));
+    });
+    expect(await loader(fetchImpl)("LIT-BOS")).toMatchObject({ error: { kind: "offline" } });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+});

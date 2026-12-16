@@ -2,7 +2,7 @@
 import { expect, test } from "../browser";
 
 test("a malformed landing file shows the plain error and no figures", async ({ page }) => {
-  await page.route("**/data/showcase/landing.json", (route) =>
+  await page.route("**/data/showcase/landing.json*", (route) =>
     route.fulfill({ status: 200, contentType: "application/json", body: '{"route_id": 1}' }),
   );
   await page.goto("./");
@@ -13,7 +13,7 @@ test("a malformed landing file shows the plain error and no figures", async ({ p
 });
 
 test("a missing landing file shows the plain error", async ({ page }) => {
-  await page.route("**/data/showcase/landing.json", (route) =>
+  await page.route("**/data/showcase/landing.json*", (route) =>
     route.fulfill({ status: 404, body: "not found" }),
   );
   await page.goto("./");
@@ -25,7 +25,7 @@ test("slow data shows the layout's shape without numbers", async ({ page }) => {
   const held = new Promise<void>((resolve) => {
     release = resolve;
   });
-  await page.route("**/data/showcase/landing.json", async (route) => {
+  await page.route("**/data/showcase/landing.json*", async (route) => {
     await held;
     await route.continue();
   });

@@ -1,5 +1,6 @@
 import type { ShowcaseIndex } from "@contract";
 import { builtDate, periodText } from "../format";
+import { InstallButton } from "./InstallButton";
 import { METHODOLOGY, REPOSITORY } from "../links";
 
 /**
@@ -31,6 +32,7 @@ export function Footer({ index, builtAt }: { index?: ShowcaseIndex; builtAt?: st
           <a href={REPOSITORY}>Source code</a>
         </li>
       </ul>
+      <InstallButton />
       <p>
         Fonts: Inter and Space Grotesk, SIL Open Font License. © 2026 Christopher T. Barreras
         Consulting. All rights reserved.

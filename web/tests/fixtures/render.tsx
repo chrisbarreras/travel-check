@@ -1,5 +1,6 @@
 import { render } from "@testing-library/react";
 import { App } from "../../src/App";
+import { takeSharedText } from "../../src/app/share";
 import { ErrorBoundary } from "../../src/components/ErrorBoundary";
 import { DataSourceProvider, memorySource, routedSource, type DataSource } from "../../src/data";
 import type { ApiRouteLoader, SearchApi } from "../../src/data/api";
@@ -15,7 +16,7 @@ export function renderApp(
   return render(
     <ErrorBoundary>
       <DataSourceProvider source={routedSource(source, undefined, api, search)}>
-        <App />
+        <App shared={takeSharedText("/")} />
       </DataSourceProvider>
     </ErrorBoundary>,
   );

@@ -15,7 +15,7 @@
     "lint": "npm run gen && eslint --max-warnings 0 .",
     "typecheck": "npm run gen && tsc --noEmit -p tsconfig.json",
     "test": "npm run gen && vitest run",
-    "build": "npm run gen && vite build && node scripts/check-data-copy.mjs",
+    "build": "npm run gen && vite build && node scripts/check-data-copy.mjs && node scripts/check-pwa.mjs",
     "size": "size-limit && node scripts/check-data-size.mjs",
     "test:browser": "playwright test --project=e2e --project=visual --project=a11y --project=keyboard",
     "test:browser:docker": "node scripts/docker-playwright.mjs test",

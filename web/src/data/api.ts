@@ -76,12 +76,17 @@ async function attempt(fetchImpl: Fetch, url: string, ms: number): Promise<Attem
 
 type Answer =
   | { kind: "answer"; response: Response; body: unknown; parsed: boolean }
-  | { kind: "unavailable"; detail: string };
+  | { kind: "unavailable" | "offline"; detail: string };
+
+const OFFLINE: Answer = { kind: "offline", detail: "the device is offline" };
+/** Browsers report "offline" only without any network, so there is nothing to wait for. */
+const offline = (): boolean => !navigator.onLine;
 
 /**
  * One GET with the free tier's waking logic (SC-005): `onWaking` is called once after a second
  * without an answer, and attempts repeat until `timing.limitMs`. 502, 503 and 504 are what a
- * waking host answers, so they count as still waking.
+ * waking host answers, so they count as still waking. Without a connection the answer is
+ * `offline`, at once (specs/009 FR-007).
  */
 export async function apiCall(
   url: string,
@@ -89,6 +94,7 @@ export async function apiCall(
   timing: ApiTiming,
   onWaking?: OnWaking,
 ): Promise<Answer> {
+  if (offline()) return OFFLINE;
   const started = Date.now();
   // A sleeping host holds the first request while it wakes: say so after a second of
   // silence, not only when the attempt times out (SC-005, review round 1).
@@ -105,6 +111,7 @@ export async function apiCall(
       const tried = await attempt(fetchImpl, url, timing.attemptMs);
       const starting = tried.kind === "response" && STARTING.has(tried.response.status);
       if (tried.kind === "no_answer" || starting) {
+        if (offline()) return OFFLINE;
         if (Date.now() - started + timing.retryMs >= timing.limitMs) {
           return { kind: "unavailable", detail: "the data service did not answer in time" };
         }
@@ -143,12 +150,15 @@ export function apiRouteLoader(
   const base = apiBase.replace(/\/+$/, "");
   return async (routeId, onWaking) => {
     const file = `/v1/routes/${routeId}`;
-    const fail = (kind: "unavailable" | "not_covered", detail: string): Result<RouteData> => ({
+    const fail = (
+      kind: "unavailable" | "offline" | "not_covered",
+      detail: string,
+    ): Result<RouteData> => ({
       ok: false,
       error: { kind, file, detail },
     });
     const answer = await apiCall(`${base}${file}`, fetchImpl, timing, onWaking);
-    if (answer.kind === "unavailable") return fail("unavailable", answer.detail);
+    if (answer.kind !== "answer") return fail(answer.kind, answer.detail);
     const { response, body } = answer;
     if (!answer.parsed) return fail("unavailable", "the answer is not JSON");
     if (response.status === 404 || response.status === 400) {
@@ -232,12 +242,12 @@ export function apiSearch(
     check: (file: string, data: unknown) => Result<T>,
     onWaking?: OnWaking,
   ): Promise<Result<T>> {
-    const fail = (detail: string): Result<T> => ({
+    const fail = (detail: string, kind: "unavailable" | "offline" = "unavailable"): Result<T> => ({
       ok: false,
-      error: { kind: "unavailable", file, detail },
+      error: { kind, file, detail },
     });
     const answer = await apiCall(`${base}${file}`, fetchImpl, timing, onWaking);
-    if (answer.kind === "unavailable") return fail(answer.detail);
+    if (answer.kind !== "answer") return fail(answer.detail, answer.kind);
     if (!answer.parsed) return fail("the answer is not JSON");
     if (!answer.response.ok) return fail(`HTTP ${String(answer.response.status)}`);
     const checked = check(file, answer.body);

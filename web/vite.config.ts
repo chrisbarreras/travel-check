@@ -3,6 +3,7 @@ import { copyFileSync, cpSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
+import { dataVersion, pwa } from "./build/pwa.ts";
 
 const contract = fileURLToPath(new URL("../shared/types/showcase.ts", import.meta.url));
 const showcase = fileURLToPath(new URL("../site-data/showcase", import.meta.url));
@@ -41,9 +42,23 @@ function checkShell(): Plugin {
   };
 }
 
+/** Part of every data file's address, so a page only ever meets its own build's data. */
+const version = dataVersion(showcase);
+/** The way to remove the offline part from every browser (specs/009 FR-019). */
+const offline = process.env.OFFLINE_COPY !== "off";
+
 export default defineConfig({
   base: process.env.GITHUB_PAGES === "1" ? "/travel-check/" : "/",
-  plugins: [react(), copyShowcase(), checkShell()],
+  define: {
+    "import.meta.env.VITE_DATA_VERSION": JSON.stringify(version),
+    "import.meta.env.VITE_OFFLINE_COPY": JSON.stringify(offline ? "on" : "off"),
+  },
+  plugins: [
+    react(),
+    copyShowcase(),
+    checkShell(),
+    pwa({ version, offline, androidCerts: process.env.ANDROID_CERT_SHA256 ?? "" }),
+  ],
   resolve: { alias: { "@contract": contract } },
   build: { target: "es2022", sourcemap: false },
   preview: { port: 4173, strictPort: true },

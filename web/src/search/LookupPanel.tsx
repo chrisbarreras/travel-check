@@ -21,16 +21,21 @@ export const checkPath = (): string => `${import.meta.env.BASE_URL}check/`;
 export function LookupPanel({
   index,
   initial,
+  pasted = null,
   onOpen,
 }: {
   index: ShowcaseIndex;
   /** A lookup from the address (/check?flights=…), run once on load. */
   initial: TripQuery | null;
+  /** Shared text (specs/009 US2): shown in the box and looked up as if pasted. */
+  pasted?: string | null;
   onOpen: (routeId: string, itineraryId: string) => void;
 }) {
   const id = useId();
   const { lookup, run, retry } = useLookup(index);
-  const [text, setText] = useState(initial ? initial.flights.map(spaced).join(", ") : "");
+  const [text, setText] = useState(
+    pasted ?? (initial ? initial.flights.map(spaced).join(", ") : ""),
+  );
   const [query, setQuery] = useState<TripQuery | null>(initial);
   const ran = useRef(false);
 
@@ -46,8 +51,13 @@ export function LookupPanel({
   useEffect(() => {
     if (ran.current || !initial) return;
     ran.current = true;
-    if (initial.flights.length > 0) run(initial.flights, initial.date);
-  }, [initial, run]);
+    if (initial.flights.length === 0) return;
+    run(initial.flights, initial.date);
+    // As after a paste, the address becomes the lookup's own link: it never holds the text.
+    if (pasted !== null) {
+      window.history.replaceState(null, "", `${checkPath()}${checkLink(initial)}`);
+    }
+  }, [initial, pasted, run]);
 
   return (
     <div className="lookup">
@@ -228,10 +238,12 @@ function ExampleResults({
       <p>
         {lookup.reason === "unavailable"
           ? "Search is unavailable right now. Searching the example routes only, which are always available."
-          : "Only the example routes can be searched here."}
+          : lookup.reason === "offline"
+            ? "Searching all routes needs a connection. Searching the example routes only."
+            : "Only the example routes can be searched here."}
         {query.date ? " The date is not checked against single days for the examples." : ""}
       </p>
-      {lookup.reason === "unavailable" ? (
+      {lookup.reason !== "no_service" ? (
         <p className="route-status-actions">
           <button type="button" className="retry" onClick={onRetry}>
             Retry

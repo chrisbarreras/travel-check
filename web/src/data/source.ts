@@ -54,12 +54,15 @@ function createSource(load: Load): DataSource {
 export function staticSource(
   baseUrl: string,
   fetchImpl: (url: string) => Promise<Response> = (url) => fetch(url),
+  /** The build's data version, so saved or cached files of another build never match. */
+  version = "",
 ): DataSource {
+  const query = version ? `?v=${version}` : "";
   const root = `${baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`}data/showcase/`;
   return createSource(async (file) => {
     let response: Response;
     try {
-      response = await fetchImpl(`${root}${file}`);
+      response = await fetchImpl(`${root}${file}${query}`);
     } catch (error) {
       return { ok: false, error: { kind: "network", file, detail: String(error) } };
     }

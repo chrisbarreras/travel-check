@@ -91,6 +91,12 @@ describe("staticSource (with an injected fetch; no network)", () => {
     expect(fetchImpl).toHaveBeenCalledWith("/base/data/showcase/index.json");
   });
 
+  it("asks for the build's own data version (specs/009 research R3)", async () => {
+    const fetchImpl = vi.fn(() => Promise.resolve(jsonResponse(files["index.json"])));
+    expect((await staticSource("/base/", fetchImpl, "abc123").getIndex()).ok).toBe(true);
+    expect(fetchImpl).toHaveBeenCalledWith("/base/data/showcase/index.json?v=abc123");
+  });
+
   it("maps 404 to not_found and a failed request to network", async () => {
     expect(await staticSource("/base/", fetchFrom({})).getIndex()).toMatchObject({
       ok: false,

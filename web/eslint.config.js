@@ -54,7 +54,8 @@ export default tseslint.config(
     },
   },
   {
-    files: ["src/data/**/*.{ts,tsx}"],
+    // src/sw/ is the service worker: it answers requests, it does not load data for screens.
+    files: ["src/data/**/*.{ts,tsx}", "src/sw/**/*.ts"],
     rules: {
       "no-restricted-globals": "off",
       "no-restricted-properties": "off",

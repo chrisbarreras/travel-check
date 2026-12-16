@@ -106,6 +106,7 @@ export type RouteMissing =
   | { state: "not_covered"; message: string | null }
   | { state: "reverse_covered"; reverseRouteId: string }
   | { state: "unavailable" }
+  | { state: "offline" }
   | { state: "examples_only" };
 
 /** A route's load: as `Loaded`, plus waking for a sleeping data service and the reasons a
@@ -127,6 +128,8 @@ function missing(error: DataError): Loaded<never> | RouteMissing {
         : { state: "not_covered", message: null };
     case "no_service":
       return { state: "examples_only" };
+    case "offline":
+      return { state: "offline" };
     case "unavailable":
     case "version_mismatch":
       console.error("Travel Check: route data is unavailable", error);

@@ -179,3 +179,25 @@ export async function browseUncoveredPair(page: Page) {
   await expect(link).toBeVisible();
   return { find, link };
 }
+
+/** Opens the page as a device that goes offline with a saved copy, and that the browser offers
+ * to install (specs/009 US1, US3), without a service worker. */
+export async function openOfflineWithInstall(page: Page, width: number): Promise<void> {
+  await openLanding(page, width);
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "onLine", { configurable: true, value: false });
+    Object.defineProperty(navigator, "serviceWorker", {
+      configurable: true,
+      value: { controller: {} },
+    });
+    return caches.open("travel-check-copy-test");
+  });
+  await page.evaluate(() => {
+    window.dispatchEvent(new Event("offline"));
+    window.dispatchEvent(
+      Object.assign(new Event("beforeinstallprompt"), { prompt: () => Promise.resolve() }),
+    );
+  });
+  await expect(page.getByText("The example routes work from the copy saved")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Install the app" })).toBeVisible();
+}
