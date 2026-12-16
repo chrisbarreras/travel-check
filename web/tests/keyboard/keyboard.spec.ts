@@ -241,3 +241,29 @@ test("search works by keyboard alone (specs/007 FR-016)", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(find.getByText("Read: DL 1565, DL 557")).toBeVisible();
 });
+
+test("coverage fallbacks work by keyboard alone (specs/008 FR-013)", async ({ page }) => {
+  const litLga = apiFixture("routes/LIT-LGA.json") as ApiRoute;
+  await stubSearch(page);
+  await stubApi(page, (id) => (id === "LIT-LGA" ? { status: 200, body: litLga } : "hang"));
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("./check/?flights=DL7001,DL7002");
+  const find = page.getByRole("region", { name: "Find a trip" });
+  await expect(find.getByText(/These flights do not meet/)).toBeVisible();
+  // An alternative opens in the explorer with Enter, with a visible outline.
+  const alternative = find.getByRole("button", { name: /LIT to LGA/ }).first();
+  await alternative.focus();
+  expect(
+    await alternative.evaluate((el) => parseFloat(getComputedStyle(el).outlineWidth)),
+  ).toBeGreaterThanOrEqual(3);
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#route-heading")).toHaveText(/Little Rock \(LIT\) to New York/);
+  // The "All 13" link is reachable by Tab from the last alternative.
+  await page.goto("./check/?flights=DL7001,DL7002");
+  await find
+    .getByRole("button", { name: /LIT to LGA/ })
+    .last()
+    .focus();
+  await page.keyboard.press("Tab");
+  await expect(find.getByRole("link", { name: /All 13 covered itineraries/ })).toBeFocused();
+});

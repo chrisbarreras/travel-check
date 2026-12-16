@@ -293,6 +293,12 @@ def cmd_serve_search(cfg: Config, *, validate: bool, sample: int | None) -> str:
         raise StageError(f"{path} not found; run `serve` first")
     if validate:
         problems = validate_database(path, None, validation_context(cfg), search_sample=sample)
+        # specs/008 SC-002: a sample of flight records against the on-time data.
+        from flight_pipeline.serve_search import record_recount_problems
+
+        flights_source = connect()
+        read_table(flights_source, derived(cfg, "flights.parquet"), "flights")
+        problems += record_recount_problems(path, flights_source)
         if problems:
             raise StageError(f"{len(problems)} problems: " + "; ".join(problems[:5]))
         return "API database valid, search tables included"
@@ -302,7 +308,9 @@ def cmd_serve_search(cfg: Config, *, validate: bool, sample: int | None) -> str:
     read_table(con, derived(cfg, "slots_days.parquet"), "slots_days")
     read_table(con, derived(cfg, "flights.parquet"), "flights")
     started = time.perf_counter()
-    counts = build(path, con, progress=progress)
+    from flight_pipeline.fallbacks import parameters_for
+
+    counts = build(path, con, params=parameters_for(cfg.itineraries), progress=progress)
     meta = read_meta(path)
     # The manifest publish_data reads: the new file's digests and measurements.
     manifest_path = derived(cfg, "serve_manifest.json")

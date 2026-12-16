@@ -286,6 +286,12 @@ function ServiceResults({
     case "no_covered_connection":
       return (
         <div className="lookup-message">
+          {lookup.not_covered && lookup.swapped ? (
+            <p>
+              The flights were in reverse order: {lookup.not_covered.first.flight_number} comes
+              first.
+            </p>
+          ) : null}
           {lookup.not_covered ? (
             <UncoveredPairView nc={lookup.not_covered} period={period} />
           ) : (

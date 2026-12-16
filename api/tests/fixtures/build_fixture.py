@@ -84,6 +84,25 @@ FALLBACK_SLOTS = [
     ("FB-7041b", "DL", 7041, "ATL", "LGA", 600, 720, FALLBACK_DAYS - 10),
     # a thin record: 10 days
     ("FB-7051", "DL", 7051, "LIT", "ATL", 360, 480, 10),
+    # review round 1: records at 4, 5, 29 and 30 days
+    ("FB-7061", "DL", 7061, "LIT", "ATL", 360, 480, 4),
+    ("FB-7062", "DL", 7062, "LIT", "ATL", 360, 480, 5),
+    ("FB-7063", "DL", 7063, "LIT", "ATL", 360, 480, 29),
+    ("FB-7064", "DL", 7064, "LIT", "ATL", 360, 480, 30),
+    # cancellations, a diversion and days with no arrival time (see search_source)
+    ("FB-7071", "DL", 7071, "LIT", "ATL", 360, 480, FALLBACK_DAYS),
+    # an evening pair at ATL with a 2.5-hour layover: a hub pool with too few itineraries
+    ("FB-7081", "DL", 7081, "LIT", "ATL", 1140, 1260, FALLBACK_DAYS),
+    ("FB-7082", "DL", 7082, "ATL", "BOS", 1410, 1530 - 1440, FALLBACK_DAYS),
+    # Delta into ATL, then United out: the builder never pairs them
+    ("FB-7091", "DL", 7091, "LIT", "ATL", 360, 480, FALLBACK_DAYS),
+    ("FB-7092", "UA", 7092, "ATL", "LGA", 560, 700, FALLBACK_DAYS),
+    # back to the origin
+    ("FB-7101", "DL", 7101, "LIT", "ATL", 360, 480, FALLBACK_DAYS),
+    ("FB-7102", "DL", 7102, "ATL", "LIT", 560, 650, FALLBACK_DAYS),
+    # partners AA and AS with 35 minutes: under the 45-minute partner minimum
+    ("FB-7111", "AA", 7111, "LIT", "ATL", 360, 480, FALLBACK_DAYS),
+    ("FB-7112", "AS", 7112, "ATL", "SEA", 515, 800, FALLBACK_DAYS),
 ]
 
 
@@ -192,6 +211,10 @@ def synthetic_routes(by_id: dict[str, RouteFile]) -> list[RouteFile]:
         [45 + (k % 7) - 3 for k in range(300)],
     )
     variant("HNL-LGA", "HNL-BOS", "FTCF" * 10, [80, 20, None, 44] * 10)
+    # specs/008 review round 1: thin itineraries at the floor (5 days) and just under the
+    # minimum (29 days), for small samples end to end.
+    variant("HNL-SFO", "HNL-BOS", "FFFFT", [80, 80, 80, 80, 20])
+    variant("SMF-BOS", "SMF-DFW", "F" * 25 + "T" * 4, [70] * 25 + [10] * 4)
 
     # SJC-LGA connects overnight at the hub: arrives 23:00, leaves 06:00 the next day, as its
     # search data says (OVERNIGHT_ROUTE; specs/007 review round 1).
@@ -330,6 +353,22 @@ def search_source(
             [slot, period.start, airline, number, days],
         )
     serve_search.flights_from_slots(con)
+    # DL7071: cancelled on days 0-2, diverted on day 3, no arrival time on days 4-5.
+    con.execute(
+        "UPDATE flights SET cancelled = true, actual_arr_utc = NULL "
+        "WHERE flight_number = 7071 AND service_date < ?::DATE + 3",
+        [period.start],
+    )
+    con.execute(
+        "UPDATE flights SET diverted = true, actual_arr_utc = NULL "
+        "WHERE flight_number = 7071 AND service_date = ?::DATE + 3",
+        [period.start],
+    )
+    con.execute(
+        "UPDATE flights SET actual_arr_utc = NULL WHERE flight_number = 7071 "
+        "AND service_date IN (?::DATE + 4, ?::DATE + 5)",
+        [period.start, period.start],
+    )
 
 
 if __name__ == "__main__":

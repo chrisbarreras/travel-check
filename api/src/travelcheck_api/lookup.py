@@ -339,16 +339,23 @@ def _pool(store: FallbackStore) -> PoolLookup:
 
 
 def _not_covered(
-    store: FallbackStore, first: list[FlightRecord], second: list[FlightRecord]
-) -> UncoveredPair:
-    """The reason for the order in which the flights meet, when one does (research R4)."""
+    store: FallbackStore,
+    first: list[FlightRecord],
+    second: list[FlightRecord],
+    params: SearchParameters,
+) -> tuple[UncoveredPair, bool]:
+    """The reason for the order in which the flights meet, when one does (research R4), and
+    whether that is the reverse of the asked order (review round 1). ``params`` are the
+    published ones: the builder's limits and partner pairs."""
     a, b = usual_leg(first), usual_leg(second)
     hubs = store.analyzed_hubs()
-    straight = not_covered(a, b, hubs, _pool(store), _params)
+    straight = not_covered(a, b, hubs, _pool(store), params)
     if straight.reason != "no_meeting_airport":
-        return straight
-    reverse = not_covered(b, a, hubs, _pool(store), _params)
-    return straight if reverse.reason == "no_meeting_airport" else reverse
+        return straight, False
+    reverse = not_covered(b, a, hubs, _pool(store), params)
+    if reverse.reason == "no_meeting_airport":
+        return straight, False
+    return reverse, True
 
 
 def _alternatives(
@@ -444,7 +451,9 @@ def lookup(store: SearchStore, flights: list[tuple[str, int]], date: dt.date | N
                     for c in _single(store, f, index):
                         either.setdefault(c.row["itinerary_id"], c)
                 using = _ordered(list(either.values()), day)
-                nc = _not_covered(raw, recorded[0][1], recorded[1][1])
+                nc, swapped = _not_covered(
+                    raw, recorded[0][1], recorded[1][1], meta.search or PARAMETERS
+                )
                 alternatives, alternatives_total = _alternatives(raw, nc, day)
 
     return Lookup(

@@ -144,7 +144,7 @@ def test_flight_records_equal_a_recount(served: Path) -> None:
         SELECT marketing_airline, flight_number, origin, dest, count(*),
                count(*) FILTER (WHERE NOT cancelled AND NOT diverted
                    AND actual_arr_utc IS NOT NULL
-                   AND date_diff('minute', sched_arr_utc, actual_arr_utc) <= 15),
+                   AND date_diff('minute', sched_arr_utc, actual_arr_utc) < 15),
                count(*) FILTER (WHERE cancelled),
                count(*) FILTER (WHERE diverted AND NOT cancelled),
                count(*) FILTER (WHERE NOT cancelled AND NOT diverted AND actual_arr_utc IS NULL)

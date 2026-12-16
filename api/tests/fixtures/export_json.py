@@ -17,7 +17,18 @@ from travelcheck_api.app import create_app
 from travelcheck_api.settings import Settings
 
 OUT = REPO / "web" / "tests" / "fixtures" / "api"
-SYNTHETIC = ["LIT-BOS", "COS-BOS", "SAT-BOS", "SMF-LGA", "SJC-LGA", "IAH-BOS", "MCO-BOS", "HNL-LGA"]
+SYNTHETIC = [
+    "LIT-BOS",
+    "COS-BOS",
+    "SAT-BOS",
+    "SMF-LGA",
+    "SJC-LGA",
+    "IAH-BOS",
+    "MCO-BOS",
+    "HNL-LGA",
+    "HNL-SFO",
+    "SMF-BOS",
+]
 # Lookups the web's tests use (specs/007-route-search): file name = flights[@date].
 LOOKUPS = [
     "DL1565,DL557",
@@ -37,6 +48,16 @@ LOOKUPS = [
     "DL7031,DL7032",
     "DL7041",
     "DL7051",
+    "DL7061",
+    "DL7062",
+    "DL7063",
+    "DL7064",
+    "DL7071",
+    "DL7081,DL7082",
+    "DL7091,UA7092",
+    "DL7101,DL7102",
+    "AA7111,AS7112",
+    "DL7032,DL7031",
 ]
 
 
@@ -51,6 +72,8 @@ EXPORTS = {
     "errors/not-covered-SEA-MIA.json": "/v1/routes/SEA-MIA",
     "airports.json": "/v1/airports",
     "small-samples/LIT-BOS.json": "/v1/routes/LIT-BOS/small-samples",
+    "small-samples/HNL-SFO.json": "/v1/routes/HNL-SFO/small-samples",
+    "small-samples/SMF-BOS.json": "/v1/routes/SMF-BOS/small-samples",
     "coverage/LIT-COS.json": "/v1/coverage/LIT-COS",
     "coverage/LGA-LIT.json": "/v1/coverage/LGA-LIT",
     **{f"lookup/{n}.json": lookup_path(n) for n in LOOKUPS},

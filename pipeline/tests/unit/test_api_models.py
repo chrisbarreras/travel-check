@@ -504,9 +504,9 @@ from flight_pipeline.api_models import (  # noqa: E402
     FlightRecord,
     FlightRecords,
     HubPool,
-    UncoveredPair,
     PairCoverage,
     SmallSample,
+    UncoveredPair,
 )
 
 SMALL = {"observed_days": 10, "count": 8, "low_tenths": 4, "high_tenths": 10}

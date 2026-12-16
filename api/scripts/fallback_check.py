@@ -60,14 +60,14 @@ def main(argv: list[str]) -> int:
     pairs = candidate_pairs(db, n)  # read before the store opens the file its own way
     store = Store.open(db)
     reasons: Counter[str] = Counter()
+    skipped: Counter[str] = Counter()
     failures: list[str] = []
-    skipped = 0
     try:
         for first, second in pairs:
             got = lookup(store, [first, second], None)
             name = f"{first[0]}{first[1]},{second[0]}{second[1]}"
             if got.outcome != "no_covered_connection":
-                skipped += 1
+                skipped[got.outcome] += 1
                 continue
             if got.not_covered is None:
                 failures.append(f"{name}: no reason")
@@ -77,7 +77,9 @@ def main(argv: list[str]) -> int:
                 reasons[got.not_covered.reason] += 1
     finally:
         store.close()
-    print(f"pairs checked: {sum(reasons.values()) + len(failures)} (skipped {skipped} covered)")
+    print(f"pairs checked: {sum(reasons.values()) + len(failures)}")
+    for outcome, count in sorted(skipped.items()):
+        print(f"  skipped, {outcome}: {count}")
     for reason, count in sorted(reasons.items()):
         print(f"  {reason}: {count}")
     for f in failures[:10]:

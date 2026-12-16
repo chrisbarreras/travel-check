@@ -256,6 +256,11 @@ class SearchParameters(_Model):
     layover_bands: list[str]
     min_connection_min: NonNegInt
     max_layover_min: Annotated[int, Field(ge=1)]
+    # The itinerary builder's own rules (config [itineraries]; review round 1): flights
+    # connect within one marketing airline or a listed partner pair, which needs the
+    # partner minimum connection time.
+    min_connection_partner_min: NonNegInt
+    partners: list[list[str]]
 
 
 class FlightRecord(_Model):
@@ -343,7 +348,12 @@ class HubPool(_Model):
 
 
 NotCoveredReason = Literal[
-    "no_meeting_airport", "hub_not_analyzed", "layover_outside_limits", "not_sold_or_rare"
+    "no_meeting_airport",
+    "returns_to_origin",
+    "hub_not_analyzed",
+    "airlines_not_paired",
+    "layover_outside_limits",
+    "not_sold_or_rare",
 ]
 
 

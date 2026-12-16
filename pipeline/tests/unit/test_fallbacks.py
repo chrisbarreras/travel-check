@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Sequence
 from pathlib import Path
 
 import pytest
@@ -212,3 +213,113 @@ def test_not_covered_not_sold_or_rare_with_pool() -> None:
     assert nc.reason == "not_sold_or_rare"
     assert nc.hub_pool is not None
     assert (nc.hub_pool.band, nc.hub_pool.time_of_day) == ("60_89", "morning")
+
+
+# --- Review round 1: the builder's own rules ---------------------------------------------
+
+
+def test_not_covered_returns_to_origin() -> None:
+    nc = not_covered(
+        _rec("DL1", "LIT", "ATL", 360, 500), _rec("DL2", "ATL", "LIT", 560, 700), HUBS, _pool
+    )
+    assert nc.reason == "returns_to_origin"
+    assert nc.hub == "ATL"
+
+
+def test_not_covered_airlines_not_paired() -> None:
+    nc = not_covered(
+        _rec("DL1", "LIT", "ATL", 360, 500), _rec("UA2", "ATL", "LGA", 560, 800), HUBS, _pool
+    )
+    assert nc.reason == "airlines_not_paired"
+    assert nc.hub_pool is None
+
+
+def test_partner_pairs_need_the_partner_minimum() -> None:
+    # AA and AS are partners (config [itineraries] partners): 35 minutes is under 45.
+    nc = not_covered(
+        _rec("AA1", "LIT", "ATL", 360, 500), _rec("AS2", "ATL", "SEA", 535, 800), HUBS, _pool
+    )
+    assert nc.reason == "layover_outside_limits"
+    assert nc.min_connection_min == 45
+    ok = not_covered(
+        _rec("AA1", "LIT", "ATL", 360, 500), _rec("AS2", "ATL", "SEA", 560, 800), HUBS, _pool
+    )
+    assert ok.reason == "not_sold_or_rare"
+
+
+def test_parameters_come_from_the_configuration() -> None:
+    from types import SimpleNamespace
+
+    from flight_pipeline.fallbacks import parameters_for
+
+    p = parameters_for(
+        SimpleNamespace(
+            min_connection_default_min=35,
+            min_connection_partner_min=50,
+            max_layover_min=200,
+            partners=[["AS", "AA"]],
+        )
+    )
+    assert (p.min_connection_min, p.min_connection_partner_min, p.max_layover_min) == (35, 50, 200)
+    assert p.partners == [["AA", "AS"]]
+    assert p.small_sample_floor == PARAMETERS.small_sample_floor
+
+
+def _flights_con(rows: Sequence[tuple[str, int, str, str, int, int, int, int | None, bool, bool]]):  # type: ignore[no-untyped-def]
+    """A flights table: airline, number, origin, dest, dep, arr, scheduled arrival minute of
+    the day, actual delay minutes (None: no arrival time), cancelled, diverted."""
+    import datetime as dt
+
+    import duckdb
+
+    con = duckdb.connect()
+    con.execute(
+        "CREATE TABLE flights (marketing_airline VARCHAR, flight_number INTEGER, "
+        "origin VARCHAR, dest VARCHAR, sched_dep_local_min INTEGER, sched_arr_local_min INTEGER, "
+        "sched_arr_utc TIMESTAMP, actual_arr_utc TIMESTAMP, cancelled BOOLEAN, diverted BOOLEAN)"
+    )
+    base = dt.datetime(2024, 7, 1, tzinfo=dt.UTC).replace(tzinfo=None)
+    for a, n, o, d, dep, arr, arr_utc, delay, c, dv in rows:
+        sched = base + dt.timedelta(minutes=arr_utc)
+        actual = None if delay is None else sched + dt.timedelta(minutes=delay)
+        con.execute(
+            "INSERT INTO flights VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            [a, n, o, d, dep, arr, sched, actual, c, dv],
+        )
+    return con
+
+
+def test_on_time_means_less_than_15_minutes_late() -> None:
+    from flight_pipeline.serve_search import flight_record_rows
+
+    con = _flights_con(
+        [
+            ("DL", 1, "LIT", "ATL", 360, 480, 600, 14, False, False),  # on time
+            ("DL", 1, "LIT", "ATL", 360, 480, 600, 15, False, False),  # late (DOT ArrDel15)
+            ("DL", 1, "LIT", "ATL", 360, 480, 600, -5, False, False),  # early: on time
+            ("DL", 1, "LIT", "ATL", 360, 480, 600, None, True, False),  # cancelled
+            ("DL", 1, "LIT", "ATL", 360, 480, 600, None, False, True),  # diverted
+            ("DL", 1, "LIT", "ATL", 360, 480, 600, None, False, False),  # no arrival time
+        ]
+    )
+    [row] = flight_record_rows(con, "flights", 15)
+    assert row[4:9] == (6, 2, 1, 1, 1)
+
+
+def test_usual_times_are_the_most_frequent_minute_across_midnight() -> None:
+    """Arrivals at 23:50, 23:50, 23:55, 00:10, 00:15 and 00:20: a median of clock minutes
+    gives 12:05, midday; the most frequent minute gives 23:50 (review round 1)."""
+    from flight_pipeline.serve_search import flight_record_rows
+
+    arrivals = [1430, 1430, 1435, 10, 15, 20]
+    con = _flights_con(
+        [("DL", 1, "LIT", "ATL", 1300, m, 0, 0, False, False) for m in arrivals]
+        # a tie goes to the earliest minute
+        + [
+            ("DL", 2, "LIT", "ATL", 600, 700, 0, 0, False, False),
+            ("DL", 2, "LIT", "ATL", 500, 650, 0, 0, False, False),
+        ]
+    )
+    rows = {r[1]: r for r in flight_record_rows(con, "flights", 15)}
+    assert (rows[1][9], rows[1][10]) == (1300, 1430)
+    assert (rows[2][9], rows[2][10]) == (500, 650)

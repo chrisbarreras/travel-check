@@ -653,7 +653,13 @@ export interface UncoveredPair {
   layover_min: number | null;
   max_layover_min: number;
   min_connection_min: number;
-  reason: "no_meeting_airport" | "hub_not_analyzed" | "layover_outside_limits" | "not_sold_or_rare";
+  reason:
+    | "no_meeting_airport"
+    | "returns_to_origin"
+    | "hub_not_analyzed"
+    | "airlines_not_paired"
+    | "layover_outside_limits"
+    | "not_sold_or_rare";
   second: FlightRecord;
 }
 /**
@@ -717,8 +723,10 @@ export interface SearchParameters {
   layover_bands: string[];
   max_layover_min: number;
   min_connection_min: number;
+  min_connection_partner_min: number;
   min_sample_days: number;
   on_time_minutes: number;
+  partners: string[][];
   pool_min_days: number;
   pool_min_itineraries: number;
   small_sample_floor: number;

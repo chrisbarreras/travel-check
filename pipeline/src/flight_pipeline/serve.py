@@ -413,6 +413,48 @@ def search_problems(
         "OR on_time + cancelled + diverted + excluded > scheduled_days OR origin = dest"
     ).fetchall()
     out += [f"{a}{n} {o}-{d}: flight record counts do not fit its days" for a, n, o, d in bad]
+    # Every number in the data has records, and only those (review round 1).
+    for label, sql in (
+        (
+            "in flight_numbers without a record",
+            "SELECT airline, number FROM flight_numbers "
+            "EXCEPT SELECT airline, number FROM flight_records",
+        ),
+        (
+            "with a record but not in flight_numbers",
+            "SELECT airline, number FROM flight_records "
+            "EXCEPT SELECT airline, number FROM flight_numbers",
+        ),
+    ):
+        missing_numbers = con.execute(sql).fetchall()
+        if missing_numbers:
+            out.append(f"{len(missing_numbers)} numbers {label}, e.g. {missing_numbers[0]}")
+    # Each record's status and small sample, by the published minimum and floor.
+    from flight_pipeline.fallbacks import flight_record
+
+    params = meta.search
+    if params is not None:
+        for a, n, o, d, sched, on, c, dv, e, dep, arr in con.execute(
+            "SELECT * FROM flight_records"
+        ).fetchall():
+            if sched < 1 or on + c + dv + e > sched or o == d:
+                continue  # already reported above
+            try:
+                flight_record(
+                    f"{a}{n}",
+                    str(o),
+                    str(d),
+                    int(dep),
+                    int(arr),
+                    scheduled=int(sched),
+                    on_time=int(on),
+                    cancelled=int(c),
+                    diverted=int(dv),
+                    excluded=int(e),
+                    params=params,
+                )
+            except ValueError as exc:
+                out.append(f"{a}{n} {o}-{d}: {exc}")
     from flight_pipeline.fallbacks import pool_rows
 
     recount = pool_rows(

@@ -1675,6 +1675,11 @@
             "title": "Min Connection Min",
             "type": "integer"
           },
+          "min_connection_partner_min": {
+            "minimum": 0.0,
+            "title": "Min Connection Partner Min",
+            "type": "integer"
+          },
           "min_sample_days": {
             "minimum": 1.0,
             "title": "Min Sample Days",
@@ -1684,6 +1689,16 @@
             "minimum": 0.0,
             "title": "On Time Minutes",
             "type": "integer"
+          },
+          "partners": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": "Partners",
+            "type": "array"
           },
           "pool_min_days": {
             "minimum": 1.0,
@@ -1709,7 +1724,9 @@
           "pool_min_days",
           "layover_bands",
           "min_connection_min",
-          "max_layover_min"
+          "max_layover_min",
+          "min_connection_partner_min",
+          "partners"
         ],
         "title": "SearchParameters",
         "type": "object"
@@ -2125,7 +2142,9 @@
           "reason": {
             "enum": [
               "no_meeting_airport",
+              "returns_to_origin",
               "hub_not_analyzed",
+              "airlines_not_paired",
               "layover_outside_limits",
               "not_sold_or_rare"
             ],

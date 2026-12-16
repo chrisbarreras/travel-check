@@ -446,6 +446,112 @@ describe("coverage fallbacks (specs/008)", () => {
   });
 });
 
+describe("coverage fallbacks, review round 1 (specs/008)", () => {
+  it("says the order was reversed before giving the reason", async () => {
+    open("/");
+    await paste("DL7032 DL7031");
+    const swapped = await screen.findByText(
+      /The flights were in reverse order: DL7031 comes first/,
+    );
+    const reason = screen.getByText(/not a covered itinerary/);
+    expect(swapped.compareDocumentPosition(reason) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it.each([
+    ["DL7091 UA7092", /sold by different airlines that are not analyzed as partners/],
+    ["DL7101 DL7102", /a round trip, not a one-stop itinerary/],
+    ["AA7111 AS7112", /usual layover of 35 minutes, outside the analyzed limits of 45 minutes/],
+  ])("gives the builder's own rule for %s", async (text, reason) => {
+    open("/");
+    await paste(text);
+    expect(await screen.findByText(reason)).toBeInTheDocument();
+    expect(screen.queryByText(/Similar connections/)).toBeNull();
+  });
+
+  it("says a hub pool has too few similar connections", async () => {
+    open("/");
+    await paste("DL7081 DL7082");
+    expect(
+      await screen.findByText(/too few similar connections or days to give a figure/),
+    ).toBeInTheDocument();
+  });
+
+  it.each([
+    ["DL7061", 4, false],
+    ["DL7062", 5, true],
+    ["DL7063", 29, true],
+  ])("a %s record of %i days has no percentage", async (number, days, counts) => {
+    open("/");
+    await paste(number);
+    const code = `${number.slice(0, 2)} ${number.slice(2)}`;
+    const records = await screen.findByRole("region", { name: `${code}: its own record` });
+    expect(records).toHaveTextContent(`insufficient data for a rate (${String(days)} days`);
+    expect(records).not.toHaveTextContent(/\d+%/);
+    expect(records.textContent.includes("too few days for a rate")).toBe(counts);
+  });
+
+  it("a record of 30 days has a rate", async () => {
+    open("/");
+    await paste("DL7064");
+    const records = await screen.findByRole("region", { name: "DL 7064: its own record" });
+    expect(records).toHaveTextContent(/arrived on time \(within 15 minutes\) on \d+% of 30 days/);
+  });
+
+  it("states cancellations, diversions and days without an arrival time", async () => {
+    open("/");
+    await paste("DL7071");
+    const records = await screen.findByRole("region", { name: "DL 7071: its own record" });
+    expect(records).toHaveTextContent("Cancelled on 3 days, diverted on 1 day.");
+    expect(records).toHaveTextContent("2 days not counted: no arrival time was reported.");
+    expect(records).toHaveTextContent(/of 38 days/);
+  });
+
+  it("links to every covered itinerary between the two airports", async () => {
+    open("/");
+    await paste("DL7001 DL7002");
+    const link = await screen.findByRole("link", {
+      name: /All 13 covered itineraries from LIT to LGA/,
+    });
+    expect(link).toHaveAttribute("href", "/?route=LIT-LGA");
+  });
+
+  it.each([
+    ["HNL", "SFO", 5],
+    ["SMF", "BOS", 29],
+  ])("browse rows %s-%s at %i days carry counts, no percentage", async (o, d, days) => {
+    const user = userEvent.setup();
+    const route = apiFixture(`routes/${o}-${d}.json`) as ApiRoute;
+    window.history.replaceState(null, "", "/");
+    renderApp(
+      memorySource(committedFiles()),
+      () => Promise.resolve({ ok: true, value: { route: route.route, airports: route.airports } }),
+      search(),
+    );
+    await screen.findByRole("region", { name: "Find a trip" });
+    await user.type(screen.getByRole("combobox", { name: "From" }), o);
+    await user.keyboard("{Enter}");
+    await user.type(screen.getByRole("combobox", { name: "To" }), d);
+    await user.keyboard("{Enter}");
+    const results = await screen.findByRole("region", { name: /covered one-stop itinerar/ });
+    const row = await within(results).findByText(
+      new RegExp(`Worked on \\d+ of the ${String(days)} days we saw`),
+    );
+    expect(row.closest("button")).not.toHaveTextContent(/\d+%/);
+  });
+
+  it("offers the covered other direction for a pair with no itinerary (US4)", async () => {
+    const user = userEvent.setup();
+    open("/");
+    await screen.findByRole("region", { name: "Find a trip" });
+    await user.type(screen.getByRole("combobox", { name: "From" }), "LGA");
+    await user.keyboard("{Enter}");
+    await user.type(screen.getByRole("combobox", { name: "To" }), "Little Rock");
+    const link = await screen.findByRole("link", { name: /Little Rock \(LIT\)/ });
+    expect(link).toHaveAttribute("href", "/?route=LIT-LGA");
+    expect(screen.getByText(/The other direction is covered/)).toBeInTheDocument();
+  });
+});
+
 describe("the /check link (US3)", () => {
   it("runs the lookup from the address", async () => {
     const api = search();

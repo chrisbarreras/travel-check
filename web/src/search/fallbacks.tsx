@@ -58,7 +58,8 @@ export function HubPoolView({ pool, period }: { pool: HubPool; period: string })
   if (pool.status !== "ok" || pool.rate === null) {
     return (
       <p className="hub-pool">
-        Similar connections at {pool.hub} ({when}): too few covered itineraries to give a figure.
+        Similar connections at {pool.hub} ({when}): too few similar connections or days to give a
+        figure.
       </p>
     );
   }
@@ -74,6 +75,10 @@ export function HubPoolView({ pool, period }: { pool: HubPool; period: string })
 const REASONS: Readonly<Record<UncoveredPair["reason"], (nc: UncoveredPair) => string>> = {
   no_meeting_airport: (nc) =>
     `These flights do not meet: ${nc.first.flight_number} usually arrives at ${nc.first.dest}, and ${nc.second.flight_number} usually leaves from ${nc.second.origin}.`,
+  returns_to_origin: (nc) =>
+    `${nc.second.flight_number} usually returns from ${nc.hub ?? ""} to ${nc.first.origin}, where ${nc.first.flight_number} started: that is a round trip, not a one-stop itinerary.`,
+  airlines_not_paired: (nc) =>
+    `These flights meet at ${nc.hub ?? ""}, but they are sold by different airlines that are not analyzed as partners (${nc.first.flight_number.slice(0, 2)} and ${nc.second.flight_number.slice(0, 2)}), so connections between them are not covered.`,
   hub_not_analyzed: (nc) =>
     `These flights meet at ${nc.hub ?? ""}, but connections there are not analyzed. The analyzed hubs are ${nc.analyzed_hubs.join(", ")}.`,
   layover_outside_limits: (nc) =>

@@ -23,7 +23,7 @@ from typing import Any
 
 import duckdb
 
-from flight_pipeline.api_models import ApiRoute
+from flight_pipeline.api_models import ApiRoute, SearchParameters
 from flight_pipeline.fallbacks import PARAMETERS, pool_rows
 from flight_pipeline.showcase.models import DataPeriod, ShowcaseItinerary
 
@@ -199,31 +199,108 @@ def flight_record_rows(
     source: duckdb.DuckDBPyConnection, flights: str, on_time_minutes: int
 ) -> list[tuple[Any, ...]]:
     """One row per marketing airline, number, origin and destination (research R1): days
-    scheduled, arrivals within ``on_time_minutes`` of schedule, cancellations, diversions,
-    days with no arrival time though neither cancelled nor diverted, and the median
-    scheduled local times. Sorted by airline and number."""
+    scheduled; arrivals less than ``on_time_minutes`` after schedule (the DOT standard: 15
+    minutes late is late; review round 1); cancellations; diversions; days with no arrival
+    time though neither cancelled nor diverted; and the usual scheduled local times, the
+    most frequent minute with ties to the earliest (a median breaks across midnight).
+    Sorted by airline and number."""
     return [
         tuple(r)
         for r in source.execute(
             f"""
-            SELECT marketing_airline, flight_number::INTEGER, origin, dest,
-                   count(*)::INTEGER,
-                   count(*) FILTER (WHERE NOT cancelled AND NOT diverted
-                       AND actual_arr_utc IS NOT NULL
-                       AND actual_arr_utc <= sched_arr_utc + to_minutes(?))::INTEGER,
-                   count(*) FILTER (WHERE cancelled)::INTEGER,
-                   count(*) FILTER (WHERE diverted AND NOT cancelled)::INTEGER,
-                   count(*) FILTER (WHERE NOT cancelled AND NOT diverted
-                       AND actual_arr_utc IS NULL)::INTEGER,
-                   round(median(sched_dep_local_min))::INTEGER,
-                   round(median(sched_arr_local_min))::INTEGER
-            FROM {flights}
-            GROUP BY 1, 2, 3, 4
+            WITH counts AS (
+                SELECT marketing_airline, flight_number::INTEGER AS flight_number, origin, dest,
+                       count(*)::INTEGER AS scheduled,
+                       count(*) FILTER (WHERE NOT cancelled AND NOT diverted
+                           AND actual_arr_utc IS NOT NULL
+                           AND actual_arr_utc < sched_arr_utc + to_minutes(?))::INTEGER AS on_time,
+                       count(*) FILTER (WHERE cancelled)::INTEGER AS cancelled,
+                       count(*) FILTER (WHERE diverted AND NOT cancelled)::INTEGER AS diverted,
+                       count(*) FILTER (WHERE NOT cancelled AND NOT diverted
+                           AND actual_arr_utc IS NULL)::INTEGER AS excluded
+                FROM {flights} GROUP BY 1, 2, 3, 4
+            ),
+            deps AS (
+                SELECT marketing_airline, flight_number::INTEGER AS flight_number, origin, dest,
+                       sched_dep_local_min AS m, count(*) AS c
+                FROM {flights} GROUP BY ALL
+            ),
+            arrs AS (
+                SELECT marketing_airline, flight_number::INTEGER AS flight_number, origin, dest,
+                       sched_arr_local_min AS m, count(*) AS c
+                FROM {flights} GROUP BY ALL
+            ),
+            dep AS (
+                SELECT marketing_airline, flight_number, origin, dest,
+                       arg_max(m, c * 10000 - m) AS m
+                FROM deps GROUP BY 1, 2, 3, 4
+            ),
+            arr AS (
+                SELECT marketing_airline, flight_number, origin, dest,
+                       arg_max(m, c * 10000 - m) AS m
+                FROM arrs GROUP BY 1, 2, 3, 4
+            )
+            SELECT k.marketing_airline, k.flight_number, k.origin, k.dest, k.scheduled,
+                   k.on_time, k.cancelled, k.diverted, k.excluded, dep.m::INTEGER,
+                   arr.m::INTEGER
+            FROM counts k
+            JOIN dep USING (marketing_airline, flight_number, origin, dest)
+            JOIN arr USING (marketing_airline, flight_number, origin, dest)
             ORDER BY 1, 2, 3, 4
             """,
             [on_time_minutes],
         ).fetchall()
     ]
+
+
+def record_recount_problems(
+    database: Path, source: duckdb.DuckDBPyConnection, flights: str = "flights", every: int = 50
+) -> list[str]:
+    """specs/008 SC-002: every ``every``-th flight record, recounted from the on-time data
+    with a query written apart from ``flight_record_rows`` (``ArrDelay < 15`` in minutes)."""
+    con = duckdb.connect(str(database), read_only=True)
+    try:
+        stored = con.execute(
+            "SELECT airline, number, origin, dest, scheduled_days, on_time, cancelled, "
+            "diverted, excluded FROM flight_records ORDER BY airline, number, origin, dest"
+        ).fetchall()
+    finally:
+        con.close()
+    sample = stored[::every]
+    if not sample:
+        return []
+    source.execute(
+        "CREATE OR REPLACE TEMP TABLE _recount_keys "
+        "(airline VARCHAR, number INTEGER, origin VARCHAR, dest VARCHAR)"
+    )
+    insert_rows(source, "_recount_keys", [tuple(r[:4]) for r in sample])
+    recount = {
+        tuple(r[:4]): tuple(r[4:])
+        for r in source.execute(
+            f"""
+            SELECT f.marketing_airline, f.flight_number::INTEGER, f.origin, f.dest,
+                   count(*),
+                   sum(CASE WHEN f.cancelled OR f.diverted OR f.actual_arr_utc IS NULL THEN 0
+                            WHEN date_diff('minute', f.sched_arr_utc, f.actual_arr_utc) < 15
+                            THEN 1 ELSE 0 END),
+                   sum(CASE WHEN f.cancelled THEN 1 ELSE 0 END),
+                   sum(CASE WHEN f.diverted AND NOT f.cancelled THEN 1 ELSE 0 END),
+                   sum(CASE WHEN NOT f.cancelled AND NOT f.diverted
+                            AND f.actual_arr_utc IS NULL THEN 1 ELSE 0 END)
+            FROM {flights} f
+            JOIN _recount_keys k ON k.airline = f.marketing_airline
+                AND k.number = f.flight_number AND k.origin = f.origin AND k.dest = f.dest
+            GROUP BY 1, 2, 3, 4
+            """
+        ).fetchall()
+    }
+    source.execute("DROP TABLE _recount_keys")
+    out: list[str] = []
+    for r in sample:
+        want = tuple(int(x) for x in recount.get(tuple(r[:4]), ()))
+        if want != tuple(int(x) for x in r[4:]):
+            out.append(f"{r[0]}{r[1]} {r[2]}-{r[3]}: record {tuple(r[4:])} but recount {want}")
+    return out
 
 
 def insert_rows(con: duckdb.DuckDBPyConnection, table: str, rows: list[tuple[Any, ...]]) -> None:
@@ -246,6 +323,7 @@ def build(
     slots: str = "slots",
     slots_days: str = "slots_days",
     flights: str = "flights",
+    params: SearchParameters = PARAMETERS,
     progress: Any = None,
 ) -> dict[str, int]:
     """Add (or replace) the search tables in ``database``. ``source`` holds the stage
@@ -320,7 +398,7 @@ def build(
             "ORDER BY 1, 2"
         ).fetchall()
         source.execute("DROP TABLE _search_used")
-        records = flight_record_rows(source, flights, PARAMETERS.on_time_minutes)
+        records = flight_record_rows(source, flights, params.on_time_minutes)
         pools = pool_rows(
             (str(r[3]), int(r[11]), int(r[12]), int(r[16]), int(r[17])) for r in search
         )
@@ -344,7 +422,7 @@ def build(
             "search_flight_records": len(records),
             "search_hub_pools": len(pools),
         }
-        meta["search"] = PARAMETERS.model_dump(mode="json")
+        meta["search"] = params.model_dump(mode="json")
         meta["schema_version"] = SCHEMA_VERSION
         meta["measurements"] = {**meta.get("measurements", {}), **counts}
         con.execute("DELETE FROM meta")

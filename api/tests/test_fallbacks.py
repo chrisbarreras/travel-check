@@ -15,6 +15,7 @@ import datetime as dt
 from pathlib import Path
 
 import duckdb
+import pytest
 from fastapi.testclient import TestClient
 from flight_pipeline.api_models import Lookup
 from flight_pipeline.fallbacks import band, hub_pool, time_of_day
@@ -94,10 +95,13 @@ def test_not_sold_or_rare_with_a_recounted_hub_pool(client: TestClient, fixture_
 
 
 def test_reversed_pair_reasons_in_the_order_that_meets(client: TestClient) -> None:
-    nc = get(client, "DL7032,DL7031").not_covered
+    got = get(client, "DL7032,DL7031")
+    nc = got.not_covered
     assert nc is not None
     assert nc.reason == "not_sold_or_rare"
     assert nc.first.flight_number == "DL7031"
+    assert got.swapped  # review round 1: the page says the order was reversed
+    assert not get(client, "DL7031,DL7032").swapped
 
 
 def test_each_flight_record_is_a_recount(client: TestClient) -> None:
@@ -161,3 +165,72 @@ def test_small_samples_endpoint(client: TestClient) -> None:
     # One day only: below the floor, no item.
     assert client.get("/v1/routes/SMF-LGA/small-samples").json()["items"] == {}
     assert client.get("/v1/routes/LGA-LIT/small-samples").json()["error"] == "reverse_covered"
+
+
+# --- Review round 1 -----------------------------------------------------------------------
+
+
+def test_returns_to_origin(client: TestClient) -> None:
+    nc = get(client, "DL7101,DL7102").not_covered
+    assert nc is not None
+    assert nc.reason == "returns_to_origin"
+
+
+def test_airlines_the_builder_never_pairs(client: TestClient) -> None:
+    nc = get(client, "DL7091,UA7092").not_covered
+    assert nc is not None
+    assert nc.reason == "airlines_not_paired"
+    assert nc.hub_pool is None
+
+
+def test_partner_minimum_connection_time(client: TestClient) -> None:
+    nc = get(client, "AA7111,AS7112").not_covered
+    assert nc is not None
+    assert nc.reason == "layover_outside_limits"
+    assert (nc.layover_min, nc.min_connection_min) == (35, 45)
+
+
+def test_a_hub_pool_with_too_few(client: TestClient) -> None:
+    nc = get(client, "DL7081,DL7082").not_covered
+    assert nc is not None
+    assert nc.hub_pool is not None
+    assert (nc.hub_pool.band, nc.hub_pool.time_of_day) == ("ge120", "evening")
+    assert nc.hub_pool.status == "too_few"
+    assert nc.hub_pool.rate is None
+
+
+@pytest.mark.parametrize(
+    ("number", "days", "small", "rate"),
+    [
+        ("DL7061", 4, False, False),
+        ("DL7062", 5, True, False),
+        ("DL7063", 29, True, False),
+        ("DL7064", 30, False, True),
+    ],
+)
+def test_records_at_the_floor_and_minimum(
+    client: TestClient, number: str, days: int, small: bool, rate: bool
+) -> None:
+    [rec] = get(client, number).records
+    leg = rec.legs[0]
+    assert leg.scheduled_days == days
+    assert (leg.small_sample is not None) == small
+    assert (leg.on_time_rate is not None) == rate
+
+
+def test_cancelled_diverted_and_excluded_days(client: TestClient) -> None:
+    [rec] = get(client, "DL7071").records
+    leg = rec.legs[0]
+    assert (leg.cancelled, leg.diverted, leg.excluded) == (3, 1, 2)
+    assert leg.on_time_rate == pytest.approx(leg.on_time / 38)
+
+
+@pytest.mark.parametrize(
+    ("route", "itinerary", "days"),
+    [("HNL-SFO", "HNL-ATL-SFO:SYNTHETIC", 5), ("SMF-BOS", "SMF-DEN-BOS:SYNTHETIC", 29)],
+)
+def test_itinerary_small_samples_at_5_and_29_days(
+    client: TestClient, route: str, itinerary: str, days: int
+) -> None:
+    items = client.get(f"/v1/routes/{route}/small-samples").json()["items"]
+    assert items[itinerary]["observed_days"] == days

@@ -11,16 +11,17 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable, Iterable, Sequence
+from typing import Any
 
 from flight_pipeline.api_models import (
     FlightRecord,
     HubPool,
     LayoverBand,
-    UncoveredPair,
     NotCoveredReason,
     SearchParameters,
     SmallSample,
     TimeOfDay,
+    UncoveredPair,
 )
 
 PARAMETERS = SearchParameters(
@@ -32,7 +33,33 @@ PARAMETERS = SearchParameters(
     layover_bands=["lt45", "45_59", "60_89", "90_119", "ge120"],
     min_connection_min=30,
     max_layover_min=240,
+    min_connection_partner_min=45,
+    partners=[["AA", "AS"]],
 )
+
+
+def parameters_for(itineraries: Any) -> SearchParameters:
+    """PARAMETERS with the itinerary builder's limits and partner pairs from the pipeline
+    configuration (``config [itineraries]``), so the reasons follow the same rules as the
+    built itineraries (review round 1)."""
+    return PARAMETERS.model_copy(
+        update={
+            "min_connection_min": itineraries.min_connection_default_min,
+            "min_connection_partner_min": itineraries.min_connection_partner_min,
+            "max_layover_min": itineraries.max_layover_min,
+            "partners": [sorted(p) for p in itineraries.partners],
+        }
+    )
+
+
+def paired(a: str, b: str, params: SearchParameters) -> tuple[bool, bool]:
+    """(may connect, as partners): the same marketing airline, or a listed partner pair."""
+    if a == b:
+        return True, False
+    partner = sorted([a, b]) in [sorted(p) for p in params.partners]
+    return partner, partner
+
+
 _Z = 1.959964  # 95%
 _EPS = 1e-9
 
@@ -166,11 +193,18 @@ def not_covered(
     pool: PoolLookup,
     params: SearchParameters = PARAMETERS,
 ) -> UncoveredPair:
-    """The first reason that applies (decision D22), judged from the usual legs."""
+    """The first reason that applies (decision D22, revised in review round 1), judged from
+    the usual legs: no meeting airport; back to the origin (not a one-stop trip); a hub
+    that is not analyzed; airlines that the builder never pairs; a layover outside the
+    limits (the partner minimum for partner pairs); otherwise not sold or too rare."""
     hubs = sorted(set(analyzed_hubs))
 
     def make(
-        reason: NotCoveredReason, hub: str | None, layover: int | None, pooled: HubPool | None
+        reason: NotCoveredReason,
+        hub: str | None,
+        layover: int | None,
+        pooled: HubPool | None,
+        minimum: int,
     ) -> UncoveredPair:
         return UncoveredPair(
             reason=reason,
@@ -179,18 +213,24 @@ def not_covered(
             hub=hub,
             analyzed_hubs=hubs,
             layover_min=layover,
-            min_connection_min=params.min_connection_min,
+            min_connection_min=minimum,
             max_layover_min=params.max_layover_min,
             hub_pool=pooled,
         )
 
     if first.dest != second.origin:
-        return make("no_meeting_airport", None, None, None)
+        return make("no_meeting_airport", None, None, None, params.min_connection_min)
     hub = first.dest
     layover = (second.dep_local_min - first.arr_local_min) % 1440
+    if second.dest == first.origin:
+        return make("returns_to_origin", hub, layover, None, params.min_connection_min)
     if hub not in hubs:
-        return make("hub_not_analyzed", hub, layover, None)
-    if not params.min_connection_min <= layover <= params.max_layover_min:
-        return make("layover_outside_limits", hub, layover, None)
+        return make("hub_not_analyzed", hub, layover, None, params.min_connection_min)
+    may, partner = paired(first.flight_number[:2], second.flight_number[:2], params)
+    if not may:
+        return make("airlines_not_paired", hub, layover, None, params.min_connection_min)
+    minimum = params.min_connection_partner_min if partner else params.min_connection_min
+    if not minimum <= layover <= params.max_layover_min:
+        return make("layover_outside_limits", hub, layover, None, minimum)
     pooled = pool(hub, band(layover), time_of_day(first.arr_local_min))
-    return make("not_sold_or_rare", hub, layover, pooled)
+    return make("not_sold_or_rare", hub, layover, pooled, minimum)
