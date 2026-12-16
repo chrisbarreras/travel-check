@@ -106,6 +106,7 @@ export type RouteMissing =
   | { state: "not_covered"; message: string | null }
   | { state: "reverse_covered"; reverseRouteId: string }
   | { state: "unavailable" }
+  | { state: "offline" }
   | { state: "examples_only" };
 
 /** A route's load: as `Loaded`, plus waking for a sleeping data service and the reasons a
@@ -115,6 +116,9 @@ export type RouteState = (Loaded<RouteView> | { state: "waking" } | RouteMissing
   /** A showcase route shown from its file while the data service may still add the
    * itineraries the file leaves out: an itinerary missing from the list may yet arrive. */
   fuller: boolean;
+  /** A showcase route shown without a connection: its file can leave itineraries out, and
+   * the rest could not be asked for (specs/009 FR-002). */
+  partial: boolean;
 };
 
 function missing(error: DataError): Loaded<never> | RouteMissing {
@@ -127,6 +131,8 @@ function missing(error: DataError): Loaded<never> | RouteMissing {
         : { state: "not_covered", message: null };
     case "no_service":
       return { state: "examples_only" };
+    case "offline":
+      return { state: "offline" };
     case "unavailable":
     case "version_mismatch":
       console.error("Travel Check: route data is unavailable", error);
@@ -146,6 +152,7 @@ export function useRouteView(routeId: string): RouteState {
     key: string;
     value: Loaded<RouteView> | { state: "waking" } | RouteMissing;
     fuller?: boolean;
+    partial?: boolean;
   }>({ key, value: { state: "loading" } });
   useEffect(() => {
     // An object, so the async steps below read the latest value after awaiting.
@@ -181,12 +188,12 @@ export function useRouteView(routeId: string): RouteState {
         fuller: mayGrow,
       });
       if (!mayGrow || !source.getFullRoute) return;
-      const settled = (value: Loaded<RouteView>) => {
-        if (alive()) setState({ key, value, fuller: false });
+      const settled = (value: Loaded<RouteView>, partial = false) => {
+        if (alive()) setState({ key, value, fuller: false, partial });
       };
       const full = await source.getFullRoute(routeId);
       if (!full?.ok) {
-        settled({ state: "ready", view: view.value });
+        settled({ state: "ready", view: view.value }, full?.error.kind === "offline");
         return;
       }
       const shown = new Set(route.value.route.itineraries.map((i) => i.itinerary_id));
@@ -222,5 +229,10 @@ export function useRouteView(routeId: string): RouteState {
   }, []);
   const current = state.key === key;
   const value = current ? state.value : { state: "loading" as const };
-  return { ...value, retry, fuller: current && state.fuller === true };
+  return {
+    ...value,
+    retry,
+    fuller: current && state.fuller === true,
+    partial: current && state.partial === true,
+  };
 }

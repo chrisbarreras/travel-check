@@ -16,10 +16,11 @@
     "skipLibCheck": true,
     "allowJs": false,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "types": ["vite/client", "node", "@testing-library/jest-dom/vitest"],
     "paths": {
       "@contract": ["../shared/types/showcase.ts"]
     }
   },
-  "include": ["src", "tests", "scripts/*.d.ts", "*.config.ts"]
+  "include": ["src", "tests", "build", "scripts/*.d.ts", "*.config.ts"]
 }

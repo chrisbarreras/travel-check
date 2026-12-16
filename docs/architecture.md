@@ -68,15 +68,25 @@ web/src/data/routed.ts: showcase routes from the static files at once;
   - **Lookup:** it returns each flight's records. For two flights that form no covered itinerary, it also returns the reason, the hub pool and covered alternatives.
   - **New endpoints:** `/v1/routes/{id}/small-samples` (counts for thin itineraries in browse) and `/v1/coverage/{pair}` (the other direction and the hubs serving each end).
 
+## Installed app and offline copy (Phase 2, feature `009-installable-app`)
+
+The rules are in the [contract](../specs/009-installable-app/contracts/worker.md), the reasons in [ADR-0019](adr/0019-own-service-worker.md):
+- **Build:** `web/build/pwa.ts` runs after the other build steps. It lists the files of the offline copy with their checksums (about 670 KB compressed: the page, the 12 example routes, the map's code), and bundles `web/src/sw/` into `sw.js` with that list.
+- **In the browser:** `web/src/app/register.ts` registers the worker after the page has loaded. The worker saves all files or none. Online, pages still come from the site; the copy is used when the site is unreachable, fails, or is silent for 4 seconds.
+- **Same build only:** data files are requested as `…json?v=<data version>`, so a page never reads saved data of another build. The worker answers such addresses from any build's copy: after a deploy, the new page works offline while the old worker still runs.
+- **Offline answers:** when the browser reports no network, the API client answers `offline` at once instead of waiting for the service to wake. The page says what needs a connection.
+- **Shared text:** the manifest's share entry posts to `share`. The worker answers on the device, keeps the text until the page has read it, and deletes it. Nothing is sent to the host.
+- **Owner settings:** `SITE_DOMAIN`, `ANDROID_CERT_SHA256` and `OFFLINE_COPY` are repository variables ([guide](app-release.md)).
+
 ## Checks and delivery
 
 | Workflow | Job | What it does |
 |---|---|---|
 | `pipeline` | `checks` | ruff, pyright, pytest, generated schema and types up to date |
-| `web` | `web-checks` | Prettier, ESLint, `tsc`, Vitest, build with the data-copy check, size budgets (first-view JS ≤ 150 KB gzip, map scripts ≤ 300 KB gzip, first-view data and each route file ≤ 150 KB gzip) |
+| `web` | `web-checks` | Prettier, ESLint, `tsc`, Vitest, build with the data-copy and installed-app checks, size budgets (offline copy ≤ 800 KB compressed, first-view JS ≤ 150 KB gzip, map scripts ≤ 300 KB gzip, first-view data and each route file ≤ 150 KB gzip) |
 | `web` | `web-browser` | Playwright e2e, visual, axe (WCAG 2.2 AA) and keyboard tests, in the pinned `mcr.microsoft.com/playwright:v1.65.0-noble` image |
 | `web` | `web-lighthouse` | Lighthouse CI, median of 3 mobile runs: performance ≥ 0.90, accessibility 1.00, LCP ≤ 2.5 s, CLS ≤ 0.1 |
-| `web` | `web-deploy` | On `main` only, after the three web jobs: build for `/travel-check/` (with `VITE_API_BASE` from the variable `API_BASE`), deploy to GitHub Pages, smoke-check the live page |
+| `web` | `web-deploy` | On `main` only, after the three web jobs: build for `/travel-check/`, or for the domain's root once `SITE_DOMAIN` is set (with `VITE_API_BASE` from the variable `API_BASE`), deploy to GitHub Pages, smoke-check the live page, also offline |
 | `api` | `api-checks` | ruff, pyright, pytest on a fixture database built from the public showcase files, OpenAPI and transfer-expectation files up to date, image build and probe |
 | `api` | `api-deploy` | On `main` only (push or manual run), in two stages as the owner's secrets appear: with `DATA_REPO_TOKEN`, the private database and private image; with `RENDER_DEPLOY_HOOK` and `API_BASE` too, the Render deploy hook and the smoke check of the live API |
 

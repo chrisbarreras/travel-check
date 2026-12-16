@@ -91,6 +91,12 @@ describe("staticSource (with an injected fetch; no network)", () => {
     expect(fetchImpl).toHaveBeenCalledWith("/base/data/showcase/index.json");
   });
 
+  it("asks for the build's own data version (specs/009 research R3)", async () => {
+    const fetchImpl = vi.fn(() => Promise.resolve(jsonResponse(files["index.json"])));
+    expect((await staticSource("/base/", fetchImpl, "abc123").getIndex()).ok).toBe(true);
+    expect(fetchImpl).toHaveBeenCalledWith("/base/data/showcase/index.json?v=abc123");
+  });
+
   it("maps 404 to not_found and a failed request to network", async () => {
     expect(await staticSource("/base/", fetchFrom({})).getIndex()).toMatchObject({
       ok: false,
@@ -121,6 +127,17 @@ describe("staticSource (with an injected fetch; no network)", () => {
     const source = staticSource("/base/", fetchImpl);
     await Promise.all([source.getIndex(), source.getIndex(), source.getLanding()]);
     await source.getIndex();
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+  });
+
+  it("asks again after a failed request, but keeps an invalid answer (specs/009)", async () => {
+    const fetchImpl = vi
+      .fn<(url: string) => Promise<Response>>()
+      .mockRejectedValueOnce(new TypeError("Failed to fetch"))
+      .mockImplementation(() => Promise.resolve(jsonResponse(files["index.json"])));
+    const source = staticSource("/base/", fetchImpl);
+    expect((await source.getIndex()).ok).toBe(false);
+    expect((await source.getIndex()).ok).toBe(true);
     expect(fetchImpl).toHaveBeenCalledTimes(2);
   });
 

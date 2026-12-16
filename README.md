@@ -23,7 +23,13 @@ A map-first explorer that compares how reliable flight itineraries are, using re
   - covered alternatives between the same airports.
 
   Flights seen on too few days show their counts with a plain uncertainty range, never a rate ([spec](specs/008-coverage-fallbacks/spec.md)).
-- **Next:** the installable app (`installable-app`). See the [roadmap](docs/roadmap.md) and the [Phase 2 decision log](specs/phase2-decisions.md).
+- **Installable app:** the site installs to a phone or computer from the browser's own menu, or from the footer's "Install the app" button.
+  - The 12 example routes work without a connection.
+  - On Android and desktop Chrome or Edge, the text of a booking can be shared straight to the app. It is read on the device; only the flight numbers and the date are looked up.
+  - On an iPhone, use Share → Add to Home Screen. Sharing text to the app is not supported there.
+
+  The custom domain and Google Play are prepared for the owner ([guide](docs/app-release.md), [spec](specs/009-installable-app/spec.md)).
+- **Next:** itineraries with two or more stops (`multi-stop`). See the [roadmap](docs/roadmap.md) and the [Phase 2 decision log](specs/phase2-decisions.md).
 
 ## How the numbers work
 

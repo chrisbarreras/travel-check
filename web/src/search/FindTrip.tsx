@@ -12,11 +12,14 @@ type Tab = "airports" | "flights";
 export function FindTrip({
   index,
   initial,
+  text = null,
   onOpen,
 }: {
   index: ShowcaseIndex;
   /** A lookup from a /check link. */
   initial: TripQuery | null;
+  /** Text shared from another app, which `initial` was read from (specs/009 US2). */
+  text?: string | null;
   onOpen: (routeId: string, itineraryId: string) => void;
 }) {
   const id = useId();
@@ -78,7 +81,7 @@ export function FindTrip({
         aria-labelledby={tabId("flights")}
         hidden={tab !== "flights"}
       >
-        <LookupPanel index={index} initial={initial} onOpen={onOpen} />
+        <LookupPanel index={index} initial={initial} pasted={text} onOpen={onOpen} />
       </div>
     </section>
   );

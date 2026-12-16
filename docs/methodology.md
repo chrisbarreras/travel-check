@@ -258,3 +258,9 @@ When a search finds no covered itinerary, the page says why and shows what the d
   - It is never a percentage, never ranked, and never used in a filter or comparison (constitution I).
   - Below 5 days, only "insufficient data" and the count are shown, with no outcome: not even cancellations.
 - **Parameters.** The floor, the on-time threshold, the bands and the pooled minimums are set in the search step (`pipeline/src/flight_pipeline/fallbacks.py`). They are published with the data in the database's metadata (decision D24).
+
+## Phase 2: offline use and shared text (feature `009-installable-app`)
+
+**Offline figures.** Without a connection, the site shows the 12 example routes from a copy saved on the device. The copy holds the published files themselves, each checked by its checksum when it is saved. So every figure has the same definition, sample and period as online. The copy is of the last version the device saved, which can be older than the live site; the footer shows the date its data was built. An example route shows at most 12 of its itineraries offline: the others need the data service.
+
+**Pasted and shared text.** Text pasted into the box, or shared to the installed app, is read on the device. Only the flight numbers and the date are sent to the data service. The page's address holds only those too. Shared text is deleted from the device when the page has read it. The site cannot do this before its first visit on a device. So a share is sent to the site's host, which refuses it, in two cases: the app was installed from a store and never opened, or the browser's storage was cleared while the app stayed installed. Opening the app once prevents both. If the site has moved to a new address, text shared to an app installed from the old one is deleted unread.

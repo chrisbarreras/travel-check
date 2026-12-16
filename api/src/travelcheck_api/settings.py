@@ -8,6 +8,8 @@ from pathlib import Path
 
 DEFAULT_ORIGINS = (
     "https://chrisbarreras.github.io",
+    # The owner's domain, ready before the site moves there (docs/app-release.md).
+    "https://travelcheck.barreras.codes",
     "http://localhost:5173",
     "http://localhost:4173",
 )

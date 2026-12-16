@@ -307,3 +307,54 @@ describe("apiSearch", () => {
     });
   });
 });
+
+describe("without a connection (specs/009 FR-007)", () => {
+  it("answers offline at once, without a request or a waking message", async () => {
+    vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    const fetchImpl = vi.fn<Fetch>();
+    const onWaking = vi.fn();
+    expect(await loader(fetchImpl)("LIT-BOS", onWaking)).toMatchObject({
+      ok: false,
+      error: { kind: "offline" },
+    });
+    const search = apiSearch(
+      "https://api.example",
+      () => Promise.resolve({ ok: true, value: VERSION }),
+      fetchImpl,
+      TIMING,
+    );
+    expect(await search.airports(onWaking)).toMatchObject({ error: { kind: "offline" } });
+    expect(fetchImpl).not.toHaveBeenCalled();
+    expect(onWaking).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["the pause between attempts", () => Promise.resolve(new Response("", { status: 503 }))],
+    ["a request without an answer", asleep],
+  ])("answers at once when the connection drops during %s", async (_name, answer) => {
+    vi.useFakeTimers();
+    try {
+      const online = vi.spyOn(navigator, "onLine", "get").mockReturnValue(true);
+      const fetchImpl = vi.fn<Fetch>(answer);
+      const pending = loader(fetchImpl)("LIT-BOS");
+      await vi.advanceTimersByTimeAsync(1_000);
+      online.mockReturnValue(false);
+      window.dispatchEvent(new Event("offline"));
+      expect(await pending).toMatchObject({ error: { kind: "offline" } }); // no timer advanced
+      expect(fetchImpl).toHaveBeenCalledTimes(1);
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("stops waiting when the connection drops during a request", async () => {
+    const online = vi.spyOn(navigator, "onLine", "get").mockReturnValue(true);
+    const fetchImpl = vi.fn<Fetch>(() => {
+      online.mockReturnValue(false);
+      return Promise.reject(new TypeError("Failed to fetch"));
+    });
+    expect(await loader(fetchImpl)("LIT-BOS")).toMatchObject({ error: { kind: "offline" } });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+});

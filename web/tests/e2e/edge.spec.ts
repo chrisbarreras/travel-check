@@ -29,7 +29,7 @@ test("very long names wrap at 320 px without horizontal scroll", async ({ page }
       leg.flight_number = `${leg.flight_number}${"0123456789".repeat(6)}`;
     }
   }
-  await page.route("**/data/showcase/landing.json", (route) =>
+  await page.route("**/data/showcase/landing.json*", (route) =>
     route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(landing) }),
   );
   await openLanding(page, 320);
@@ -47,7 +47,7 @@ async function borders(
 ): Promise<string[]> {
   const landing = committedLanding();
   edit(landing);
-  await page.route("**/data/showcase/landing.json", (route) =>
+  await page.route("**/data/showcase/landing.json*", (route) =>
     route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(landing) }),
   );
   await openLanding(page, 1280);

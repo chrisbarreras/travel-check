@@ -1,7 +1,7 @@
 // Loading search data with the free tier's waking states (specs/007-route-search FR-014).
 import type { AirportList, Lookup, RouteFile, ShowcaseIndex } from "@contract";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useDataSource } from "../data";
+import { type DataError, useDataSource } from "../data";
 import type { AirportOption } from "./airports";
 import { type Flight, flightCode } from "./parse";
 import { type ShowcaseLookup, showcaseLookup } from "./showcase";
@@ -10,13 +10,18 @@ export interface SearchAirport extends AirportOption {
   destinations: readonly string[];
 }
 
+/** Why only the examples can be searched. `offline`: the device has no connection (specs/009). */
+export type Missing = "no_service" | "unavailable" | "offline";
+
 /** Where search data came from: the data service, or the example routes only. */
 export type SearchLoad<T> =
   | { state: "idle" }
   | { state: "loading" }
   | { state: "waking" }
   | { state: "ready"; value: T; examples: false }
-  | { state: "examples"; value: T; reason: "no_service" | "unavailable"; examples: true };
+  | { state: "examples"; value: T; reason: Missing; examples: true };
+
+const why = (error: DataError): Missing => (error.kind === "offline" ? "offline" : "unavailable");
 
 /** The example routes as an airport list, from the static index. */
 export function exampleAirports(index: ShowcaseIndex): SearchAirport[] {
@@ -57,7 +62,7 @@ export function useSearchAirports(index: ShowcaseIndex): {
   const load = useCallback(() => {
     if (started.current) return;
     started.current = true;
-    const examples = (reason: "no_service" | "unavailable") => {
+    const examples = (reason: Missing) => {
       if (mounted.current) {
         setState({ state: "examples", value: exampleAirports(index), reason, examples: true });
       }
@@ -78,7 +83,7 @@ export function useSearchAirports(index: ShowcaseIndex): {
         } else {
           console.error("Travel Check: airports could not be loaded", result.error);
           started.current = false; // Retry may try again
-          examples("unavailable");
+          examples(why(result.error));
         }
       });
   }, [index, source.search]);
@@ -98,7 +103,9 @@ export type LookupLoad =
       state: "examples";
       key: string;
       value: ShowcaseLookup;
-      reason: "no_service" | "unavailable";
+      /** False when an example route could not be loaded: then a missing match proves nothing. */
+      complete: boolean;
+      reason: Missing;
     };
 
 /** Runs lookups; without the service, over the example routes' static files. */
@@ -121,10 +128,10 @@ export function useLookup(index: ShowcaseIndex): {
   );
 
   const examples = useCallback(
-    async (flights: readonly Flight[]): Promise<ShowcaseLookup> => {
+    async (flights: readonly Flight[]) => {
       const files = await Promise.all(index.routes.map((r) => source.getRoute(r.route_id)));
       const routes: RouteFile[] = files.flatMap((f) => (f.ok ? [f.value.route] : []));
-      return showcaseLookup(routes, flights);
+      return { value: showcaseLookup(routes, flights), complete: routes.length === files.length };
     },
     [index, source],
   );
@@ -136,9 +143,9 @@ export function useLookup(index: ShowcaseIndex): {
       const mine = generation.current;
       const current = () => generation.current === mine;
       const key = `${flights.map(flightCode).join(",")}@${date ?? ""}`;
-      const fallback = (reason: "no_service" | "unavailable") => {
-        void examples(flights).then((value) => {
-          if (current()) setState({ state: "examples", key, value, reason });
+      const fallback = (reason: Missing) => {
+        void examples(flights).then((found) => {
+          if (current()) setState({ state: "examples", key, ...found, reason });
         });
       };
       if (!source.search) {
@@ -155,7 +162,7 @@ export function useLookup(index: ShowcaseIndex): {
           if (result.ok) setState({ state: "ready", key, value: result.value });
           else {
             console.error("Travel Check: lookup failed", result.error);
-            fallback("unavailable");
+            fallback(why(result.error));
           }
         });
     },

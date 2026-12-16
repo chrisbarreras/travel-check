@@ -31,10 +31,13 @@ const ROUTE_KEYS_MS = 1000;
 export function Explorer({
   index,
   check = null,
+  text = null,
 }: {
   index: ShowcaseIndex;
   /** A lookup from a /check link (specs/007-route-search US3). */
   check?: TripQuery | null;
+  /** Text shared from another app, which `check` was read from (specs/009 US2). */
+  text?: string | null;
 }) {
   const { selection, note, choose, correct } = useSelection(index);
   const route = useRouteView(selection.routeId);
@@ -124,7 +127,7 @@ export function Explorer({
 
   return (
     <>
-      <FindTrip index={index} initial={check} onOpen={openFound} />
+      <FindTrip index={index} initial={check} text={text} onOpen={openFound} />
       <section className="explorer" aria-labelledby="route-heading">
         <RoutePicker
           index={index}
@@ -165,6 +168,9 @@ export function Explorer({
               {route.view.itineraries.length} one-stop itineraries,{" "}
               {periodText(route.view.route.period)}. Select one in the list, the timeline or the
               map.
+              {route.partial
+                ? " These are the saved ones; with a connection, the route may have more."
+                : ""}
             </p>
             <div
               className="detail-slot"

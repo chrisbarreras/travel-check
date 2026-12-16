@@ -2,6 +2,7 @@
 // ones of landing-expected.ts, not computed with the code under test.
 import { expect, test } from "@playwright/test";
 import { EXPECTED } from "../fixtures/landing-expected";
+import { untilSaved } from "../site-server";
 
 test("the live site shows the landing comparison", async ({ page }) => {
   await page.goto("./");
@@ -27,3 +28,22 @@ for (const path of ["./check?flights=DL988,DL1497", "./check/?flights=DL988,DL14
     await expect(find.getByText("Read: DL 988, DL 1497")).toBeVisible({ timeout: 30_000 });
   });
 }
+
+// The offline copy on the real host (specs/009-installable-app US1): its files match their
+// checksums there too, and the site reopens without a connection.
+test.describe("installed", () => {
+  test.skip(process.env.OFFLINE_COPY === "off", "built without the offline copy");
+  test.use({ serviceWorkers: "allow" });
+
+  test("the live site reopens offline", async ({ page, context }) => {
+    test.setTimeout(120_000);
+    await page.goto("./");
+    await untilSaved(page, 60_000);
+    await context.setOffline(true);
+    await page.reload();
+    await expect(page.getByText("The example routes work from the copy saved")).toBeVisible();
+    await expect(page.getByRole("region", { name: /^The example:/ })).toContainText(
+      EXPECTED.comparison,
+    );
+  });
+});

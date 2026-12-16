@@ -5,6 +5,7 @@ import {
   browseUncoveredPair,
   expect,
   openLanding,
+  openOfflineWithInstall,
   settle,
   stubApi,
   stubSearch,
@@ -286,4 +287,17 @@ test("the covered other direction is reached by Tab and opened with Enter (specs
   expect((await focused(page))?.outline).toBeGreaterThanOrEqual(3);
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\?route=LIT-LGA$/);
+});
+
+test("the install button works by keyboard, with a 3 px outline (specs/009 FR-018)", async ({
+  page,
+}) => {
+  await openOfflineWithInstall(page, 360);
+  await page.getByRole("link", { name: "Source code" }).focus();
+  await page.keyboard.press("Tab");
+  const button = page.getByRole("button", { name: "Install the app" });
+  await expect(button).toBeFocused();
+  expect((await focused(page))?.outline).toBe(3);
+  await page.keyboard.press("Enter");
+  await expect(button).toHaveCount(0);
 });

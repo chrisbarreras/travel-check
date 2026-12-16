@@ -9,7 +9,12 @@ from fastapi.testclient import TestClient
 
 @pytest.mark.parametrize(
     "origin",
-    ["https://chrisbarreras.github.io", "http://localhost:5173", "http://localhost:4173"],
+    [
+        "https://chrisbarreras.github.io",
+        "https://travelcheck.barreras.codes",
+        "http://localhost:5173",
+        "http://localhost:4173",
+    ],
 )
 def test_allowed_origins_get_cors_headers(client: TestClient, origin: str) -> None:
     r = client.get("/v1/routes/LIT-LGA", headers={"Origin": origin})

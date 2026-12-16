@@ -33,6 +33,8 @@ export default defineConfig({
     reducedMotion: "reduce",
     locale: "en-US",
     timezoneId: "UTC",
+    // The service worker has its own tests (e2e/pwa.spec.ts); elsewhere the stubs must see all.
+    serviceWorkers: "block",
   },
   ...(smokeUrl
     ? {}

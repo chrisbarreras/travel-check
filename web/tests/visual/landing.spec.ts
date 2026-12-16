@@ -14,7 +14,7 @@ for (const width of [360, 1280]) {
 }
 
 test("error state at 360 px", async ({ page }) => {
-  await page.route("**/data/showcase/landing.json", (route) =>
+  await page.route("**/data/showcase/landing.json*", (route) =>
     route.fulfill({ status: 404, body: "not found" }),
   );
   await page.setViewportSize({ width: 360, height: 900 });
@@ -28,7 +28,7 @@ test("error state at 360 px", async ({ page }) => {
 });
 
 test("loading state at 360 px", async ({ page }) => {
-  await page.route("**/data/showcase/landing.json", () => new Promise<void>(() => undefined));
+  await page.route("**/data/showcase/landing.json*", () => new Promise<void>(() => undefined));
   await page.setViewportSize({ width: 360, height: 900 });
   await page.goto("./");
   await expect(page.getByTestId("skeleton")).toBeVisible();

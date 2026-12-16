@@ -12,7 +12,8 @@ import type {
 export interface DataError {
   /**
    * Static files: network, not_found or invalid. API routes (specs/006 contracts/data-access.md)
-   * add not_covered, reverse_covered, unavailable and version_mismatch.
+   * add not_covered, reverse_covered, unavailable and version_mismatch, and offline when the
+   * device has no connection (specs/009).
    */
   kind:
     | "network"
@@ -21,6 +22,7 @@ export interface DataError {
     | "not_covered"
     | "reverse_covered"
     | "unavailable"
+    | "offline"
     | "version_mismatch"
     | "no_service";
   /** The file's path below data/showcase/, for example "landing.json", or an API path. */

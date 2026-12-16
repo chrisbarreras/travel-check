@@ -5,6 +5,7 @@ import {
   browseUncoveredPair,
   expect,
   openLanding,
+  openOfflineWithInstall,
   stubApi,
   stubSearch,
   test,
@@ -25,7 +26,7 @@ for (const width of [360, 1280]) {
 }
 
 test("error state has no violations", async ({ page }) => {
-  await page.route("**/data/showcase/landing.json", (route) =>
+  await page.route("**/data/showcase/landing.json*", (route) =>
     route.fulfill({ status: 404, body: "not found" }),
   );
   await page.goto("./");
@@ -228,5 +229,21 @@ for (const width of [360, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     await browseUncoveredPair(page);
     expect((await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations).toEqual([]);
+  });
+}
+
+for (const width of [320, 1280]) {
+  test(`the offline notice and the install button at ${String(width)} px have no violations`, async ({
+    page,
+  }) => {
+    await openOfflineWithInstall(page, width);
+    const results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+    expect(results.violations).toEqual([]);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBe(0);
+    const size = await page.getByRole("button", { name: "Install the app" }).boundingBox();
+    expect(size?.height).toBeGreaterThanOrEqual(44);
   });
 }
