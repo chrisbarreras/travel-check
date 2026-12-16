@@ -1,13 +1,23 @@
+import { useState } from "react";
 import { Footer } from "./components/Footer";
 import { LoadError } from "./components/LoadError";
 import { Skeleton } from "./components/Skeleton";
 import { useShowcase } from "./data";
 import { Explorer } from "./explorer/Explorer";
 import { MethodView } from "./method/MethodView";
+import { parseCheckLink } from "./search/parse";
+
+/** A /check address (specs/007-route-search FR-011): /check?flights=DL988,DL1497&date=… */
+function checkQuery() {
+  return /\/check\/?$/.test(window.location.pathname)
+    ? parseCheckLink(window.location.search)
+    : null;
+}
 
 export function App() {
   const showcase = useShowcase();
   const methodView = new URLSearchParams(window.location.search).get("view") === "method";
+  const [check] = useState(checkQuery);
   return (
     <>
       <header className="header">
@@ -26,7 +36,7 @@ export function App() {
           <MethodView index={showcase.view.index} />
         ) : null}
         {showcase.state === "ready" && !methodView ? (
-          <Explorer index={showcase.view.index} />
+          <Explorer index={showcase.view.index} check={check} />
         ) : null}
         {showcase.state === "error" ? <LoadError /> : null}
       </main>

@@ -6,6 +6,8 @@ import { LoadError } from "../components/LoadError";
 import { Skeleton } from "../components/Skeleton";
 import { isRouteId, useLandingView, useRouteView } from "../data";
 import { periodText } from "../format";
+import { FindTrip } from "../search/FindTrip";
+import type { TripQuery } from "../search/parse";
 import { resolveItinerary } from "../selection/url";
 import { useSelection } from "../selection/useSelection";
 import { DetailPanel } from "./DetailPanel";
@@ -26,7 +28,14 @@ function LandingSection() {
 const ROUTE_KEYS_MS = 1000;
 
 /** One route in three linked views, with the selection in the address (US1, US2). */
-export function Explorer({ index }: { index: ShowcaseIndex }) {
+export function Explorer({
+  index,
+  check = null,
+}: {
+  index: ShowcaseIndex;
+  /** A lookup from a /check link (specs/007-route-search US3). */
+  check?: TripQuery | null;
+}) {
   const { selection, note, choose, correct } = useSelection(index);
   const route = useRouteView(selection.routeId);
   const detailRef = useRef<HTMLDivElement>(null);
@@ -91,6 +100,21 @@ export function Explorer({ index }: { index: ShowcaseIndex }) {
     },
     [choose],
   );
+  /** A search result opens in the explorer at its route address (specs/007 FR-005). */
+  const openFound = useCallback(
+    (routeId: string, itineraryId: string) => {
+      // From a /check address, the explorer's address is the site's own.
+      if (/\/check\/?$/.test(window.location.pathname)) {
+        window.history.replaceState(null, "", import.meta.env.BASE_URL);
+      }
+      lastRouteChange.current = Number.NEGATIVE_INFINITY;
+      choose({ routeId, itineraryId });
+      requestAnimationFrame(() => {
+        detailRef.current?.scrollIntoView({ block: "start" });
+      });
+    },
+    [choose],
+  );
   const [originCode = "", destCode = ""] = selection.routeId.split("-");
   const selected =
     route.state === "ready" && selection.itineraryId !== null
@@ -99,97 +123,101 @@ export function Explorer({ index }: { index: ShowcaseIndex }) {
   const isLanding = selection.routeId === index.landing.route_id;
 
   return (
-    <section className="explorer" aria-labelledby="route-heading">
-      <RoutePicker
-        index={index}
-        routeId={selection.routeId}
-        onChoose={(routeId) => {
-          const now = Date.now();
-          const rapid = now - lastRouteChange.current < ROUTE_KEYS_MS;
-          choose({ routeId, itineraryId: null }, rapid ? "replace" : "push");
-          lastRouteChange.current = now;
-        }}
-      />
-      {note !== null ? (
-        <p className="note" role="status">
-          {note}
-        </p>
-      ) : null}
-      <p className="visually-hidden" aria-live="polite">
-        {selected ? `Selected: ${itineraryName(selected)}` : ""}
-      </p>
-      <h2 id="route-heading">
-        {isRouteId(selection.routeId)
-          ? `${label(originCode)} to ${label(destCode)}`
-          : "Route not recognized"}
-      </h2>
-      {route.state === "loading" ? <Skeleton /> : null}
-      {route.state === "error" ? <LoadError /> : null}
-      <WakingStatus waking={route.state === "waking"} />
-      <RouteStatus
-        state={route}
-        onBack={() => {
-          openRoute(index.landing.route_id);
-        }}
-        onOpen={openRoute}
-      />
-      {route.state === "ready" ? (
-        <>
-          <p className="muted">
-            {route.view.itineraries.length} one-stop itineraries,{" "}
-            {periodText(route.view.route.period)}. Select one in the list, the timeline or the map.
+    <>
+      <FindTrip index={index} initial={check} onOpen={openFound} />
+      <section className="explorer" aria-labelledby="route-heading">
+        <RoutePicker
+          index={index}
+          routeId={selection.routeId}
+          onChoose={(routeId) => {
+            const now = Date.now();
+            const rapid = now - lastRouteChange.current < ROUTE_KEYS_MS;
+            choose({ routeId, itineraryId: null }, rapid ? "replace" : "push");
+            lastRouteChange.current = now;
+          }}
+        />
+        {note !== null ? (
+          <p className="note" role="status">
+            {note}
           </p>
-          <div
-            className="detail-slot"
-            ref={detailRef}
-            tabIndex={-1}
-            aria-label="Selected itinerary details"
-          >
-            {selected ? (
-              <DetailPanel
-                itinerary={selected}
-                index={index}
-                route={route.view.route}
-                onSelect={selectAndFocus}
+        ) : null}
+        <p className="visually-hidden" aria-live="polite">
+          {selected ? `Selected: ${itineraryName(selected)}` : ""}
+        </p>
+        <h2 id="route-heading">
+          {isRouteId(selection.routeId)
+            ? `${label(originCode)} to ${label(destCode)}`
+            : "Route not recognized"}
+        </h2>
+        {route.state === "loading" ? <Skeleton /> : null}
+        {route.state === "error" ? <LoadError /> : null}
+        <WakingStatus waking={route.state === "waking"} />
+        <RouteStatus
+          state={route}
+          onBack={() => {
+            openRoute(index.landing.route_id);
+          }}
+          onOpen={openRoute}
+        />
+        {route.state === "ready" ? (
+          <>
+            <p className="muted">
+              {route.view.itineraries.length} one-stop itineraries,{" "}
+              {periodText(route.view.route.period)}. Select one in the list, the timeline or the
+              map.
+            </p>
+            <div
+              className="detail-slot"
+              ref={detailRef}
+              tabIndex={-1}
+              aria-label="Selected itinerary details"
+            >
+              {selected ? (
+                <DetailPanel
+                  itinerary={selected}
+                  index={index}
+                  route={route.view.route}
+                  onSelect={selectAndFocus}
+                  period={periodText(route.view.route.period)}
+                />
+              ) : isLanding ? (
+                <LandingSection />
+              ) : (
+                <p className="prompt">Select an itinerary to see how often it worked.</p>
+              )}
+            </div>
+            <div className="explorer-grid">
+              <ItineraryList
+                itineraries={route.view.itineraries}
+                selectedId={selection.itineraryId}
                 period={periodText(route.view.route.period)}
+                definition={(key) => index.definitions.find((d) => d.key === key)}
+                onSelect={select}
               />
-            ) : isLanding ? (
-              <LandingSection />
-            ) : (
-              <p className="prompt">Select an itinerary to see how often it worked.</p>
-            )}
-          </div>
-          <div className="explorer-grid">
-            <ItineraryList
-              itineraries={route.view.itineraries}
-              selectedId={selection.itineraryId}
-              period={periodText(route.view.route.period)}
-              definition={(key) => index.definitions.find((d) => d.key === key)}
-              onSelect={select}
-            />
-            <Timeline
-              itineraries={route.view.itineraries}
-              originCode={originCode}
-              destCode={destCode}
-              definition={index.definitions.find((d) => d.key === "flight_times")}
-              selectedId={selection.itineraryId}
-              onSelect={select}
-            />
-            <MapPanel
-              shown={mapShown}
-              onToggle={() => {
-                setMapShown((s) => !s);
-              }}
-              airports={airports}
-              origin={originCode}
-              dest={destCode}
-              itineraries={route.view.itineraries}
-              selectedId={selection.itineraryId}
-              onSelect={select}
-            />
-          </div>
-        </>
-      ) : null}
-    </section>
+              <Timeline
+                itineraries={route.view.itineraries}
+                originCode={originCode}
+                destCode={destCode}
+                definition={index.definitions.find((d) => d.key === "flight_times")}
+                selectedId={selection.itineraryId}
+                onSelect={select}
+              />
+              <MapPanel
+                shown={mapShown}
+                onToggle={() => {
+                  setMapShown((s) => !s);
+                }}
+                airports={airports}
+                origin={originCode}
+                dest={destCode}
+                itineraries={route.view.itineraries}
+                selectedId={selection.itineraryId}
+                onSelect={select}
+              />
+            </div>
+          </>
+        ) : null}
+      </section>
+    </>
   );
 }

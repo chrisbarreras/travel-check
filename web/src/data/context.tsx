@@ -20,6 +20,11 @@ export function DataSourceProvider({
 
 export type Loaded<T> = { state: "loading" } | { state: "ready"; view: T } | { state: "error" };
 
+/** The provided data source (search uses it directly; specs/007-route-search). */
+export function useDataSource(): DataSource {
+  return useSource();
+}
+
 function useSource(): DataSource {
   const source = use(DataSourceContext);
   if (!source) throw new Error("data hooks need a DataSourceProvider");

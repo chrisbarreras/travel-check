@@ -1,0 +1,139 @@
+// The paste box's reader (specs/007-route-search FR-006, SC-005, research R6).
+import { describe, expect, it } from "vitest";
+import { checkLink, flightCode, monthFor, parseCheckLink, parseTrip } from "../../src/search/parse";
+import { TRIP_TEXTS } from "../fixtures/trip-texts";
+
+const codes = (text: string) => parseTrip(text).flights.map(flightCode);
+
+describe("parseTrip on real-world formats (SC-005)", () => {
+  it("has at least 10 fixtures", () => {
+    expect(TRIP_TEXTS.length).toBeGreaterThanOrEqual(10);
+  });
+  for (const t of TRIP_TEXTS) {
+    it(t.name, () => {
+      const got = parseTrip(t.text);
+      expect(got.flights.map(flightCode)).toEqual(t.flights);
+      expect(got.date).toBe(t.date);
+      expect(got.extra.map(flightCode)).toEqual(t.extra ?? []);
+    });
+  }
+});
+
+describe("flight numbers", () => {
+  it("reads codes with or without a space and leading zeros", () => {
+    expect(codes("DL 988")).toEqual(["DL988"]);
+    expect(codes("DL0988")).toEqual(["DL988"]);
+    expect(codes("dl988")).toEqual(["DL988"]);
+    expect(codes("DL#988")).toEqual(["DL988"]);
+    expect(codes("UA flight 12")).toEqual(["UA12"]);
+  });
+
+  it("reads common airline names", () => {
+    expect(codes("Delta 988")).toEqual(["DL988"]);
+    expect(codes("Delta Air Lines 988")).toEqual(["DL988"]);
+    expect(codes("American Airlines flight 100")).toEqual(["AA100"]);
+    expect(codes("JetBlue 623")).toEqual(["B6623"]);
+    expect(codes("Spirit 9")).toEqual(["NK9"]);
+  });
+
+  it("reads digit-letter codes", () => {
+    expect(codes("9E 4021 and B6 12")).toEqual(["9E4021", "B612"]);
+  });
+
+  it("ignores what is not a flight number", () => {
+    expect(codes("Departs 10:45, arrives 13:05")).toEqual([]);
+    expect(codes("Total $1,497.00")).toEqual([]);
+    expect(codes("Confirmation ABDL988X")).toEqual([]);
+    expect(codes("Seat 23C, gate B12")).toEqual([]);
+    expect(codes("DL12345")).toEqual([]);
+    expect(codes("Flight 988")).toEqual([]);
+    expect(codes("in 2025 we flew")).toEqual([]);
+    expect(codes("TO 2025 ON 14")).toEqual([]);
+  });
+
+  it("keeps the first two and lists the rest once", () => {
+    const got = parseTrip("DL1 DL2 DL1 DL3 DL3");
+    expect(got.flights.map(flightCode)).toEqual(["DL1", "DL2"]);
+    expect(got.extra.map(flightCode)).toEqual(["DL3"]);
+  });
+
+  it("notes a regional operator code", () => {
+    const got = parseTrip("OO 4567");
+    expect(got.flights.map(flightCode)).toEqual(["OO4567"]);
+    expect(got.problems.join(" ")).toMatch(/operating airline/);
+  });
+});
+
+describe("dates", () => {
+  it.each([
+    ["2025-03-14", "2025-03-14"],
+    ["3/14/2025", "2025-03-14"],
+    ["03/04/2025", "2025-03-04"],
+    ["Mar 14, 2025", "2025-03-14"],
+    ["March 14 2025", "2025-03-14"],
+    ["14 March 2025", "2025-03-14"],
+    ["Friday, March 14, 2025", "2025-03-14"],
+    ["Fri 14 Mar 2025", "2025-03-14"],
+    ["Sept 3, 2024", "2024-09-03"],
+    ["March 14th, 2025", "2025-03-14"],
+  ])("reads %s", (text, iso) => {
+    expect(parseTrip(`DL988 ${text}`).date).toBe(iso);
+  });
+
+  it.each([
+    ["14/03/2025", /day first/],
+    ["3/14/25", /two-digit year/],
+    ["Fri, Mar 14", /year/],
+    ["February 30, 2025", /not a date/],
+  ])("does not guess %s", (text, problem) => {
+    const got = parseTrip(`DL988 ${text}`);
+    expect(got.date).toBeNull();
+    expect(got.problems.join(" ")).toMatch(problem);
+  });
+
+  it("uses the first date", () => {
+    expect(parseTrip("DL1 2025-01-02 DL2 2025-03-04").date).toBe("2025-01-02");
+  });
+});
+
+describe("the check link (FR-011)", () => {
+  it("round-trips", () => {
+    const q = parseTrip("DL988 DL1497 on 2025-03-14");
+    const link = checkLink(q);
+    expect(link).toBe("?flights=DL988,DL1497&date=2025-03-14");
+    expect(parseCheckLink(link)).toEqual({ ...q, problems: [] });
+  });
+
+  it("omits a missing date", () => {
+    expect(checkLink(parseTrip("DL988"))).toBe("?flights=DL988");
+  });
+
+  it("reads lower case and spaces", () => {
+    expect(parseCheckLink("?flights=dl988,%20dl1497").flights.map(flightCode)).toEqual([
+      "DL988",
+      "DL1497",
+    ]);
+  });
+
+  it("names what cannot be read", () => {
+    expect(parseCheckLink("").problems.join(" ")).toMatch(/no flight numbers/);
+    expect(parseCheckLink("?flights=hello").problems.join(" ")).toMatch(/hello/);
+    expect(parseCheckLink("?flights=DL1&date=tomorrow").problems.join(" ")).toMatch(/tomorrow/);
+    const three = parseCheckLink("?flights=DL1,DL2,DL3");
+    expect(three.flights.map(flightCode)).toEqual(["DL1", "DL2"]);
+    expect(three.extra.map(flightCode)).toEqual(["DL3"]);
+  });
+});
+
+describe("monthFor (FR-010)", () => {
+  const period = { start: "2024-07-01", end: "2025-06-30" };
+  it.each([
+    ["2026-03-14", "2025-03"],
+    ["2026-07-01", "2024-07"],
+    ["2019-06-30", "2025-06"],
+    ["2028-02-29", "2025-02"],
+    ["2025-03-14", null],
+  ])("%s → %s", (date, month) => {
+    expect(monthFor(date, period)).toBe(month);
+  });
+});

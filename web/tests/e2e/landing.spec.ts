@@ -15,7 +15,7 @@ for (const width of WIDTHS) {
       await openLanding(page, width);
       await expect(page).toHaveTitle("Travel Check");
       await expect(page.getByRole("heading", { level: 1 })).toHaveText("Travel Check");
-      await expect(page.getByRole("heading", { level: 2 })).toHaveText(EXPECTED.heading);
+      await expect(page.locator("#route-heading")).toHaveText(EXPECTED.heading);
       const example = landing(page);
       await expect(example.getByRole("heading", { level: 3 }).first()).toHaveText(
         EXPECTED.comparison,
@@ -49,6 +49,8 @@ for (const width of WIDTHS) {
       expect(overflow).toBeLessThanOrEqual(0);
       const small = await page.evaluate(() =>
         [...document.querySelectorAll(".links a, summary, button")]
+          // Controls in a hidden panel (the inactive search tab) are not targets.
+          .filter((el) => el.checkVisibility())
           .map((el) => {
             const box = el.getBoundingClientRect();
             return { text: el.textContent.trim(), height: box.height, width: box.width };

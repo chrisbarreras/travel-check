@@ -1,7 +1,7 @@
 // Scripted keyboard use (FR-010, SC-004): every control is reached in order, shows a visible
 // focus outline, and works with the keyboard.
 import type { ApiRoute } from "@contract";
-import { expect, openLanding, settle, stubApi, test } from "../browser";
+import { expect, openLanding, settle, stubApi, stubSearch, test } from "../browser";
 import { apiFixture } from "../fixtures/committed";
 
 /** Names of the focusable controls, in document order. */
@@ -12,7 +12,8 @@ async function focusableInOrder(page: import("@playwright/test").Page): Promise<
         'a[href], summary, button, input, select, textarea, [tabindex]:not([tabindex="-1"])',
       ),
     ]
-      .filter((el) => el.checkVisibility())
+      // A roving tabindex (the inactive tab of a tab list) is reached by arrow keys, not Tab.
+      .filter((el) => el.checkVisibility() && (el as HTMLElement).tabIndex >= 0)
       .map((el) => el.textContent.trim()),
   );
 }
@@ -191,4 +192,46 @@ test("a route from the API is selected by keyboard alone (specs/006 US1)", async
   await page.keyboard.press("Enter");
   await expect(first).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("article")).toBeVisible();
+});
+
+test("search works by keyboard alone (specs/007 FR-016)", async ({ page }) => {
+  const litBos = apiFixture("routes/LIT-BOS.json") as ApiRoute;
+  await stubSearch(page);
+  await stubApi(page, (id) => (id === "LIT-BOS" ? { status: 200, body: litBos } : "hang"));
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("./");
+  const find = page.getByRole("region", { name: "Find a trip" });
+  // Tabs: arrow keys move between them.
+  await find.getByRole("tab", { name: "By airports" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(find.getByRole("tab", { name: "By flight numbers" })).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(find.getByRole("tab", { name: "By airports" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  // Combobox: type, arrow to an option, Enter.
+  await page.keyboard.press("Tab");
+  await page.keyboard.type("lit");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("Enter");
+  await expect(find.getByRole("combobox", { name: "From" })).toHaveValue("Little Rock (LIT)");
+  await page.keyboard.press("Tab");
+  await page.keyboard.type("bos");
+  await page.keyboard.press("Enter");
+  const results = find.getByRole("region", { name: /to Boston/ });
+  await expect(results).toBeVisible();
+  // The first result opens in the explorer with Enter.
+  await results.getByRole("button").first().focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#route-heading")).toHaveText("Little Rock (LIT) to Boston (BOS)");
+  // The paste box: type and submit with the keyboard.
+  await find.getByRole("tab", { name: "By airports" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Tab");
+  await page.keyboard.type("DL1565 DL557");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await expect(find.getByText("Read: DL 1565, DL 557")).toBeVisible();
 });

@@ -1,0 +1,317 @@
+// Browse covered itineraries between two airports (specs/007-route-search US1, FR-001 to FR-005).
+import type { ShowcaseIndex, ShowcaseItinerary } from "@contract";
+import { useState } from "react";
+import { itineraryName } from "../components/ItineraryCard";
+import { useRouteView } from "../data";
+import { duration, periodText, rateText } from "../format";
+import { airlineName } from "../format/airlines";
+import { timesText } from "../explorer/ItineraryList";
+import { AirportCombobox } from "./AirportCombobox";
+import { airportText, matchAirports } from "./airports";
+import { type BrowseFilters, browseRows, NO_FILTERS, type TimeOfDay } from "./browse";
+import { monthFor } from "./parse";
+import { historyText } from "./text";
+import { type SearchAirport, useSearchAirports } from "./useSearch";
+
+export function Browse({
+  index,
+  onOpen,
+}: {
+  index: ShowcaseIndex;
+  onOpen: (routeId: string, itineraryId: string) => void;
+}) {
+  const { airports, load } = useSearchAirports(index);
+  const [from, setFrom] = useState<SearchAirport | null>(null);
+  const [to, setTo] = useState<SearchAirport | null>(null);
+  const list = airports.state === "ready" || airports.state === "examples" ? airports.value : [];
+  const arrivals = from ? list.filter((a) => from.destinations.includes(a.code)) : list;
+
+  return (
+    <div className="browse">
+      <div role="status" aria-live="polite" className="search-status">
+        {airports.state === "waking" ? (
+          <p>Waking the data service, this can take up to a minute.</p>
+        ) : null}
+        {airports.state === "examples" ? (
+          <p>
+            {airports.reason === "unavailable"
+              ? "Search is unavailable right now, so only the example routes are offered."
+              : "Only the example routes are available here."}
+          </p>
+        ) : null}
+      </div>
+      <div className="browse-airports">
+        <AirportCombobox
+          label="From"
+          airports={list}
+          value={from}
+          onFocus={load}
+          onChange={(a) => {
+            setFrom(a);
+            if (a && to && !a.destinations.includes(to.code)) setTo(null);
+          }}
+        />
+        <AirportCombobox
+          label="To"
+          airports={arrivals.filter((a) => a.code !== from?.code)}
+          value={to}
+          onFocus={load}
+          onChange={setTo}
+          empty={(text) => {
+            const other = matchAirports(list, text, 1)[0];
+            return from && other && other.code !== from.code ? (
+              <NotCovered from={from} to={other} />
+            ) : (
+              <p>No covered airport matches “{text}”.</p>
+            );
+          }}
+        />
+      </div>
+      {from && !to ? (
+        <p className="muted">
+          {from.destinations.length} arrival airports have a covered one-stop itinerary from{" "}
+          {airportText(from)}.
+        </p>
+      ) : null}
+      {from && to ? (
+        <BrowseResults
+          key={`${from.code}-${to.code}`}
+          index={index}
+          from={from}
+          to={to}
+          onOpen={onOpen}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+/** FR-004: why a pair can have no covered itinerary. */
+function NotCovered({ from, to }: { from: SearchAirport; to: SearchAirport }) {
+  return (
+    <p>
+      No one-stop itinerary from {airportText(from)} to {airportText(to)} is covered in July 2024 to
+      June 2025. That happens when no ticketed routing between them passes through one of the
+      covered hubs, or when the flights connected on too few days to count.
+    </p>
+  );
+}
+
+const MINIMUMS = [0.5, 0.7, 0.8, 0.9];
+const TIMES: { value: TimeOfDay; label: string }[] = [
+  { value: "morning", label: "Morning (before 12:00)" },
+  { value: "afternoon", label: "Afternoon (12:00–17:59)" },
+  { value: "evening", label: "Evening (18:00 or later)" },
+];
+
+function BrowseResults({
+  index,
+  from,
+  to,
+  onOpen,
+}: {
+  index: ShowcaseIndex;
+  from: SearchAirport;
+  to: SearchAirport;
+  onOpen: (routeId: string, itineraryId: string) => void;
+}) {
+  const routeId = `${from.code}-${to.code}`;
+  const route = useRouteView(routeId);
+  const [filters, setFilters] = useState<BrowseFilters>(NO_FILTERS);
+  const set = (patch: Partial<BrowseFilters>) => {
+    setFilters((f) => ({ ...f, ...patch }));
+  };
+
+  if (route.state === "loading") return <p className="muted">Loading itineraries…</p>;
+  if (route.state === "waking") {
+    return (
+      <p role="status" aria-live="polite">
+        Waking the data service, this can take up to a minute.
+      </p>
+    );
+  }
+  if (route.state === "not_covered" || route.state === "reverse_covered") {
+    return (
+      <div role="alert">
+        <NotCovered from={from} to={to} />
+      </div>
+    );
+  }
+  if (route.state === "unavailable") {
+    return (
+      <div role="alert" className="route-status">
+        <p>Search is unavailable right now.</p>
+        <button type="button" onClick={route.retry}>
+          Retry
+        </button>
+      </div>
+    );
+  }
+  if (route.state === "error") {
+    return <p role="alert">The itineraries could not be loaded.</p>;
+  }
+  if (route.state !== "ready") {
+    return (
+      <p role="alert">
+        Only the example routes are available here. {airportText(from)} to {airportText(to)} is not
+        one of them.
+      </p>
+    );
+  }
+
+  const period = route.view.route.period;
+  const got = browseRows(route.view.route, filters);
+  const total = route.view.route.itineraries.length;
+  const history = filters.date ? monthFor(filters.date, period) : null;
+  const def = index.definitions.find((d) => d.key === "connection_feasibility");
+
+  return (
+    <section className="browse-results" aria-labelledby="browse-heading">
+      <h3 id="browse-heading">
+        {airportText(from)} to {airportText(to)}: {total} covered one-stop{" "}
+        {total === 1 ? "itinerary" : "itineraries"}
+      </h3>
+      <fieldset className="browse-filters">
+        <legend>Narrow the list</legend>
+        <label>
+          Airline
+          <select
+            value={filters.airlines[0] ?? ""}
+            onChange={(e) => {
+              set({ airlines: e.target.value ? [e.target.value] : [] });
+            }}
+          >
+            <option value="">Any airline</option>
+            {got.airlines.map((a) => (
+              <option key={a} value={a}>
+                {airlineName(a)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Connecting at
+          <select
+            value={filters.hubs[0] ?? ""}
+            onChange={(e) => {
+              set({ hubs: e.target.value ? [e.target.value] : [] });
+            }}
+          >
+            <option value="">Any hub</option>
+            {got.hubs.map((h) => (
+              <option key={h} value={h}>
+                {h}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Departure
+          <select
+            value={filters.times[0] ?? ""}
+            onChange={(e) => {
+              set({ times: e.target.value ? [e.target.value as TimeOfDay] : [] });
+            }}
+          >
+            <option value="">Any time</option>
+            {TIMES.map((t) => (
+              <option key={t.value} value={t.value}>
+                {t.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Worked on at least
+          <select
+            value={filters.minRate === null ? "" : String(filters.minRate)}
+            onChange={(e) => {
+              set({ minRate: e.target.value ? Number(e.target.value) : null });
+            }}
+          >
+            <option value="">Any share of days</option>
+            {MINIMUMS.map((m) => (
+              <option key={m} value={m}>
+                {Math.round(m * 100)}% of days
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Date
+          <input
+            type="date"
+            value={filters.date ?? ""}
+            onChange={(e) => {
+              set({ date: e.target.value || null });
+            }}
+          />
+        </label>
+      </fieldset>
+      <p role="status" aria-live="polite" className="muted">
+        {got.hidden > 0
+          ? `Showing ${String(got.rows.length)} of ${String(total)}; the filters hide ${String(got.hidden)}.`
+          : `Showing all ${String(total)}, the most reliable first.`}
+        {got.hiddenInsufficient > 0
+          ? ` A minimum excludes the ${String(got.hiddenInsufficient)} with insufficient data.`
+          : ""}
+        {filters.date && history === null
+          ? " Only itineraries that connected that day are shown."
+          : ""}
+      </p>
+      {history !== null ? (
+        <p className="note">
+          The date is outside the data period ({periodText(period)}): each itinerary shows its
+          history for the same month in the period, not a forecast.
+        </p>
+      ) : null}
+      <ol className="browse-list">
+        {got.rows.map((it) => (
+          <BrowseRow
+            key={it.itinerary_id}
+            it={it}
+            period={periodText(period)}
+            history={history}
+            definition={def?.text}
+            onOpen={() => {
+              onOpen(routeId, it.itinerary_id);
+            }}
+          />
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+function BrowseRow({
+  it,
+  period,
+  history,
+  definition,
+  onOpen,
+}: {
+  it: ShowcaseItinerary;
+  period: string;
+  history: string | null;
+  definition: string | undefined;
+  onOpen: () => void;
+}) {
+  const rate = rateText(it.result, period);
+  const month = history ? it.monthly.find((m) => m.month === history) : undefined;
+  return (
+    <li>
+      <button type="button" className="list-card" data-itinerary={it.itinerary_id} onClick={onOpen}>
+        <span className="list-card-title">{itineraryName(it)}</span>
+        <span className={rate.kind === "ok" ? "list-card-rate" : "list-card-rate insufficient"}>
+          {rate.text}
+        </span>
+        {history ? <span>{historyText(history, month)}</span> : null}
+        <span>{timesText(it)}</span>
+        <span>
+          Layover {duration(it.schedule.layover_min)} at {it.hub}
+        </span>
+        {definition ? <span className="visually-hidden">{definition}</span> : null}
+      </button>
+    </li>
+  );
+}

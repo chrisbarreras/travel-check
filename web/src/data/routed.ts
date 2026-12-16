@@ -2,7 +2,7 @@
 // landing, manifest and the showcase routes always come from the static files, at once;
 // any other route comes from the API, when one is configured.
 import type { DataVersion } from "@contract";
-import { apiRouteLoader, type ApiRouteLoader } from "./api";
+import { apiRouteLoader, apiSearch, type ApiRouteLoader, type SearchApi } from "./api";
 import { isRouteId } from "./route";
 import type { DataSource, Result } from "./types";
 
@@ -30,10 +30,12 @@ export function routedSource(
   staticSource: DataSource,
   apiBase: string | undefined,
   loader?: ApiRouteLoader,
+  search?: SearchApi,
 ): DataSource {
   const fromApi =
     loader ?? (apiBase ? apiRouteLoader(apiBase, () => staticVersion(staticSource)) : undefined);
   return {
+    search: search ?? (apiBase ? apiSearch(apiBase, () => staticVersion(staticSource)) : null),
     getIndex: () => staticSource.getIndex(),
     getLanding: () => staticSource.getLanding(),
     getManifest: () => staticSource.getManifest(),

@@ -1,4 +1,5 @@
 // Browser-only types of the data-access module (data-model.md, Web-side types).
+import type { SearchApi } from "./api";
 import type {
   AirportInfo,
   RouteFile,
@@ -55,6 +56,11 @@ export interface DataSource {
    */
   getFullRoute?(routeId: string): Promise<Result<RouteData> | null>;
   getManifest(): Promise<Result<ShowcaseManifest>>;
+  /**
+   * The search endpoints (specs/007-route-search), or null when there is no data service:
+   * then search covers the example routes only.
+   */
+  search?: SearchApi | null;
 }
 
 /** What the landing screen renders: validated and cross-checked. */

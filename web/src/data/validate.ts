@@ -1,9 +1,19 @@
 // Checks loaded data against the generated contract (FR-012; research R3).
-import type { ApiError, ApiRoute, RouteFile, ShowcaseIndex, ShowcaseManifest } from "@contract";
+import type {
+  AirportList,
+  ApiError,
+  ApiRoute,
+  Lookup,
+  RouteFile,
+  ShowcaseIndex,
+  ShowcaseManifest,
+} from "@contract";
 import {
   type Validator,
+  validateAirportList,
   validateApiError,
   validateApiRoute,
+  validateLookup,
   validateRouteFile,
   validateShowcaseIndex,
   validateShowcaseManifest,
@@ -33,3 +43,9 @@ export const checkApiRoute = (file: string, data: unknown): Result<ApiRoute> =>
 
 export const checkApiError = (file: string, data: unknown): Result<ApiError> =>
   check(validateApiError, file, data);
+
+export const checkAirportList = (file: string, data: unknown): Result<AirportList> =>
+  check(validateAirportList, file, data);
+
+export const checkLookup = (file: string, data: unknown): Result<Lookup> =>
+  check(validateLookup, file, data);
