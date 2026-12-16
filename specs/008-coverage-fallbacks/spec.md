@@ -178,7 +178,7 @@ A visitor browses two airports with no covered itinerary. The page explains the 
 **Small samples**
 
 - **FR-008**: For an itinerary or a flight record whose sample is below the 30-day minimum and at least the small-sample floor (5 days), the service MUST provide the observed counts and the 95% Wilson interval, as whole tenths rounded outward. The page MUST word it as counts, labelled as too few for a rate, with "roughly between a and b in 10 days". It MUST never show a percentage, rank it or use it in a filter or comparison. Below the floor, only "insufficient data" and the count are shown.
-- **FR-009**: The small-sample floor MUST be configured in the pipeline configuration and published with the data, like the minimum sample.
+- **FR-009**: The small-sample floor and the other fallback parameters (the on-time threshold, the layover bands, and the pooled minimums) MUST be set in one place in the pipeline, published with the data in the service's metadata, and documented in the methodology (decision D24).
 
 **Browse**
 
