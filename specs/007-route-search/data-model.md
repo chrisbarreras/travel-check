@@ -47,7 +47,8 @@ One covered itinerary that a lookup found.
 | `layover_min` | `NonNegInt` | the usual layover |
 | `result` | `Rate` | the full-period result, identical to the document's `result` |
 | `legs` | list[`MatchedLeg`] | the inbound, then the outbound, flight with the number matched and its share of the period's days. For a one-number lookup, only the leg that carried the number |
-| `connected_on_date` | bool \| None | set only for a date in the period: whether the itinerary connected that day |
+| `connected_on_date` | bool \| None | set only for a date in the period: whether the itinerary connected that day (its paired days) |
+| `numbers_on_date` | bool \| None | set only for a date in the period: whether its flights carried the asked numbers that day (the outbound on its own day, `out_day_offset` later) |
 | `month` | `MonthRate` \| None | set only for a date outside the period: the same calendar month's result in the period (`note_ids` empty) |
 
 ### MatchedLeg
@@ -83,7 +84,7 @@ One covered itinerary that a lookup found.
 Validators:
 - `matches` is empty exactly when the outcome is `number_not_in_data` or `no_covered_connection`.
 - `using_either` is non-empty only for `no_covered_connection`.
-- `connected_on_date` is set on every match exactly when `date_in_period` is true.
+- `connected_on_date` and `numbers_on_date` are set on every match exactly when `date_in_period` is true.
 - `month` is set on every match exactly when `date_in_period` is false.
 - A `MonthRate` with paired days below the minimum has the status `insufficient_data` and no rate.
 
@@ -121,6 +122,7 @@ Every number in `slots_days`: 34,430 rows.
 | `slot_in`, `slot_out` | VARCHAR | ART-indexed |
 | `airline`, `airline_out` | VARCHAR | |
 | `dep_local_min`, `arr_local_min`, `layover_min` | INTEGER | from the document's `schedule` |
+| `out_day_offset` | INTEGER | days from the inbound flight's service date to the outbound's (0 or 1), from the usual schedule (review round 1) |
 | `status` | VARCHAR | the document's `result` |
 | `rate` | DOUBLE | NULL for insufficient data |
 | `paired_days`, `count_feasible` | INTEGER | the document's `result` |

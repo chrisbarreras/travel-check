@@ -131,7 +131,7 @@
   - `README.md` (search and the `/check` link);
   - `docs/roadmap.md` (mark route-search as done);
   - quickstart.md as run.
-- [ ] T037 Run the complete suite (quickstart section 1), then the independent `feature-reviewer` rounds, until the verdict is APPROVE. Save the result to `specs/007-route-search/review.md`
+- [X] T037 Run the complete suite (quickstart section 1), then the independent `feature-reviewer` rounds, until the verdict is APPROVE. Save the result to `specs/007-route-search/review.md`
 - [ ] T038 Open the pull request. When the checks are green, merge it (owner instruction of 2026-12-15). Then verify the live deployment: smoke, `/check` on Pages, and the timings in validation.md
 
 ---

@@ -31,8 +31,8 @@ Both new endpoints count against the "other requests" limit (120 a minute, 3,000
 | Case | `outcome` | `matches` | Other fields |
 |---|---|---|---|
 | Two numbers on a covered itinerary, with no date or the date outside the period | `found` | the itineraries, with `legs` for both numbers | `month` set when the date is outside the period |
-| Two numbers, a date in the period, connected that day | `found` | those that connected that day | `connected_on_date: true` |
-| Two numbers, a date in the period, the numbers on those slots that day but no connection | `not_on_date` | the itineraries | `connected_on_date: false` |
+| Two numbers, a date in the period, at least one match connected that day | `found` | those whose flights carried the numbers that day, or every match when none did (D18) | `connected_on_date` from the paired days; `numbers_on_date` per match |
+| Two numbers, a date in the period, no match connected that day | `not_on_date` | as above | `connected_on_date: false`; `numbers_on_date` per match |
 | Two numbers that form a covered itinerary only in reverse order | as above | the reversed matches | `swapped: true` |
 | One number used by covered itineraries | `found` | at most 50, in either role | `total_matches` |
 | A number with `in_data` false and no matches | `number_not_in_data` | empty | |

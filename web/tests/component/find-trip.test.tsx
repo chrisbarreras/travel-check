@@ -124,6 +124,60 @@ describe("browse by airports (US1)", () => {
   });
 });
 
+describe("browse with a date and a changed departure (review round 2)", () => {
+  async function pair(user: ReturnType<typeof userEvent.setup>) {
+    open("/");
+    await screen.findByRole("region", { name: "Find a trip" });
+    await user.type(screen.getByRole("combobox", { name: "From" }), "LIT");
+    await user.keyboard("{Enter}");
+    await user.type(screen.getByRole("combobox", { name: "To" }), "BOS");
+    await user.keyboard("{Enter}");
+    return screen.findByRole("region", { name: /to Boston/ });
+  }
+
+  it("labels a date outside the period as each row's history, not a forecast (FR-010)", async () => {
+    const user = userEvent.setup();
+    const results = await pair(user);
+    const date = within(results).getByLabelText("Date");
+    await user.type(date, "2026-03-14");
+    expect(
+      within(results).getByText(/history for the same month in the period, not a forecast/),
+    ).toBeInTheDocument();
+    expect(within(results).getAllByText(/History for March 2025:/)).toHaveLength(
+      LIT_BOS.route.itineraries.length,
+    );
+  });
+
+  it("a date in the period keeps the itineraries that connected that day", async () => {
+    const user = userEvent.setup();
+    const results = await pair(user);
+    const thin = LIT_BOS.route.itineraries.find((i) => i.result.status === "insufficient_data");
+    const ok = LIT_BOS.route.itineraries.find((i) => i.result.status === "ok");
+    if (!thin || !ok) throw new Error("fixture has both");
+    // Day 20 of the period: the rated itinerary connected, the thin one (10 days) did not.
+    expect(ok.daily.day_offset).toContain(20);
+    expect(thin.daily.day_offset).not.toContain(20);
+    await user.type(within(results).getByLabelText("Date"), "2024-07-21");
+    expect(
+      within(results).getByText(/Only itineraries that connected that day/),
+    ).toBeInTheDocument();
+    expect(within(results).getAllByRole("listitem")).toHaveLength(1);
+  });
+
+  it("a new departure clears an arrival it does not reach", async () => {
+    const user = userEvent.setup();
+    await pair(user);
+    const from = screen.getByRole("combobox", { name: "From" });
+    await user.clear(from);
+    await user.type(from, "SJC");
+    await user.keyboard("{Enter}");
+    const sjc = AIRPORTS.airports.find((a) => a.code === "SJC");
+    expect(sjc?.destinations).not.toContain("BOS");
+    expect(screen.getByRole("combobox", { name: "To" })).toHaveValue("");
+    expect(screen.queryByRole("region", { name: /to Boston/ })).toBeNull();
+  });
+});
+
 describe("paste flight numbers (US2)", () => {
   it("reads the numbers and date and lists the itinerary", async () => {
     open("/");

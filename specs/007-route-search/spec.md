@@ -103,7 +103,7 @@ A visitor opens the search when the free-tier data service has been asleep. The 
 
 ### Edge Cases
 
-- **Flight numbers that changed during the year:** without a date, a number matches every itinerary whose flight used that number on any day, and each result says on what share of days it carried that number. With a date in the period, only the numbers flown that day match.
+- **Flight numbers that changed during the year:** without a date, a number matches every itinerary whose flight used that number on any day, and each result says on what share of days it carried that number. With a date in the period, the itineraries whose flights carried those numbers that day are preferred. When the numbers were not on the flights that day (for example an old number after a change), the itinerary still matches, and the page says the numbers were not on those flights that day and whether it connected (amended after review round 1, decision D18).
 - **The same number twice on one day** (a flight number flown on two legs, such as a through flight): the pair is matched by airport order, inbound into the hub then outbound from it.
 - **Flights in the wrong order:** if reversing the two numbers gives a covered itinerary, the page shows it and says the order was swapped.
 - **A date when the itinerary did not operate as a connection** (inside the period): the page says so and shows the itinerary's full-period result, labelled as such.
@@ -135,7 +135,7 @@ A visitor opens the search when the free-tier data service has been asleep. The 
   - **Flight numbers:** an airline's two-character code, or its common name, followed by 1 to 4 digits, with or without a space or leading zeros.
   - **Dates:** ISO (2025-03-14), US numeric (3/14/2025), and month-name forms in English, with or without a weekday.
   - **What it shows:** the numbers and date it read, before or alongside the result.
-- **FR-007**: A lookup of two numbers MUST find the covered itinerary whose inbound flight into the hub carried the first number and whose outbound flight carried the second. Without a date, a number matches on any day of the period. With a date in the period, it matches on that day only. Each match MUST state the share of the period's days on which its flights carried those numbers.
+- **FR-007**: A lookup of two numbers MUST find the covered itinerary whose inbound flight into the hub carried the first number and whose outbound flight carried the second. Without a date, a number matches on any day of the period. With a date in the period, the matches whose flights carried those numbers that day come first; if none did, every match is shown. Each match MUST say whether the itinerary connected that day and whether its flights carried those numbers that day (amended, decision D18). Each match MUST state the share of the period's days on which its flights carried those numbers.
 - **FR-008**: A lookup of one number MUST list the covered itineraries using that flight. Three or more numbers MUST use the first two and say so, listing the rest for the visitor to choose from.
 - **FR-009**: When a lookup finds nothing, the page MUST say which part failed. It never shows a guessed result.
   - **A number not in the data:** with the possible reasons (another airline's codeshare number, a flight outside the U.S., a flight newer than the data, an airline that does not report). It suggests the operating airline's number.

@@ -63,6 +63,9 @@ export function Browse({
           }}
         />
         <AirportCombobox
+          // A new departure starts the arrival afresh, so a dropped choice never stays
+          // in the field (review round 2).
+          key={from?.code ?? ""}
           label="To"
           airports={arrivals.filter((a) => a.code !== from?.code)}
           value={to}

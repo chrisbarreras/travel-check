@@ -34,7 +34,7 @@ These are unit-tested without a browser.
 | Regional operator code | "<code> is an operating airline. Look up the number shown by the airline that sells the flight, for example Delta or United." |
 | `no_covered_connection` | "Both flights are in the data, but they do not form a covered one-stop itinerary." Then the list of itineraries using either flight |
 | `not_on_date` | "These flights did not connect on <date>. The result over the whole period:" then the result labelled "Jul 2024 – Jun 2025" |
-| Date outside the period | "History for March 2025: this connection worked on 18 of 22 days." or "insufficient data (9 days)". Never "will" or "expected". The full-period result beside it is labelled |
+| Date outside the period | "History for March 2025: worked on 82% of 22 days." (whole percent with the sample, as every rate on the site; aligned in review round 2) or "insufficient data (9 days)". Never "will" or "expected". The full-period result beside it is labelled |
 | Swapped | "The flights were in reverse order; showing <origin> → <dest>." |
 | One number, many matches | "<total> itineraries use DL988. Showing the 50 most reliable. Add the connecting flight or a date to narrow it." |
 | Unreadable | "No flight number found. Use forms like DL 988, DL988 or Delta 988." |

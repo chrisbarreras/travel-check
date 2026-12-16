@@ -160,6 +160,10 @@ for (const width of [360, 1280]) {
     await page.keyboard.press("Enter");
     await expect(find.getByRole("region", { name: /to Boston/ })).toBeVisible();
     expect((await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations).toEqual([]);
+    // A date outside the period: each row's month history (review round 2).
+    await find.getByLabel("Date").fill("2026-03-14");
+    await expect(find.getByText(/not a forecast/)).toBeVisible();
+    expect((await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations).toEqual([]);
   });
 
   for (const [name, text] of [

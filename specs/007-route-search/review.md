@@ -29,3 +29,27 @@
 | 13 | NIT | The codeshare fixture reads a one-flight sentence as two flights | Kept, as intended: the paste box reads every number in order (D3). The lookup then says AF 3584 is not in the data and suggests the operating number, which is the behavior this fixture guards. The fixture's name now says so |
 | 14 | NIT | The benchmark skips dated and no-connection lookups | Fixed: both added. The no-connection path was over the local limit (95th percentile 132 ms). Each lookup now reads every number's slots and itineraries once and builds only the 50 models it returns: 76.9 ms (validation.md) |
 | 15 | NIT | `/check` is a public address form without an ADR | Fixed: an addendum to ADR-0010 |
+
+## Round 2 (2026-12-16, reviewer: a new `feature-reviewer` agent, at 1e0f2dc)
+
+**Verdict:** APPROVE (no blocking findings; 4 should-fix, 3 nits).
+
+**Checks the reviewer ran:**
+- Pipeline: ruff, pyright and `schemas --check`; 614 unit tests and the serve-search integration tests.
+- API: 159 tests, ruff, pyright and the OpenAPI check.
+- Web: lint, typecheck, format, 1,291 tests, build, size, and 142 e2e, a11y and keyboard tests.
+- A probe of `out_day_offset` against the slot day masks on all 44,078,513 paired days. The outbound slot lacks the number on only 3 of them; with the opposite offset, 1,651,271 would miss.
+
+### Findings and answers
+
+| # | Severity | Finding | Answer |
+|---|---|---|---|
+| 1 | SHOULD-FIX | A dated lookup returns the itinerary when the asked numbers did not fly that day; the spec, contract, data model, methodology and D12/D16 still describe the old rule | Fixed in the documents: FR-007 and its edge case, contracts/api.md, data-model.md (`numbers_on_date`, `out_day_offset`), methodology.md and D12/D16 now describe the adopted rule. New decision D18 explains it |
+| 2 | SHOULD-FIX | The browse date control had no UI test, including the "history, not a forecast" labelling | Fixed: component tests for a date outside the period (each row's month history and the note) and inside it (only that day's connections). Axe runs on the dated state |
+| 3 | SHOULD-FIX | Changing "From" left the dropped arrival's name in "To" | Fixed: the "To" field restarts with each new departure. Component test added |
+| 4 | SHOULD-FIX | The full pipeline suite was not confirmed | Answered: the pull request's `checks` job runs the full pipeline suite, and it must pass before merging (ruleset). The result is recorded below |
+| 5 | NIT | Lookup cards did not show the definition of "worked" | Fixed: lookup results end with the "What “worked” means" definition, as the explorer's list does |
+| 6 | NIT | Month history wording differs from the contract's example | The contract now uses the code's wording, a whole percent with its sample, as every rate on the site |
+| 7 | NIT | Browse filters are single-choice | Intended: FR-003 asks that filters combine, which they do. One value per filter keeps the controls native and simple on a phone. The filter type accepts several, for later |
+
+**Full pipeline suite (finding 4):** recorded once CI finishes on the pull request.

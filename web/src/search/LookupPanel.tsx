@@ -7,6 +7,7 @@ import { airlineName } from "../format/airlines";
 import { type Flight, flightCode, checkLink, type TripQuery, parseTrip } from "./parse";
 import { ACCEPTED_FORMS, dayText, historyText, notInData } from "./text";
 import { type LookupLoad, useLookup } from "./useSearch";
+import { Definition } from "../components/Definition";
 import { itineraryName } from "../components/ItineraryCard";
 import { timesText } from "../explorer/ItineraryList";
 
@@ -162,7 +163,18 @@ function LookupView({
         />
       );
     case "ready":
-      return <ServiceResults lookup={lookup.value} query={query} onOpen={onOpen} />;
+      return (
+        <>
+          <ServiceResults lookup={lookup.value} query={query} onOpen={onOpen} />
+          {lookup.value.matches.length > 0 || lookup.value.using_either.length > 0 ? (
+            // FR-015: every rate with its definition (review round 2).
+            <Definition
+              summary="What “worked” means"
+              definition={index.definitions.find((d) => d.key === "connection_feasibility")}
+            />
+          ) : null}
+        </>
+      );
   }
 }
 
