@@ -236,13 +236,15 @@ When a search finds no covered itinerary, the page says why and shows what the d
 
 - **A flight's own record.** For one flight number on one leg (airline, number, origin, destination), over the period:
   - **Days counted:** scheduled days, less days with no reported arrival time although the flight was neither cancelled nor diverted.
-  - **On time:** flights that arrived within 15 minutes of the scheduled arrival (the U.S. DOT standard). A cancelled or diverted flight is not on time.
+  - **On time:** flights that arrived less than 15 minutes after the scheduled arrival. This is the U.S. DOT standard: arriving 15 minutes late is late (BTS `ArrDel15`). A cancelled or diverted flight is not on time.
   - **Rate:** the share on time, from 30 counted days. A number reused through the day is several legs, each with its own record.
-- **Why two flights are not covered.** The first reason that applies, judged from each number's usual leg (the leg it flew on the most days):
+- **Why two flights are not covered.** The first reason that applies, judged from each number's usual leg. That is the leg it flew on the most days, at its most frequent scheduled times. The reasons follow the itinerary builder's own rules:
   1. they do not meet at an airport;
-  2. they meet at an airport that is not one of the 7 analyzed hubs;
-  3. the usual layover is outside the analyzed limits (the default minimum connection time, 30 minutes, to 4 hours);
-  4. otherwise, the connection is not sold as one ticket often enough in the DB1B sample, or did not connect on enough days.
+  2. the second flight returns to the first one's origin: a round trip, not a one-stop itinerary;
+  3. they meet at an airport that is not one of the 7 analyzed hubs;
+  4. they are sold by different airlines that are not a listed partner pair, which the builder never connects;
+  5. the usual layover is outside the analyzed limits: the minimum connection time (30 minutes, or 45 for partner airlines) to 4 hours;
+  6. otherwise, the connection is not sold as one ticket often enough in the DB1B sample, or did not connect on enough days.
 - **Similar connections at a hub.** A pooled share of days over every covered itinerary at the same hub, in the same layover band (under 45 minutes, 45–59, 60–89, 90–119, 2 hours or more) and with the inbound arrival in the same part of the day (morning before 12:00, afternoon, evening from 18:00). It is all their feasible days divided by all their paired days, and needs at least 3 itineraries and 30 paired days. It describes similar connections, not the flights asked about, and is never ranked against itineraries.
 - **Covered alternatives:** the covered itineraries between the first flight's origin and the second flight's destination, the most reliable first.
 - **Small samples.** From 5 observed days up to the 30-day minimum, the page gives counts, not a rate. For example: "worked on 8 of the 10 days we saw — too few days for a rate; roughly between 4 and 10 in 10 days".
