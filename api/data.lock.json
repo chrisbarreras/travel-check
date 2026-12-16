@@ -1,6 +1,6 @@
 {
   "built_at": "2026-11-28T23:38:45+00:00",
-  "content_sha256": "71abb05d1825568ef25575b3693c948f98d189a807dff3a136dc6fd0a0a11de3",
+  "content_sha256": "ee0e95c8da80ca96e5ca5331332a6fb20e2faac5a8c58258ae9fbaca475cc6a5",
   "data_repository": "chrisbarreras/travel-check-data",
   "data_version": {
     "code_version": "0.1.0",
@@ -9,7 +9,7 @@
     "notes_sha256": "6f71211762688725b6a44a423dcd2c79b7f215c2e75317cdf2e2007e122ece6a"
   },
   "database_bytes": 249573376,
-  "database_sha256": "d10997cf0592a242e80ebf0a0dd61045fb8ef10671061fdd60d0a8eac78e0dc6",
+  "database_sha256": "6590da860c8e34dd84d6a170f997b926df7de75b039461909f9c60bbe568e647",
   "measurements": {
     "batch_origins": 8,
     "batches": 32,
@@ -21,6 +21,9 @@
     "paired_days": 44078513,
     "peak_batch_paired_days": 2439766,
     "routes": 24297,
+    "search_flight_numbers": 34430,
+    "search_flight_slots": 34008,
+    "search_itineraries": 146444,
     "showcase_routes": [
       "COS-LGA",
       "HNL-BOS",
@@ -36,5 +39,6 @@
       "SMF-DFW"
     ]
   },
-  "release_tag": "data-0.1.0-c3ce1fce22d2-d16a5fb9d76b-6f7121176268"
+  "release_tag": "data-0.1.0-c3ce1fce22d2-d16a5fb9d76b-6f7121176268-cee0e95c8da80",
+  "schema_version": "1.1.0"
 }

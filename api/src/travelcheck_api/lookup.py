@@ -20,7 +20,6 @@ from flight_pipeline.api_models import (
     LookupMatch,
     LookupOutcome,
     MatchedLeg,
-    match_order_key,
 )
 from flight_pipeline.serve import ServeMeta
 from flight_pipeline.serve_search import mask_has
@@ -89,6 +88,33 @@ class SearchStore(Protocol):
     def in_data(self, airline: str, number: int) -> bool: ...
     def slots_for(self, airline: str, number: int) -> Sequence[Slot]: ...
     def itineraries_on(self, column: str, slot_ids: list[str]) -> list[dict[str, Any]]: ...
+
+
+class _Cached:
+    """One lookup's reads, each asked of the database once: a number's slots, and the
+    itineraries on a set of slots in one role (review round 1: a pair that forms no
+    connection reads each number up to three times)."""
+
+    def __init__(self, store: SearchStore) -> None:
+        self.meta = store.meta
+        self._store = store
+        self._slots: dict[tuple[str, int], Sequence[Slot]] = {}
+        self._rows: dict[tuple[str, ...], list[dict[str, Any]]] = {}
+
+    def in_data(self, airline: str, number: int) -> bool:
+        return self._store.in_data(airline, number)
+
+    def slots_for(self, airline: str, number: int) -> Sequence[Slot]:
+        key = (airline, number)
+        if key not in self._slots:
+            self._slots[key] = self._store.slots_for(airline, number)
+        return self._slots[key]
+
+    def itineraries_on(self, column: str, slot_ids: list[str]) -> list[dict[str, Any]]:
+        key = (column, *sorted(slot_ids))
+        if key not in self._rows:
+            self._rows[key] = self._store.itineraries_on(column, sorted(slot_ids))
+        return self._rows[key]
 
 
 @dataclass(frozen=True)
@@ -224,8 +250,22 @@ def _match(c: Candidate, day: Day | None) -> LookupMatch:
     )
 
 
+def _row_key(c: Candidate) -> tuple[int, float, int, str]:
+    """``match_order_key`` on the stored row, before any model is built."""
+    rate = c.row["rate"]
+    return (
+        1 if rate is None else 0,
+        -(rate if rate is not None else 0.0),
+        -c.row["paired_days"],
+        c.row["itinerary_id"],
+    )
+
+
 def _ordered(cs: Sequence[Candidate], day: Day | None) -> list[LookupMatch]:
-    return sorted((_match(c, day) for c in cs), key=match_order_key)
+    """The first ``MAX_LOOKUP_MATCHES`` in feasibility order: rows are sorted first, so a
+    number on many itineraries builds only the models it returns (review round 1)."""
+    top = sorted(cs, key=_row_key)[:MAX_LOOKUP_MATCHES]
+    return [_match(c, day) for c in top]
 
 
 def lookup(store: SearchStore, flights: list[tuple[str, int]], date: dt.date | None) -> Lookup:
@@ -240,6 +280,7 @@ def lookup(store: SearchStore, flights: list[tuple[str, int]], date: dt.date | N
             month=None if inside else history_month(date, start, end),
         )
     index = day.index if day is not None else None
+    store = _Cached(store)
     refs = [FlightRef(airline=a, number=n, in_data=store.in_data(a, n)) for a, n in flights]
 
     swapped = False
@@ -263,8 +304,10 @@ def lookup(store: SearchStore, flights: list[tuple[str, int]], date: dt.date | N
         else:
             outcome = "found"
         matches = _ordered(chosen, day)
+        total = len(chosen)
     else:
         matches = []
+        total = 0
         if not all(r.in_data for r in refs):
             outcome = "number_not_in_data"
         else:
@@ -274,7 +317,7 @@ def lookup(store: SearchStore, flights: list[tuple[str, int]], date: dt.date | N
                 for f in flights:
                     for c in _single(store, f, index):
                         either.setdefault(c.row["itinerary_id"], c)
-                using = _ordered(list(either.values()), day)[:MAX_LOOKUP_MATCHES]
+                using = _ordered(list(either.values()), day)
 
     return Lookup(
         data_version=meta.data_version,
@@ -285,7 +328,7 @@ def lookup(store: SearchStore, flights: list[tuple[str, int]], date: dt.date | N
         history_month=None if day is None else day.month,
         outcome=outcome,
         swapped=swapped,
-        matches=matches[:MAX_LOOKUP_MATCHES],
-        total_matches=len(matches),
+        matches=matches,
+        total_matches=total,
         using_either=using,
     )

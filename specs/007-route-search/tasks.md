@@ -123,7 +123,7 @@
 - [X] T031 [P] Extend `api/scripts/benchmark.py` with airports and lookups (research R9) and run it on the full database. Record the 95th percentiles for SC-004 in validation.md
 - [X] T032 [P] Write `api/scripts/lookup_coverage.py` (SC-002: every itinerary found by its most common numbers), with a test on the fixture in `api/tests/test_lookup_coverage.py`. Run it on the full database and record the result
 - [X] T033 Extend `api/scripts/smoke.py` with checks of airports, a found lookup and a not-found lookup, using real numbers taken from the lock's showcase routes. Make `api/scripts/publish_data.py` end the release tag with the content digest. Update the tests in `api/tests/test_smoke.py` and `api/tests/test_publish_data.py`
-- [ ] T034 Publish: run `publish_data.py`, then commit `api/data.lock.json`
+- [X] T034 Publish: run `publish_data.py`, then commit `api/data.lock.json`
 - [X] T035 [P] Add the phone-width visual tests for the browse list and a lookup result in `web/tests/visual/search.spec.ts`, with reviewed reference images. Check the bundle and Lighthouse budgets
 - [X] T036 [P] Update the docs:
   - `docs/architecture.md` (search tables and endpoints);

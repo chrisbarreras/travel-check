@@ -27,5 +27,5 @@
 | 11 | SHOULD-FIX | The web smoke test does not check `/check` | Fixed: `web/scripts/smoke.mjs` checks `/check?…` and `/check/?…` |
 | 12 | NIT | Hard-coded "July 2024 to June 2025" in the UI | Fixed: the text comes from the data's period |
 | 13 | NIT | The codeshare fixture reads a one-flight sentence as two flights | Kept, as intended: the paste box reads every number in order (D3). The lookup then says AF 3584 is not in the data and suggests the operating number, which is the behavior this fixture guards. The fixture's name now says so |
-| 14 | NIT | The benchmark skips dated and no-connection lookups | Fixed: both added |
+| 14 | NIT | The benchmark skips dated and no-connection lookups | Fixed: both added. The no-connection path was over the local limit (95th percentile 132 ms). Each lookup now reads every number's slots and itineraries once and builds only the 50 models it returns: 76.9 ms (validation.md) |
 | 15 | NIT | `/check` is a public address form without an ADR | Fixed: an addendum to ADR-0010 |
