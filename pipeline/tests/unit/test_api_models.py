@@ -201,3 +201,247 @@ def test_transfer_range_ends_at_the_configured_maximum_layover() -> None:
 
     cfg = load_config(REPO / "config" / "phase1.toml")
     assert cfg.itineraries.max_layover_min == TRANSFER_MAX_MIN
+
+
+# --- Search models (specs/007-route-search data-model.md) ------------------------------
+
+from flight_pipeline.api_models import (  # noqa: E402
+    AirportList,
+    CoveredAirport,
+    FlightRef,
+    Lookup,
+    LookupMatch,
+    MatchedLeg,
+)
+
+
+def covered_airport(code: str = "LIT", destinations: list[str] | None = None) -> dict[str, Any]:
+    return {
+        "code": code,
+        "name": f"{code} airport",
+        "city": f"{code} city",
+        "destinations": ["LGA"] if destinations is None else destinations,
+    }
+
+
+def test_covered_airport_destinations_sorted_unique_and_not_itself() -> None:
+    CoveredAirport.model_validate(covered_airport(destinations=["BOS", "LGA"]))
+    CoveredAirport.model_validate(covered_airport(destinations=[]))
+    for bad in (["LGA", "BOS"], ["LGA", "LGA"], ["LIT"]):
+        with pytest.raises(ValidationError, match="destinations"):
+            CoveredAirport.model_validate(covered_airport(destinations=bad))
+
+
+def test_airport_list_sorted_unique_and_closed() -> None:
+    good = [covered_airport("LGA", []), covered_airport("LIT", ["LGA"])]
+    AirportList.model_validate({"data_version": VERSION, "period": PERIOD, "airports": good})
+    for bad in (
+        list(reversed(good)),
+        [good[0], good[0], good[1]],
+        [covered_airport("LIT", ["LGA"])],  # LGA not listed
+    ):
+        with pytest.raises(ValidationError, match="airports"):
+            AirportList.model_validate({"data_version": VERSION, "period": PERIOD, "airports": bad})
+
+
+@pytest.mark.parametrize(
+    ("airline", "number", "ok"),
+    [
+        ("DL", 988, True),
+        ("9E", 1, True),
+        ("dl", 988, False),
+        ("DAL", 9, False),
+        ("DL", 0, False),
+        ("DL", 10000, False),
+    ],
+)
+def test_flight_ref_fields(airline: str, number: int, ok: bool) -> None:
+    data = {"airline": airline, "number": number, "in_data": True}
+    if ok:
+        assert FlightRef.model_validate(data).code() == f"{airline}{number}"
+    else:
+        with pytest.raises(ValidationError):
+            FlightRef.model_validate(data)
+
+
+def test_matched_leg_share_must_be_positive() -> None:
+    MatchedLeg.model_validate({"role": "inbound", "flight_number": "DL988", "share_of_days": 1.0})
+    with pytest.raises(ValidationError, match="share_of_days"):
+        MatchedLeg.model_validate(
+            {"role": "inbound", "flight_number": "DL988", "share_of_days": 0.0}
+        )
+
+
+RATE_OK: dict[str, Any] = {
+    "status": "ok",
+    "rate": 0.75,
+    "paired_days": 40,
+    "count_feasible": 30,
+    "definition": "connection_feasibility",
+}
+LEGS: list[dict[str, Any]] = [
+    {"role": "inbound", "flight_number": "DL988", "share_of_days": 1.0},
+    {"role": "outbound", "flight_number": "DL1497", "share_of_days": 0.5},
+]
+
+
+def match(**over: Any) -> dict[str, Any]:
+    base: dict[str, Any] = {
+        "route_id": "LIT-LGA",
+        "itinerary_id": "LIT-ATL-LGA:DL0988+DL1497",
+        "origin": "LIT",
+        "hub": "ATL",
+        "dest": "LGA",
+        "airline": "DL",
+        "airline_out": "DL",
+        "dep_local_min": 360,
+        "arr_local_min": 720,
+        "layover_min": 60,
+        "result": RATE_OK,
+        "legs": LEGS,
+        "connected_on_date": None,
+        "month": None,
+    }
+    return {**base, **over}
+
+
+def test_lookup_match_ends_and_legs() -> None:
+    LookupMatch.model_validate(match())
+    LookupMatch.model_validate(match(legs=[LEGS[1]]))
+    with pytest.raises(ValidationError, match="route_id"):
+        LookupMatch.model_validate(match(route_id="LIT-BOS"))
+    with pytest.raises(ValidationError, match="hub"):
+        LookupMatch.model_validate(match(hub="LIT"))
+    with pytest.raises(ValidationError, match="legs"):
+        LookupMatch.model_validate(match(legs=[]))
+    with pytest.raises(ValidationError, match="legs"):
+        LookupMatch.model_validate(match(legs=[LEGS[1], LEGS[0]]))
+
+
+MONTH = {"month": "2025-03", "status": "ok", "rate": 0.8, "paired_days": 30, "note_ids": []}
+
+
+def lookup(**over: Any) -> dict[str, Any]:
+    base: dict[str, Any] = {
+        "data_version": VERSION,
+        "period": PERIOD,
+        "flights": [
+            {"airline": "DL", "number": 988, "in_data": True},
+            {"airline": "DL", "number": 1497, "in_data": True},
+        ],
+        "date": None,
+        "date_in_period": None,
+        "history_month": None,
+        "outcome": "found",
+        "swapped": False,
+        "matches": [match()],
+        "total_matches": 1,
+        "using_either": [],
+    }
+    return {**base, **over}
+
+
+def test_lookup_found_without_date() -> None:
+    Lookup.model_validate(lookup())
+
+
+def test_lookup_flights_one_or_two() -> None:
+    one = [{"airline": "DL", "number": 988, "in_data": True}]
+    Lookup.model_validate(lookup(flights=one, matches=[match(legs=[LEGS[0]])]))
+    for bad in ([], one * 3):
+        with pytest.raises(ValidationError, match="flights"):
+            Lookup.model_validate(lookup(flights=bad))
+
+
+def test_lookup_date_fields_agree() -> None:
+    Lookup.model_validate(
+        lookup(date="2025-03-14", date_in_period=True, matches=[match(connected_on_date=True)])
+    )
+    Lookup.model_validate(
+        lookup(
+            date="2026-03-14",
+            date_in_period=False,
+            history_month="2025-03",
+            matches=[match(month=MONTH)],
+        )
+    )
+    with pytest.raises(ValidationError, match="date_in_period"):
+        Lookup.model_validate(lookup(date="2025-03-14"))
+    with pytest.raises(ValidationError, match="date_in_period"):
+        Lookup.model_validate(lookup(date_in_period=True))
+    with pytest.raises(ValidationError, match="history_month"):
+        Lookup.model_validate(
+            lookup(date="2026-03-14", date_in_period=False, matches=[match(month=MONTH)])
+        )
+    with pytest.raises(ValidationError, match="connected_on_date"):
+        Lookup.model_validate(lookup(date="2025-03-14", date_in_period=True))
+    with pytest.raises(ValidationError, match="month"):
+        Lookup.model_validate(
+            lookup(date="2026-03-14", date_in_period=False, history_month="2025-03")
+        )
+
+
+def test_lookup_history_month_must_be_in_period() -> None:
+    with pytest.raises(ValidationError, match="history_month"):
+        Lookup.model_validate(
+            lookup(
+                date="2026-03-14",
+                date_in_period=False,
+                history_month="2026-03",
+                matches=[match(month=MONTH)],
+            )
+        )
+
+
+def test_lookup_outcomes_and_matches() -> None:
+    for outcome in ("number_not_in_data", "no_covered_connection"):
+        Lookup.model_validate(lookup(outcome=outcome, matches=[], total_matches=0))
+        with pytest.raises(ValidationError, match="matches"):
+            Lookup.model_validate(lookup(outcome=outcome))
+    with pytest.raises(ValidationError, match="matches"):
+        Lookup.model_validate(lookup(matches=[], total_matches=0))
+    Lookup.model_validate(
+        lookup(
+            outcome="no_covered_connection",
+            matches=[],
+            total_matches=0,
+            using_either=[match(legs=[LEGS[0]])],
+        )
+    )
+    with pytest.raises(ValidationError, match="using_either"):
+        Lookup.model_validate(lookup(using_either=[match()]))
+    with pytest.raises(ValidationError, match="not_on_date"):
+        Lookup.model_validate(lookup(outcome="not_on_date"))
+    Lookup.model_validate(
+        lookup(
+            outcome="not_on_date",
+            date="2025-03-14",
+            date_in_period=True,
+            matches=[match(connected_on_date=False)],
+        )
+    )
+
+
+def test_lookup_total_and_cap() -> None:
+    with pytest.raises(ValidationError, match="total_matches"):
+        Lookup.model_validate(lookup(total_matches=0))
+    many = [match(itinerary_id=f"LIT-ATL-LGA:X{i:03d}") for i in range(51)]
+    with pytest.raises(ValidationError, match="matches"):
+        Lookup.model_validate(lookup(matches=many, total_matches=51))
+
+
+def test_lookup_matches_are_ordered() -> None:
+    low = match(itinerary_id="B", result={**RATE_OK, "rate": 0.5, "count_feasible": 20})
+    thin = match(
+        itinerary_id="A",
+        result={
+            **RATE_OK,
+            "status": "insufficient_data",
+            "rate": None,
+            "paired_days": 10,
+            "count_feasible": 9,
+        },
+    )
+    Lookup.model_validate(lookup(matches=[match(), low, thin], total_matches=3))
+    with pytest.raises(ValidationError, match="order"):
+        Lookup.model_validate(lookup(matches=[thin, match()], total_matches=2))

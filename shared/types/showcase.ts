@@ -30,6 +30,50 @@ export interface AirportInfo {
   name: string;
 }
 /**
+ * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "AirportList".
+ */
+export interface AirportList {
+  airports: CoveredAirport[];
+  data_version: DataVersion;
+  period: DataPeriod;
+}
+/**
+ * An airport that starts or ends a covered route, with its covered arrivals.
+ *
+ * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "CoveredAirport".
+ */
+export interface CoveredAirport {
+  city: string;
+  code: string;
+  destinations: string[];
+  name: string;
+}
+/**
+ * The identities that change the data, as in the Phase 1 manifest (research R4): the
+ * package version, the commit the data was built from (so a fix without a version bump
+ * still gives a new version; review round 1), and the configuration and notes checksums.
+ *
+ * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "DataVersion".
+ */
+export interface DataVersion {
+  code_version: string;
+  config_sha256: string;
+  git_commit: string;
+  notes_sha256: string;
+}
+/**
+ * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "DataPeriod".
+ */
+export interface DataPeriod {
+  db1b_quarters: string[];
+  end: string;
+  start: string;
+}
+/**
  * A faster comparable itinerary whose feasibility is shown, by the paired interval, to
  * be no more than the margin worse (research R8). Both rates carry their samples
  * (Principle I): the alternative may not be in the same file.
@@ -78,20 +122,6 @@ export interface ApiItinerary {
   itinerary: ShowcaseItinerary;
   period: DataPeriod;
   route_id: string;
-}
-/**
- * The identities that change the data, as in the Phase 1 manifest (research R4): the
- * package version, the commit the data was built from (so a fix without a version bump
- * still gives a new version; review round 1), and the configuration and notes checksums.
- *
- * This interface was referenced by `Showcase`'s JSON-Schema
- * via the `definition` "DataVersion".
- */
-export interface DataVersion {
-  code_version: string;
-  config_sha256: string;
-  git_commit: string;
-  notes_sha256: string;
 }
 /**
  * This interface was referenced by `Showcase`'s JSON-Schema
@@ -262,15 +292,6 @@ export interface SoldRouting {
 }
 /**
  * This interface was referenced by `Showcase`'s JSON-Schema
- * via the `definition` "DataPeriod".
- */
-export interface DataPeriod {
-  db1b_quarters: string[];
-  end: string;
-  start: string;
-}
-/**
- * This interface was referenced by `Showcase`'s JSON-Schema
  * via the `definition` "ApiRoute".
  */
 export interface ApiRoute {
@@ -422,6 +443,17 @@ export interface Definition {
   text: string;
 }
 /**
+ * One flight number as asked, normalized, and whether the on-time data has it.
+ *
+ * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "FlightRef".
+ */
+export interface FlightRef {
+  airline: string;
+  in_data: boolean;
+  number: number;
+}
+/**
  * This interface was referenced by `Showcase`'s JSON-Schema
  * via the `definition` "Health".
  */
@@ -439,6 +471,64 @@ export interface LandingRef {
   comparison_id: string;
   reason: string;
   route_id: string;
+}
+/**
+ * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "Lookup".
+ */
+export interface Lookup {
+  data_version: DataVersion;
+  date: string | null;
+  date_in_period: boolean | null;
+  /**
+   * @minItems 1
+   * @maxItems 2
+   */
+  flights: [FlightRef] | [FlightRef, FlightRef];
+  history_month: string | null;
+  /**
+   * @maxItems 50
+   */
+  matches: LookupMatch[];
+  outcome: "found" | "number_not_in_data" | "no_covered_connection" | "not_on_date";
+  period: DataPeriod;
+  swapped: boolean;
+  total_matches: number;
+  /**
+   * @maxItems 50
+   */
+  using_either: LookupMatch[];
+}
+/**
+ * One covered itinerary a lookup found; every value is its route document's.
+ *
+ * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "LookupMatch".
+ */
+export interface LookupMatch {
+  airline: string;
+  airline_out: string;
+  arr_local_min: number;
+  connected_on_date: boolean | null;
+  dep_local_min: number;
+  dest: string;
+  hub: string;
+  itinerary_id: string;
+  layover_min: number;
+  legs: MatchedLeg[];
+  month: MonthRate | null;
+  origin: string;
+  result: Rate;
+  route_id: string;
+}
+/**
+ * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "MatchedLeg".
+ */
+export interface MatchedLeg {
+  flight_number: string;
+  role: "inbound" | "outbound";
+  share_of_days: number;
 }
 /**
  * Pointer to manifest.json. Only identities that change the data are here, so the

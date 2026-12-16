@@ -10,35 +10,35 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm the mask key before building on it: a test in `pipeline/tests/integration/test_serve_search.py` checks on the synthetic pipeline run that `daily.day_offset` of each itinerary equals (inbound service date − period start) for its paired days in `itinerary_days`. Record the result in research.md R4
-- [ ] T002 [P] Bump `SCHEMA_VERSION` to 1.1.0 in `pipeline/src/flight_pipeline/serve.py`, with `read_meta` accepting only 1.1.0. Update the tests that pin the version (`pipeline/tests/unit/test_serve_db.py` and `api/tests/test_store.py`)
+- [X] T001 Confirm the mask key before building on it: a test in `pipeline/tests/integration/test_serve_search.py` checks on the synthetic pipeline run that `daily.day_offset` of each itinerary equals (inbound service date − period start) for its paired days in `itinerary_days`. Record the result in research.md R4
+- [X] T002 [P] Bump `SCHEMA_VERSION` to 1.1.0 in `pipeline/src/flight_pipeline/serve.py`, with `read_meta` accepting only 1.1.0. Update the tests that pin the version (`pipeline/tests/unit/test_serve_db.py` and `api/tests/test_store.py`)
 
 ---
 
 ## Phase 2: Foundational (blocks every story)
 
-- [ ] T003 Write failing model tests in `pipeline/tests/unit/test_api_models.py` for every rule in data-model.md:
+- [X] T003 Write failing model tests in `pipeline/tests/unit/test_api_models.py` for every rule in data-model.md:
   - `CoveredAirport.destinations`: sorted, unique, never its own code;
   - `AirportList.airports`: sorted, unique, every destination listed;
   - `FlightRef.airline` and `FlightRef.number`;
   - `MatchedLeg.share_of_days`;
   - `LookupMatch.route_id`, `LookupMatch.hub`, `LookupMatch.legs`, `LookupMatch.connected_on_date`, `LookupMatch.month`;
   - `Lookup.flights` (1 or 2), `Lookup.date_in_period`, `Lookup.history_month`, `Lookup.outcome`, `Lookup.matches`, `Lookup.total_matches`, `Lookup.using_either`, and the validators listed under `Lookup`.
-- [ ] T004 Implement the models in `pipeline/src/flight_pipeline/api_models.py` to the rules of data-model.md for the fields cited in T003. Add them to `PUBLISHED_API_MODELS`, then regenerate `shared/` with `flight-pipeline schemas`
-- [ ] T005 Write failing unit tests in `pipeline/tests/unit/test_serve_search.py` for the pure parts of `pipeline/src/flight_pipeline/serve_search.py`:
+- [X] T004 Implement the models in `pipeline/src/flight_pipeline/api_models.py` to the rules of data-model.md for the fields cited in T003. Add them to `PUBLISHED_API_MODELS`, then regenerate `shared/` with `flight-pipeline schemas`
+- [X] T005 Write failing unit tests in `pipeline/tests/unit/test_serve_search.py` for the pure parts of `pipeline/src/flight_pipeline/serve_search.py`:
   - `day_mask(dates, period)`: 46 bytes, bit order, out-of-period dates rejected;
   - `mask_has(mask, day)`;
-  - `search_row(itinerary, route_id, slot_in, slot_out, period)`: every column of data-model.md `search_itineraries`, copied from the document, with `month_feasible` = round(rate × paired_days);
+  - `search_row(itinerary, route_id, slot_in, slot_out, period)`: every column of data-model.md `search_itineraries`, copied from the document, with the monthly arrays;
   - `flight_slot_rows(slots_days, slots, used_slots)`: `days`, `share` and `day_mask` per data-model.md `flight_slots`.
-- [ ] T006 Implement those functions in `pipeline/src/flight_pipeline/serve_search.py`, then `build(database, itineraries, slots, slots_days)`. It creates the tables `flight_numbers`, `flight_slots` (sorted by airline and number) and `search_itineraries` (ART indexes on `slot_in` and `slot_out`). It reads every route document from the database, writes the rows, and adds the row counts to `meta.measurements` (`search_*`). It leaves `data_version` and the documents unchanged
-- [ ] T007 Extend `validate_database` and `content_digest` in `pipeline/src/flight_pipeline/serve.py` with the checks of data-model.md "Validation additions". Add a `search_sample` argument that limits the row-versus-document comparison on the full data. Test both on a tampered database in `pipeline/tests/unit/test_serve_db.py`
-- [ ] T008 Wire the step into the pipeline:
+- [X] T006 Implement those functions in `pipeline/src/flight_pipeline/serve_search.py`, then `build(database, itineraries, slots, slots_days)`. It creates the tables `flight_numbers`, `flight_slots` (sorted by airline and number) and `search_itineraries` (ART indexes on `slot_in` and `slot_out`). It reads every route document from the database, writes the rows, and adds the row counts to `meta.measurements` (`search_*`). It leaves `data_version` and the documents unchanged
+- [X] T007 Extend `validate_database` and `content_digest` in `pipeline/src/flight_pipeline/serve.py` with the checks of data-model.md "Validation additions". Add a `search_sample` argument that limits the row-versus-document comparison on the full data. Test both on a tampered database in `pipeline/tests/unit/test_serve_db.py`
+- [X] T008 Wire the step into the pipeline:
   - add `serve_search.build` at the end of `stage_serve` in `pipeline/src/flight_pipeline/serve_stage.py`;
   - add the command `serve-search` (with `--validate`) to `pipeline/src/flight_pipeline/cli.py`;
   - test in `pipeline/tests/integration/test_serve_search.py` on the synthetic run: the tables are complete, and running `serve-search` again gives the same content digest;
   - extend `pipeline/tests/unit/test_cli.py`.
-- [ ] T009 Extend the API fixture in `api/tests/fixtures/build_fixture.py` with search tables built by `serve_search.build`. The schedule slots are synthesized from each showcase itinerary's `find.legs` and `daily.day_offset`. Add one flight number that changes during the year, one overnight outbound and one number that is in the data but on no covered slot. Update `api/tests/test_fixture.py`
-- [ ] T010 Extend `api/src/travelcheck_api/store.py`: the startup check of the search tables (row counts, and showcase rows against their documents); `airports_response()`, built once; and the query helpers `flight_refs`, `slots_for`, `itineraries_for_slots`. Test first in `api/tests/test_store.py`
+- [X] T009 Extend the API fixture in `api/tests/fixtures/build_fixture.py` with search tables built by `serve_search.build`. The schedule slots are synthesized from each showcase itinerary's `find.legs` and `daily.day_offset`. Add one flight number that changes during the year, one overnight outbound and one number that is in the data but on no covered slot. Update `api/tests/test_fixture.py`
+- [X] T010 Extend `api/src/travelcheck_api/store.py`: the startup check of the search tables (row counts, and showcase rows against their documents); `airports_response()`, built once; and the query helpers `flight_refs`, `slots_for`, `itineraries_for_slots`. Test first in `api/tests/test_store.py`
 
 **Checkpoint**: models, contract, search tables and the fixture are in place, and the API reads them.
 
@@ -50,8 +50,8 @@
 
 **Independent test**: e2e browse on the fixture API: the list order, each filter and the hidden count, the no-itinerary message, and opening a result.
 
-- [ ] T011 [US1] Write failing tests in `api/tests/test_airports.py` (contracts/api.md): the shape, `AirportList.airports` and `CoveredAirport.destinations` equal the `routes` table, the ETag and 304, gzip, and the limit kind "other"
-- [ ] T012 [US1] Implement `GET /v1/airports` in `api/src/travelcheck_api/app.py`. Extend `api/tests/test_contract.py` and regenerate `shared/schemas/api.openapi.json`
+- [X] T011 [US1] Write failing tests in `api/tests/test_airports.py` (contracts/api.md): the shape, `AirportList.airports` and `CoveredAirport.destinations` equal the `routes` table, the ETag and 304, gzip, and the limit kind "other"
+- [X] T012 [US1] Implement `GET /v1/airports` in `api/src/travelcheck_api/app.py`. Extend `api/tests/test_contract.py` and regenerate `shared/schemas/api.openapi.json`
 - [ ] T013 [P] [US1] Write failing tests, then implement `matchAirports` in `web/src/search/airports.ts`, with tests in `web/tests/unit/search-airports.test.ts` per contracts/search-ui.md
 - [ ] T014 [P] [US1] Write failing tests, then implement `browseRows` and `timeOfDay` in `web/src/search/browse.ts` (FR-002, FR-003, the date filter from the clarifications), with tests in `web/tests/unit/search-browse.test.ts`
 - [ ] T015 [US1] Add `getAirports` to `web/src/data/api.ts` and `routed.ts`, with the same waking logic, validation and version check as routes. Generate its validator in `web/src/data/validate.ts`. Tests in `web/tests/unit/api-source.test.ts`
@@ -75,7 +75,7 @@
 
 **Independent test**: lookup e2e for found, a date in the period, a date outside it, a number not in the data, no connection, one number, three numbers, unreadable text, reversed order.
 
-- [ ] T018 [US2] Write failing tests in `api/tests/test_lookup.py` for each row of the contracts/api.md table, plus:
+- [X] T018 [US2] Write failing tests in `api/tests/test_lookup.py` for each row of the contracts/api.md table, plus:
   - parameter errors, leading zeros and lower case;
   - the period's edge dates and an overnight outbound;
   - a number that changed during the year, with and without a date;
@@ -83,7 +83,7 @@
   - the order and determinism;
   - `LookupMatch.month` for an out-of-period date, including insufficient data;
   - the limit kind "other".
-- [ ] T019 [US2] Implement `api/src/travelcheck_api/lookup.py` (parse parameters, match, order, build `Lookup`) and `GET /v1/lookup` in `app.py`, with the cache headers and ETag. Extend `test_contract.py` and regenerate the OpenAPI document
+- [X] T019 [US2] Implement `api/src/travelcheck_api/lookup.py` (parse parameters, match, order, build `Lookup`) and `GET /v1/lookup` in `app.py`, with the cache headers and ETag. Extend `test_contract.py` and regenerate the OpenAPI document
 - [ ] T020 [P] [US2] Write failing tests, then implement `parseTrip` and `monthFor` in `web/src/search/parse.ts`, and the code, name and regional-operator list in `web/src/search/airlines.ts` (research R6). The fixtures in `web/tests/fixtures/trip-texts.ts` are at least 10 real-world formats, written without personal data (SC-005), plus negative cases. Tests go in `web/tests/unit/parse-trip.test.ts`
 - [ ] T021 [US2] Add `lookup(query)` to `web/src/data/api.ts` and `routed.ts`, with validation and the version check. Tests in `web/tests/unit/api-source.test.ts`
 - [ ] T022 [US2] Build the `PasteBox` and `LookupResult` components in `web/src/search/Lookup.tsx`: what was read, the extra numbers as buttons, every message in contracts/search-ui.md, history labelling, the swapped notice and the one-number cap. Component tests go in `web/tests/component/find-trip-lookup.test.tsx`, with one case per message and a check that no rate is shown on any not-found outcome (SC-003)

@@ -20,10 +20,19 @@ import json
 from collections.abc import Sequence
 from pathlib import Path
 
+import duckdb
+from flight_pipeline import serve_search
 from flight_pipeline.api_models import DataVersion
-from flight_pipeline.serve import SCHEMA_VERSION, DatabaseWriter, ServeMeta, route_doc
+from flight_pipeline.serve import (
+    SCHEMA_VERSION,
+    DatabaseWriter,
+    ServeMeta,
+    content_digest,
+    route_doc,
+)
 from flight_pipeline.showcase.models import (
     DailySeries,
+    DataPeriod,
     FailureBreakdown,
     Rate,
     RouteFile,
@@ -39,6 +48,21 @@ THIN_ITINERARY = "LIT-ATL-BOS:SYNTHETIC-THIN"
 EXTENDED_SHOWCASE = "LIT-LGA"
 EXTRA_ITINERARY = "LIT-ATL-LGA:SYNTHETIC-EXTRA"
 MIN_SAMPLE = 30
+# Search cases (specs/007-route-search T009). The first ATL itinerary of LIT-LGA flies
+# DL1565 then DL557; for its first 30 days the inbound slot flew as DL2565 instead.
+CHANGED_SLOT = "LIT-ATL:DL0530"
+CHANGED_NUMBER = ("DL", 2565)
+CHANGED_DAYS = 30
+# SJC-LGA's synthetic itinerary flies DL8101 then DL8102, which leaves the day after.
+OVERNIGHT_ROUTE = "SJC-LGA"
+OVERNIGHT_NUMBERS = (("DL", 8101), ("DL", 8102))
+# MCO-BOS's synthetic itinerary flies DL8001 then DL8002, which also flew on 10 more days
+# without forming a connection (days 300 to 309 of the period).
+NOT_ON_DATE_ROUTE = "MCO-BOS"
+NOT_ON_DATE_NUMBERS = (("DL", 8001), ("DL", 8002))
+NOT_ON_DATE_FIRST_DAY = 300
+# In the on-time data, on no slot of a covered itinerary.
+UNCOVERED_NUMBER = ("DL", 4444)
 
 
 def version() -> DataVersion:
@@ -190,7 +214,66 @@ def build(path: Path = FIXTURE) -> str:
         },
     )
     used = sorted({c for d in docs for c in (d.origin, d.dest, *d.hubs)})
-    return writer.finish(meta, [airports[c] for c in used])
+    writer.finish(meta, [airports[c] for c in used])
+    documented = [r for r in routes if r.route_id != EXTENDED_SHOWCASE]
+    documented += [extended(by_id[EXTENDED_SHOWCASE]), *synthetic_routes(by_id)]
+    source = duckdb.connect()
+    search_source(source, documented, index.period)
+    serve_search.build(path, source)
+    source.close()
+    return content_digest(path)
+
+
+def search_source(
+    con: duckdb.DuckDBPyConnection, routes: list[RouteFile], period: DataPeriod
+) -> None:
+    """Stage outputs for the search tables, from the documents, with the cases above."""
+    serve_search.source_from_routes(con, routes, period)
+    con.execute(
+        "UPDATE slots_days SET flight_number = ? "
+        "WHERE slot_id = ? AND service_date < ?::DATE + ?::INTEGER",
+        [CHANGED_NUMBER[1], CHANGED_SLOT, period.start, CHANGED_DAYS],
+    )
+    for route_id, (first, second) in (
+        (OVERNIGHT_ROUTE, OVERNIGHT_NUMBERS),
+        (NOT_ON_DATE_ROUTE, NOT_ON_DATE_NUMBERS),
+    ):
+        origin, dest = route_id.split("-")
+        for leg, (airline, number) in (("in", first), ("out", second)):
+            con.execute(
+                "UPDATE slots_days SET marketing_airline = ?, flight_number = ? "
+                "WHERE slot_id LIKE ?",
+                [airline, number, f"{origin}-%-{dest}:SYNTHETIC:{leg}"],
+            )
+    origin, dest = OVERNIGHT_ROUTE.split("-")
+    con.execute(
+        "UPDATE slots_days SET service_date = service_date + 1 WHERE slot_id LIKE ?",
+        [f"{origin}-%-{dest}:SYNTHETIC:out"],
+    )
+    origin, dest = NOT_ON_DATE_ROUTE.split("-")
+    for leg, (airline, number) in zip(("in", "out"), NOT_ON_DATE_NUMBERS, strict=True):
+        pattern = f"{origin}-%-{dest}:SYNTHETIC:{leg}"
+        con.execute(
+            "UPDATE slots SET scheduled_days = scheduled_days + 10 WHERE slot_id LIKE ?",
+            [pattern],
+        )
+        con.execute(
+            "INSERT INTO slots_days SELECT slot_id, ?::DATE + d::INTEGER, ?, ? "
+            "FROM slots, range(?, ?) t(d) WHERE slot_id LIKE ?",
+            [
+                period.start,
+                airline,
+                number,
+                NOT_ON_DATE_FIRST_DAY,
+                NOT_ON_DATE_FIRST_DAY + 10,
+                pattern,
+            ],
+        )
+    con.execute("INSERT INTO slots VALUES ('UNCOVERED', 10)")
+    con.execute(
+        "INSERT INTO slots_days SELECT 'UNCOVERED', ?::DATE + d::INTEGER, ?, ? FROM range(10) t(d)",
+        [period.start, *UNCOVERED_NUMBER],
+    )
 
 
 if __name__ == "__main__":

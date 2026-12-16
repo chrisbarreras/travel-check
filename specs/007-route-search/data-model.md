@@ -127,7 +127,7 @@ Every number in `slots_days`: 34,430 rows.
 | `month_keys` | VARCHAR[] | `YYYY-MM`, in the document's order |
 | `month_status` | VARCHAR[] | |
 | `month_paired` | INTEGER[] | |
-| `month_feasible` | INTEGER[] | `round(rate × paired_days)`, or 0 |
+| `month_rate` | DOUBLE[] | the month's rate, NULL unless its status is `ok` |
 | `paired_mask` | BLOB | 46 bytes, from `daily.day_offset` |
 
 Every value is copied from the itinerary's route document, so the lookup and the explorer cannot disagree. A test compares every row against its document on the fixture database, and the validator compares a sample of rows on the full database.

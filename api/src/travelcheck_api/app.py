@@ -18,17 +18,20 @@ from fastapi.responses import JSONResponse
 from flight_pipeline.api_models import (
     TRANSFER_MAX_MIN,
     TRANSFER_MIN_MIN,
+    AirportList,
     ApiError,
     ApiItinerary,
     ApiRoute,
     ErrorKind,
     Health,
+    Lookup,
     RouteList,
     TransferRate,
 )
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from travelcheck_api.limits import Kind, RateLimiter, client_id
+from travelcheck_api.lookup import LookupError_, lookup, parse_date, parse_flights
 from travelcheck_api.rates import transfer_rate
 from travelcheck_api.settings import Settings
 from travelcheck_api.store import Store, StoreError
@@ -231,9 +234,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         """Cached JSON, sent compressed when the client accepts gzip. A stored document is
         sent as stored (``gz``), decompressed only for a client that does not accept gzip."""
         headers = {"Cache-Control": CACHED, "ETag": f'"{etag}"', "Vary": "Accept-Encoding"}
-        if accepts_gzip(request.headers.get("accept-encoding", "")):
-            headers["Content-Encoding"] = "gzip"
+        zipped = accepts_gzip(request.headers.get("accept-encoding", ""))
+        if zipped:
             headers["ETag"] = f'"{etag}-gz"'  # each representation has its own tag
+        # A revalidation of the same representation (the page fetches with "no-cache"):
+        # 304 without a body (specs/007 contracts/api.md).
+        asked = {t.strip() for t in request.headers.get("if-none-match", "").split(",")}
+        if headers["ETag"] in asked or f"W/{headers['ETag']}" in asked:
+            return Response(status_code=304, headers=headers)
+        if zipped:
+            headers["Content-Encoding"] = "gzip"
             data = gz if gz is not None else gzip.compress(body or b"", compresslevel=6, mtime=0)
             return Response(data, media_type="application/json", headers=headers)
         plain = body if body is not None else gzip.decompress(gz or b"")
@@ -360,6 +370,37 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             .model_dump_json()
             .encode()
         )
+        return json_bytes(request, body, None, hashlib.sha256(body).hexdigest())
+
+    airports_cache: dict[str, tuple[bytes, str]] = {}
+
+    @app.get("/v1/airports", response_model=AirportList, responses=ROUTE_ERRORS)
+    def airports(request: Request) -> Response:  # pyright: ignore[reportUnusedFunction]
+        """Covered airports with cities and covered arrivals (specs/007 contracts/api.md),
+        built once and then served from memory."""
+        store = ready(request)
+        if isinstance(store, JSONResponse):
+            return store
+        if "body" not in airports_cache:
+            body = store.airport_list().model_dump_json().encode()
+            airports_cache["body"] = (body, hashlib.sha256(body).hexdigest())
+        body, sha = airports_cache["body"]
+        return json_bytes(request, body, None, sha)
+
+    @app.get("/v1/lookup", response_model=Lookup, responses=ROUTE_ERRORS)
+    def lookup_flights(  # pyright: ignore[reportUnusedFunction]
+        request: Request, flights: str | None = None, date: str | None = None
+    ) -> Response:
+        """Covered itineraries by flight number (specs/007 contracts/api.md)."""
+        store = ready(request)
+        if isinstance(store, JSONResponse):
+            return store
+        try:
+            numbers = parse_flights(flights)
+            day = parse_date(date)
+        except LookupError_ as exc:
+            return error(400, "bad_request", str(exc))
+        body = lookup(store, numbers, day).model_dump_json().encode()
         return json_bytes(request, body, None, hashlib.sha256(body).hexdigest())
 
     @app.get("/v1/health", response_model=Health, responses={503: {"model": ApiError}})

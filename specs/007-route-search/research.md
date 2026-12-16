@@ -53,10 +53,12 @@ Only slots used by a covered itinerary are kept. A number that is in the data bu
 
 **Decision**: the table `search_itineraries` has one row per covered itinerary: route, slots, hub, airlines, local times, the full-period result, the 12 monthly results as compact arrays, and `paired_mask`.
 - `paired_mask` is a 365-bit set of the itinerary's paired days, keyed by the inbound flight's service date: the document's `daily.day_offset`.
-- The monthly arrays hold the status code, paired days and feasible days.
+- The monthly arrays hold each month's key, status, paired days and rate.
 - Each row is read from the itinerary's own route document, so every value equals what the explorer shows.
 
 There are ART indexes on `slot_in` and `slot_out`.
+
+**Confirmed (T001)**: `daily.day_offset` is built as `service_date − period start` over the itinerary's daily rows (`showcase/slider.py` `daily_series`), and those rows are keyed by the inbound flight's service date. A test on the synthetic year checks that every paired-mask day is a connecting day of `itinerary_days`.
 
 **Rationale**: a lookup can then answer with each match's rate, sample and month history without decompressing route documents. A one-number lookup can match 1,237 itineraries, and decompressing those documents on 0.1 CPU would take seconds.
 

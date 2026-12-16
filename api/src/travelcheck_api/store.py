@@ -5,14 +5,25 @@ from __future__ import annotations
 import gzip
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import duckdb
-from flight_pipeline.api_models import CoveredRoute
+from flight_pipeline.api_models import AirportList, CoveredAirport, CoveredRoute
 from flight_pipeline.serve import ServeMeta, read_meta, validate_database
+from flight_pipeline.serve_search import SEARCH_COLUMNS
 
 
 class StoreError(RuntimeError):
     """The database is missing or failed its startup checks."""
+
+
+@dataclass(frozen=True)
+class FlightSlot:
+    """One schedule slot a flight number used (specs/007 data-model.md ``flight_slots``)."""
+
+    slot_id: str
+    share: float
+    day_mask: bytes
 
 
 @dataclass
@@ -46,6 +57,70 @@ class Store:
 
     def close(self) -> None:
         self._con.close()
+
+    # --- Search (specs/007-route-search) ------------------------------------------------
+
+    def airport_list(self) -> AirportList:
+        """The covered airports with cities and their covered arrivals (research R8)."""
+        cur = self._con.cursor()
+        dests: dict[str, list[str]] = {}
+        for origin, dest in cur.execute(
+            "SELECT origin, dest FROM routes ORDER BY origin, dest"
+        ).fetchall():
+            dests.setdefault(str(origin), []).append(str(dest))
+            dests.setdefault(str(dest), [])
+        names = {
+            str(c): (str(n), str(city))
+            for c, n, city in cur.execute("SELECT code, name, city FROM airports").fetchall()
+        }
+        return AirportList(
+            data_version=self.meta.data_version,
+            period=self.meta.period,
+            airports=[
+                CoveredAirport(code=code, name=names[code][0], city=names[code][1], destinations=d)
+                for code, d in sorted(dests.items())
+            ],
+        )
+
+    def in_data(self, airline: str, number: int) -> bool:
+        row = (
+            self._con.cursor()
+            .execute(
+                "SELECT 1 FROM flight_numbers WHERE airline = ? AND number = ?", [airline, number]
+            )
+            .fetchone()
+        )
+        return row is not None
+
+    def slots_for(self, airline: str, number: int) -> list[FlightSlot]:
+        rows = (
+            self._con.cursor()
+            .execute(
+                "SELECT slot_id, share, day_mask FROM flight_slots "
+                "WHERE airline = ? AND number = ? ORDER BY slot_id",
+                [airline, number],
+            )
+            .fetchall()
+        )
+        return [FlightSlot(str(s), float(sh), bytes(m)) for s, sh, m in rows]
+
+    def itineraries_on(self, column: str, slot_ids: list[str]) -> list[dict[str, Any]]:
+        """Search rows whose ``slot_in`` or ``slot_out`` is one of ``slot_ids``."""
+        if column not in ("slot_in", "slot_out"):
+            raise ValueError(column)
+        if not slot_ids:
+            return []
+        marks = ", ".join("?" * len(slot_ids))
+        rows = (
+            self._con.cursor()
+            .execute(
+                f"SELECT {', '.join(SEARCH_COLUMNS)} FROM search_itineraries "
+                f"WHERE {column} IN ({marks})",
+                slot_ids,
+            )
+            .fetchall()
+        )
+        return [dict(zip(SEARCH_COLUMNS, r, strict=True)) for r in rows]
 
     def exists(self, route_id: str) -> bool:
         return route_id in self._ids

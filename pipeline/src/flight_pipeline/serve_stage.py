@@ -21,6 +21,7 @@ from typing import Any
 import duckdb
 from pydantic import BaseModel
 
+from flight_pipeline import serve_search
 from flight_pipeline.api_models import DataVersion
 from flight_pipeline.config import Config, load_disruption_notes
 from flight_pipeline.feasibility import classify, daily_slack, flight_instances, itinerary_results
@@ -44,6 +45,7 @@ from flight_pipeline.serve import (
     DatabaseWriter,
     RouteDoc,
     ServeMeta,
+    content_digest,
     route_doc,
     showcase_problems,
     utc_now,
@@ -410,10 +412,13 @@ def stage_serve(
             measurements={**measurements, "duration_s": round(time.perf_counter() - started, 1)},
         )
         used = sorted({c for c in codes if c in airports})
-        digest = writer.finish(meta, [airports[c] for c in used])
+        writer.finish(meta, [airports[c] for c in used])
     except BaseException:
         writer.abort()
         raise
+    # The search tables (specs/007 research R2), from the documents just written.
+    serve_search.build(path, con, progress=progress)
+    digest = content_digest(path)
     size = path.stat().st_size
     if size > cfg.serve.max_database_mb * 1024 * 1024:
         raise ServeError(
