@@ -112,7 +112,7 @@ class FallbackStore(SearchStore, Protocol):
     def pool_for(self, hub: str, band: str, time_of_day: str) -> tuple[int, int, int]: ...
     def analyzed_hubs(self) -> list[str]: ...
     def route_rows(
-        self, route_id: str, limit: int | None = None
+        self, route_id: str, limit: int | None = None, *, rated: bool = False
     ) -> tuple[list[dict[str, Any]], int]: ...
     def usual_numbers(self, slot_ids: list[str]) -> dict[str, tuple[str, int, float, bytes]]: ...
 
@@ -381,10 +381,11 @@ def _alternatives(
     store: FallbackStore, nc: UncoveredPair, day: Day | None, params: SearchParameters
 ) -> tuple[list[LookupMatch], int]:
     """Up to 5 covered itineraries from the first flight's origin to the second flight's
-    destination, each with its usual numbers (decision D23)."""
+    destination, each with its usual numbers (decision D23). Only itineraries with a rate:
+    a small sample never qualifies a suggestion (constitution I). The total counts all."""
     if nc.first.origin == nc.second.dest:
         return [], 0
-    rows, total = store.route_rows(f"{nc.first.origin}-{nc.second.dest}", limit=5)
+    rows, total = store.route_rows(f"{nc.first.origin}-{nc.second.dest}", limit=5, rated=True)
     usual = store.usual_numbers(
         sorted({r["slot_in"] for r in rows} | {r["slot_out"] for r in rows})
     )

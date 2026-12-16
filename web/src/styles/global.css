@@ -952,8 +952,13 @@ main,
   outline-offset: -2px;
 }
 
-.combobox-empty {
+.combobox-empty:not(:empty) {
   margin-top: 4px;
+}
+
+/* Always present for screen readers; takes no room (or grid gap) while it is empty. */
+.combobox-empty:empty {
+  position: absolute;
 }
 
 .browse-filters {

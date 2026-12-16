@@ -71,9 +71,9 @@ One flight number on one leg over the period.
 
 ## New responses
 
-- **`SmallSamples`**: `data_version`, `route_id`, `floor`, and `items: dict[itinerary_id, SmallSample]` (only the itineraries that qualify).
+- **`SmallSamples`**: `data_version`, `route_id`, `parameters: SearchParameters`, and `items: dict[itinerary_id, SmallSample]` (only the itineraries that qualify).
 - **`PairCoverage`**: `data_version`, `origin`, `dest`, `covered: bool`, `reverse_covered: bool`, `hubs_from_origin: list[Iata]`, `hubs_to_dest: list[Iata]`.
-- **`SearchParameters`** (in `ServeMeta.search` and in `PairCoverage` and `SmallSamples` as needed): `small_sample_floor` 5, `on_time_minutes` 15, `pool_min_itineraries` 3, `pool_min_days` 30, `bands`, `min_connection_min` 30, `max_layover_min` 240.
+- **`SearchParameters`** (in `ServeMeta.search` and `SmallSamples.parameters`): `small_sample_floor` 5, `min_sample_days` 30, `on_time_minutes` 15, `pool_min_itineraries` 3, `pool_min_days` 30, `layover_bands`, `min_connection_min` 30, `min_connection_partner_min` 45, `min_connection_by_hub` (empty today), `max_layover_min` 240 and `partners` (AA with AS). The minimum sample, the connection limits and the partners come from the pipeline configuration.
 
 ## Database (schema 1.2.0)
 

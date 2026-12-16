@@ -358,3 +358,10 @@ def test_matched_legs_come_before_others_in_the_records() -> None:
     assert [r.dest for r in shown.legs] == [f"Z{k:02d}" for k in (*range(8), 10, 11)]
     every = shown_records(ref, legs, [("LIT", f"Z{k:02d}") for k in range(12)])
     assert len(every.legs) == 10
+
+
+def test_a_thin_itinerary_is_never_suggested(client: TestClient) -> None:
+    """Review round 7: LIT-BOS has one rated itinerary and one of 10 days."""
+    got = get(client, "DL7031,DL7032")
+    assert [m.result.status for m in got.alternatives] == ["ok"]
+    assert got.alternatives_total == 2  # the linked list still holds both

@@ -562,7 +562,8 @@ describe("coverage fallbacks, review round 1 (specs/008)", () => {
     await user.type(screen.getByRole("combobox", { name: "To" }), "Little Rock");
     const link = await screen.findByRole("link", { name: /Little Rock \(LIT\)/ });
     expect(link).toHaveAttribute("href", "/?route=LIT-LGA");
-    expect(screen.getByText(/The other direction is covered/)).toBeInTheDocument();
+    const message = screen.getByText(/The other direction is covered/);
+    expect(message.closest('[role="status"]')).toHaveAttribute("aria-live", "polite");
   });
 });
 

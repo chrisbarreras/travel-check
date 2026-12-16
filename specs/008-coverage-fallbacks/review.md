@@ -86,3 +86,15 @@
 | 3 | SHOULD-FIX | No browser test covered the US4 message, although T019 was ticked | Fixed: e2e, keyboard and axe tests at 360 and 1280 px. validation.md says so |
 
 Also fixed: the field said "No covered airport matches" while the airport list was still loading, and "From" said nothing when no departure airport matched.
+
+## Round 7 (2026-12-16, reviewer: a new `feature-reviewer` agent, at 470908f)
+
+**Verdict:** APPROVE (0 blocking, 1 should-fix, 4 nits). Every automated check passed: pipeline 714 tests, API 203, web 1,357, 154 Playwright tests, and 170 in the pinned container. The reviewer also re-ran the validator, SC-001 and the benchmark (highest 95th percentile 89.7 ms) on the full data, and probed 800 new pairs without a wrong result.
+
+| # | Severity | Finding | Answer |
+|---|---|---|---|
+| 1 | SHOULD-FIX | The browse message about an uncovered pair was not announced to screen readers | Fixed: it is in a live region that is always on the page. Component test added |
+| 2 | NIT | Overnight arrivals from Hawaii read as a long wait instead of an early departure | Stated in the methodology: both statements are true |
+| 3 | NIT | data-model.md did not match two published models | Fixed |
+| 4 | NIT | ADR-0018's cost condition did not cover comparing two numbers' legs | Fixed |
+| 5 | NIT | A thin itinerary could be suggested as an alternative | Fixed: only itineraries with a rate are suggested (D29). API test added |

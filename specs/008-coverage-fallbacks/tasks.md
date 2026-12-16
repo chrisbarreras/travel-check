@@ -44,5 +44,5 @@
 - [X] T018 Extend `smoke.py` with the coverage endpoint; publish; commit the lock
 - [X] T019 [P] E2E, axe and keyboard tests for the new states in `web/tests/e2e/search.spec.ts`, `web/tests/a11y/axe.spec.ts` and `web/tests/keyboard/keyboard.spec.ts`; update the visual references in Docker
 - [X] T020 [P] Docs: methodology (flight records, hub pools, small samples, reasons), architecture, README, roadmap
-- [ ] T021 Independent review rounds until APPROVE; `review.md`
+- [X] T021 Independent review rounds until APPROVE; `review.md`
 - [ ] T022 PR, wait for green checks, merge, verify live

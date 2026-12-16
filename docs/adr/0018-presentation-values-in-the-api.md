@@ -23,7 +23,7 @@ Review round 2 of feature 008 found that the code already worked this way, but n
 The API may compute presentation values from stored counts, under four conditions:
 - every function used is the pipeline's own (`flight_pipeline.fallbacks`), so the pipeline, the API and the tests share one implementation;
 - shared test cases cover them where a definition is involved (`shared/test-cases/small-sample.json`);
-- each takes constant time per record, or one pass over a number's stored legs;
+- each takes constant time per record, or at most one comparison per pair of the two numbers' stored legs;
 - none needs the daily data or any resampling.
 
 Statistics that need the daily data or resampling stay precomputed by the pipeline. These include paired days, feasibility counts, intervals, pooled counts and monthly results.

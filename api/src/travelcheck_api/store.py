@@ -144,14 +144,16 @@ class Store:
         return self._hubs
 
     def route_rows(
-        self, route_id: str, limit: int | None = None
+        self, route_id: str, limit: int | None = None, *, rated: bool = False
     ) -> tuple[list[dict[str, Any]], int]:
-        """A route's search rows in feasibility order (at most ``limit``) and their count."""
+        """A route's search rows in feasibility order (at most ``limit``; with ``rated``,
+        only those with enough days for a rate), and the count of all of them."""
         cur = self._con.cursor()
-        order = "ORDER BY rate IS NULL, rate DESC, paired_days DESC, itinerary_id"
         rows = cur.execute(
             f"SELECT {', '.join(SEARCH_COLUMNS)} FROM search_itineraries WHERE route_id = ? "
-            f"{order}" + (f" LIMIT {int(limit)}" if limit is not None else ""),
+            + ("AND rate IS NOT NULL " if rated else "")
+            + "ORDER BY rate IS NULL, rate DESC, paired_days DESC, itinerary_id"
+            + (f" LIMIT {int(limit)}" if limit is not None else ""),
             [route_id],
         ).fetchall()
         [(total,)] = cur.execute(

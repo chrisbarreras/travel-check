@@ -105,7 +105,10 @@ export function AirportCombobox({
           </div>
         ))}
       </div>
-      {unmatched && empty ? <div className="combobox-empty">{empty(text)}</div> : null}
+      {/* Always on the page, so screen readers announce its message (review round 7). */}
+      <div role="status" aria-live="polite" className="combobox-empty">
+        {unmatched && empty ? empty(text) : null}
+      </div>
     </div>
   );
 }
