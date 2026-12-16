@@ -511,7 +511,7 @@
         },
         "not_covered": {
           "items": {
-            "$ref": "#/$defs/flight_pipeline__showcase__models__NotCovered"
+            "$ref": "#/$defs/NotCovered"
           },
           "type": "array"
         },
@@ -1202,7 +1202,7 @@
         "not_covered": {
           "anyOf": [
             {
-              "$ref": "#/$defs/flight_pipeline__api_models__NotCovered"
+              "$ref": "#/$defs/UncoveredPair"
             },
             {
               "type": "null"
@@ -1476,6 +1476,31 @@
         "note_ids"
       ],
       "title": "MonthRate",
+      "type": "object"
+    },
+    "NotCovered": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "international",
+            "two_or_more_stops",
+            "separate_tickets",
+            "non_reporting_airline",
+            "outside_period",
+            "not_in_showcase"
+          ],
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "text"
+      ],
+      "title": "NotCovered",
       "type": "object"
     },
     "PairCoverage": {
@@ -2335,7 +2360,7 @@
       "title": "TransferRate",
       "type": "object"
     },
-    "flight_pipeline__api_models__NotCovered": {
+    "UncoveredPair": {
       "additionalProperties": false,
       "description": "Why two flights in the data form no covered itinerary, with the facts (D22).",
       "properties": {
@@ -2413,32 +2438,7 @@
         "max_layover_min",
         "hub_pool"
       ],
-      "title": "NotCovered",
-      "type": "object"
-    },
-    "flight_pipeline__showcase__models__NotCovered": {
-      "additionalProperties": false,
-      "properties": {
-        "kind": {
-          "enum": [
-            "international",
-            "two_or_more_stops",
-            "separate_tickets",
-            "non_reporting_airline",
-            "outside_period",
-            "not_in_showcase"
-          ],
-          "type": "string"
-        },
-        "text": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "kind",
-        "text"
-      ],
-      "title": "NotCovered",
+      "title": "UncoveredPair",
       "type": "object"
     }
   },

@@ -126,6 +126,27 @@ export async function stubSearch(
       body: fixture("airports.json"),
     }),
   );
+  // specs/008: a route's small samples and a pair's coverage, when the fixture has them.
+  const fromFixture = (name: string) => async (route: import("@playwright/test").Route) => {
+    try {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        headers: { "Access-Control-Allow-Origin": "*" },
+        body: fixture(name),
+      });
+    } catch {
+      await route.fulfill({ status: 404, body: "{}" });
+    }
+  };
+  await page.route(`${TEST_API}/v1/routes/*/small-samples`, (route) => {
+    const id = new URL(route.request().url()).pathname.split("/")[3] ?? "";
+    return fromFixture(`small-samples/${id}.json`)(route);
+  });
+  await page.route(`${TEST_API}/v1/coverage/*`, (route) => {
+    const pair = new URL(route.request().url()).pathname.split("/").pop() ?? "";
+    return fromFixture(`coverage/${pair}.json`)(route);
+  });
   await page.route(`${TEST_API}/v1/lookup?*`, async (route) => {
     const url = new URL(route.request().url());
     const name = `${url.searchParams.get("flights") ?? ""}${

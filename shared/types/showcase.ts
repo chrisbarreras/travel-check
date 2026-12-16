@@ -410,7 +410,7 @@ export interface Coverage {
 }
 /**
  * This interface was referenced by `Showcase`'s JSON-Schema
- * via the `definition` "flight_pipeline__showcase__models__NotCovered".
+ * via the `definition` "NotCovered".
  */
 export interface NotCovered {
   kind:
@@ -595,7 +595,7 @@ export interface Lookup {
    * @maxItems 50
    */
   matches: LookupMatch[];
-  not_covered: NotCovered1 | null;
+  not_covered: UncoveredPair | null;
   outcome: "found" | "number_not_in_data" | "no_covered_connection" | "not_on_date";
   period: DataPeriod;
   records: FlightRecords[];
@@ -643,9 +643,9 @@ export interface MatchedLeg {
  * Why two flights in the data form no covered itinerary, with the facts (D22).
  *
  * This interface was referenced by `Showcase`'s JSON-Schema
- * via the `definition` "flight_pipeline__api_models__NotCovered".
+ * via the `definition` "UncoveredPair".
  */
-export interface NotCovered1 {
+export interface UncoveredPair {
   analyzed_hubs: string[];
   first: FlightRecord;
   hub: string | null;

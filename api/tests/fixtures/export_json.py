@@ -50,6 +50,9 @@ EXPORTS = {
     "errors/reverse-LGA-LIT.json": "/v1/routes/LGA-LIT",
     "errors/not-covered-SEA-MIA.json": "/v1/routes/SEA-MIA",
     "airports.json": "/v1/airports",
+    "small-samples/LIT-BOS.json": "/v1/routes/LIT-BOS/small-samples",
+    "coverage/LIT-COS.json": "/v1/coverage/LIT-COS",
+    "coverage/LGA-LIT.json": "/v1/coverage/LGA-LIT",
     **{f"lookup/{n}.json": lookup_path(n) for n in LOOKUPS},
 }
 

@@ -1041,7 +1041,7 @@
           "not_covered": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/NotCovered"
+                "$ref": "#/components/schemas/UncoveredPair"
               },
               {
                 "type": "null"
@@ -1321,91 +1321,58 @@
         "title": "MonthRate",
         "type": "object"
       },
-      "NotCovered": {
+      "PairCoverage": {
         "additionalProperties": false,
-        "description": "Why two flights in the data form no covered itinerary, with the facts (D22).",
+        "description": "What is covered for two airports in each direction, and which hubs serve them.",
         "properties": {
-          "analyzed_hubs": {
+          "covered": {
+            "title": "Covered",
+            "type": "boolean"
+          },
+          "data_version": {
+            "$ref": "#/components/schemas/DataVersion"
+          },
+          "dest": {
+            "pattern": "^[A-Z0-9]{3}$",
+            "title": "Dest",
+            "type": "string"
+          },
+          "hubs_from_origin": {
             "items": {
               "pattern": "^[A-Z0-9]{3}$",
               "type": "string"
             },
-            "title": "Analyzed Hubs",
+            "title": "Hubs From Origin",
             "type": "array"
           },
-          "first": {
-            "$ref": "#/components/schemas/FlightRecord"
+          "hubs_to_dest": {
+            "items": {
+              "pattern": "^[A-Z0-9]{3}$",
+              "type": "string"
+            },
+            "title": "Hubs To Dest",
+            "type": "array"
           },
-          "hub": {
-            "anyOf": [
-              {
-                "pattern": "^[A-Z0-9]{3}$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Hub"
-          },
-          "hub_pool": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/HubPool"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "layover_min": {
-            "anyOf": [
-              {
-                "minimum": 0.0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Layover Min"
-          },
-          "max_layover_min": {
-            "minimum": 1.0,
-            "title": "Max Layover Min",
-            "type": "integer"
-          },
-          "min_connection_min": {
-            "minimum": 0.0,
-            "title": "Min Connection Min",
-            "type": "integer"
-          },
-          "reason": {
-            "enum": [
-              "no_meeting_airport",
-              "hub_not_analyzed",
-              "layover_outside_limits",
-              "not_sold_or_rare"
-            ],
-            "title": "Reason",
+          "origin": {
+            "pattern": "^[A-Z0-9]{3}$",
+            "title": "Origin",
             "type": "string"
           },
-          "second": {
-            "$ref": "#/components/schemas/FlightRecord"
+          "reverse_covered": {
+            "title": "Reverse Covered",
+            "type": "boolean"
           }
         },
         "required": [
-          "reason",
-          "first",
-          "second",
-          "hub",
-          "analyzed_hubs",
-          "layover_min",
-          "min_connection_min",
-          "max_layover_min",
-          "hub_pool"
+          "data_version",
+          "origin",
+          "dest",
+          "covered",
+          "reverse_covered",
+          "hubs_from_origin",
+          "hubs_to_dest"
         ],
-        "title": "NotCovered",
+        "title": "PairCoverage",
         "type": "object"
       },
       "Rate": {
@@ -1687,6 +1654,66 @@
         "title": "ScheduleWarnings",
         "type": "object"
       },
+      "SearchParameters": {
+        "additionalProperties": false,
+        "description": "The fallback parameters, published with the data (decision D24).",
+        "properties": {
+          "layover_bands": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Layover Bands",
+            "type": "array"
+          },
+          "max_layover_min": {
+            "minimum": 1.0,
+            "title": "Max Layover Min",
+            "type": "integer"
+          },
+          "min_connection_min": {
+            "minimum": 0.0,
+            "title": "Min Connection Min",
+            "type": "integer"
+          },
+          "min_sample_days": {
+            "minimum": 1.0,
+            "title": "Min Sample Days",
+            "type": "integer"
+          },
+          "on_time_minutes": {
+            "minimum": 0.0,
+            "title": "On Time Minutes",
+            "type": "integer"
+          },
+          "pool_min_days": {
+            "minimum": 1.0,
+            "title": "Pool Min Days",
+            "type": "integer"
+          },
+          "pool_min_itineraries": {
+            "minimum": 1.0,
+            "title": "Pool Min Itineraries",
+            "type": "integer"
+          },
+          "small_sample_floor": {
+            "minimum": 1.0,
+            "title": "Small Sample Floor",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "small_sample_floor",
+          "min_sample_days",
+          "on_time_minutes",
+          "pool_min_itineraries",
+          "pool_min_days",
+          "layover_bands",
+          "min_connection_min",
+          "max_layover_min"
+        ],
+        "title": "SearchParameters",
+        "type": "object"
+      },
       "ShowcaseComparison": {
         "additionalProperties": false,
         "properties": {
@@ -1899,6 +1926,38 @@
         "title": "SmallSample",
         "type": "object"
       },
+      "SmallSamples": {
+        "additionalProperties": false,
+        "description": "A route's itineraries with small-sample feedback (browse rows, specs/008).",
+        "properties": {
+          "data_version": {
+            "$ref": "#/components/schemas/DataVersion"
+          },
+          "items": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SmallSample"
+            },
+            "title": "Items",
+            "type": "object"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/SearchParameters"
+          },
+          "route_id": {
+            "pattern": "^[A-Z0-9]{3}-[A-Z0-9]{3}$",
+            "title": "Route Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "data_version",
+          "route_id",
+          "parameters",
+          "items"
+        ],
+        "title": "SmallSamples",
+        "type": "object"
+      },
       "SoldRouting": {
         "additionalProperties": false,
         "properties": {
@@ -2002,6 +2061,93 @@
           "definition_key"
         ],
         "title": "TransferRate",
+        "type": "object"
+      },
+      "UncoveredPair": {
+        "additionalProperties": false,
+        "description": "Why two flights in the data form no covered itinerary, with the facts (D22).",
+        "properties": {
+          "analyzed_hubs": {
+            "items": {
+              "pattern": "^[A-Z0-9]{3}$",
+              "type": "string"
+            },
+            "title": "Analyzed Hubs",
+            "type": "array"
+          },
+          "first": {
+            "$ref": "#/components/schemas/FlightRecord"
+          },
+          "hub": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Z0-9]{3}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hub"
+          },
+          "hub_pool": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HubPool"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "layover_min": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Layover Min"
+          },
+          "max_layover_min": {
+            "minimum": 1.0,
+            "title": "Max Layover Min",
+            "type": "integer"
+          },
+          "min_connection_min": {
+            "minimum": 0.0,
+            "title": "Min Connection Min",
+            "type": "integer"
+          },
+          "reason": {
+            "enum": [
+              "no_meeting_airport",
+              "hub_not_analyzed",
+              "layover_outside_limits",
+              "not_sold_or_rare"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "second": {
+            "$ref": "#/components/schemas/FlightRecord"
+          }
+        },
+        "required": [
+          "reason",
+          "first",
+          "second",
+          "hub",
+          "analyzed_hubs",
+          "layover_min",
+          "min_connection_min",
+          "max_layover_min",
+          "hub_pool"
+        ],
+        "title": "UncoveredPair",
         "type": "object"
       },
       "ValidationError": {
@@ -2110,6 +2256,86 @@
           }
         },
         "summary": "Airports"
+      }
+    },
+    "/v1/coverage/{pair}": {
+      "get": {
+        "description": "What is covered between two airports in each direction (specs/008 US4).",
+        "operationId": "coverage_v1_coverage__pair__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pair",
+            "required": true,
+            "schema": {
+              "title": "Pair",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PairCoverage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Coverage"
       }
     },
     "/v1/health": {
@@ -2570,6 +2796,86 @@
           }
         },
         "summary": "Rate"
+      }
+    },
+    "/v1/routes/{route_id}/small-samples": {
+      "get": {
+        "description": "Small-sample counts of a route's thin itineraries, for browse rows (specs/008).",
+        "operationId": "small_samples_v1_routes__route_id__small_samples_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "route_id",
+            "required": true,
+            "schema": {
+              "title": "Route Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SmallSamples"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Small Samples"
       }
     }
   }

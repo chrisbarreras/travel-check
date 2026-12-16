@@ -24,7 +24,7 @@ from flight_pipeline.api_models import (
     LookupMatch,
     LookupOutcome,
     MatchedLeg,
-    NotCovered,
+    UncoveredPair,
     SearchParameters,
     TimeOfDay,
 )
@@ -340,7 +340,7 @@ def _pool(store: FallbackStore) -> PoolLookup:
 
 def _not_covered(
     store: FallbackStore, first: list[FlightRecord], second: list[FlightRecord]
-) -> NotCovered:
+) -> UncoveredPair:
     """The reason for the order in which the flights meet, when one does (research R4)."""
     a, b = usual_leg(first), usual_leg(second)
     hubs = store.analyzed_hubs()
@@ -352,7 +352,7 @@ def _not_covered(
 
 
 def _alternatives(
-    store: FallbackStore, nc: NotCovered, day: Day | None
+    store: FallbackStore, nc: UncoveredPair, day: Day | None
 ) -> tuple[list[LookupMatch], int]:
     """Up to 5 covered itineraries from the first flight's origin to the second flight's
     destination, each with its usual numbers (decision D23)."""
@@ -405,7 +405,7 @@ def lookup(store: SearchStore, flights: list[tuple[str, int]], date: dt.date | N
     store = _Cached(store)
     refs = [FlightRef(airline=a, number=n, in_data=store.in_data(a, n)) for a, n in flights]
     recorded = [_records(raw, r) for r in refs]
-    nc: NotCovered | None = None
+    nc: UncoveredPair | None = None
     alternatives: list[LookupMatch] = []
     alternatives_total = 0
 

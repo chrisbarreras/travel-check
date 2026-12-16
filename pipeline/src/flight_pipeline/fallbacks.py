@@ -16,7 +16,7 @@ from flight_pipeline.api_models import (
     FlightRecord,
     HubPool,
     LayoverBand,
-    NotCovered,
+    UncoveredPair,
     NotCoveredReason,
     SearchParameters,
     SmallSample,
@@ -165,14 +165,14 @@ def not_covered(
     analyzed_hubs: Sequence[str],
     pool: PoolLookup,
     params: SearchParameters = PARAMETERS,
-) -> NotCovered:
+) -> UncoveredPair:
     """The first reason that applies (decision D22), judged from the usual legs."""
     hubs = sorted(set(analyzed_hubs))
 
     def make(
         reason: NotCoveredReason, hub: str | None, layover: int | None, pooled: HubPool | None
-    ) -> NotCovered:
-        return NotCovered(
+    ) -> UncoveredPair:
+        return UncoveredPair(
             reason=reason,
             first=first,
             second=second,

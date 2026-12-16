@@ -2,9 +2,16 @@
 // The free hosting tier sleeps when idle, so a first request can take up to about a minute:
 // while it wakes, the caller is told (to show a message) and the request is retried. No
 // number is ever passed on before it is validated and its data version checked.
-import type { AirportList, DataVersion, Lookup } from "@contract";
+import type { AirportList, DataVersion, Lookup, PairCoverage, SmallSamples } from "@contract";
 import type { OnWaking, Result, RouteData } from "./types";
-import { checkAirportList, checkApiError, checkApiRoute, checkLookup } from "./validate";
+import {
+  checkAirportList,
+  checkApiError,
+  checkApiRoute,
+  checkLookup,
+  checkPairCoverage,
+  checkSmallSamples,
+} from "./validate";
 
 export interface ApiTiming {
   /** How long without an answer before the caller is told the service is waking (SC-005). */
@@ -207,6 +214,10 @@ export interface SearchApi {
     date: string | null,
     onWaking?: OnWaking,
   ): Promise<Result<Lookup>>;
+  /** Small-sample counts of a route's thin itineraries (specs/008). */
+  smallSamples?(routeId: string): Promise<Result<SmallSamples>>;
+  /** What is covered between two airports in each direction (specs/008). */
+  pairCoverage?(origin: string, dest: string): Promise<Result<PairCoverage>>;
 }
 
 export function apiSearch(
@@ -253,5 +264,7 @@ export function apiSearch(
       const query = params.toString().replaceAll("%2C", ",");
       return get(`/v1/lookup?${query}`, checkLookup, onWaking);
     },
+    smallSamples: (routeId) => get(`/v1/routes/${routeId}/small-samples`, checkSmallSamples),
+    pairCoverage: (origin, dest) => get(`/v1/coverage/${origin}-${dest}`, checkPairCoverage),
   };
 }

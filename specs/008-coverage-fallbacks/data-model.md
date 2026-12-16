@@ -48,7 +48,7 @@ One flight number on one leg over the period.
 | `status` | `ok` \| `too_few` | `ok` exactly when itineraries ≥ 3 and paired ≥ 30 |
 | `rate` | Share \| None | set exactly when `ok` |
 
-## NotCovered
+## UncoveredPair
 
 | Field | Type | Rules |
 |---|---|---|
@@ -65,7 +65,7 @@ One flight number on one leg over the period.
 - `LookupMatch.small_sample: SmallSample | None` is set exactly when `result.status` is `insufficient_data` and `paired_days` ≥ floor.
 - `Lookup` gains:
   - `records: list[FlightRecords]`, one per asked flight, in order;
-  - `not_covered: NotCovered | None`, set only for `no_covered_connection` with two numbers;
+  - `not_covered: UncoveredPair | None`, set only for `no_covered_connection` with two numbers;
   - `alternatives: list[LookupMatch]` (≤ 5, feasibility order) and `alternatives_total: int`, non-empty only with `not_covered`.
 
 ## New responses

@@ -22,6 +22,9 @@ const TARGETS = {
   // Search (specs/007-route-search contracts/api.md)
   validateAirportList: "AirportList",
   validateLookup: "Lookup",
+  // Coverage fallbacks (specs/008-coverage-fallbacks contracts/api.md)
+  validateSmallSamples: "SmallSamples",
+  validatePairCoverage: "PairCoverage",
 };
 
 let schema;

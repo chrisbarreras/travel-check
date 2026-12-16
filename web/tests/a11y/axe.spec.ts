@@ -172,6 +172,8 @@ for (const width of [360, 1280]) {
     ["no covered connection", "DL4444 DL557"],
     ["unreadable", "nothing here"],
     ["did not connect that day", "DL8001 DL8002 2025-04-27"],
+    ["not covered, with the hub figure and records (specs/008)", "DL7031 DL7032"],
+    ["a thin flight record (specs/008)", "DL7051"],
   ] as const) {
     test(`the lookup result "${name}" at ${String(width)} px has no violations`, async ({
       page,

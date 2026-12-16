@@ -504,7 +504,7 @@ from flight_pipeline.api_models import (  # noqa: E402
     FlightRecord,
     FlightRecords,
     HubPool,
-    NotCovered,
+    UncoveredPair,
     PairCoverage,
     SmallSample,
 )
@@ -600,21 +600,21 @@ def not_covered(**over: Any) -> dict[str, Any]:
 
 
 def test_not_covered_reasons_and_facts() -> None:
-    NotCovered.model_validate(not_covered())
+    UncoveredPair.model_validate(not_covered())
     apart = record("DL1497", origin="SEA", dest="LGA", dep_local_min=560)
-    NotCovered.model_validate(
+    UncoveredPair.model_validate(
         not_covered(
             reason="no_meeting_airport", second=apart, hub=None, layover_min=None, hub_pool=None
         )
     )
     with pytest.raises(ValidationError, match="no_meeting_airport"):
-        NotCovered.model_validate(not_covered(second=apart))
+        UncoveredPair.model_validate(not_covered(second=apart))
     with pytest.raises(ValidationError, match="hub_not_analyzed"):
-        NotCovered.model_validate(not_covered(reason="hub_not_analyzed", hub_pool=None))
+        UncoveredPair.model_validate(not_covered(reason="hub_not_analyzed", hub_pool=None))
     with pytest.raises(ValidationError, match="hub_pool"):
-        NotCovered.model_validate(not_covered(reason="layover_outside_limits"))
+        UncoveredPair.model_validate(not_covered(reason="layover_outside_limits"))
     with pytest.raises(ValidationError, match="hub must be"):
-        NotCovered.model_validate(not_covered(hub="DFW"))
+        UncoveredPair.model_validate(not_covered(hub="DFW"))
 
 
 def test_lookup_fallback_fields() -> None:

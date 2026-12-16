@@ -120,3 +120,17 @@ test.describe("while the data service sleeps (US4)", () => {
     await asked;
   });
 });
+
+test.describe("coverage fallbacks (specs/008)", () => {
+  test("two flights not covered together: the reason, the hub figure and the records", async ({
+    page,
+  }) => {
+    await stubSearch(page);
+    await page.goto("./check/?flights=DL7031,DL7032");
+    const find = findTrip(page);
+    await expect(find.getByText(/not a covered itinerary/)).toBeVisible();
+    await expect(find.getByText(/Similar connections at ATL, not these flights/)).toBeVisible();
+    await expect(find.getByRole("region", { name: "DL 7031: its own record" })).toBeVisible();
+    await expect(find.getByText(/Covered itineraries from LIT to BOS/)).toBeVisible();
+  });
+});

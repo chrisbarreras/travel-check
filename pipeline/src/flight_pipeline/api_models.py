@@ -347,7 +347,7 @@ NotCoveredReason = Literal[
 ]
 
 
-class NotCovered(_Model):
+class UncoveredPair(_Model):
     """Why two flights in the data form no covered itinerary, with the facts (D22)."""
 
     reason: NotCoveredReason
@@ -361,7 +361,7 @@ class NotCovered(_Model):
     hub_pool: HubPool | None
 
     @model_validator(mode="after")
-    def _consistent(self) -> NotCovered:
+    def _consistent(self) -> UncoveredPair:
         meets = self.first.dest == self.second.origin
         if (self.reason == "no_meeting_airport") == meets:
             raise ValueError("no_meeting_airport exactly when the flights do not meet")
@@ -450,7 +450,7 @@ class Lookup(_Model):
     # specs/008: each asked flight's own record, and for two flights that form no covered
     # itinerary, why, with covered alternatives between the same two airports.
     records: list[FlightRecords]
-    not_covered: NotCovered | None
+    not_covered: UncoveredPair | None
     alternatives: Annotated[list[LookupMatch], Field(max_length=5)]
     alternatives_total: NonNegInt
 
