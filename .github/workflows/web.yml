@@ -130,7 +130,11 @@ jobs:
       - name: Build for GitHub Pages
         run: npm run build
         env:
-          GITHUB_PAGES: "1"
+          # Owner settings (docs/app-release.md). Without SITE_DOMAIN the site is built for
+          # https://chrisbarreras.github.io/travel-check/, with it for the domain's root.
+          GITHUB_PAGES: ${{ vars.SITE_DOMAIN == '' && '1' || '0' }}
+          ANDROID_CERT_SHA256: ${{ vars.ANDROID_CERT_SHA256 }}
+          OFFLINE_COPY: ${{ vars.OFFLINE_COPY }}
           # The API's address (specs/006 research R9); empty until the owner sets it, and then
           # routes outside the showcase say only the example routes are available.
           VITE_API_BASE: ${{ vars.API_BASE }}
@@ -139,12 +143,17 @@ jobs:
       - name: End-to-end tests on the Pages build, before it goes live
         run: npx playwright test --project=e2e
         env:
-          PREVIEW_BASE: /travel-check/
+          PREVIEW_BASE: ${{ vars.SITE_DOMAIN == '' && '/travel-check/' || '/' }}
+          OFFLINE_COPY: ${{ vars.OFFLINE_COPY }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: web/dist
+          # .well-known/assetlinks.json, when ANDROID_CERT_SHA256 is set.
+          include-hidden-files: true
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v5
       - name: Smoke check of the live site
         run: npm run smoke -- "${{ steps.deployment.outputs.page_url }}"
+        env:
+          OFFLINE_COPY: ${{ vars.OFFLINE_COPY }}
