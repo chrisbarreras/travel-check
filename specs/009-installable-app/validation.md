@@ -1,12 +1,12 @@
 # Validation: Installable App
 
-Run on 2026-12-16, after the fixes of review round 2. Lighthouse and the API tests ran before the reviews; the API has not changed since.
+Run on 2026-12-16, after the fixes of review round 3. Lighthouse and the API tests ran before the reviews; the API has not changed since.
 
 | Check | Result |
 |---|---|
-| Unit and component tests (web) | 1,432 passed |
-| Browser tests in the pinned container (e2e, visual, axe, keyboard) | 191 passed |
-| The e2e tests on the build for `/travel-check/` | 126 passed |
+| Unit and component tests (web) | 1,435 passed |
+| Browser tests in the pinned container (e2e, visual, axe, keyboard) | 193 passed |
+| The e2e tests on the build for `/travel-check/` | 128 passed |
 | API tests, with the new origin | 205 passed; pyright clean |
 | Lighthouse (median of 3) | Performance 1.00 for the landing page and 0.99 for an itinerary; accessibility 1.00 |
 | First view | Scripts 120 KB and data 22.5 KB compressed, unchanged budgets (150 KB each) |

@@ -134,12 +134,8 @@ export function createWorker(config: WorkerConfig, deps: WorkerDeps) {
     await Promise.all(others.map((n) => deps.caches.delete(n)));
   }
 
-  /** Rule 2: the site's page, or the saved one when the site does not answer. */
-  async function openPage(request: Request): Promise<Response> {
-    // Past the HTTP cache: for some minutes after a deploy it can hold the previous page, whose
-    // scripts are gone from the site and, once this worker started, from the copies (review
-    // round 2).
-    const network = deps.fetch(request, { cache: "no-cache" });
+  /** Rules 2 and 4: the site's answer, or the saved file when the site fails or is silent. */
+  async function siteFirst(network: Promise<Response>, savedUrl: string): Promise<Response> {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const silence = new Promise<"silence">((resolve) => {
       timer = setTimeout(() => {
@@ -148,23 +144,30 @@ export function createWorker(config: WorkerConfig, deps: WorkerDeps) {
     });
     try {
       const first = await Promise.race([network, silence]);
-      if (first !== "silence" && first.status < 500) {
-        // The site has moved to another address, whose page cannot read the text kept here.
-        if (first.type === "opaqueredirect" && new URL(request.url).searchParams.has("share"))
-          await deps.caches.delete(SHARE_CACHE);
-        return first;
-      }
+      if (first !== "silence" && first.status < 500) return first;
     } catch {
-      // Not reachable: the saved page below.
+      // Not reachable: the saved file below.
     } finally {
       clearTimeout(timer);
     }
-    const own = await fromCopies(page);
+    const own = await fromCopies(savedUrl);
     if (own) {
       network.catch(() => undefined); // a late failure has no reader
       return own;
     }
     return network;
+  }
+
+  /** Rule 2. */
+  async function openPage(request: Request): Promise<Response> {
+    // Past the HTTP cache: for some minutes after a deploy it can hold the previous page, whose
+    // scripts are gone from the site and, once this worker started, from the copies (review
+    // round 2).
+    const answer = await siteFirst(deps.fetch(request, { cache: "no-cache" }), page);
+    // The site has moved to another address, whose page cannot read the text kept here.
+    if (answer.type === "opaqueredirect" && new URL(request.url).searchParams.has("share"))
+      await deps.caches.delete(SHARE_CACHE);
+    return answer;
   }
 
   /** Rule 1: keeps the shared text on the device and opens the page that reads it. */
@@ -193,11 +196,7 @@ export function createWorker(config: WorkerConfig, deps: WorkerDeps) {
       return fromCopies(url).then((own) => own ?? deps.fetch(request as Request));
     }
     if (!saved.has(url)) return null;
-    return deps.fetch(request as Request).catch(async (error: unknown) => {
-      const own = await fromCopies(url);
-      if (own) return own;
-      throw error;
-    });
+    return siteFirst(deps.fetch(request as Request), url);
   }
 
   return { install, activate: cleanUp, saveMissing, respond };

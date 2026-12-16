@@ -116,6 +116,24 @@ describe("offline answers (FR-007)", () => {
     });
   });
 
+  it("says that a pair outside the examples needs a connection", async () => {
+    const user = userEvent.setup();
+    open("/", {
+      ...offlineSearch,
+      airports: () => Promise.resolve({ ok: true, value: apiFixture("airports.json") as never }),
+    });
+    const find = await screen.findByRole("region", { name: "Find a trip" });
+    for (const [label, code] of [
+      ["From", "LIT"],
+      ["To", "BOS"],
+    ] as const) {
+      await user.type(within(find).getByRole("combobox", { name: label }), code);
+      await user.click(await within(find).findByRole("option", { name: new RegExp(code) }));
+    }
+    expect(await within(find).findByText("These itineraries need a connection.")).toBeVisible();
+    expect(within(find).getByRole("button", { name: "Retry" })).toBeVisible();
+  });
+
   it("searches the examples for flight numbers, with a retry", async () => {
     open("/check?flights=DL3080,DL524");
     const find = await screen.findByRole("region", { name: "Find a trip" });

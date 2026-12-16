@@ -51,6 +51,18 @@ const copies = (page: Page) =>
     (await caches.keys()).filter((n) => n.startsWith("travel-check-copy-")),
   );
 
+/** Waits until another version's worker is installed and waits to take over. */
+const untilPending = (page: Page) =>
+  expect
+    .poll(
+      () =>
+        page.evaluate(
+          async () => (await navigator.serviceWorker.getRegistration())?.waiting != null,
+        ),
+      { timeout: 15_000 },
+    )
+    .toBe(true);
+
 /** Posts the share form as a phone does when text is shared to the installed app. */
 async function share(page: Page, site: SiteServer, fields: Record<string, string>) {
   await page.evaluate(
@@ -166,9 +178,13 @@ test.describe("offline (US1)", () => {
     await expect
       .poll(() => site.requests.filter((r) => r.line.includes("sw.js")).length)
       .toBeGreaterThan(0);
-    await page.waitForFunction(
-      async () => (await navigator.serviceWorker.getRegistration())?.installing == null,
-    );
+    await expect
+      .poll(() =>
+        page.evaluate(
+          async () => (await navigator.serviceWorker.getRegistration())?.installing == null,
+        ),
+      )
+      .toBe(true);
     expect(await copies(page)).toEqual([]);
     await context.setOffline(true);
     await expect(notice(page)).toHaveText(
@@ -199,6 +215,31 @@ test.describe("offline (US1)", () => {
   });
 });
 
+for (const answer of [503, "silent"] as const) {
+  test(`the saved page and map work while every file of the site is ${String(answer)}`, async ({
+    page,
+    site,
+  }) => {
+    await visit(page, site);
+    site.pages.all = true;
+    site.pages.answer = answer;
+    await page.reload();
+    await expect(list(page)).toBeVisible();
+    await expect
+      .poll(
+        () =>
+          page.evaluate(
+            () =>
+              window.__travelCheckMap?.queryRenderedFeatures({
+                layers: ["paths-other", "paths-selected"],
+              }).length ?? 0,
+          ),
+        { timeout: 15_000 },
+      )
+      .toBeGreaterThan(0);
+  });
+}
+
 test("after a data update, the new page works offline while the old worker still runs", async ({
   page,
   site,
@@ -208,9 +249,7 @@ test("after a data update, the new page works offline while the old worker still
   await site.deploy("feedfacecafe");
   await page.reload(); // the new page, answered by the old worker
   await expect.poll(async () => (await copies(page)).length).toBe(2);
-  await page.waitForFunction(
-    async () => (await navigator.serviceWorker.getRegistration())?.waiting != null,
-  );
+  await untilPending(page);
   await context.setOffline(true);
   await expect(notice(page)).toContainText("The example routes work from the copy saved");
   for (const { route_id: id } of index.routes) {
@@ -237,9 +276,7 @@ for (const online of [true, false]) {
     await first.goto("about:blank");
     await first.goto(site.url); // the new worker is installed and waits
     await expect(list(first)).toBeVisible();
-    await first.waitForFunction(
-      async () => (await navigator.serviceWorker.getRegistration())?.waiting != null,
-    );
+    await untilPending(first);
     await first.goto("about:blank");
     const page = await context.newPage();
     // The new worker takes over, and deletes the old copy, when the site is closed and reopened.
@@ -304,9 +341,7 @@ test("OFFLINE_COPY=off deletes the copy and still keeps shares on the device (FR
   const off = await bundleWorker("share-only.ts");
   site.replace("sw.js", () => off);
   await first.reload(); // the browser asks for sw.js again when a page opens
-  await first.waitForFunction(
-    async () => (await navigator.serviceWorker.getRegistration())?.waiting != null,
-  );
+  await untilPending(first);
   // It takes over once the site's pages are closed.
   await first.goto("about:blank");
   const page = await context.newPage();
@@ -320,6 +355,13 @@ test("OFFLINE_COPY=off deletes the copy and still keeps shares on the device (FR
   await page.evaluate(() => caches.open("travel-check-copy-late"));
   await page.reload();
   await expect.poll(() => copies(page)).toEqual([]);
+  // Switched back on: the waiting worker's copy is left alone (review round 3).
+  await site.deploy("feedfacecafe");
+  await page.reload();
+  await untilPending(page);
+  await page.reload();
+  await page.waitForTimeout(500);
+  expect(await copies(page)).toEqual(["travel-check-copy-feedfacecafe"]);
   site.requests.length = 0;
   await share(page, site, { text: "Ann Example DL 3080 DL 524" });
   await expect(findTrip(page).getByText("Read: DL 3080, DL 524")).toBeVisible();

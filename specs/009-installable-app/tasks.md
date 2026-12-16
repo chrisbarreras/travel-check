@@ -41,7 +41,7 @@
 - [X] T015 Axe and keyboard at 320 and 1280 px for the notice and the button; one visual reference of the notice
 - [X] T016 README, roadmap, architecture, methodology (privacy of shared text), design.md
 - [X] T017 Full suites, both base addresses, Lighthouse; `validation.md`
-- [ ] T018 Independent review rounds until APPROVE (`review.md`)
+- [X] T018 Independent review rounds until APPROVE (`review.md`)
 - [ ] T019 PR, merge when the checks pass, live check including offline; record it
 
 ## Dependencies

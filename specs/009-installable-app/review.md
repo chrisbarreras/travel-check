@@ -25,3 +25,14 @@ While testing these fixes, taking over at once (`skipWaiting`) in the switch-off
 | The ownership file in the build was not tested | SHOULD-FIX | Fixed: `check-pwa.mjs` requires it when the setting is set and its absence when not. CI builds both ways |
 | After the domain move, text shared to an app installed at the old address stayed on the device | SHOULD-FIX | Fixed: the worker deletes the text when the site answers with a redirect. Browser test. The guide and the methodology say what happens and what to do |
 | Old copies remained after a copy was saved late | NIT | Fixed: cleaned up after each page load, except while a newer worker is pending. Unit tests |
+
+## Round 3 (2026-12-16): APPROVE
+
+| Finding | Severity | Answer |
+|---|---|---|
+| The map stayed blank when the site hung or failed, although its style was saved | SHOULD-FIX | Fixed: the style falls back as the page does (5xx, or 4 s of silence). Unit test, and browser tests with every file of the site failing or silent that assert the drawn paths |
+| No test that the copy is made after the page has loaded | SHOULD-FIX | Fixed: `register.test.ts` |
+| Switching the offline copy back on deleted the new copy until the site was closed | NIT | Fixed: nothing is deleted while another worker is pending. Browser test |
+| "These itineraries need a connection." was not in the contract or tested | NIT | Fixed: contract row and component test |
+
+The new switch-off test failed at first because of the tests themselves: Playwright's `waitForFunction` returns at once for an async check, so five waits in `pwa.spec.ts` and one in `site-server.ts` did not wait. They now poll. After that, 95 of 95 runs (19 tests, 5 times each) passed.

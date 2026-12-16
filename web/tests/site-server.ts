@@ -35,8 +35,8 @@ export interface SiteServer {
   replace: (file: string, change: (content: string) => string) => void;
   /** Publishes another build: another data version, script name and worker; the old script is gone. */
   deploy: (dataVersion: string) => Promise<void>;
-  /** Answers page openings with this: a status, or no answer at all. */
-  pages: { answer: "normal" | "silent" | 503 | "moved" };
+  /** Answers page openings with this: a status, or no answer at all. With `all`, every file. */
+  pages: { answer: "normal" | "silent" | 503 | "moved"; all?: boolean };
   /** The site's files' Cache-Control: GitHub Pages sends "max-age=600". */
   caching: { control: string };
   close: () => Promise<void>;
@@ -88,7 +88,8 @@ export async function startSite(): Promise<SiteServer> {
       let file = url.pathname.slice(BASE.length);
       const page = file === "" || file === "check" || file === "check/";
       if (page) file = file === "" ? "index.html" : "check/index.html";
-      if (page && pages.answer === "silent") return;
+      const affected = page || pages.all === true;
+      if (affected && pages.answer === "silent") return;
       if (page && pages.answer === "moved") {
         // Another origin, as GitHub Pages redirects to a custom domain.
         const { port } = server.address() as AddressInfo;
@@ -96,7 +97,7 @@ export async function startSite(): Promise<SiteServer> {
         response.end();
         return;
       }
-      if (page && pages.answer === 503) {
+      if (affected && pages.answer === 503) {
         send(503, "down");
         return;
       }
@@ -166,13 +167,23 @@ export async function startSite(): Promise<SiteServer> {
  * that it came through the worker.
  */
 export async function untilSaved(page: Page, timeout = 15_000): Promise<void> {
-  await page.waitForFunction(
-    async () =>
-      navigator.serviceWorker.controller?.state === "activated" &&
-      (await caches.keys()).some((n) => n.startsWith("travel-check-copy-")),
-    undefined,
-    { timeout },
-  );
+  // Polled from here: waitForFunction does not wait for an async check (it sees a promise).
+  await expect
+    .poll(
+      () =>
+        page.evaluate(async () => {
+          if (navigator.serviceWorker.controller?.state !== "activated") return false;
+          const names = (await caches.keys()).filter((n) => n.startsWith("travel-check-copy-"));
+          const pages = await Promise.all(
+            names.map(async (n) =>
+              (await (await caches.open(n)).keys()).some((r) => r.url.endsWith("/index.html")),
+            ),
+          );
+          return pages.includes(true);
+        }),
+      { timeout },
+    )
+    .toBe(true);
   await expect(async () => {
     await page.reload();
     const through = await page.evaluate(

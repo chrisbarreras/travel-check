@@ -27,7 +27,10 @@ scope.addEventListener("activate", (event) => {
 // Again after each page load: the worker this one replaced may have been saving its copy
 // while it was being replaced.
 scope.addEventListener("message", (event) => {
-  if (event.data === SAVE_MESSAGE) event.waitUntil(deleteCopies());
+  // Not while another worker is pending: its copy is the offline part switched back on.
+  const { installing, waiting } = scope.registration;
+  if (event.data === SAVE_MESSAGE && installing == null && waiting == null)
+    event.waitUntil(deleteCopies());
 });
 scope.addEventListener("fetch", (event) => {
   const { method, mode, url } = event.request;

@@ -286,6 +286,14 @@ describe("files (rules 3 to 5)", () => {
     expect(await (await worker().respond(get("basemap-style.json")))?.text()).toBe(
       `network ${BASE}basemap-style.json`,
     );
+    network.mockResolvedValueOnce(new Response("down", { status: 503 }));
+    expect(await (await worker().respond(get("basemap-style.json")))?.text()).toBe(
+      `network ${BASE}basemap-style.json`,
+    );
+    network.mockImplementationOnce(() => new Promise(() => undefined));
+    expect(await (await worker("one", FILES, 5).respond(get("basemap-style.json")))?.text()).toBe(
+      `network ${BASE}basemap-style.json`,
+    );
     memory.stores.clear();
     await expect(worker().respond(get("basemap-style.json"))).rejects.toThrow("Failed to fetch");
   });
