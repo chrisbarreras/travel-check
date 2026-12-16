@@ -552,6 +552,44 @@ describe("coverage fallbacks, review round 1 (specs/008)", () => {
   });
 });
 
+describe("coverage fallbacks, review round 2 (specs/008)", () => {
+  it("finds where flights meet on a leg that is not the most flown", async () => {
+    open("/");
+    await paste("DL7031 DL7041");
+    expect(await screen.findByText(/These flights meet at ATL/)).toBeInTheDocument();
+    expect(screen.queryByText(/do not meet/)).toBeNull();
+    expect(screen.getByText(/Covered itineraries from LIT to LGA/)).toBeInTheDocument();
+  });
+
+  it("shows 10 legs of a number with the total (US2)", async () => {
+    open("/");
+    await paste("DL7121");
+    const records = await screen.findByRole("region", { name: "DL 7121: its own record" });
+    expect(within(records).getAllByRole("listitem")).toHaveLength(10);
+    expect(records).toHaveTextContent("Showing 10 of the 12 legs flown under this number.");
+  });
+
+  it("says nothing about the asked day for alternatives", async () => {
+    open("/check/?flights=DL7001,DL7002&date=2024-07-05");
+    const heading = await screen.findByText(/Covered itineraries from LIT to LGA/);
+    const list = heading.nextElementSibling;
+    if (!(list instanceof HTMLElement)) throw new Error("the alternatives list");
+    expect(list).not.toHaveTextContent(/Connected on|Did not operate|numbers asked for/);
+  });
+
+  it("labels alternatives' month history outside the period, not as a forecast", async () => {
+    open("/check/?flights=DL7001,DL7002&date=2026-03-14");
+    const heading = await screen.findByText(/Covered itineraries from LIT to LGA/);
+    const list = heading.nextElementSibling;
+    if (!(list instanceof HTMLElement)) throw new Error("the alternatives list");
+    expect(list).toHaveTextContent(/Whole period: /);
+    expect(list).toHaveTextContent(/History for March 2025/);
+    // Records stay full-period, labelled with the period.
+    const records = screen.getByRole("region", { name: "DL 7001: its own record" });
+    expect(records).toHaveTextContent(/Jul 2024 – Jun 2025/);
+  });
+});
+
 describe("the /check link (US3)", () => {
   it("runs the lookup from the address", async () => {
     const api = search();

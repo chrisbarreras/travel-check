@@ -115,7 +115,7 @@ A visitor finds an itinerary with fewer than 30 paired days. Instead of "insuffi
 
 **Acceptance Scenarios**:
 
-1. **Given** an itinerary with 10 paired days of which 8 worked, **When** it is shown in a lookup or browse row, **Then** the row says "insufficient data for a rate (10 days)" and "worked on 8 of the 10 days we saw — too few days for a rate; roughly between 4 and 10 in 10 days". It stays in the insufficient-data group at the end.
+1. **Given** an itinerary with 10 paired days of which 8 worked, **When** it is shown in a lookup or browse row, **Then** the row says "insufficient data (10 days)" and "worked on 8 of the 10 days we saw — too few days for a rate; roughly between 4 and 10 in 10 days". It stays in the insufficient-data group at the end.
 2. **Given** an itinerary with 4 paired days, **When** shown, **Then** only "insufficient data (4 days)" appears.
 
 ---
@@ -155,12 +155,12 @@ A visitor browses two airports with no covered itinerary. The page explains the 
   - the days excluded for a missing arrival time;
   - the usual scheduled departure and arrival times, local.
 
-  All of it is precomputed (ADR-0017).
+  The counts are precomputed (ADR-0017); shares and ranges are derived from them with the pipeline's own functions (ADR-0018).
 - **FR-002**: The on-time arrival share MUST be shown as a rate only from 30 scheduled days. It MUST be labelled as the flight's own record ("this flight, not the connection") with its definition, sample and period. Cancellations and diversions count as not on time.
 
 **Why not covered**
 
-- **FR-003**: For two flight numbers in the data that form no covered itinerary, the service MUST return the first reason that applies (clarification 4, revised by D25 to add a return to the origin and airlines the builder never pairs), judged from each flight's usual leg: the leg it flew on the most days, at its most frequent scheduled times.
+- **FR-003**: For two flight numbers in the data that form no covered itinerary, the service MUST return the first reason that applies (clarification 4, revised by D25 to add a return to the origin and airlines the builder never pairs), judged from the legs of both numbers: a pair of legs that meet is preferred, in the asked order first and then reversed (said on the page), then the reason closest to a connection, then the most combined days; when no legs meet, the legs each flew on the most days (revised in review round 2, decision D26).
 - **FR-004**: The page MUST state that reason in plain words, with the facts behind it:
   - where each flight arrives and leaves from;
   - the meeting airport, and the analyzed hubs;
@@ -189,7 +189,7 @@ A visitor browses two airports with no covered itinerary. The page explains the 
 **Contract, service and checks**
 
 - **FR-011**: Every new response shape MUST be defined once in the shared contract, with generated browser types, and CI MUST check that they are current (constitution IV). The response-time target and request limits of feature 006 MUST still hold.
-- **FR-012**: Every calculation MUST be precomputed by the pipeline from the data and tested against hand-computed fixtures:
+- **FR-012**: Every count MUST be precomputed by the pipeline from the data; values derived from counts (shares, small-sample ranges, reasons) use the pipeline's own functions (ADR-0018). All are tested against hand-computed fixtures:
   - the flight records;
   - the hub pools;
   - the small-sample intervals.

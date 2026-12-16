@@ -63,9 +63,10 @@ def main(argv: list[str]) -> int:
     skipped: Counter[str] = Counter()
     failures: list[str] = []
     try:
-        for first, second in pairs:
+        for k, (first, second) in enumerate(pairs):
             got = lookup(store, [first, second], None)
             name = f"{first[0]}{first[1]},{second[0]}{second[1]}"
+            built_to_meet = k >= n // 2
             if got.outcome != "no_covered_connection":
                 skipped[got.outcome] += 1
                 continue
@@ -73,6 +74,9 @@ def main(argv: list[str]) -> int:
                 failures.append(f"{name}: no reason")
             elif any(not r.legs for r in got.records):
                 failures.append(f"{name}: a record is missing")
+            elif built_to_meet and got.not_covered.reason == "no_meeting_airport":
+                # review round 2: a leg of the first arrives where a leg of the second leaves
+                failures.append(f"{name}: built to meet, but reported as not meeting")
             else:
                 reasons[got.not_covered.reason] += 1
     finally:

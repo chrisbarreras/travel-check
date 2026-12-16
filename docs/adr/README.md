@@ -22,7 +22,8 @@ To change a decision, add a new ADR that supersedes the old one, and set the old
 | [0014](0014-schedule-slot-itinerary-identity.md) | Identify itineraries by schedule slot; apply layover limits per day | Accepted |
 | [0015](0015-static-hosting-github-pages.md) | Host the static site on GitHub Pages; block merges with a ruleset | Accepted |
 | [0016](0016-plain-css-and-own-data-hook.md) | Plain CSS with design tokens and no data-fetching library, until a measured need | Accepted |
-| [0017](0017-static-plus-api.md) | Static files and an API together; every value precomputed; free hosting first; private derived data | Accepted |
+| [0017](0017-static-plus-api.md) | Static files and an API together; every value precomputed; free hosting first; private derived data | Accepted; "every value precomputed" amended by 0018 |
+| [0018](0018-presentation-values-in-the-api.md) | The API may derive presentation values (shares, small-sample ranges, reasons) from stored counts with the pipeline's own functions | Accepted |
 
 ## Template
 

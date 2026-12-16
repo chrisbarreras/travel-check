@@ -234,3 +234,40 @@ def test_itinerary_small_samples_at_5_and_29_days(
 ) -> None:
     items = client.get(f"/v1/routes/{route}/small-samples").json()["items"]
     assert items[itinerary]["observed_days"] == days
+
+
+# --- Review round 2 -----------------------------------------------------------------------
+
+
+def test_the_meeting_leg_need_not_be_the_most_flown(client: TestClient) -> None:
+    """DL7041 flies LIT-ATL on 40 days and ATL-LGA on 30: after DL7031 (LIT-ATL) it meets at
+    ATL on its second leg, so the flights meet, and the alternatives are LIT to LGA."""
+    got = get(client, "DL7031,DL7041")
+    nc = got.not_covered
+    assert nc is not None
+    assert nc.reason != "no_meeting_airport"
+    assert (nc.second.origin, nc.second.dest) == ("ATL", "LGA")
+    assert not got.swapped
+    assert all(m.route_id == "LIT-LGA" for m in got.alternatives)
+
+
+def test_records_show_ten_legs_with_the_total(client: TestClient) -> None:
+    [rec] = get(client, "DL7121").records
+    assert len(rec.legs) == 10
+    assert rec.total_legs == 12
+    deps = [leg.dep_local_min for leg in rec.legs]
+    assert deps == sorted(deps)
+
+
+@pytest.mark.parametrize("date", ["2024-07-05", "2026-03-14"])
+def test_alternatives_say_nothing_about_the_day(client: TestClient, date: str) -> None:
+    got = get(client, "DL7001,DL7002", date)
+    assert got.alternatives
+    for m in got.alternatives:
+        assert m.connected_on_date is None
+        assert m.numbers_on_date is None
+        assert (m.month is not None) == (date == "2026-03-14")
+    # Records and the reason are full-period: the same as without a date.
+    undated = get(client, "DL7001,DL7002")
+    assert got.records == undated.records
+    assert got.not_covered == undated.not_covered

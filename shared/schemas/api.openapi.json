@@ -1670,6 +1670,14 @@
             "title": "Max Layover Min",
             "type": "integer"
           },
+          "min_connection_by_hub": {
+            "additionalProperties": {
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "title": "Min Connection By Hub",
+            "type": "object"
+          },
           "min_connection_min": {
             "minimum": 0.0,
             "title": "Min Connection Min",
@@ -1726,7 +1734,8 @@
           "min_connection_min",
           "max_layover_min",
           "min_connection_partner_min",
-          "partners"
+          "partners",
+          "min_connection_by_hub"
         ],
         "title": "SearchParameters",
         "type": "object"

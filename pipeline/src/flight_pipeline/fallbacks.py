@@ -35,6 +35,7 @@ PARAMETERS = SearchParameters(
     max_layover_min=240,
     min_connection_partner_min=45,
     partners=[["AA", "AS"]],
+    min_connection_by_hub={},
 )
 
 
@@ -48,6 +49,7 @@ def parameters_for(itineraries: Any) -> SearchParameters:
             "min_connection_partner_min": itineraries.min_connection_partner_min,
             "max_layover_min": itineraries.max_layover_min,
             "partners": [sorted(p) for p in itineraries.partners],
+            "min_connection_by_hub": dict(itineraries.min_connection_by_hub),
         }
     )
 
@@ -186,6 +188,40 @@ def hub_pool(
 PoolLookup = Callable[[str, LayoverBand, TimeOfDay], HubPool]
 
 
+def minimum_connection(hub: str, partner: bool, params: SearchParameters) -> int:
+    """The builder's minimum connection time (``ItineraryRules.min_connection_for``): the
+    hub's own minimum or the default, and at least the partner minimum for partner pairs."""
+    base = params.min_connection_by_hub.get(hub, params.min_connection_min)
+    return max(base, params.min_connection_partner_min) if partner else base
+
+
+def reason_of(
+    first: FlightRecord,
+    second: FlightRecord,
+    hubs: Sequence[str],
+    params: SearchParameters = PARAMETERS,
+) -> tuple[NotCoveredReason, int | None, int]:
+    """The first reason that applies to two legs (decisions D22, D25), with the layover and
+    the minimum connection time that applies: no meeting airport; back to the origin (a
+    round trip); a hub that is not analyzed; airlines the builder never pairs; a layover
+    outside the limits; otherwise not sold or too rare."""
+    if first.dest != second.origin:
+        return "no_meeting_airport", None, params.min_connection_min
+    hub = first.dest
+    layover = (second.dep_local_min - first.arr_local_min) % 1440
+    if second.dest == first.origin:
+        return "returns_to_origin", layover, params.min_connection_min
+    if hub not in hubs:
+        return "hub_not_analyzed", layover, params.min_connection_min
+    may, partner = paired(first.flight_number[:2], second.flight_number[:2], params)
+    if not may:
+        return "airlines_not_paired", layover, params.min_connection_min
+    minimum = minimum_connection(hub, partner, params)
+    if not minimum <= layover <= params.max_layover_min:
+        return "layover_outside_limits", layover, minimum
+    return "not_sold_or_rare", layover, minimum
+
+
 def not_covered(
     first: FlightRecord,
     second: FlightRecord,
@@ -193,44 +229,67 @@ def not_covered(
     pool: PoolLookup,
     params: SearchParameters = PARAMETERS,
 ) -> UncoveredPair:
-    """The first reason that applies (decision D22, revised in review round 1), judged from
-    the usual legs: no meeting airport; back to the origin (not a one-stop trip); a hub
-    that is not analyzed; airlines that the builder never pairs; a layover outside the
-    limits (the partner minimum for partner pairs); otherwise not sold or too rare."""
+    """The reason for two given legs, with its facts and, for ``not_sold_or_rare``, the
+    hub pool."""
     hubs = sorted(set(analyzed_hubs))
+    reason, layover, minimum = reason_of(first, second, hubs, params)
+    meets = reason != "no_meeting_airport"
+    pooled = (
+        pool(first.dest, band(layover or 0), time_of_day(first.arr_local_min))
+        if reason == "not_sold_or_rare"
+        else None
+    )
+    return UncoveredPair(
+        reason=reason,
+        first=first,
+        second=second,
+        hub=first.dest if meets else None,
+        analyzed_hubs=hubs,
+        layover_min=layover,
+        min_connection_min=minimum,
+        max_layover_min=params.max_layover_min,
+        hub_pool=pooled,
+    )
 
-    def make(
-        reason: NotCoveredReason,
-        hub: str | None,
-        layover: int | None,
-        pooled: HubPool | None,
-        minimum: int,
-    ) -> UncoveredPair:
-        return UncoveredPair(
-            reason=reason,
-            first=first,
-            second=second,
-            hub=hub,
-            analyzed_hubs=hubs,
-            layover_min=layover,
-            min_connection_min=minimum,
-            max_layover_min=params.max_layover_min,
-            hub_pool=pooled,
-        )
 
-    if first.dest != second.origin:
-        return make("no_meeting_airport", None, None, None, params.min_connection_min)
-    hub = first.dest
-    layover = (second.dep_local_min - first.arr_local_min) % 1440
-    if second.dest == first.origin:
-        return make("returns_to_origin", hub, layover, None, params.min_connection_min)
-    if hub not in hubs:
-        return make("hub_not_analyzed", hub, layover, None, params.min_connection_min)
-    may, partner = paired(first.flight_number[:2], second.flight_number[:2], params)
-    if not may:
-        return make("airlines_not_paired", hub, layover, None, params.min_connection_min)
-    minimum = params.min_connection_partner_min if partner else params.min_connection_min
-    if not minimum <= layover <= params.max_layover_min:
-        return make("layover_outside_limits", hub, layover, None, minimum)
-    pooled = pool(hub, band(layover), time_of_day(first.arr_local_min))
-    return make("not_sold_or_rare", hub, layover, pooled, minimum)
+# Reasons from the most informative (the flights could connect) to the least.
+_REASON_RANK: dict[str, int] = {
+    "not_sold_or_rare": 0,
+    "layover_outside_limits": 1,
+    "airlines_not_paired": 2,
+    "hub_not_analyzed": 3,
+    "returns_to_origin": 4,
+    "no_meeting_airport": 5,
+}
+
+
+def not_covered_from_legs(
+    first: Sequence[FlightRecord],
+    second: Sequence[FlightRecord],
+    analyzed_hubs: Sequence[str],
+    pool: PoolLookup,
+    params: SearchParameters = PARAMETERS,
+) -> tuple[UncoveredPair, bool]:
+    """The reason for two flight numbers, from every leg each flew (review round 2: most
+    numbers fly several legs, and the meeting one is often not the most flown). A pair of
+    legs that meet is preferred, in the asked order first, then reversed; among them the
+    most informative reason, then the most combined days, then the earliest departures.
+    When no legs meet in either order, the usual legs are compared. Returns the reason and
+    whether the legs are in reverse of the asked order."""
+    hubs = sorted(set(analyzed_hubs))
+    for swapped, (xs, ys) in ((False, (first, second)), (True, (second, first))):
+        meeting = [(a, b) for a in xs for b in ys if a.dest == b.origin]
+        if meeting:
+            a, b = min(
+                meeting,
+                key=lambda ab: (
+                    _REASON_RANK[reason_of(ab[0], ab[1], hubs, params)[0]],
+                    -(ab[0].scheduled_days + ab[1].scheduled_days),
+                    ab[0].dep_local_min,
+                    ab[1].dep_local_min,
+                    ab[0].origin,
+                    ab[1].dest,
+                ),
+            )
+            return not_covered(a, b, hubs, pool, params), swapped
+    return not_covered(usual_leg(first), usual_leg(second), hubs, pool, params), False

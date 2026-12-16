@@ -66,7 +66,7 @@ One flight number on one leg over the period.
 - `Lookup` gains:
   - `records: list[FlightRecords]`, one per asked flight, in order;
   - `not_covered: UncoveredPair | None`, set only for `no_covered_connection` with two numbers;
-  - `alternatives: list[LookupMatch]` (≤ 5, feasibility order) and `alternatives_total: int`, non-empty only with `not_covered`.
+  - `alternatives: list[LookupMatch]` (≤ 5, feasibility order) and `alternatives_total: int`, non-empty only with `not_covered`. An alternative's `connected_on_date` and `numbers_on_date` are always null: they are not the asked flights. Outside the period, its `month` history is set as for any match (review round 2).
 
 ## New responses
 

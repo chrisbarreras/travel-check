@@ -214,7 +214,7 @@ Per itinerary: origin, destination, marketing airlines, and for each leg the fli
 The showcase covers 12 curated routes. The API covers every itinerary the pipeline builds under the Phase 1 rules: 146,444 itineraries on 24,297 origin/destination pairs, from 252 origins through 7 hubs, July 2024 to June 2025.
 
 - **The same method.** The `serve` stage runs the Phase 1 method unchanged on every pair, at the published assumptions: the daily matching, connection feasibility, failure types, monthly view, buffer, faster alternatives, connecting options and schedule warnings. It works in batches of origin airports, to bound memory. For every itinerary that a showcase file publishes, the stage checks that its values are identical, and it fails otherwise.
-- **Precomputed.** Every value is computed by the pipeline, including about 311,000 paired bootstrap intervals (10,000 resamples each, fixed seed, so they reproduce exactly). The API looks routes up; it computes no statistic except the rate at a requested transfer time.
+- **Precomputed.** Every value is computed by the pipeline, including about 311,000 paired bootstrap intervals (10,000 resamples each, fixed seed, so they reproduce exactly). The API looks routes up; it computes no statistic except the rate at a requested transfer time. Since feature 008 it also derives presentation values from stored counts with the pipeline's own functions ([ADR-0018](adr/0018-presentation-values-in-the-api.md)): shares, small-sample ranges and the reasons below.
 - **Transfer time on request.** `GET /v1/routes/{route}/itineraries/{itinerary}/rate?transfer=N` counts the itinerary's paired days whose slack is at least N plus the boarding cutoff, by the rule in `shared/test-cases/slack-feasibility.json`. The pipeline, the API and the browser all pass those cases. `shared/test-cases/transfer-expectations.json` holds the API's answers for every itinerary of 22 routes (the 12 showcase routes and 10 synthetic ones from the API's test fixture) at 5 transfer times (15, 30, 45, 60 and 90 minutes), and the browser reproduces every one.
 - **Minimum sample.** As everywhere, an itinerary with fewer than 30 paired days shows "insufficient data" with its counts, and no rate, rank or comparison.
 - **One build.** Each API response carries the data version: the code version, the commit the data was built from, and the checksums of the configuration and the disruption notes. The explorer uses API data only when it equals the version of the static files, so definitions and assumptions never mix across builds.
@@ -238,7 +238,12 @@ When a search finds no covered itinerary, the page says why and shows what the d
   - **Days counted:** scheduled days, less days with no reported arrival time although the flight was neither cancelled nor diverted.
   - **On time:** flights that arrived less than 15 minutes after the scheduled arrival. This is the U.S. DOT standard: arriving 15 minutes late is late (BTS `ArrDel15`). A cancelled or diverted flight is not on time.
   - **Rate:** the share on time, from 30 counted days. A number reused through the day is several legs, each with its own record.
-- **Why two flights are not covered.** The first reason that applies, judged from each number's usual leg. That is the leg it flew on the most days, at its most frequent scheduled times. The reasons follow the itinerary builder's own rules:
+- **Why two flights are not covered.** A flight number usually flies several legs (6.4 on average), so the reason is chosen from every leg of both numbers, each at its most frequent scheduled times:
+  - legs that meet are preferred, in the asked order first and then reversed (the page says when the order was reversed);
+  - among those, the reason closest to a connection wins, then the most combined days;
+  - when no legs meet in either order, the legs each number flew on the most days are compared.
+
+  The reasons follow the itinerary builder's own rules (the minimum connection time is the hub's own when the configuration sets one):
   1. they do not meet at an airport;
   2. the second flight returns to the first one's origin: a round trip, not a one-stop itinerary;
   3. they meet at an airport that is not one of the 7 analyzed hubs;

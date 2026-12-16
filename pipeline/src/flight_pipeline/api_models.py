@@ -261,6 +261,7 @@ class SearchParameters(_Model):
     # partner minimum connection time.
     min_connection_partner_min: NonNegInt
     partners: list[list[str]]
+    min_connection_by_hub: dict[str, NonNegInt] = Field(default_factory=dict)
 
 
 class FlightRecord(_Model):

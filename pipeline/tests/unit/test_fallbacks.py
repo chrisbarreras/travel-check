@@ -258,8 +258,10 @@ def test_parameters_come_from_the_configuration() -> None:
             min_connection_partner_min=50,
             max_layover_min=200,
             partners=[["AS", "AA"]],
+            min_connection_by_hub={"ATL": 40},
         )
     )
+    assert p.min_connection_by_hub == {"ATL": 40}
     assert (p.min_connection_min, p.min_connection_partner_min, p.max_layover_min) == (35, 50, 200)
     assert p.partners == [["AA", "AS"]]
     assert p.small_sample_floor == PARAMETERS.small_sample_floor
@@ -323,3 +325,107 @@ def test_usual_times_are_the_most_frequent_minute_across_midnight() -> None:
     rows = {r[1]: r for r in flight_record_rows(con, "flights", 15)}
     assert (rows[1][9], rows[1][10]) == (1300, 1430)
     assert (rows[2][9], rows[2][10]) == (500, 650)
+
+
+# --- Review round 2: legs chosen from every leg of both numbers -------------------------
+
+
+def test_the_meeting_leg_is_found_when_it_is_not_the_most_flown() -> None:
+    from flight_pipeline.fallbacks import not_covered_from_legs
+
+    first = [_rec("DL410", "DCA", "ATL", 360, 465)]
+    # DL801 flies BWI-ATL on more days than ATL-BWI; the ATL-BWI leg meets DL410.
+    second = [
+        flight_record(
+            "DL801",
+            "BWI",
+            "ATL",
+            300,
+            420,
+            scheduled=365,
+            on_time=300,
+            cancelled=0,
+            diverted=0,
+            excluded=0,
+        ),
+        flight_record(
+            "DL801",
+            "ATL",
+            "BWI",
+            550,
+            660,
+            scheduled=364,
+            on_time=300,
+            cancelled=0,
+            diverted=0,
+            excluded=0,
+        ),
+    ]
+    nc, swapped = not_covered_from_legs(first, second, HUBS, _pool)
+    assert not swapped
+    assert nc.reason == "not_sold_or_rare"
+    assert (nc.second.origin, nc.second.dest, nc.layover_min) == ("ATL", "BWI", 85)
+
+
+def test_reverse_order_is_used_only_when_the_asked_order_never_meets() -> None:
+    from flight_pipeline.fallbacks import not_covered_from_legs
+
+    a = [_rec("DL1", "LIT", "ATL", 360, 480)]
+    b = [_rec("DL2", "ATL", "LGA", 560, 700)]
+    nc, swapped = not_covered_from_legs(b, a, HUBS, _pool)
+    assert swapped
+    assert nc.first.flight_number == "DL1"
+    nc2, swapped2 = not_covered_from_legs(a, b, HUBS, _pool)
+    assert not swapped2
+    assert nc2.first.flight_number == "DL1"
+
+
+def test_the_most_informative_meeting_reason_wins() -> None:
+    from flight_pipeline.fallbacks import not_covered_from_legs
+
+    first = [_rec("DL1", "LIT", "ATL", 360, 480)]
+    second = [
+        _rec("DL2", "ATL", "LIT", 560, 650),  # back to the origin
+        flight_record(
+            "DL2",
+            "ATL",
+            "LGA",
+            600,
+            750,
+            scheduled=10,
+            on_time=9,
+            cancelled=0,
+            diverted=0,
+            excluded=0,
+        ),  # fewer days, but a real one-stop trip
+    ]
+    nc, _ = not_covered_from_legs(first, second, HUBS, _pool)
+    assert nc.reason == "not_sold_or_rare"
+    assert nc.second.dest == "LGA"
+
+
+def test_no_legs_meet_in_either_order_uses_the_usual_legs() -> None:
+    from flight_pipeline.fallbacks import not_covered_from_legs
+
+    nc, swapped = not_covered_from_legs(
+        [_rec("DL1", "LIT", "ATL", 360, 480)], [_rec("DL2", "SEA", "LGA", 560, 900)], HUBS, _pool
+    )
+    assert (nc.reason, swapped) == ("no_meeting_airport", False)
+
+
+def test_a_hub_minimum_applies_as_the_builder_applies_it() -> None:
+    from flight_pipeline.fallbacks import minimum_connection
+
+    params = PARAMETERS.model_copy(update={"min_connection_by_hub": {"ATL": 40}})
+    assert minimum_connection("ATL", False, params) == 40
+    assert minimum_connection("ATL", True, params) == 45
+    assert minimum_connection("DFW", False, params) == 30
+    nc = not_covered(
+        _rec("DL1", "LIT", "ATL", 360, 480),
+        _rec("DL2", "ATL", "LGA", 515, 700),
+        HUBS,
+        _pool,
+        params,
+    )
+    assert nc.reason == "layover_outside_limits"
+    assert nc.min_connection_min == 40

@@ -33,9 +33,8 @@ from flight_pipeline.fallbacks import (
     PoolLookup,
     flight_record,
     hub_pool,
-    not_covered,
+    not_covered_from_legs,
     small_sample,
-    usual_leg,
 )
 from flight_pipeline.serve import ServeMeta
 from flight_pipeline.serve_search import mask_has
@@ -344,18 +343,10 @@ def _not_covered(
     second: list[FlightRecord],
     params: SearchParameters,
 ) -> tuple[UncoveredPair, bool]:
-    """The reason for the order in which the flights meet, when one does (research R4), and
-    whether that is the reverse of the asked order (review round 1). ``params`` are the
-    published ones: the builder's limits and partner pairs."""
-    a, b = usual_leg(first), usual_leg(second)
-    hubs = store.analyzed_hubs()
-    straight = not_covered(a, b, hubs, _pool(store), params)
-    if straight.reason != "no_meeting_airport":
-        return straight, False
-    reverse = not_covered(b, a, hubs, _pool(store), params)
-    if reverse.reason == "no_meeting_airport":
-        return straight, False
-    return reverse, True
+    """The reason, from every leg of both numbers (research R4, review round 2), and whether
+    its legs are in reverse of the asked order. ``params`` are the published ones: the
+    builder's limits and partner pairs."""
+    return not_covered_from_legs(first, second, store.analyzed_hubs(), _pool(store), params)
 
 
 def _alternatives(
@@ -369,31 +360,27 @@ def _alternatives(
     usual = store.usual_numbers(
         sorted({r["slot_in"] for r in rows} | {r["slot_out"] for r in rows})
     )
-    index = day.index if day is not None else None
     out: list[Candidate] = []
     for row in rows:
         legs: list[MatchedLeg] = []
-        masks: list[bytes] = []
         roles: tuple[tuple[Role, str], ...] = (("inbound", "slot_in"), ("outbound", "slot_out"))
         for role, column in roles:
             got = usual.get(row[column])
             if got is None:
                 break
-            airline, number, share, mask = got
+            airline, number, share, _ = got
             legs.append(
                 MatchedLeg(role=role, flight_number=_code(airline, number), share_of_days=share)
             )
-            masks.append(mask)
         if len(legs) != 2:
             continue
-        c = Candidate(row, legs)
-        if index is not None:
-            c.numbers_on_date = mask_has(masks[0], index) and mask_has(
-                masks[1], index + int(row["out_day_offset"])
-            )
-            c.connected = _connected(row, index)
-        out.append(c)
-    return _ordered(out, day), total
+        out.append(Candidate(row, legs))
+    # No statements about the day for flights nobody asked about (review round 2): an
+    # alternative carries its month history outside the period, and nothing inside it.
+    matches = _ordered(out, day)
+    return [
+        m.model_copy(update={"connected_on_date": None, "numbers_on_date": None}) for m in matches
+    ], total
 
 
 def lookup(store: SearchStore, flights: list[tuple[str, int]], date: dt.date | None) -> Lookup:

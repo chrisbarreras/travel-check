@@ -103,6 +103,12 @@ FALLBACK_SLOTS = [
     # partners AA and AS with 35 minutes: under the 45-minute partner minimum
     ("FB-7111", "AA", 7111, "LIT", "ATL", 360, 480, FALLBACK_DAYS),
     ("FB-7112", "AS", 7112, "ATL", "SEA", 515, 800, FALLBACK_DAYS),
+    # review round 2: a number on 12 legs, each to its own placeholder airport (the response
+    # shows 10, with the total)
+    *[
+        (f"FB-7121-{k:02d}", "DL", 7121, "LIT", f"Z{k:02d}", 300 + 60 * k, 360 + 60 * k, 20 + k)
+        for k in range(12)
+    ],
 ]
 
 

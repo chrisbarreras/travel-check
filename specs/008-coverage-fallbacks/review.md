@@ -24,3 +24,17 @@
 | 10 | NIT | `fallback_check` counted not-in-data pairs as "covered"; `flight_numbers` and `flight_records` were not checked to agree | Fixed: skip reasons are counted separately, and the validator checks the two tables hold the same numbers |
 | 11 | NIT | The `too_few` text named the wrong shortfall | Fixed: "too few similar connections or days" |
 | 12 | NIT | The model did not enforce the status and small-sample rules | Fixed: the validator checks each record's status and small sample against the published minimum and floor, through the model built by `fallbacks.flight_record` |
+
+## Round 2 (2026-12-16, reviewer: a new `feature-reviewer` agent, at 486519a)
+
+**Verdict:** CHANGES REQUIRED (1 blocking, 3 should-fix, 3 nits). Every automated check passed: pipeline 696 tests, API 193, web 1,327, and 148 Playwright tests.
+
+| # | Severity | Finding | Answer |
+|---|---|---|---|
+| 1 | BLOCKING | The reason was worked out from each number's single most-flown leg. Numbers fly 6.4 legs on average, so flights that meet were told "do not meet" (84% of 300 pairs built to meet), and the alternatives used the wrong airports | Fixed: the reason is chosen from every leg of both numbers. Leg pairs that meet are preferred (asked order first, then reversed), then the most informative reason, then the most combined days. The alternatives use the chosen legs. A fixture number whose meeting leg is not its most-flown one is tested, and `fallback_check.py` now fails when a pair built to meet is reported as not meeting. FR-003, D26 and the methodology are updated |
+| 2 | SHOULD-FIX | The API computes rates, Wilson ranges and reasons per request, against ADR-0017 and the methodology | Recorded: ADR-0018 states the exception. The API may compute presentation values (a count's share, the Wilson range in tenths, the reason) from stored counts, through the pipeline's own functions, in constant time per record. The methodology, FR-001 and FR-012 are updated. Precomputing them would add columns without changing any number |
+| 3 | SHOULD-FIX | The 10-leg cap and "Showing N of M legs" were untested | Fixed: a fixture number with 12 legs; API and component tests |
+| 4 | SHOULD-FIX | Alternatives in a dated lookup carried day fields for numbers nobody asked about | Fixed: an alternative's `connected_on_date` and `numbers_on_date` are null (data-model.md). Outside the period, it still carries its month history, labelled. API and component tests for dated not-covered lookups, inside and outside the period |
+| 5 | NIT | Reasons ignored per-hub minimum connection times | Fixed: `min_connection_by_hub` is published in `meta.search` and applied as the builder applies it |
+| 6 | NIT | research.md R4 said the reversed order is tried first | Fixed |
+| 7 | NIT | US3 wording "insufficient data for a rate (10 days)" differs from the label | The spec now uses the site's label, "insufficient data (10 days)", which every rate on the site shares |

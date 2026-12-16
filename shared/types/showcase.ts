@@ -722,6 +722,9 @@ export interface RouteSummary {
 export interface SearchParameters {
   layover_bands: string[];
   max_layover_min: number;
+  min_connection_by_hub: {
+    [k: string]: number;
+  };
   min_connection_min: number;
   min_connection_partner_min: number;
   min_sample_days: number;

@@ -40,7 +40,7 @@ The share's denominator is `scheduled_days − excluded`.
 3. Layover = `(B.dep_local − A.arr_local) mod 1440`, both at the hub. Below the default minimum connection time (30) or above the maximum layover (240) → `layover_outside_limits`, with the layover and the limits.
 4. Otherwise → `not_sold_or_rare`, with the hub pool for that band and time of day.
 
-Reversed order is tried first, as in feature 007, so reasons are given for the order that meets, when one does.
+Revised in review round 2 (D26): the reason is chosen from every leg of both numbers, not only the usual legs. A pair of legs that meet is preferred in the asked order, then in reverse (and the page says the order was reversed). Then the reason closest to a connection wins, then the most combined days. The usual legs are used only when no legs meet in either order.
 
 ## R5. Alternatives and browse coverage facts
 
