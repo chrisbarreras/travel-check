@@ -168,6 +168,9 @@ export function Explorer({
               {route.view.itineraries.length} one-stop itineraries,{" "}
               {periodText(route.view.route.period)}. Select one in the list, the timeline or the
               map.
+              {route.partial
+                ? " These are the saved ones; with a connection, the route may have more."
+                : ""}
             </p>
             <div
               className="detail-slot"

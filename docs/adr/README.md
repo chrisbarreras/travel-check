@@ -24,6 +24,7 @@ To change a decision, add a new ADR that supersedes the old one, and set the old
 | [0016](0016-plain-css-and-own-data-hook.md) | Plain CSS with design tokens and no data-fetching library, until a measured need | Accepted |
 | [0017](0017-static-plus-api.md) | Static files and an API together; every value precomputed; free hosting first; private derived data | Accepted; "every value precomputed" amended by 0018 |
 | [0018](0018-presentation-values-in-the-api.md) | The API may derive presentation values (shares, small-sample ranges, reasons) from stored counts with the pipeline's own functions | Accepted |
+| [0019](0019-own-service-worker.md) | A small service worker of our own; the site first, the saved copy as fallback | Accepted |
 
 ## Template
 

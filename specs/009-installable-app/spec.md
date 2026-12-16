@@ -123,7 +123,7 @@ The owner follows one guide to move the site to `travelcheck.barreras.codes` and
 **Offline**
 
 - **FR-001**: After the first visit, the site MUST open without a connection and show every example route, its details, comparison, timeline and map paths, "How the numbers work", and lookups among the examples.
-- **FR-002**: Every figure shown offline MUST be the same as online for that build, with the same definition, sample, period and build date.
+- **FR-002**: Every figure shown offline MUST be the same as online for that build, with the same definition, sample, period and build date. A route whose saved list can be shorter than online MUST say so.
 - **FR-003**: A page MUST never be combined with data files of another build. Every file of the offline copy MUST be verified against the build when it is saved.
 - **FR-004**: Online, the page MUST come from the site. The saved copy is used only when the site cannot be reached, answers with a server error, or does not answer within 4 seconds.
 - **FR-005**: The offline copy MUST be made after the page has loaded, MUST be at most 800 KB compressed, and MUST NOT be made when the browser asks to save data.

@@ -65,6 +65,9 @@ Both fonts are SIL Open Font License, served from Google Fonts or self-hosted.
 - **Month chart:** 12 bars, each labelled with its value; months with no flights show a dash. Known events (for example the July 2024 CrowdStrike outage) appear as a separate note, never inside the measured values.
 - **Small-sample note:** below the minimum sample, instead of a rate: "Didn't work on 4 of the 7 days we saw. Too few days to give a rate; it could be roughly between 3 and 8 in 10 days." Muted styling with an info icon, never a meter, badge or percentage, and never in rankings, comparisons or suggestions (constitution, Principle I). Below the small-sample floor, only "insufficient data".
 - **"Find this itinerary":** a primary link button that opens a prefilled search in a new tab, with a note that prices come from that site and the app neither sees nor stores them.
+- **Offline notice:** the header's notice style, below the header text, in a live region that is always on the page. It names what works and what needs a connection
+- **Install button:** a secondary button in the footer, shown only while the browser offers installation. No banner or pop-up
+- **App icon:** two flights meeting at a hub, white on `accent`. Drawn once in `web/scripts/icons.mjs`, which writes every size
 - **Search controls:** labelled selects, date input and checkboxes; segmented buttons for departure-time ranges; a paste box with example chips and a status message (`role="status"`) for found, partial and no-history results.
 
 ## Map

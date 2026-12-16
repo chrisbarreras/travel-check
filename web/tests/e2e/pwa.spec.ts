@@ -2,6 +2,7 @@
 // (specs/009-installable-app US1 to US3, contracts/worker.md, contracts/ui.md).
 import { test as base, expect, type BrowserContext, type Page } from "@playwright/test";
 import type { RouteFile } from "@contract";
+import { bundleWorker } from "../../build/pwa.ts";
 import { committedFiles, committedIndex } from "../fixtures/committed";
 import { EXPECTED } from "../fixtures/landing-expected";
 import { type SiteServer, startSite, untilSaved } from "../site-server";
@@ -194,6 +195,25 @@ test.describe("offline (US1)", () => {
     expect(Date.now() - started).toBeGreaterThan(3_900);
     await expect(page).toHaveTitle("Travel Check");
   });
+});
+
+test("OFFLINE_COPY=off removes the copy and the worker on the next visit (FR-019)", async ({
+  page,
+  site,
+}) => {
+  await visit(page, site);
+  const removal = await bundleWorker("remove.ts");
+  site.replace("sw.js", () => removal);
+  await page.goto(site.url); // the browser asks for sw.js again when a page opens
+  await page.evaluate(async () => {
+    await (await navigator.serviceWorker.getRegistration())?.update();
+  });
+  await expect.poll(() => copies(page)).toEqual([]);
+  await expect
+    .poll(() =>
+      page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length),
+    )
+    .toBe(0);
 });
 
 test.describe("a share from another app (US2)", () => {

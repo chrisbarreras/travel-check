@@ -82,6 +82,37 @@ export function assetLinks(fingerprints: string): unknown[] {
   ];
 }
 
+/** One of src/sw/'s entries as a classic script, with its constants filled in. */
+export async function bundleWorker(
+  entry: "index.ts" | "remove.ts",
+  define: Record<string, string> = {},
+): Promise<string> {
+  const result = await build({
+    configFile: false,
+    publicDir: false,
+    logLevel: "warn",
+    define,
+    build: {
+      write: false,
+      target: "es2022",
+      lib: {
+        entry: fileURLToPath(new URL(`../src/sw/${entry}`, import.meta.url)),
+        formats: ["iife"],
+        name: "travelCheckWorker",
+        fileName: () => "sw.js",
+      },
+    },
+  });
+  const outputs = (Array.isArray(result) ? result : [result]).flatMap((r) =>
+    "output" in r ? r.output : [],
+  );
+  const [chunk] = outputs;
+  if (outputs.length !== 1 || chunk?.type !== "chunk") {
+    throw new Error(`the service worker must be one file: ${entry}`);
+  }
+  return chunk.code;
+}
+
 export interface PwaOptions {
   version: string;
   /** False with OFFLINE_COPY=off: sw.js removes the offline part (FR-019). */
@@ -112,25 +143,13 @@ export function pwa({ version, offline, androidCerts }: PwaOptions): Plugin {
         }
         const files = savedFiles(outDir, version);
         const name = createHash("sha256").update(JSON.stringify(files)).digest("hex").slice(0, 12);
-        await build({
-          configFile: false,
-          publicDir: false,
-          logLevel: "warn",
-          define: { __BUILD__: JSON.stringify(name), __SAVED_FILES__: JSON.stringify(files) },
-          build: {
-            outDir,
-            emptyOutDir: false,
-            target: "es2022",
-            lib: {
-              entry: fileURLToPath(
-                new URL(offline ? "../src/sw/index.ts" : "../src/sw/remove.ts", import.meta.url),
-              ),
-              formats: ["iife"],
-              name: "travelCheckWorker",
-              fileName: () => "sw.js",
-            },
-          },
-        });
+        writeFileSync(
+          join(outDir, "sw.js"),
+          await bundleWorker(offline ? "index.ts" : "remove.ts", {
+            __BUILD__: JSON.stringify(name),
+            __SAVED_FILES__: JSON.stringify(files),
+          }),
+        );
         if (androidCerts.trim() !== "") {
           const dir = join(outDir, ".well-known");
           if (!existsSync(dir)) mkdirSync(dir);

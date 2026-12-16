@@ -108,6 +108,13 @@ describe("offline answers (FR-007)", () => {
     expect(within(find).getByRole("button", { name: "Retry" })).toBeVisible();
   });
 
+  it("says that an example's saved list may not be complete", async () => {
+    open("/?route=LIT-LGA");
+    expect(
+      await screen.findByText(/12 one-stop itineraries.*These are the saved ones; with a/),
+    ).toBeVisible();
+  });
+
   it("says that a route outside the examples needs a connection", async () => {
     open("/?route=LIT-BOS");
     const alert = await screen.findByRole("alert");
