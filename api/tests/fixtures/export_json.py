@@ -28,6 +28,8 @@ SYNTHETIC = [
     "HNL-LGA",
     "HNL-SFO",
     "SMF-BOS",
+    "COS-SFO",
+    "SAT-SFO",
 ]
 # Lookups the web's tests use (specs/007-route-search): file name = flights[@date].
 LOOKUPS = [
@@ -61,6 +63,7 @@ LOOKUPS = [
     # review round 2
     "DL7031,DL7041",
     "DL7121",
+    "DL7131,DL7132",
     "DL7001,DL7002@2024-07-05",
     "DL7001,DL7002@2026-03-14",
 ]
@@ -79,6 +82,8 @@ EXPORTS = {
     "small-samples/LIT-BOS.json": "/v1/routes/LIT-BOS/small-samples",
     "small-samples/HNL-SFO.json": "/v1/routes/HNL-SFO/small-samples",
     "small-samples/SMF-BOS.json": "/v1/routes/SMF-BOS/small-samples",
+    "small-samples/COS-SFO.json": "/v1/routes/COS-SFO/small-samples",
+    "small-samples/SAT-SFO.json": "/v1/routes/SAT-SFO/small-samples",
     "coverage/LIT-COS.json": "/v1/coverage/LIT-COS",
     "coverage/LGA-LIT.json": "/v1/coverage/LGA-LIT",
     **{f"lookup/{n}.json": lookup_path(n) for n in LOOKUPS},

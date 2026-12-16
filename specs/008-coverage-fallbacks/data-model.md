@@ -52,11 +52,12 @@ One flight number on one leg over the period.
 
 | Field | Type | Rules |
 |---|---|---|
-| `reason` | `no_meeting_airport` \| `hub_not_analyzed` \| `layover_outside_limits` \| `not_sold_or_rare` | |
+| `reason` | `no_meeting_airport` \| `hub_not_analyzed` \| `returns_to_origin` \| `airlines_not_paired` \| `leaves_before_arrival` \| `layover_outside_limits` \| `not_sold_or_rare` | |
 | `first`, `second` | FlightRecord | each number's usual leg, in the order used |
 | `hub` | Iata \| None | the meeting airport; null for `no_meeting_airport` |
 | `analyzed_hubs` | list[Iata] | sorted |
-| `layover_min` | int \| None | set unless `no_meeting_airport` |
+| `layover_min` | int \| None | set unless `no_meeting_airport` or `leaves_before_arrival` |
+| `leaves_early_min` | int \| None | 1–719, set exactly for `leaves_before_arrival`: how long before the first flight's arrival the second usually leaves |
 | `min_connection_min`, `max_layover_min` | int | the analyzed limits |
 | `hub_pool` | HubPool \| None | set exactly for `not_sold_or_rare` |
 

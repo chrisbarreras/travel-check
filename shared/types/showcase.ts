@@ -651,6 +651,7 @@ export interface UncoveredPair {
   hub: string | null;
   hub_pool: HubPool | null;
   layover_min: number | null;
+  leaves_early_min: number | null;
   max_layover_min: number;
   min_connection_min: number;
   reason:
@@ -658,6 +659,7 @@ export interface UncoveredPair {
     | "returns_to_origin"
     | "hub_not_analyzed"
     | "airlines_not_paired"
+    | "leaves_before_arrival"
     | "layover_outside_limits"
     | "not_sold_or_rare";
   second: FlightRecord;

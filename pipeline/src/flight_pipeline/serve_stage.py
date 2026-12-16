@@ -418,7 +418,12 @@ def stage_serve(
         writer.abort()
         raise
     # The search tables (specs/007 research R2), from the documents just written.
-    serve_search.build(path, con, params=parameters_for(cfg.itineraries), progress=progress)
+    serve_search.build(
+        path,
+        con,
+        params=parameters_for(cfg.itineraries, cfg.feasibility.min_sample_days),
+        progress=progress,
+    )
     digest = content_digest(path)
     size = path.stat().st_size
     if size > cfg.serve.max_database_mb * 1024 * 1024:

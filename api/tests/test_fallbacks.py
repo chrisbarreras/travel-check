@@ -271,3 +271,48 @@ def test_alternatives_say_nothing_about_the_day(client: TestClient, date: str) -
     undated = get(client, "DL7001,DL7002")
     assert got.records == undated.records
     assert got.not_covered == undated.not_covered
+
+
+# --- Review round 3 -----------------------------------------------------------------------
+
+
+def test_a_second_flight_that_leaves_first(client: TestClient) -> None:
+    """DL7131 arrives at 13:54 and DL7132 leaves at 10:25: never a 20-hour layover."""
+    nc = get(client, "DL7131,DL7132").not_covered
+    assert nc is not None
+    assert nc.reason == "leaves_before_arrival"
+    assert (nc.leaves_early_min, nc.layover_min) == (209, None)
+
+
+@pytest.mark.parametrize(
+    ("route", "days", "status"), [("COS-SFO", 4, "insufficient_data"), ("SAT-SFO", 30, "ok")]
+)
+def test_no_small_sample_at_4_or_30_days(
+    client: TestClient, route: str, days: int, status: str
+) -> None:
+    [it] = client.get(f"/v1/routes/{route}").json()["route"]["itineraries"]
+    assert (it["result"]["paired_days"], it["result"]["status"]) == (days, status)
+    assert client.get(f"/v1/routes/{route}/small-samples").json()["items"] == {}
+
+
+def test_the_published_parameters_decide(fixture_db: Path, tmp_path: Path) -> None:
+    """A database built with a minimum of 41 days gives no rate to a 40-day record."""
+    import json
+    import shutil
+
+    from travelcheck_api.app import create_app
+    from travelcheck_api.settings import Settings
+
+    db = tmp_path / "strict.duckdb"
+    shutil.copy(fixture_db, db)
+    con = duckdb.connect(str(db))
+    [(raw,)] = con.execute("SELECT document FROM meta").fetchall()
+    meta = json.loads(raw)
+    meta["search"]["min_sample_days"] = 41
+    con.execute("UPDATE meta SET document = ?", [json.dumps(meta)])
+    con.close()
+    with TestClient(create_app(Settings(database=db))) as strict:
+        leg = get(strict, "DL7031").records[0].legs[0]
+        assert leg.scheduled_days == 40
+        assert leg.on_time_rate is None
+        assert leg.small_sample is not None

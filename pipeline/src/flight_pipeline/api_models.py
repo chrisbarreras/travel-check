@@ -353,6 +353,7 @@ NotCoveredReason = Literal[
     "returns_to_origin",
     "hub_not_analyzed",
     "airlines_not_paired",
+    "leaves_before_arrival",
     "layover_outside_limits",
     "not_sold_or_rare",
 ]
@@ -367,6 +368,8 @@ class UncoveredPair(_Model):
     hub: Iata | None
     analyzed_hubs: list[Iata]
     layover_min: NonNegInt | None
+    # How long before the first flight's arrival the second usually leaves (review round 3).
+    leaves_early_min: Annotated[int, Field(ge=1, lt=720)] | None
     min_connection_min: NonNegInt
     max_layover_min: Annotated[int, Field(ge=1)]
     hub_pool: HubPool | None
@@ -380,8 +383,11 @@ class UncoveredPair(_Model):
             raise ValueError("hub is set exactly when the flights meet")
         if self.hub is not None and self.hub != self.first.dest:
             raise ValueError("hub must be where the flights meet")
-        if (self.layover_min is None) != (self.reason == "no_meeting_airport"):
-            raise ValueError("layover_min is set exactly when the flights meet")
+        early = self.reason == "leaves_before_arrival"
+        if (self.leaves_early_min is not None) != early:
+            raise ValueError("leaves_early_min is set exactly for leaves_before_arrival")
+        if (self.layover_min is None) != (self.reason == "no_meeting_airport" or early):
+            raise ValueError("layover_min is set exactly when there is a layover at the hub")
         if self.analyzed_hubs != sorted(set(self.analyzed_hubs)):
             raise ValueError("analyzed_hubs must be sorted and unique")
         if self.reason == "hub_not_analyzed" and self.hub in self.analyzed_hubs:

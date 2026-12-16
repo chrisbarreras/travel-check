@@ -134,3 +134,24 @@ test.describe("coverage fallbacks (specs/008)", () => {
     await expect(find.getByText(/Covered itineraries from LIT to BOS/)).toBeVisible();
   });
 });
+
+test("each fact of a flight record is on its own line (specs/008 review round 3)", async ({
+  page,
+}) => {
+  await stubSearch(page);
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("./check/?flights=DL7071");
+  const record = findTrip(page).getByRole("region", { name: "DL 7071: its own record" });
+  await expect(record).toBeVisible();
+  const boxes = await record
+    .locator("li")
+    .first()
+    .locator("span")
+    .evaluateAll((els) =>
+      els.map((el) => el.getBoundingClientRect()).map((b) => [b.top, b.bottom]),
+    );
+  expect(boxes.length).toBe(4);
+  for (let k = 1; k < boxes.length; k++) {
+    expect(boxes[k]?.[0]).toBeGreaterThanOrEqual(boxes[k - 1]?.[1] ?? Infinity);
+  }
+});

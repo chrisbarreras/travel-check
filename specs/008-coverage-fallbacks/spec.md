@@ -160,7 +160,7 @@ A visitor browses two airports with no covered itinerary. The page explains the 
 
 **Why not covered**
 
-- **FR-003**: For two flight numbers in the data that form no covered itinerary, the service MUST return the first reason that applies (clarification 4, revised by D25 to add a return to the origin and airlines the builder never pairs), judged from the legs of both numbers: a pair of legs that meet is preferred, in the asked order first and then reversed (said on the page), then the reason closest to a connection, then the most combined days; when no legs meet, the legs each flew on the most days (revised in review round 2, decision D26).
+- **FR-003**: For two flight numbers in the data that form no covered itinerary, the service MUST return the first reason that applies (clarification 4, revised by D25 to add a return to the origin and airlines the builder never pairs, and by D27 to add a second flight that leaves before the first arrives), judged from the legs of both numbers: a pair of legs that meet is preferred, in the asked order first and then reversed (said on the page), then the reason closest to a connection, then the most combined days; when no legs meet, the legs each flew on the most days (revised in review round 2, decision D26).
 - **FR-004**: The page MUST state that reason in plain words, with the facts behind it:
   - where each flight arrives and leaves from;
   - the meeting airport, and the analyzed hubs;

@@ -30,7 +30,7 @@ def test_route_list_has_identities_only(client: TestClient) -> None:
     listed = RouteList.model_validate(r.json())
     ids = [x.route_id for x in listed.routes]
     assert ids == sorted(ids)
-    assert len(ids) == 22  # 12 showcase and 10 synthetic routes (specs/008 adds HNL-SFO, SMF-BOS)
+    assert len(ids) == 24  # 12 showcase and 12 synthetic routes
     assert SYNTHETIC_ROUTE in ids
     assert {x.route_id for x in listed.routes if x.showcase} == set(SHOWCASE_IDS)
     assert "itineraries" not in r.text  # no documents in the list (FR-011)

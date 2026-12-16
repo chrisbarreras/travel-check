@@ -39,12 +39,13 @@ PARAMETERS = SearchParameters(
 )
 
 
-def parameters_for(itineraries: Any) -> SearchParameters:
-    """PARAMETERS with the itinerary builder's limits and partner pairs from the pipeline
-    configuration (``config [itineraries]``), so the reasons follow the same rules as the
-    built itineraries (review round 1)."""
+def parameters_for(itineraries: Any, min_sample_days: int) -> SearchParameters:
+    """PARAMETERS with the itinerary builder's limits and partner pairs (``config
+    [itineraries]``) and the minimum sample (``config [feasibility]``), so the reasons and
+    the rates follow the same rules as the built itineraries (review rounds 1 and 3)."""
     return PARAMETERS.model_copy(
         update={
+            "min_sample_days": min_sample_days,
             "min_connection_min": itineraries.min_connection_default_min,
             "min_connection_partner_min": itineraries.min_connection_partner_min,
             "max_layover_min": itineraries.max_layover_min,
@@ -195,6 +196,9 @@ def minimum_connection(hub: str, partner: bool, params: SearchParameters) -> int
     return max(base, params.min_connection_partner_min) if partner else base
 
 
+HALF_DAY = 720
+
+
 def reason_of(
     first: FlightRecord,
     second: FlightRecord,
@@ -203,8 +207,10 @@ def reason_of(
 ) -> tuple[NotCoveredReason, int | None, int]:
     """The first reason that applies to two legs (decisions D22, D25), with the layover and
     the minimum connection time that applies: no meeting airport; back to the origin (a
-    round trip); a hub that is not analyzed; airlines the builder never pairs; a layover
-    outside the limits; otherwise not sold or too rare."""
+    round trip); a hub that is not analyzed; airlines the builder never pairs; a second
+    flight that leaves before the first arrives; a layover outside the limits; otherwise
+    not sold or too rare. Clock times wrap at midnight, so a gap of 12 hours or more
+    forwards is read as the shorter gap backwards (review round 3)."""
     if first.dest != second.origin:
         return "no_meeting_airport", None, params.min_connection_min
     hub = first.dest
@@ -217,6 +223,8 @@ def reason_of(
     if not may:
         return "airlines_not_paired", layover, params.min_connection_min
     minimum = minimum_connection(hub, partner, params)
+    if layover > max(HALF_DAY, params.max_layover_min):
+        return "leaves_before_arrival", layover, minimum
     if not minimum <= layover <= params.max_layover_min:
         return "layover_outside_limits", layover, minimum
     return "not_sold_or_rare", layover, minimum
@@ -234,6 +242,7 @@ def not_covered(
     hubs = sorted(set(analyzed_hubs))
     reason, layover, minimum = reason_of(first, second, hubs, params)
     meets = reason != "no_meeting_airport"
+    early = reason == "leaves_before_arrival"
     pooled = (
         pool(first.dest, band(layover or 0), time_of_day(first.arr_local_min))
         if reason == "not_sold_or_rare"
@@ -245,7 +254,8 @@ def not_covered(
         second=second,
         hub=first.dest if meets else None,
         analyzed_hubs=hubs,
-        layover_min=layover,
+        layover_min=None if early else layover,
+        leaves_early_min=1440 - layover if early and layover is not None else None,
         min_connection_min=minimum,
         max_layover_min=params.max_layover_min,
         hub_pool=pooled,
@@ -256,10 +266,11 @@ def not_covered(
 _REASON_RANK: dict[str, int] = {
     "not_sold_or_rare": 0,
     "layover_outside_limits": 1,
-    "airlines_not_paired": 2,
-    "hub_not_analyzed": 3,
-    "returns_to_origin": 4,
-    "no_meeting_airport": 5,
+    "leaves_before_arrival": 2,
+    "airlines_not_paired": 3,
+    "hub_not_analyzed": 4,
+    "returns_to_origin": 5,
+    "no_meeting_airport": 6,
 }
 
 

@@ -52,4 +52,4 @@ Measured 2026-12-16 on the owner's machine, after review rounds 1 and 2 (on time
 
 - Vitest: 1,331 tests.
 - Playwright: 148 e2e, axe and keyboard tests. Axe covers the not-covered result with its hub figure and records, and a thin flight record.
-- Visual references: updated in the pinned container and checked by eye.
+- Visual references: updated in the pinned container. Correction: up to review round 3 this line said they were checked by eye, but the changed lookup image had not been opened, and it showed flight-record text running together. Since round 3, both search lookup images (found, and not covered) were opened and read, and a browser test checks that each fact of a record is on its own line.

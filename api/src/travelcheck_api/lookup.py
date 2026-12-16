@@ -255,7 +255,7 @@ def _single(store: SearchStore, flight: tuple[str, int], day: int | None) -> lis
     return found
 
 
-def _match(c: Candidate, day: Day | None) -> LookupMatch:
+def _match(c: Candidate, day: Day | None, params: SearchParameters) -> LookupMatch:
     r = c.row
     dated = day is not None and day.index is not None
     return LookupMatch(
@@ -275,7 +275,7 @@ def _match(c: Candidate, day: Day | None) -> LookupMatch:
         numbers_on_date=c.numbers_on_date if dated else None,
         month=_month(r, day.month) if day is not None and day.month is not None else None,
         small_sample=(
-            small_sample(int(r["count_feasible"]), int(r["paired_days"]), _params)
+            small_sample(int(r["count_feasible"]), int(r["paired_days"]), params)
             if r["status"] == "insufficient_data"
             else None
         ),
@@ -293,17 +293,18 @@ def _row_key(c: Candidate) -> tuple[int, float, int, str]:
     )
 
 
-def _ordered(cs: Sequence[Candidate], day: Day | None) -> list[LookupMatch]:
+def _ordered(
+    cs: Sequence[Candidate], day: Day | None, params: SearchParameters
+) -> list[LookupMatch]:
     """The first ``MAX_LOOKUP_MATCHES`` in feasibility order: rows are sorted first, so a
     number on many itineraries builds only the models it returns (review round 1)."""
     top = sorted(cs, key=_row_key)[:MAX_LOOKUP_MATCHES]
-    return [_match(c, day) for c in top]
+    return [_match(c, day, params) for c in top]
 
 
-_params: SearchParameters = PARAMETERS
-
-
-def _records(store: FallbackStore, ref: FlightRef) -> tuple[FlightRecords, list[FlightRecord]]:
+def _records(
+    store: FallbackStore, ref: FlightRef, params: SearchParameters
+) -> tuple[FlightRecords, list[FlightRecord]]:
     """A flight's own record on each leg (specs/008 US2): the first 10 by usual departure
     for the response, and all of them for its usual leg."""
     code = ref.code()
@@ -319,7 +320,7 @@ def _records(store: FallbackStore, ref: FlightRef) -> tuple[FlightRecords, list[
             cancelled=int(c),
             diverted=int(dv),
             excluded=int(e),
-            params=_params,
+            params=params,
         )
         for o, d, s, ot, c, dv, e, dep, arr in store.records_for(ref.airline, ref.number)
     ]
@@ -327,11 +328,11 @@ def _records(store: FallbackStore, ref: FlightRef) -> tuple[FlightRecords, list[
     return FlightRecords(flight=ref, legs=shown, total_legs=len(legs)), legs
 
 
-def _pool(store: FallbackStore) -> PoolLookup:
+def _pool(store: FallbackStore, params: SearchParameters) -> PoolLookup:
     def lookup_pool(hub: str, band_: LayoverBand, tod: TimeOfDay) -> HubPool:
         n, paired, feasible = store.pool_for(hub, band_, tod)
         return hub_pool(
-            hub, band_, tod, itineraries=n, paired=paired, feasible=feasible, params=_params
+            hub, band_, tod, itineraries=n, paired=paired, feasible=feasible, params=params
         )
 
     return lookup_pool
@@ -346,11 +347,11 @@ def _not_covered(
     """The reason, from every leg of both numbers (research R4, review round 2), and whether
     its legs are in reverse of the asked order. ``params`` are the published ones: the
     builder's limits and partner pairs."""
-    return not_covered_from_legs(first, second, store.analyzed_hubs(), _pool(store), params)
+    return not_covered_from_legs(first, second, store.analyzed_hubs(), _pool(store, params), params)
 
 
 def _alternatives(
-    store: FallbackStore, nc: UncoveredPair, day: Day | None
+    store: FallbackStore, nc: UncoveredPair, day: Day | None, params: SearchParameters
 ) -> tuple[list[LookupMatch], int]:
     """Up to 5 covered itineraries from the first flight's origin to the second flight's
     destination, each with its usual numbers (decision D23)."""
@@ -377,7 +378,7 @@ def _alternatives(
         out.append(Candidate(row, legs))
     # No statements about the day for flights nobody asked about (review round 2): an
     # alternative carries its month history outside the period, and nothing inside it.
-    matches = _ordered(out, day)
+    matches = _ordered(out, day, params)
     return [
         m.model_copy(update={"connected_on_date": None, "numbers_on_date": None}) for m in matches
     ], total
@@ -398,7 +399,8 @@ def lookup(store: SearchStore, flights: list[tuple[str, int]], date: dt.date | N
     raw = cast("FallbackStore", store)
     store = _Cached(store)
     refs = [FlightRef(airline=a, number=n, in_data=store.in_data(a, n)) for a, n in flights]
-    recorded = [_records(raw, r) for r in refs]
+    params = meta.search or PARAMETERS  # published with the data
+    recorded = [_records(raw, r, params) for r in refs]
     nc: UncoveredPair | None = None
     alternatives: list[LookupMatch] = []
     alternatives_total = 0
@@ -423,7 +425,7 @@ def lookup(store: SearchStore, flights: list[tuple[str, int]], date: dt.date | N
             outcome = "found" if any(c.connected for c in chosen) else "not_on_date"
         else:
             outcome = "found"
-        matches = _ordered(chosen, day)
+        matches = _ordered(chosen, day, params)
         total = len(chosen)
     else:
         matches = []
@@ -437,11 +439,9 @@ def lookup(store: SearchStore, flights: list[tuple[str, int]], date: dt.date | N
                 for f in flights:
                     for c in _single(store, f, index):
                         either.setdefault(c.row["itinerary_id"], c)
-                using = _ordered(list(either.values()), day)
-                nc, swapped = _not_covered(
-                    raw, recorded[0][1], recorded[1][1], meta.search or PARAMETERS
-                )
-                alternatives, alternatives_total = _alternatives(raw, nc, day)
+                using = _ordered(list(either.values()), day, params)
+                nc, swapped = _not_covered(raw, recorded[0][1], recorded[1][1], params)
+                alternatives, alternatives_total = _alternatives(raw, nc, day, params)
 
     return Lookup(
         data_version=meta.data_version,

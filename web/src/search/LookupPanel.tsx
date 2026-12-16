@@ -6,6 +6,7 @@ import { duration, localTime, periodText, rateText } from "../format";
 import { airlineName } from "../format/airlines";
 import { type Flight, flightCode, checkLink, type TripQuery, parseTrip } from "./parse";
 import { FlightRecordView, UncoveredPairView } from "./fallbacks";
+import { ON_TIME, ON_TIME_ANCHOR } from "./text";
 import { ACCEPTED_FORMS, dayText, historyText, notInData, smallSampleText } from "./text";
 import { type LookupLoad, useLookup } from "./useSearch";
 import { Definition } from "../components/Definition";
@@ -170,6 +171,14 @@ function LookupView({
           {lookup.value.records.some((r) => r.legs.length > 0) ? (
             <div className="flight-records">
               <h3 className="results-heading">Each flight’s own record</h3>
+              <Definition
+                summary="What “on time” means"
+                definition={{
+                  key: "flight_on_time",
+                  methodology_anchor: ON_TIME_ANCHOR,
+                  text: ON_TIME,
+                }}
+              />
               {lookup.value.records.map((r) => (
                 <FlightRecordView
                   key={`${r.flight.airline}${String(r.flight.number)}`}
@@ -179,8 +188,11 @@ function LookupView({
               ))}
             </div>
           ) : null}
-          {lookup.value.matches.length > 0 || lookup.value.using_either.length > 0 ? (
-            // FR-015: every rate with its definition (review round 2).
+          {lookup.value.matches.length > 0 ||
+          lookup.value.using_either.length > 0 ||
+          lookup.value.alternatives.length > 0 ||
+          lookup.value.not_covered?.hub_pool ? (
+            // Every "worked on" rate with its definition (specs/007 FR-015; specs/008 round 3).
             <Definition
               summary="What “worked” means"
               definition={index.definitions.find((d) => d.key === "connection_feasibility")}

@@ -310,7 +310,12 @@ def cmd_serve_search(cfg: Config, *, validate: bool, sample: int | None) -> str:
     started = time.perf_counter()
     from flight_pipeline.fallbacks import parameters_for
 
-    counts = build(path, con, params=parameters_for(cfg.itineraries), progress=progress)
+    counts = build(
+        path,
+        con,
+        params=parameters_for(cfg.itineraries, cfg.feasibility.min_sample_days),
+        progress=progress,
+    )
     meta = read_meta(path)
     # The manifest publish_data reads: the new file's digests and measurements.
     manifest_path = derived(cfg, "serve_manifest.json")

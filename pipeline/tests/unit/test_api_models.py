@@ -592,6 +592,7 @@ def not_covered(**over: Any) -> dict[str, Any]:
         "hub": "ATL",
         "analyzed_hubs": ["ATL", "DFW"],
         "layover_min": 60,
+        "leaves_early_min": None,
         "min_connection_min": 30,
         "max_layover_min": 240,
         "hub_pool": POOL,
@@ -674,3 +675,13 @@ def test_pair_coverage() -> None:
                 "hubs_to_dest": [],
             }
         )
+
+
+def test_leaves_before_arrival_has_the_gap_and_no_layover() -> None:
+    """specs/008 review round 3."""
+    early = {"reason": "leaves_before_arrival", "hub_pool": None}
+    UncoveredPair.model_validate(not_covered(**early, layover_min=None, leaves_early_min=209))
+    with pytest.raises(ValidationError, match="leaves_early_min"):
+        UncoveredPair.model_validate(not_covered(**early, layover_min=None))
+    with pytest.raises(ValidationError, match="layover_min"):
+        UncoveredPair.model_validate(not_covered(**early, layover_min=1231, leaves_early_min=209))

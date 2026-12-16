@@ -364,7 +364,7 @@ describe("coverage fallbacks (specs/008)", () => {
     ).toBeInTheDocument();
     const records = screen.getByRole("region", { name: "DL 7001: its own record" });
     expect(records).toHaveTextContent(/this flight’s own record, not the connection/);
-    expect(records).toHaveTextContent(/arrived on time \(within 15 minutes\) on \d+% of 40 days/);
+    expect(records).toHaveTextContent(/arrived on time on \d+% of 40 days/);
     expect(screen.getByText(/Covered itineraries from LIT to LGA/)).toBeInTheDocument();
   });
 
@@ -381,7 +381,9 @@ describe("coverage fallbacks (specs/008)", () => {
     open("/");
     await paste("DL7021 DL7022");
     expect(
-      await screen.findByText(/usual layover of 15 minutes, outside the analyzed limits/),
+      await screen.findByText(
+        /usual layover of 15 min, outside the analyzed limits of 30 min to 4 h/,
+      ),
     ).toBeInTheDocument();
   });
 
@@ -460,7 +462,7 @@ describe("coverage fallbacks, review round 1 (specs/008)", () => {
   it.each([
     ["DL7091 UA7092", /sold by different airlines that are not analyzed as partners/],
     ["DL7101 DL7102", /a round trip, not a one-stop itinerary/],
-    ["AA7111 AS7112", /usual layover of 35 minutes, outside the analyzed limits of 45 minutes/],
+    ["AA7111 AS7112", /usual layover of 35 min, outside the analyzed limits of 45 min to 4 h/],
   ])("gives the builder's own rule for %s", async (text, reason) => {
     open("/");
     await paste(text);
@@ -494,7 +496,7 @@ describe("coverage fallbacks, review round 1 (specs/008)", () => {
     open("/");
     await paste("DL7064");
     const records = await screen.findByRole("region", { name: "DL 7064: its own record" });
-    expect(records).toHaveTextContent(/arrived on time \(within 15 minutes\) on \d+% of 30 days/);
+    expect(records).toHaveTextContent(/arrived on time on \d+% of 30 days/);
   });
 
   it("states cancellations, diversions and days without an arrival time", async () => {
@@ -587,6 +589,74 @@ describe("coverage fallbacks, review round 2 (specs/008)", () => {
     // Records stay full-period, labelled with the period.
     const records = screen.getByRole("region", { name: "DL 7001: its own record" });
     expect(records).toHaveTextContent(/Jul 2024 – Jun 2025/);
+  });
+});
+
+describe("coverage fallbacks, review round 3 (specs/008)", () => {
+  it("says the second flight leaves before the first arrives", async () => {
+    open("/");
+    await paste("DL7131 DL7132");
+    expect(
+      await screen.findByText(
+        /DL7132 leaves ATL at 10:25 am, 3 h 29 min before DL7131 arrives at 1:54 pm/,
+      ),
+    ).toBeInTheDocument();
+    expect(findTrip()).not.toHaveTextContent(/usual layover/);
+  });
+
+  it("says which legs were compared and how often they were flown", async () => {
+    open("/");
+    await paste("DL7101 DL7102");
+    expect(await screen.findByText(/DL7102 flies back from ATL to LIT/)).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /Compared: DL7101 from LIT to ATL \(scheduled on 40 days\) and DL7102 from ATL to LIT \(scheduled on 40 days\)/,
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it.each([
+    ["DL7001 DL7002", "only alternatives"],
+    ["DL7031 DL7032", "a hub figure"],
+  ])("defines “worked” for %s (%s)", async (text) => {
+    open("/");
+    await paste(text);
+    await screen.findByText("Each flight’s own record");
+    expect(within(findTrip()).getByText("What “worked” means")).toBeInTheDocument();
+  });
+
+  it("defines “on time”, cancelled and diverted days included (FR-002)", async () => {
+    open("/");
+    await paste("DL7071");
+    await screen.findByText("What “on time” means");
+    expect(
+      screen.getByText(
+        /less than 15 minutes after its scheduled arrival.*cancelled or diverted count as not on time/,
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it.each([
+    ["COS", 4, /insufficient data \(4 days/],
+    ["SAT", 30, /worked on 80% of 30 days/],
+  ])("a browse row from %s at %i days has no small-sample line", async (o, _days, label) => {
+    const user = userEvent.setup();
+    const route = apiFixture(`routes/${o}-SFO.json`) as ApiRoute;
+    window.history.replaceState(null, "", "/");
+    renderApp(
+      memorySource(committedFiles()),
+      () => Promise.resolve({ ok: true, value: { route: route.route, airports: route.airports } }),
+      search(),
+    );
+    await screen.findByRole("region", { name: "Find a trip" });
+    await user.type(screen.getByRole("combobox", { name: "From" }), o);
+    await user.keyboard("{Enter}");
+    await user.type(screen.getByRole("combobox", { name: "To" }), "SFO");
+    await user.keyboard("{Enter}");
+    const results = await screen.findByRole("region", { name: /covered one-stop itinerar/ });
+    const row = within(results).getByRole("listitem");
+    expect(row).toHaveTextContent(label);
+    expect(row).not.toHaveTextContent(/days we saw/);
   });
 });
 

@@ -103,6 +103,9 @@ FALLBACK_SLOTS = [
     # partners AA and AS with 35 minutes: under the 45-minute partner minimum
     ("FB-7111", "AA", 7111, "LIT", "ATL", 360, 480, FALLBACK_DAYS),
     ("FB-7112", "AS", 7112, "ATL", "SEA", 515, 800, FALLBACK_DAYS),
+    # review round 3: DL7132 leaves ATL 3 h 29 min before DL7131 arrives
+    ("FB-7131", "DL", 7131, "LIT", "ATL", 700, 834, FALLBACK_DAYS),
+    ("FB-7132", "DL", 7132, "ATL", "LGA", 625, 760, FALLBACK_DAYS),
     # review round 2: a number on 12 legs, each to its own placeholder airport (the response
     # shows 10, with the total)
     *[
@@ -221,6 +224,9 @@ def synthetic_routes(by_id: dict[str, RouteFile]) -> list[RouteFile]:
     # minimum (29 days), for small samples end to end.
     variant("HNL-SFO", "HNL-BOS", "FFFFT", [80, 80, 80, 80, 20])
     variant("SMF-BOS", "SMF-DFW", "F" * 25 + "T" * 4, [70] * 25 + [10] * 4)
+    # review round 3: just below the floor (4 days) and at the minimum (30 days)
+    variant("COS-SFO", "COS-LGA", "FFFT", [80, 80, 80, 20])
+    variant("SAT-SFO", "SAT-LGA", "F" * 24 + "T" * 6, [70] * 24 + [10] * 6)
 
     # SJC-LGA connects overnight at the hub: arrives 23:00, leaves 06:00 the next day, as its
     # search data says (OVERNIGHT_ROUTE; specs/007 review round 1).

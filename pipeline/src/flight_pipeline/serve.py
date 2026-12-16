@@ -413,6 +413,10 @@ def search_problems(
         "OR on_time + cancelled + diverted + excluded > scheduled_days OR origin = dest"
     ).fetchall()
     out += [f"{a}{n} {o}-{d}: flight record counts do not fit its days" for a, n, o, d in bad]
+    # A leg flies at most once a day under one number (review round 3).
+    longest = con.execute("SELECT max(scheduled_days) FROM flight_records").fetchone()
+    if longest is not None and longest[0] is not None and int(longest[0]) > n_days:
+        out.append(f"a flight record has {longest[0]} days in a period of {n_days}")
     # Every number in the data has records, and only those (review round 1).
     for label, sql in (
         (

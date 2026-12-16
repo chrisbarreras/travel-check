@@ -419,18 +419,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if isinstance(resolved, JSONResponse):
             return resolved
         rows, _ = store.route_rows(resolved)
+        params = store.meta.search or PARAMETERS
         items: dict[str, SmallSample] = {}
         for r in rows:
             if r["status"] != "insufficient_data":
                 continue
-            got = small_sample(int(r["count_feasible"]), int(r["paired_days"]), PARAMETERS)
+            got = small_sample(int(r["count_feasible"]), int(r["paired_days"]), params)
             if got is not None:
                 items[str(r["itinerary_id"])] = got
         body = (
             SmallSamples(
                 data_version=store.meta.data_version,
                 route_id=resolved,
-                parameters=store.meta.search or PARAMETERS,
+                parameters=params,
                 items=items,
             )
             .model_dump_json()

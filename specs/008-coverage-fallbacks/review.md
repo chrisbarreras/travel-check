@@ -38,3 +38,18 @@
 | 5 | NIT | Reasons ignored per-hub minimum connection times | Fixed: `min_connection_by_hub` is published in `meta.search` and applied as the builder applies it |
 | 6 | NIT | research.md R4 said the reversed order is tried first | Fixed |
 | 7 | NIT | US3 wording "insufficient data for a rate (10 days)" differs from the label | The spec now uses the site's label, "insufficient data (10 days)", which every rate on the site shares |
+
+## Round 3 (2026-12-16, reviewer: a new `feature-reviewer` agent, at b5b300a)
+
+**Verdict:** CHANGES REQUIRED (3 blocking, 3 should-fix, 2 nits). Every automated check it ran passed: pipeline 701 tests, API 197, web 1,331, and 148 Playwright tests.
+
+| # | Severity | Finding | Answer |
+|---|---|---|---|
+| 1 | BLOCKING | A second flight that leaves before the first arrives was given a "usual layover" of up to 23 hours | Fixed: a new reason, `leaves_before_arrival`, states the gap and both times (D27). Durations are written as "3 h 29 min". Unit cases cover 13:54 then 10:25, one minute early, daytime and overnight waits, and crossings of midnight |
+| 2 | BLOCKING | Rates without a definition: "worked" was undefined for alternatives and the hub figure, and the record did not say cancelled and diverted flights count as not on time | Fixed: "What “worked” means" shows whenever any such rate does, and the records carry "What “on time” means" with the exact rule. Component tests for each |
+| 3 | BLOCKING | Flight-record facts ran together on screen, and the reference image had locked that in | Fixed: each fact has its own line. A browser test measures it, and a new reference image covers the not-covered result. The claim in validation.md that the references were checked by eye was wrong for this image and is corrected |
+| 4 | SHOULD-FIX | "Usually returns" was said of legs a number rarely flies | Fixed: the wording no longer says "usually" there, and every reason states the legs compared and their scheduled days |
+| 5 | SHOULD-FIX | The minimum sample was hard-coded, and the API used constants instead of the published parameters | Fixed: the minimum comes from the pipeline configuration, and the API reads `meta.search` throughout. A test changes the published minimum and checks the rate disappears |
+| 6 | SHOULD-FIX | Itineraries at 4 and 30 days were untested | Fixed: fixture routes at both, with API and browse tests |
+| 7 | NIT | The fixture counted a number more than once a day | Fixed: one flight per number, leg and day. The validator also rejects a record with more days than the period |
+| 8 | NIT | A stale docstring said schema 1.1.0 | Fixed |

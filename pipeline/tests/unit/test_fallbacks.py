@@ -259,8 +259,10 @@ def test_parameters_come_from_the_configuration() -> None:
             max_layover_min=200,
             partners=[["AS", "AA"]],
             min_connection_by_hub={"ATL": 40},
-        )
+        ),
+        min_sample_days=40,
     )
+    assert p.min_sample_days == 40
     assert p.min_connection_by_hub == {"ATL": 40}
     assert (p.min_connection_min, p.min_connection_partner_min, p.max_layover_min) == (35, 50, 200)
     assert p.partners == [["AA", "AS"]]
@@ -429,3 +431,48 @@ def test_a_hub_minimum_applies_as_the_builder_applies_it() -> None:
     )
     assert nc.reason == "layover_outside_limits"
     assert nc.min_connection_min == 40
+
+
+# --- Review round 3 -----------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("arrives", "departs", "reason", "layover", "early"),
+    [
+        (834, 625, "leaves_before_arrival", None, 209),  # 13:54, then 10:25
+        (600, 599, "leaves_before_arrival", None, 1),
+        (480, 1080, "layover_outside_limits", 600, None),  # a 10-hour daytime wait
+        (1260, 420, "layover_outside_limits", 600, None),  # 21:00 to 07:00: overnight
+        (1430, 10, "layover_outside_limits", 20, None),  # 20 minutes across midnight
+        (1400, 20, "not_sold_or_rare", 60, None),  # an hour across midnight connects
+    ],
+)
+def test_a_flight_that_leaves_first_is_not_a_long_layover(
+    arrives: int, departs: int, reason: str, layover: int | None, early: int | None
+) -> None:
+    nc = not_covered(
+        _rec("DL1", "LIT", "ATL", 300, arrives),
+        _rec("DL2", "ATL", "LGA", departs, 900),
+        HUBS,
+        _pool,
+    )
+    assert (nc.reason, nc.layover_min, nc.leaves_early_min) == (reason, layover, early)
+
+
+def test_a_configured_minimum_sample_decides_rates_and_small_samples() -> None:
+    params = PARAMETERS.model_copy(update={"min_sample_days": 40})
+    leg = flight_record(
+        "DL1",
+        "LIT",
+        "ATL",
+        300,
+        400,
+        scheduled=35,
+        on_time=30,
+        cancelled=0,
+        diverted=0,
+        excluded=0,
+        params=params,
+    )
+    assert leg.status == "insufficient_data"
+    assert leg.small_sample is not None

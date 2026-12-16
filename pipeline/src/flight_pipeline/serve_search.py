@@ -331,7 +331,7 @@ def build(
     ``slots`` (slot_id, scheduled_days) and ``slots_days`` (slot_id, service_date,
     marketing_airline, flight_number) and ``flights`` (the normalized on-time records, for
     each flight's own record; specs/008). Returns the row counts, which are also added to
-    ``meta.measurements`` with the schema version set to 1.1.0."""
+    ``meta.measurements`` with the schema version set to ``SCHEMA_VERSION``."""
     from flight_pipeline.serve import SCHEMA_VERSION
 
     con = duckdb.connect(str(database))
@@ -507,14 +507,17 @@ def source_from_routes(
 
 
 def flights_from_slots(con: duckdb.DuckDBPyConnection) -> None:
-    """A ``flights`` table for a synthetic source: one flight per slot and day, at the slot's
-    usual times (clock times read as UTC), arriving 30 minutes late on every fifth day of
-    the year and on time otherwise. Run again after changing ``slots_days``. A slot without
-    times (one on no itinerary) flies 08:00 to 10:00 between placeholder airports."""
+    """A ``flights`` table for a synthetic source: one flight per number, leg and day (slots
+    can share a number and leg; the first slot's is kept), at the slot's usual times (clock
+    times read as UTC), arriving 30 minutes late on every fifth day of the year and on time
+    otherwise. Run again after changing ``slots_days``. A slot without times (one on no
+    itinerary) flies 08:00 to 10:00 between placeholder airports."""
     con.execute(
         """
         CREATE OR REPLACE TABLE flights AS
-        SELECT d.marketing_airline, d.flight_number::INTEGER AS flight_number, d.service_date,
+        SELECT DISTINCT ON (d.marketing_airline, d.flight_number, d.service_date,
+                            coalesce(t.origin, 'AAA'), coalesce(t.dest, 'BBB'))
+               d.marketing_airline, d.flight_number::INTEGER AS flight_number, d.service_date,
                coalesce(t.origin, 'AAA') AS origin, coalesce(t.dest, 'BBB') AS dest,
                coalesce(t.dep_local_min, 480) AS sched_dep_local_min,
                coalesce(t.arr_local_min, 600) AS sched_arr_local_min,
@@ -528,5 +531,6 @@ def flights_from_slots(con: duckdb.DuckDBPyConnection) -> None:
                    AS actual_arr_utc,
                false AS cancelled, false AS diverted
         FROM slots_days d LEFT JOIN slot_times t USING (slot_id)
+        ORDER BY d.marketing_airline, d.flight_number, d.service_date, 4, 5, d.slot_id
         """
     )

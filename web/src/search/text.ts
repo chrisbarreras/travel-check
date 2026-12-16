@@ -81,3 +81,9 @@ const BANDS: Readonly<Record<string, string>> = {
 
 /** "a 60–89 minute layover" wording for a layover band. */
 export const bandText = (band: string): string => BANDS[band] ?? band;
+
+/** The definition of a flight record's rate (docs/methodology.md, feature 008). */
+export const ON_TIME =
+  "Share of the flight’s scheduled days on which it arrived less than 15 minutes after its scheduled arrival (the U.S. DOT standard). Days it was cancelled or diverted count as not on time. Days with no reported arrival time are not counted.";
+export const ON_TIME_ANCHOR =
+  "docs/methodology.md#phase-2-when-an-itinerary-is-not-covered-feature-008-coverage-fallbacks";

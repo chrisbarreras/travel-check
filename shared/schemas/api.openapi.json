@@ -2138,6 +2138,19 @@
             ],
             "title": "Layover Min"
           },
+          "leaves_early_min": {
+            "anyOf": [
+              {
+                "exclusiveMaximum": 720.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Leaves Early Min"
+          },
           "max_layover_min": {
             "minimum": 1.0,
             "title": "Max Layover Min",
@@ -2154,6 +2167,7 @@
               "returns_to_origin",
               "hub_not_analyzed",
               "airlines_not_paired",
+              "leaves_before_arrival",
               "layover_outside_limits",
               "not_sold_or_rare"
             ],
@@ -2171,6 +2185,7 @@
           "hub",
           "analyzed_hubs",
           "layover_min",
+          "leaves_early_min",
           "min_connection_min",
           "max_layover_min",
           "hub_pool"
