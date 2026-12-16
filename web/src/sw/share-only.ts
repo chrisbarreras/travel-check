@@ -6,7 +6,12 @@ import { COPY_PREFIX, createWorker, SAVE_MESSAGE } from "./worker";
 
 const worker = createWorker(
   { base: scope.registration.scope, build: "off", files: [] },
-  { caches: scope.caches, fetch: (input, init) => scope.fetch(input, init), saveData: () => true },
+  {
+    caches: scope.caches,
+    fetch: (input, init) => scope.fetch(input, init),
+    saveData: () => true,
+    newerPending: () => false,
+  },
 );
 
 // It takes over as every new version does, when the site's pages are closed. Taking over at once
@@ -25,6 +30,10 @@ scope.addEventListener("message", (event) => {
   if (event.data === SAVE_MESSAGE) event.waitUntil(deleteCopies());
 });
 scope.addEventListener("fetch", (event) => {
-  const answer = event.request.method === "POST" ? worker.respond(event.request) : null;
+  const { method, mode, url } = event.request;
+  // The page a share opens too: kept text is deleted when the site has moved (worker.ts).
+  const ofShare =
+    method === "POST" || (mode === "navigate" && new URL(url).searchParams.has("share"));
+  const answer = ofShare ? worker.respond(event.request) : null;
   if (answer) event.respondWith(answer);
 });

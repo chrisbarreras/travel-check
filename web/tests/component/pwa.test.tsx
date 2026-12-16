@@ -126,6 +126,28 @@ describe("offline answers (FR-007)", () => {
     expect(within(find).getByRole("button", { name: "Retry" })).toBeVisible();
   });
 
+  it.each([
+    ["DL1634,DL467", /DL 1634 then DL 467 could not be checked: not every example/, 0],
+    ["DL3080,DL524", /Not every example route could be loaded, so there may be more/, 1],
+  ])("never says the examples lack %s when some did not load", async (flights, text, found) => {
+    const source = memorySource(committedFiles());
+    window.history.replaceState(null, "", `/check?flights=${flights}`);
+    renderApp(
+      {
+        ...source,
+        getRoute: (id) => (id === "COS-LGA" ? Promise.resolve(OFFLINE) : source.getRoute(id)),
+      },
+      offlineRoutes,
+      offlineSearch,
+    );
+    const find = await screen.findByRole("region", { name: "Find a trip" });
+    expect(await within(find).findByText(text)).toBeVisible();
+    expect(within(find).queryByText(/is not on one of the example routes/)).toBeNull();
+    expect(within(find).queryByText(/always available/)).toBeNull();
+    expect(within(find).queryAllByRole("button", { name: /LIT to LGA/ })).toHaveLength(found);
+    expect(within(find).getByRole("button", { name: "Retry" })).toBeVisible();
+  });
+
   it("says that an example's saved list may not be complete", async () => {
     open("/?route=LIT-LGA");
     expect(

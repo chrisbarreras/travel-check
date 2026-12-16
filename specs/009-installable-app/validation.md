@@ -1,12 +1,12 @@
 # Validation: Installable App
 
-Run on 2026-12-16, after the fixes of review round 1.
+Run on 2026-12-16, after the fixes of review round 2. Lighthouse and the API tests ran before the reviews; the API has not changed since.
 
 | Check | Result |
 |---|---|
-| Unit and component tests (web) | 1,425 passed |
-| Browser tests in the pinned container (e2e, visual, axe, keyboard) | 187 passed |
-| The e2e tests on the build for `/travel-check/` | 122 passed |
+| Unit and component tests (web) | 1,432 passed |
+| Browser tests in the pinned container (e2e, visual, axe, keyboard) | 191 passed |
+| The e2e tests on the build for `/travel-check/` | 126 passed |
 | API tests, with the new origin | 205 passed; pyright clean |
 | Lighthouse (median of 3) | Performance 1.00 for the landing page and 0.99 for an itinerary; accessibility 1.00 |
 | First view | Scripts 120 KB and data 22.5 KB compressed, unchanged budgets (150 KB each) |
@@ -16,7 +16,7 @@ Run on 2026-12-16, after the fixes of review round 1.
 | Criterion | Evidence |
 |---|---|
 | SC-001: 12 routes offline, under 1 s each | `pwa.spec.ts`: each route's list within 1 s of choosing it, with every itinerary's path on the map; the landing figures equal the hand-checked ones |
-| SC-002: size and budgets | Offline copy 666.5 KB compressed (budget 800 KB), checked in `npm run size` |
+| SC-002: size and budgets | Offline copy 666.8 KB compressed (budget 800 KB), checked in `npm run size` |
 | SC-003: immediate offline answers | `api-source.test.ts`: no request and no waiting. `pwa.spec.ts`: a route outside the examples and a lookup answer at once |
 | SC-004: shared equals pasted | `worker.test.ts`: every text of `trip-texts.ts`. `pwa.spec.ts`: the site's server received no post and no part of the text |
 | SC-005: installable | Chromium reports no manifest error and no installability error at `/` and at `/travel-check/` |

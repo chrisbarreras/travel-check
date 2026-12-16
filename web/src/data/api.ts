@@ -43,15 +43,26 @@ type Attempt =
 /** Statuses that mean the service is still starting, as a sleeping host answers. */
 const STARTING = new Set([502, 503, 504]);
 
+/** A pause that ends early when the connection drops: the answer is then `offline`, at once. */
 function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+  return new Promise((resolve) => {
+    const done = () => {
+      clearTimeout(timer);
+      window.removeEventListener("offline", done);
+      resolve();
+    };
+    const timer = setTimeout(done, ms);
+    window.addEventListener("offline", done);
+  });
 }
 
 async function attempt(fetchImpl: Fetch, url: string, ms: number): Promise<Attempt> {
   const controller = new AbortController();
-  const timer = setTimeout(() => {
+  const stop = () => {
     controller.abort();
-  }, ms);
+  };
+  const timer = setTimeout(stop, ms);
+  window.addEventListener("offline", stop);
   try {
     // Revalidate: after a data update a cached document from the old build would be refused
     // as another version until the cache expired (review round 7).
@@ -71,6 +82,7 @@ async function attempt(fetchImpl: Fetch, url: string, ms: number): Promise<Attem
     return { kind: "no_answer", detail: String(error) };
   } finally {
     clearTimeout(timer);
+    window.removeEventListener("offline", stop);
   }
 }
 
@@ -117,6 +129,7 @@ export async function apiCall(
         }
         wake();
         await sleep(timing.retryMs);
+        if (offline()) return OFFLINE;
         continue;
       }
       return { kind: "answer", response: tried.response, body: tried.body, parsed: tried.parsed };

@@ -12,6 +12,7 @@ const worker = createWorker(
     caches: scope.caches,
     fetch: (input, init) => scope.fetch(input, init),
     saveData: () => scope.navigator.connection?.saveData === true,
+    newerPending: () => scope.registration.installing != null || scope.registration.waiting != null,
   },
 );
 

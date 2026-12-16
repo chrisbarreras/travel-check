@@ -26,6 +26,8 @@ export interface WorkerDeps {
   fetch: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
   /** True when the browser asks to save data: then no copy is made. */
   saveData: () => boolean;
+  /** True while a newer build's worker is being installed or waits to take over. */
+  newerPending: () => boolean;
 }
 
 export const COPY_PREFIX = "travel-check-copy-";
@@ -114,23 +116,30 @@ export function createWorker(config: WorkerConfig, deps: WorkerDeps) {
   let saving: Promise<void> | undefined;
   /** Saves the copy on a later visit when the install left it out (data saver was on). */
   async function saveMissing(): Promise<void> {
-    if (await hasOwnCopy()) return;
-    saving ??= install().finally(() => {
-      saving = undefined;
-    });
-    await saving.catch(() => undefined); // tried again on the next visit
+    if (!(await hasOwnCopy())) {
+      saving ??= install().finally(() => {
+        saving = undefined;
+      });
+      await saving.catch(() => undefined); // tried again on the next visit
+    }
+    await cleanUp();
   }
 
-  /** Deletes other builds' copies once this build has its own (contract, Saving 4). */
-  async function activate(): Promise<void> {
+  /** Deletes other builds' copies once this build has its own (contract, Saving 4), unless
+   * one of them can be a newer worker's: that one cleans up when it takes over. */
+  async function cleanUp(): Promise<void> {
     if (!(await hasOwnCopy())) return;
     const others = (await copyNames()).filter((n) => n !== copy);
+    if (deps.newerPending()) return; // asked after listing: a copy listed later is not deleted
     await Promise.all(others.map((n) => deps.caches.delete(n)));
   }
 
   /** Rule 2: the site's page, or the saved one when the site does not answer. */
   async function openPage(request: Request): Promise<Response> {
-    const network = deps.fetch(request);
+    // Past the HTTP cache: for some minutes after a deploy it can hold the previous page, whose
+    // scripts are gone from the site and, once this worker started, from the copies (review
+    // round 2).
+    const network = deps.fetch(request, { cache: "no-cache" });
     let timer: ReturnType<typeof setTimeout> | undefined;
     const silence = new Promise<"silence">((resolve) => {
       timer = setTimeout(() => {
@@ -139,7 +148,12 @@ export function createWorker(config: WorkerConfig, deps: WorkerDeps) {
     });
     try {
       const first = await Promise.race([network, silence]);
-      if (first !== "silence" && first.status < 500) return first;
+      if (first !== "silence" && first.status < 500) {
+        // The site has moved to another address, whose page cannot read the text kept here.
+        if (first.type === "opaqueredirect" && new URL(request.url).searchParams.has("share"))
+          await deps.caches.delete(SHARE_CACHE);
+        return first;
+      }
     } catch {
       // Not reachable: the saved page below.
     } finally {
@@ -186,5 +200,5 @@ export function createWorker(config: WorkerConfig, deps: WorkerDeps) {
     });
   }
 
-  return { install, activate, saveMissing, respond };
+  return { install, activate: cleanUp, saveMissing, respond };
 }

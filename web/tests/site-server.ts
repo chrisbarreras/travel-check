@@ -1,7 +1,8 @@
 // A small web server for the tests of the offline copy and sharing (specs/009): it serves the
 // built site at the build's base address, records every request with its body, and can change
 // or damage a file, so a test can stand in for a new version, a broken file or a failing host.
-// Nothing it sends may be cached, so the browser's own cache cannot hide a missing copy.
+// Nothing it sends may be cached, so the browser's own cache cannot hide a missing copy, unless
+// a test asks for the ten minutes that GitHub Pages allows.
 // Playwright's own request hooks do not see what a service worker handles.
 import { createHash } from "node:crypto";
 import { createServer, type IncomingMessage } from "node:http";
@@ -35,7 +36,9 @@ export interface SiteServer {
   /** Publishes another build: another data version, script name and worker; the old script is gone. */
   deploy: (dataVersion: string) => Promise<void>;
   /** Answers page openings with this: a status, or no answer at all. */
-  pages: { answer: "normal" | "silent" | 503 };
+  pages: { answer: "normal" | "silent" | 503 | "moved" };
+  /** The site's files' Cache-Control: GitHub Pages sends "max-age=600". */
+  caching: { control: string };
   close: () => Promise<void>;
 }
 
@@ -50,6 +53,7 @@ export async function startSite(): Promise<SiteServer> {
   const gone = new Set<string>();
   const requests: SiteServer["requests"] = [];
   const pages: SiteServer["pages"] = { answer: "normal" };
+  const caching = { control: "no-store" };
 
   const server = createServer((request, response) => {
     void (async () => {
@@ -58,8 +62,13 @@ export async function startSite(): Promise<SiteServer> {
         line: `${request.method ?? ""} ${url.pathname}${url.search}`,
         body: await bodyOf(request),
       });
-      const send = (status: number, content: string | Buffer, type = "text/plain") => {
-        response.writeHead(status, { "Content-Type": type, "Cache-Control": "no-store" });
+      const send = (
+        status: number,
+        content: string | Buffer,
+        type = "text/plain",
+        control = "no-store",
+      ) => {
+        response.writeHead(status, { "Content-Type": type, "Cache-Control": control });
         response.end(content);
       };
       if (url.pathname === "/api/v1/lookup") {
@@ -80,6 +89,13 @@ export async function startSite(): Promise<SiteServer> {
       const page = file === "" || file === "check" || file === "check/";
       if (page) file = file === "" ? "index.html" : "check/index.html";
       if (page && pages.answer === "silent") return;
+      if (page && pages.answer === "moved") {
+        // Another origin, as GitHub Pages redirects to a custom domain.
+        const { port } = server.address() as AddressInfo;
+        response.writeHead(301, { Location: `http://localhost:${String(port)}/api` });
+        response.end();
+        return;
+      }
       if (page && pages.answer === 503) {
         send(503, "down");
         return;
@@ -93,7 +109,7 @@ export async function startSite(): Promise<SiteServer> {
         send(404, "not found");
         return;
       }
-      send(200, made ?? readFileSync(path), TYPES[extname(file)]);
+      send(200, made ?? readFileSync(path), TYPES[extname(file)], caching.control);
     })();
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -132,6 +148,7 @@ export async function startSite(): Promise<SiteServer> {
       gone.add(script);
     },
     pages,
+    caching,
     close: () =>
       new Promise((resolve) => {
         server.closeAllConnections();

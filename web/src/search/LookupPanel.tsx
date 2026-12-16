@@ -237,13 +237,13 @@ function ExampleResults({
     <div className="lookup-message">
       <p>
         {lookup.reason === "unavailable"
-          ? "Search is unavailable right now. Searching the example routes only, which are always available."
+          ? `Search is unavailable right now. Searching the example routes only${lookup.complete ? ", which are always available" : ""}.`
           : lookup.reason === "offline"
             ? "Searching all routes needs a connection. Searching the example routes only."
             : "Only the example routes can be searched here."}
         {query.date ? " The date is not checked against single days for the examples." : ""}
       </p>
-      {lookup.reason !== "no_service" ? (
+      {lookup.reason !== "no_service" || !lookup.complete ? (
         <p className="route-status-actions">
           <button type="button" className="retry" onClick={onRetry}>
             Retry
@@ -251,11 +251,21 @@ function ExampleResults({
         </p>
       ) : null}
       {lookup.value.matches.length === 0 ? (
-        <p>{query.flights.map(spaced).join(" then ")} is not on one of the example routes.</p>
+        <p>
+          {query.flights.map(spaced).join(" then ")}{" "}
+          {lookup.complete
+            ? "is not on one of the example routes."
+            : "could not be checked: not every example route could be loaded."}
+        </p>
       ) : (
         <>
+          {lookup.complete ? null : (
+            <p>Not every example route could be loaded, so there may be more matches.</p>
+          )}
           {lookup.value.swapped ? <p>The flights were in reverse order.</p> : null}
-          <h3 className="results-heading">Example routes (always available)</h3>
+          <h3 className="results-heading">
+            Example routes{lookup.complete ? " (always available)" : ""}
+          </h3>
           <ol className="browse-list">
             {lookup.value.matches.map(({ routeId, itinerary }) => (
               <li key={itinerary.itinerary_id}>

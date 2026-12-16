@@ -21,8 +21,25 @@ function pngSize(path) {
   return `${String(bytes.readUInt32BE(16))}x${String(bytes.readUInt32BE(20))}`;
 }
 
-function check(dist, offline) {
-  const problems = [];
+/** The Google Play ownership file: there with these fingerprints, or not at all (FR-015). */
+function checkOwnership(dist, certs) {
+  const path = join(dist, ".well-known", "assetlinks.json");
+  const wanted = certs
+    .split(",")
+    .map((c) => c.trim().toUpperCase())
+    .filter((c) => c !== "");
+  if (wanted.length === 0)
+    return existsSync(path) ? ["assetlinks.json: there without ANDROID_CERT_SHA256"] : [];
+  if (!existsSync(path)) return ["assetlinks.json: missing, with ANDROID_CERT_SHA256 set"];
+  const { target } = JSON.parse(readFileSync(path, "utf8"))[0];
+  return target.package_name === "codes.barreras.travelcheck" &&
+    target.sha256_cert_fingerprints.join() === wanted.join()
+    ? []
+    : ["assetlinks.json: wrong package or fingerprints"];
+}
+
+function check(dist, offline, certs) {
+  const problems = checkOwnership(dist, certs);
   const manifest = JSON.parse(readFileSync(join(dist, "manifest.webmanifest"), "utf8"));
   const html = readFileSync(join(dist, "index.html"), "utf8");
 
@@ -84,7 +101,11 @@ function check(dist, offline) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const dist = fileURLToPath(new URL("../dist/", import.meta.url));
-  const { problems, files } = check(dist, process.env.OFFLINE_COPY !== "off");
+  const { problems, files } = check(
+    dist,
+    process.env.OFFLINE_COPY !== "off",
+    process.env.ANDROID_CERT_SHA256 ?? "",
+  );
   if (problems.length > 0) {
     console.error(`check-pwa:\n  ${problems.join("\n  ")}`);
     process.exit(1);

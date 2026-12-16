@@ -12,3 +12,16 @@ Each round is a new `feature-reviewer` agent with no prior context.
 | The manifest's `id` named the host's root | SHOULD-FIX | Fixed: no `id`. A build check and a browser test of the computed identity |
 | Data saver could remove a copy, or prevent one for a whole build | SHOULD-FIX | Fixed: an earlier copy is deleted only when the new one exists, and stays in use; the page asks the worker to save a missing copy after each load |
 | Broken link in architecture.md | NIT | Fixed |
+
+While testing these fixes, taking over at once (`skipWaiting`) in the switch-off worker left about 1 in 20 page openings unanswered in Chromium. It now takes over when the site's pages are closed, as every new version does.
+
+## Round 2 (2026-12-16): CHANGES REQUIRED
+
+| Finding | Severity | Answer |
+|---|---|---|
+| Just after a deploy, the browser's HTTP cache could answer with the previous page, whose scripts were gone: a blank page, online and offline | BLOCKING | Fixed: page openings go past the HTTP cache. The test server can now send the live site's `max-age=600`. Two new browser tests, online and offline, fail without the fix |
+| Offline without a copy, a lookup said that example flights are not on the example routes | BLOCKING | Fixed: the lookup knows whether every example route loaded. If not, it says that the flights could not be checked, or that there may be more matches, with Retry. Component and browser tests |
+| "Waking the data service" stayed for up to 5 seconds after the connection dropped | SHOULD-FIX | Fixed: the pause and a request without an answer both end when the connection drops. Unit tests |
+| The ownership file in the build was not tested | SHOULD-FIX | Fixed: `check-pwa.mjs` requires it when the setting is set and its absence when not. CI builds both ways |
+| After the domain move, text shared to an app installed at the old address stayed on the device | SHOULD-FIX | Fixed: the worker deletes the text when the site answers with a redirect. Browser test. The guide and the methodology say what happens and what to do |
+| Old copies remained after a copy was saved late | NIT | Fixed: cleaned up after each page load, except while a newer worker is pending. Unit tests |

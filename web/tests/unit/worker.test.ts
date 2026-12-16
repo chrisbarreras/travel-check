@@ -47,6 +47,7 @@ let network: ReturnType<
   typeof vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>
 >;
 let saveData: boolean;
+let newerPending: boolean;
 
 const urlOf = (input: RequestInfo | URL): string =>
   typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
@@ -54,7 +55,12 @@ const urlOf = (input: RequestInfo | URL): string =>
 function worker(build = "one", files = FILES, pageTimeoutMs = 4_000) {
   return createWorker(
     { base: BASE, build, files, pageTimeoutMs },
-    { caches: memory.storage, fetch: network, saveData: () => saveData },
+    {
+      caches: memory.storage,
+      fetch: network,
+      saveData: () => saveData,
+      newerPending: () => newerPending,
+    },
   );
 }
 const request = (path: string, method = "GET", mode = "cors"): Request =>
@@ -67,6 +73,7 @@ beforeEach(() => {
   memory = memoryCaches();
   network = vi.fn((input) => Promise.resolve(new Response(`network ${urlOf(input)}`)));
   saveData = false;
+  newerPending = false;
 });
 
 describe("saving (contract, Saving)", () => {
@@ -111,6 +118,21 @@ describe("saving (contract, Saving)", () => {
     expect(await (await worker("two").respond(open("./")))?.text()).toBe(
       `network ${BASE}index.html`,
     );
+  });
+
+  it("deletes the earlier copy once its own is saved late (review round 2)", async () => {
+    await worker("one").install();
+    await worker("two").saveMissing();
+    expect([...memory.stores.keys()]).toEqual([`${COPY_PREFIX}two`]);
+  });
+
+  it("never deletes the copy of a newer worker that waits", async () => {
+    await worker("one").install();
+    await worker("two").install();
+    newerPending = true;
+    await worker("one").saveMissing();
+    await worker("one").activate();
+    expect(memory.stores.size).toBe(2);
   });
 
   it.each([
@@ -160,6 +182,12 @@ describe("saving (contract, Saving)", () => {
 
 describe("opening a page (rule 2)", () => {
   const body = async (answer: Promise<Response> | null) => (await answer)?.text();
+
+  it("asks the site past the HTTP cache (review round 2)", async () => {
+    const page = open("./");
+    await worker().respond(page);
+    expect(network).toHaveBeenCalledWith(page, { cache: "no-cache" });
+  });
 
   it("comes from the site when it answers, even with a saved copy", async () => {
     await worker().install();

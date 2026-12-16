@@ -31,7 +31,9 @@ test.use({
   serviceWorkers: "allow",
   viewport: { width: 1280, height: 900 },
   // Nothing may leave the machine, whoever asks: the page or the service worker.
-  launchOptions: { args: ["--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"] },
+  launchOptions: {
+    args: ["--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost"],
+  },
 });
 
 const notice = (page: Page) => page.getByText("You are offline.");
@@ -222,6 +224,59 @@ test("after a data update, the new page works offline while the old worker still
   await expect(list(page)).toBeVisible();
 });
 
+for (const online of [true, false]) {
+  test(`just after a deploy, the browser's cached page is not used: ${online ? "online" : "offline"}`, async ({
+    page: first,
+    site,
+    context,
+  }) => {
+    await visit(first, site);
+    site.caching.control = "max-age=600"; // as GitHub Pages sends
+    await first.reload(); // the browser may now keep the page for ten minutes
+    await site.deploy("feedfacecafe");
+    await first.goto("about:blank");
+    await first.goto(site.url); // the new worker is installed and waits
+    await expect(list(first)).toBeVisible();
+    await first.waitForFunction(
+      async () => (await navigator.serviceWorker.getRegistration())?.waiting != null,
+    );
+    await first.goto("about:blank");
+    const page = await context.newPage();
+    // The new worker takes over, and deletes the old copy, when the site is closed and reopened.
+    await expect(async () => {
+      await page.goto("about:blank");
+      await page.waitForTimeout(1_000);
+      await page.goto(site.url);
+      await expect(list(page)).toBeVisible();
+      expect(await copies(page)).toEqual(["travel-check-copy-feedfacecafe"]);
+    }).toPass();
+    if (!online) await context.setOffline(true);
+    await page.goto("about:blank");
+    await page.goto(site.url);
+    await expect(list(page)).toBeVisible();
+  });
+}
+
+test("offline without a copy, a lookup never says that the examples lack a flight", async ({
+  page,
+  site,
+  context,
+}) => {
+  site.replace("sw.js", () => "throw new Error('no worker');"); // a browser without the copy
+  await page.goto(site.url);
+  await expect(list(page)).toBeVisible();
+  await context.setOffline(true);
+  const trip = findTrip(page);
+  await trip.getByRole("tab", { name: "By flight numbers" }).click();
+  await trip.getByLabel(/Flight numbers, or text/).fill("DL 1634 DL 467"); // in COS-LGA
+  await trip.getByRole("button", { name: "Find", exact: true }).click();
+  await expect(trip.getByText(/DL 1634 then DL 467 could not be checked/)).toBeVisible();
+  await expect(trip.getByText(/is not on one of the example routes/)).toHaveCount(0);
+  await context.setOffline(false);
+  await trip.getByRole("button", { name: "Retry" }).click();
+  await expect(trip.getByText(/could not be checked/)).toHaveCount(0);
+});
+
 test("a route that failed to load opens once there is a connection, without a reload", async ({
   page,
   site,
@@ -334,6 +389,18 @@ test.describe("a share from another app (US2)", () => {
       "aria-selected",
       "true",
     );
+  });
+
+  test("is not left on the device when the site has moved to another address", async ({
+    page,
+    site,
+    context,
+  }) => {
+    await visit(page, site);
+    site.pages.answer = "moved";
+    await share(page, site, { text: TEXT });
+    await page.waitForURL(/^http:\/\/localhost/);
+    expect(await stored(context, site)).toBe(false);
   });
 
   test("works offline, over the example routes", async ({ page, site, context }) => {

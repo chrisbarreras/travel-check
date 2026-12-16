@@ -8,7 +8,11 @@ interface FetchEvent extends ExtendableEvent {
   respondWith(response: Promise<Response>): void;
 }
 export interface WorkerScope {
-  readonly registration: { readonly scope: string };
+  readonly registration: {
+    readonly scope: string;
+    readonly installing: unknown;
+    readonly waiting: unknown;
+  };
   readonly clients: { claim(): Promise<void> };
   readonly caches: CacheStorage;
   readonly navigator: Navigator & { connection?: { saveData?: boolean } };

@@ -328,6 +328,26 @@ describe("without a connection (specs/009 FR-007)", () => {
     expect(onWaking).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ["the pause between attempts", () => Promise.resolve(new Response("", { status: 503 }))],
+    ["a request without an answer", asleep],
+  ])("answers at once when the connection drops during %s", async (_name, answer) => {
+    vi.useFakeTimers();
+    try {
+      const online = vi.spyOn(navigator, "onLine", "get").mockReturnValue(true);
+      const fetchImpl = vi.fn<Fetch>(answer);
+      const pending = loader(fetchImpl)("LIT-BOS");
+      await vi.advanceTimersByTimeAsync(1_000);
+      online.mockReturnValue(false);
+      window.dispatchEvent(new Event("offline"));
+      expect(await pending).toMatchObject({ error: { kind: "offline" } }); // no timer advanced
+      expect(fetchImpl).toHaveBeenCalledTimes(1);
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("stops waiting when the connection drops during a request", async () => {
     const online = vi.spyOn(navigator, "onLine", "get").mockReturnValue(true);
     const fetchImpl = vi.fn<Fetch>(() => {

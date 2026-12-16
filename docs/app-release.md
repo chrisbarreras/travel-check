@@ -2,7 +2,7 @@
 
 Steps that need the owner's accounts. The code is ready for them (feature `installable-app`, [spec](../specs/009-installable-app/spec.md)): each part is switched on by a repository setting, with no code change.
 
-Do part 1 before telling people to install the app. An app installed from the old address does not move with the site.
+Do part 1 before telling people to install the app. An app installed from the old address does not move with the site: remove it and install the app again from the new address. Text shared to the old app is not looked up; it is deleted from the device.
 
 ## 1. The domain: travelcheck.barreras.codes
 

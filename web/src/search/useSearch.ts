@@ -103,6 +103,8 @@ export type LookupLoad =
       state: "examples";
       key: string;
       value: ShowcaseLookup;
+      /** False when an example route could not be loaded: then a missing match proves nothing. */
+      complete: boolean;
       reason: Missing;
     };
 
@@ -126,10 +128,10 @@ export function useLookup(index: ShowcaseIndex): {
   );
 
   const examples = useCallback(
-    async (flights: readonly Flight[]): Promise<ShowcaseLookup> => {
+    async (flights: readonly Flight[]) => {
       const files = await Promise.all(index.routes.map((r) => source.getRoute(r.route_id)));
       const routes: RouteFile[] = files.flatMap((f) => (f.ok ? [f.value.route] : []));
-      return showcaseLookup(routes, flights);
+      return { value: showcaseLookup(routes, flights), complete: routes.length === files.length };
     },
     [index, source],
   );
@@ -142,8 +144,8 @@ export function useLookup(index: ShowcaseIndex): {
       const current = () => generation.current === mine;
       const key = `${flights.map(flightCode).join(",")}@${date ?? ""}`;
       const fallback = (reason: Missing) => {
-        void examples(flights).then((value) => {
-          if (current()) setState({ state: "examples", key, value, reason });
+        void examples(flights).then((found) => {
+          if (current()) setState({ state: "examples", key, ...found, reason });
         });
       };
       if (!source.search) {
