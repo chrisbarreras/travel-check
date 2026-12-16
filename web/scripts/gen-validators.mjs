@@ -25,6 +25,9 @@ const TARGETS = {
   // Coverage fallbacks (specs/008-coverage-fallbacks contracts/api.md)
   validateSmallSamples: "SmallSamples",
   validatePairCoverage: "PairCoverage",
+  // Trips with two stops (specs/010-multi-stop contracts/api.md)
+  validateTwoStopLookup: "TwoStopLookup",
+  validateTwoStopRoute: "TwoStopRoute",
 };
 
 let schema;

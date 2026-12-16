@@ -4,10 +4,24 @@ import type { Lookup, LookupMatch, ShowcaseIndex } from "@contract";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { duration, localTime, periodText, rateText } from "../format";
 import { airlineName } from "../format/airlines";
-import { type Flight, flightCode, checkLink, type TripQuery, parseTrip } from "./parse";
-import { FlightRecordView, UncoveredPairView } from "./fallbacks";
-import { ON_TIME, ON_TIME_ANCHOR, shareText } from "./text";
-import { ACCEPTED_FORMS, dayText, historyText, notInData, smallSampleText } from "./text";
+import {
+  type Flight,
+  flightCode,
+  checkLink,
+  MAX_FLIGHTS,
+  type TripQuery,
+  parseTrip,
+} from "./parse";
+import { FlightRecordsView, UncoveredPairView } from "./fallbacks";
+import {
+  ACCEPTED_FORMS,
+  dayText,
+  historyText,
+  notInData,
+  shareText,
+  smallSampleText,
+} from "./text";
+import { ConnectionOffers, TwoStopResult } from "./TwoStop";
 import { type LookupLoad, useLookup } from "./useSearch";
 import { Definition } from "../components/Definition";
 import { itineraryName } from "../components/ItineraryCard";
@@ -59,6 +73,12 @@ export function LookupPanel({
     }
   }, [initial, pasted, run]);
 
+  const pick = (flights: Flight[]) => {
+    const q: TripQuery = { flights, date: query?.date ?? null, extra: [], problems: [] };
+    setText(flights.map(spaced).join(", "));
+    start(q, true);
+  };
+
   return (
     <div className="lookup">
       <form
@@ -83,25 +103,26 @@ export function LookupPanel({
         <button type="submit">Find</button>
       </form>
       <div role="status" aria-live="polite" className="lookup-result">
-        {query ? (
-          <QueryEcho
-            query={query}
-            onPick={(f) => {
-              const q: TripQuery = { flights: [f], date: query.date, extra: [], problems: [] };
-              setText(spaced(f));
-              start(q, true);
-            }}
-          />
-        ) : null}
+        {query ? <QueryEcho query={query} onPick={pick} /> : null}
         {query && query.flights.length > 0 ? (
-          <LookupView index={index} query={query} lookup={lookup} onOpen={onOpen} onRetry={retry} />
+          <LookupView
+            index={index}
+            query={query}
+            lookup={lookup}
+            onOpen={onOpen}
+            onRetry={retry}
+            onPick={pick}
+          />
         ) : null}
       </div>
     </div>
   );
 }
 
-function QueryEcho({ query, onPick }: { query: TripQuery; onPick: (f: Flight) => void }) {
+function QueryEcho({ query, onPick }: { query: TripQuery; onPick: (flights: Flight[]) => void }) {
+  // Two or three more flights are offered together: usually the way back (D42).
+  const { extra } = query;
+  const groups = extra.length > MAX_FLIGHTS ? extra.map((f) => [f]) : [extra];
   if (query.flights.length === 0) {
     return (
       <div className="lookup-message">
@@ -125,17 +146,17 @@ function QueryEcho({ query, onPick }: { query: TripQuery; onPick: (f: Flight) =>
       ))}
       {query.extra.length > 0 ? (
         <p>
-          Used the first two flight numbers. Also found:{" "}
-          {query.extra.map((f) => (
+          Used the first {query.flights.length === 2 ? "two" : "three"} flight numbers. Also found:{" "}
+          {groups.map((g) => (
             <button
-              key={flightCode(f)}
+              key={g.map(flightCode).join()}
               type="button"
               className="link-button"
               onClick={() => {
-                onPick(f);
+                onPick(g);
               }}
             >
-              {spaced(f)}
+              {g.map(spaced).join(", ")}
             </button>
           ))}
         </p>
@@ -150,12 +171,15 @@ function LookupView({
   lookup,
   onOpen,
   onRetry,
+  onPick,
 }: {
   index: ShowcaseIndex;
   query: TripQuery;
   lookup: LookupLoad;
   onOpen: (routeId: string, itineraryId: string) => void;
   onRetry: () => void;
+  /** Looks up other flights with the same date. */
+  onPick: (flights: Flight[]) => void;
 }) {
   switch (lookup.state) {
     case "idle":
@@ -174,6 +198,28 @@ function LookupView({
           onRetry={onRetry}
         />
       );
+    case "trip":
+      return <TwoStopResult lookup={lookup.value} onPick={onPick} />;
+    case "trip_missing":
+      return (
+        <div className="lookup-message">
+          <p>
+            {lookup.reason === "offline"
+              ? "A trip with two stops can only be looked up with a connection."
+              : lookup.reason === "unavailable"
+                ? "Search is unavailable right now, and the example routes have no trips with two stops."
+                : "Trips with two stops cannot be searched here: only the example routes can."}
+          </p>
+          {lookup.reason !== "no_service" ? (
+            <p className="route-status-actions">
+              <button type="button" className="retry" onClick={onRetry}>
+                Retry
+              </button>
+            </p>
+          ) : null}
+          <ConnectionOffers flights={query.flights} onPick={onPick} />
+        </div>
+      );
     case "ready":
       return (
         <>
@@ -181,7 +227,12 @@ function LookupView({
             lookup={lookup.value}
             query={query}
             onOpen={onOpen}
-            records={<Records lookup={lookup.value} />}
+            records={
+              <FlightRecordsView
+                records={lookup.value.records}
+                period={periodText(lookup.value.period)}
+              />
+            }
           />
           {lookup.value.matches.length > 0 ||
           lookup.value.using_either.length > 0 ||
@@ -196,27 +247,6 @@ function LookupView({
         </>
       );
   }
-}
-
-/** Each asked flight's own record (specs/008 US2). */
-function Records({ lookup }: { lookup: Lookup }) {
-  if (!lookup.records.some((r) => r.legs.length > 0)) return null;
-  return (
-    <div className="flight-records">
-      <h3 className="results-heading">Each flight’s own record</h3>
-      <Definition
-        summary="What “on time” means"
-        definition={{ key: "flight_on_time", methodology_anchor: ON_TIME_ANCHOR, text: ON_TIME }}
-      />
-      {lookup.records.map((r) => (
-        <FlightRecordView
-          key={`${r.flight.airline}${String(r.flight.number)}`}
-          records={r}
-          period={periodText(lookup.period)}
-        />
-      ))}
-    </div>
-  );
 }
 
 function ExampleResults({

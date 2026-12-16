@@ -2,7 +2,15 @@
 // The free hosting tier sleeps when idle, so a first request can take up to about a minute:
 // while it wakes, the caller is told (to show a message) and the request is retried. No
 // number is ever passed on before it is validated and its data version checked.
-import type { AirportList, DataVersion, Lookup, PairCoverage, SmallSamples } from "@contract";
+import type {
+  AirportList,
+  DataVersion,
+  Lookup,
+  PairCoverage,
+  SmallSamples,
+  TwoStopLookup,
+  TwoStopRoute,
+} from "@contract";
 import type { OnWaking, Result, RouteData } from "./types";
 import {
   checkAirportList,
@@ -11,6 +19,8 @@ import {
   checkLookup,
   checkPairCoverage,
   checkSmallSamples,
+  checkTwoStopLookup,
+  checkTwoStopRoute,
 } from "./validate";
 
 export interface ApiTiming {
@@ -241,6 +251,21 @@ export interface SearchApi {
   smallSamples?(routeId: string): Promise<Result<SmallSamples>>;
   /** What is covered between two airports in each direction (specs/008). */
   pairCoverage?(origin: string, dest: string): Promise<Result<PairCoverage>>;
+  /** Trips with two stops (specs/010): their airports, a pair's trips, and three flights. */
+  twoStopAirports?(): Promise<Result<AirportList>>;
+  twoStopRoute?(origin: string, dest: string): Promise<Result<TwoStopRoute>>;
+  twoStopLookup?(
+    flights: readonly string[],
+    date: string | null,
+    onWaking?: OnWaking,
+  ): Promise<Result<TwoStopLookup>>;
+}
+
+/** `?flights=DL988,DL1497&date=2025-03-14`, with the commas as they are. */
+function flightsQuery(flights: readonly string[], date: string | null): string {
+  const params = new URLSearchParams({ flights: flights.join(",") });
+  if (date) params.set("date", date);
+  return `?${params.toString().replaceAll("%2C", ",")}`;
 }
 
 export function apiSearch(
@@ -281,13 +306,13 @@ export function apiSearch(
   }
   return {
     airports: (onWaking) => get("/v1/airports", checkAirportList, onWaking),
-    lookup: (flights, date, onWaking) => {
-      const params = new URLSearchParams({ flights: flights.join(",") });
-      if (date) params.set("date", date);
-      const query = params.toString().replaceAll("%2C", ",");
-      return get(`/v1/lookup?${query}`, checkLookup, onWaking);
-    },
+    lookup: (flights, date, onWaking) =>
+      get(`/v1/lookup${flightsQuery(flights, date)}`, checkLookup, onWaking),
     smallSamples: (routeId) => get(`/v1/routes/${routeId}/small-samples`, checkSmallSamples),
     pairCoverage: (origin, dest) => get(`/v1/coverage/${origin}-${dest}`, checkPairCoverage),
+    twoStopAirports: () => get("/v1/two-stop/airports", checkAirportList),
+    twoStopRoute: (origin, dest) => get(`/v1/two-stop/routes/${origin}-${dest}`, checkTwoStopRoute),
+    twoStopLookup: (flights, date, onWaking) =>
+      get(`/v1/two-stop/lookup${flightsQuery(flights, date)}`, checkTwoStopLookup, onWaking),
   };
 }

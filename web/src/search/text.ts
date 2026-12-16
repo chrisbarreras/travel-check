@@ -57,7 +57,7 @@ export function notInData(period: string): string {
   return `is not in the U.S. on-time data for ${period}. This happens with another airline’s codeshare number, flights outside the U.S., flights newer than the data, and airlines that do not report. Try the number of the airline that operates the flight.`;
 }
 
-export const ACCEPTED_FORMS = "Use forms like DL 988, DL988 or Delta 988, one or two flights.";
+export const ACCEPTED_FORMS = "Use forms like DL 988, DL988 or Delta 988, one to three flights.";
 
 /**
  * Small-sample feedback (specs/008 FR-008, constitution I): counts, labelled as too few for a
@@ -87,6 +87,9 @@ export const ON_TIME =
   "Share of the flight’s scheduled days on which it arrived less than 15 minutes after its scheduled arrival (the U.S. DOT standard). Days it was cancelled or diverted count as not on time. Days with no reported arrival time are not counted.";
 export const ON_TIME_ANCHOR =
   "docs/methodology.md#phase-2-when-an-itinerary-is-not-covered-feature-008-coverage-fallbacks";
+
+export const TWO_STOP_ANCHOR =
+  "docs/methodology.md#phase-2-trips-with-two-stops-feature-010-multi-stop";
 
 /** "92%" for a share above zero; "under 1%" when it would round to nothing. */
 export function shareText(share: number): string {

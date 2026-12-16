@@ -58,10 +58,19 @@ describe("flight numbers", () => {
     expect(codes("TO 2025 ON 14")).toEqual([]);
   });
 
-  it("keeps the first two and lists the rest once", () => {
+  it("takes three flights, each number once (specs/010)", () => {
     const got = parseTrip("DL1 DL2 DL1 DL3 DL3");
-    expect(got.flights.map(flightCode)).toEqual(["DL1", "DL2"]);
-    expect(got.extra.map(flightCode)).toEqual(["DL3"]);
+    expect(got.flights.map(flightCode)).toEqual(["DL1", "DL2", "DL3"]);
+    expect(got.extra).toEqual([]);
+  });
+
+  it("reads four flights as two there and two back, and more as a trip of three (D42)", () => {
+    const four = parseTrip("DL1 DL2 DL3 DL4");
+    expect(four.flights.map(flightCode)).toEqual(["DL1", "DL2"]);
+    expect(four.extra.map(flightCode)).toEqual(["DL3", "DL4"]);
+    const six = parseTrip("DL1 DL2 DL3 DL4 DL5 DL6");
+    expect(six.flights.map(flightCode)).toEqual(["DL1", "DL2", "DL3"]);
+    expect(six.extra.map(flightCode)).toEqual(["DL4", "DL5", "DL6"]);
   });
 
   it("notes a regional operator code", () => {
@@ -131,8 +140,8 @@ describe("the check link (FR-011)", () => {
       /outside the years/,
     );
     const three = parseCheckLink("?flights=DL1,DL2,DL3");
-    expect(three.flights.map(flightCode)).toEqual(["DL1", "DL2"]);
-    expect(three.extra.map(flightCode)).toEqual(["DL3"]);
+    expect(three.flights.map(flightCode)).toEqual(["DL1", "DL2", "DL3"]);
+    expect(checkLink(three)).toBe("?flights=DL1,DL2,DL3");
   });
 });
 

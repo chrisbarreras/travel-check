@@ -38,7 +38,7 @@ export function FindTrip({
     <section className="find-trip" aria-labelledby={`${id}-heading`}>
       <h2 id={`${id}-heading`}>Find a trip</h2>
       <p className="muted">
-        Any covered one-stop itinerary in U.S. on-time data, {periodText(index.period)}.
+        Covered trips with one or two stops in U.S. on-time data, {periodText(index.period)}.
       </p>
       <div role="tablist" aria-label="Find a trip by" className="tabs">
         {tabs.map((t) => (

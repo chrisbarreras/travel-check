@@ -20,7 +20,9 @@ def test_smoke_passes_on_a_healthy_service(client: TestClient) -> None:
     assert lines[0].startswith("health ok")
     assert any("LIT-LGA" in line for line in lines)
     # health, the list, a showcase route, one outside it, airports and two lookups
-    assert len(lines) == 8  # and the coverage of the reverse pair (specs/008)
+    # and the coverage of the reverse pair (specs/008), and the two-stop airports, a pair
+    # and a lookup (specs/010)
+    assert len(lines) == 11
     assert any("found in" in line for line in lines)
     assert any("not in the data" in line for line in lines)
 

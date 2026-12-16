@@ -147,6 +147,15 @@ export async function stubSearch(
     const pair = new URL(route.request().url()).pathname.split("/").pop() ?? "";
     return fromFixture(`coverage/${pair}.json`)(route);
   });
+  // specs/010: trips with two stops.
+  await page.route(`${TEST_API}/v1/two-stop/**`, (route) => {
+    const url = new URL(route.request().url());
+    const date = url.searchParams.get("date");
+    const name = url.pathname.endsWith("/lookup")
+      ? `lookup/${url.searchParams.get("flights") ?? ""}${date ? `@${date}` : ""}`
+      : url.pathname.split("/v1/two-stop/")[1];
+    return fromFixture(`two-stop/${name ?? ""}.json`)(route);
+  });
   await page.route(`${TEST_API}/v1/lookup?*`, async (route) => {
     const url = new URL(route.request().url());
     const name = `${url.searchParams.get("flights") ?? ""}${
@@ -163,6 +172,28 @@ export async function stubSearch(
       body: JSON.stringify(answer.body),
     });
   });
+}
+
+/** Browse from Little Rock to Anchorage, a pair with only two-stop trips (specs/010 US2). */
+export async function browseTwoStopPair(page: Page) {
+  await page.goto("./");
+  const find = page.getByRole("region", { name: "Find a trip" });
+  for (const [field, text] of [
+    ["From", "Little Rock"],
+    ["To", "Anchorage"],
+  ] as const) {
+    await find.getByRole("combobox", { name: field }).fill(text);
+    await expect(
+      page
+        .getByRole("listbox", { name: `${field} suggestions` })
+        .getByRole("option")
+        .first(),
+    ).toBeVisible();
+    await page.keyboard.press("Enter");
+  }
+  const trips = find.getByRole("region", { name: "LIT to ANC: 1 covered trip with two stops" });
+  await expect(trips).toBeVisible();
+  return { find, trips };
 }
 
 /** Browse from LGA to Little Rock, a pair covered only in the other direction (specs/008 US4). */

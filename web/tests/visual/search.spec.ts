@@ -1,7 +1,7 @@
 // Visual references for "Find a trip" at phone width (specs/007-route-search FR-016, T035).
 // Only inside the pinned container.
 import type { ApiRoute } from "@contract";
-import { expect, settle, stubApi, stubSearch, test } from "../browser";
+import { browseTwoStopPair, expect, settle, stubApi, stubSearch, test } from "../browser";
 import { apiFixture } from "../fixtures/committed";
 
 test("the browse list at 360 px", async ({ page }) => {
@@ -44,4 +44,26 @@ test("two flights not covered together at 360 px (specs/008)", async ({ page }) 
   await expect(find.getByText(/Similar connections at ATL/)).toBeVisible();
   await settle(page);
   await expect(find).toHaveScreenshot("search-not-covered-360.png");
+});
+
+test("a trip with two stops, opened, at 360 px (specs/010)", async ({ page }) => {
+  await stubSearch(page);
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("./check/?flights=DL8201,DL8202,DL8203&date=2026-03-14");
+  const find = page.getByRole("region", { name: "Find a trip" });
+  await find.getByText("Connections and months").click();
+  await expect(find.getByRole("table", { name: "The whole trip, by month" })).toBeVisible();
+  await settle(page);
+  await expect(find).toHaveScreenshot("search-two-stop-360.png");
+});
+
+test("a pair that only two-stop trips serve at 1280 px (specs/010)", async ({ page }) => {
+  await stubSearch(page);
+  const uncovered = apiFixture("errors/not-covered-SEA-MIA.json");
+  await stubApi(page, () => ({ status: 404, body: uncovered }));
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const { find } = await browseTwoStopPair(page);
+  await expect(find.getByText(/No one-stop itinerary from Little Rock/)).toBeVisible();
+  await settle(page);
+  await expect(find).toHaveScreenshot("search-two-stop-pair-1280.png");
 });

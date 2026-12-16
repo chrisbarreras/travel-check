@@ -9,7 +9,7 @@ export interface Flight {
 }
 
 export interface TripQuery {
-  /** The first two flight numbers, in the order of the text. */
+  /** The flights to look up, in the order of the text: the first three, or the first two of four. */
   flights: Flight[];
   /** ISO date, or null. */
   date: string | null;
@@ -18,6 +18,9 @@ export interface TripQuery {
   /** What could not be read, in plain words. */
   problems: string[];
 }
+
+/** The most flights one lookup takes: a trip with two stops (specs/010). */
+export const MAX_FLIGHTS = 3;
 
 export const flightCode = (f: Flight): string => `${f.airline}${String(f.number)}`;
 
@@ -156,10 +159,12 @@ function assemble(found: Flight[], date: string | null, problems: string[]): Tri
   const operators = [...new Set(unique.map((f) => f.airline))].filter((c) =>
     REGIONAL_OPERATORS.has(c),
   );
+  // Four flights are almost always one stop out and one stop back (decision D42).
+  const take = unique.length === 4 ? 2 : MAX_FLIGHTS;
   return {
-    flights: unique.slice(0, 2),
+    flights: unique.slice(0, take),
     date,
-    extra: unique.slice(2),
+    extra: unique.slice(take),
     problems: [
       ...problems,
       ...operators.map(

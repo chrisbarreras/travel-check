@@ -7,6 +7,7 @@ import {
   openLanding,
   openOfflineWithInstall,
   stubApi,
+  browseTwoStopPair,
   stubSearch,
   test,
   TEST_API,
@@ -245,5 +246,35 @@ for (const width of [320, 1280]) {
     expect(overflow).toBe(0);
     const size = await page.getByRole("button", { name: "Install the app" }).boundingBox();
     expect(size?.height).toBeGreaterThanOrEqual(44);
+  });
+}
+
+// Trips with two stops (specs/010 FR-015).
+for (const width of [320, 1280]) {
+  for (const [name, flights] of [
+    ["found", "DL8203,DL8202,DL8201"],
+    ["found with history", "DL8201,DL8202,DL8203&date=2026-03-14"],
+    ["not a covered trip", "DL8201,DL8212,DL8203"],
+    ["too few days", "DL8231,DL8232,DL8233"],
+  ] as const) {
+    test(`three flights, "${name}", at ${String(width)} px have no violations`, async ({
+      page,
+    }) => {
+      await stubSearch(page);
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`./check/?flights=${flights}`);
+      const find = page.getByRole("region", { name: "Find a trip" });
+      await expect(find.locator(".lookup-message")).toBeVisible();
+      for (const d of await find.locator("details").all()) await d.locator("summary").click();
+      expect((await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations).toEqual([]);
+    });
+  }
+
+  test(`a pair's two-stop trips at ${String(width)} px have no violations`, async ({ page }) => {
+    await stubSearch(page);
+    await page.setViewportSize({ width, height: 900 });
+    const { trips } = await browseTwoStopPair(page);
+    await trips.getByText("Connections and months").click();
+    expect((await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations).toEqual([]);
   });
 }

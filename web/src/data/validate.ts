@@ -9,6 +9,8 @@ import type {
   SmallSamples,
   ShowcaseIndex,
   ShowcaseManifest,
+  TwoStopLookup,
+  TwoStopRoute,
 } from "@contract";
 import {
   type Validator,
@@ -21,6 +23,8 @@ import {
   validateShowcaseIndex,
   validateShowcaseManifest,
   validateSmallSamples,
+  validateTwoStopLookup,
+  validateTwoStopRoute,
 } from "./generated/validators.js";
 import type { Result } from "./types";
 
@@ -59,3 +63,9 @@ export const checkSmallSamples = (file: string, data: unknown): Result<SmallSamp
 
 export const checkPairCoverage = (file: string, data: unknown): Result<PairCoverage> =>
   check(validatePairCoverage, file, data);
+
+export const checkTwoStopLookup = (file: string, data: unknown): Result<TwoStopLookup> =>
+  check(validateTwoStopLookup, file, data);
+
+export const checkTwoStopRoute = (file: string, data: unknown): Result<TwoStopRoute> =>
+  check(validateTwoStopRoute, file, data);

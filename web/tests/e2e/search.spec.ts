@@ -2,7 +2,14 @@
 // stand-in that answers with responses the API itself wrote (tests/fixtures/api/); nothing
 // leaves the machine.
 import type { ApiRoute } from "@contract";
-import { browseUncoveredPair, expect, stubApi, stubSearch, test } from "../browser";
+import {
+  browseTwoStopPair,
+  browseUncoveredPair,
+  expect,
+  stubApi,
+  stubSearch,
+  test,
+} from "../browser";
 import { apiFixture } from "../fixtures/committed";
 
 const LIT_BOS = apiFixture("routes/LIT-BOS.json") as ApiRoute;
@@ -171,4 +178,64 @@ test("the message about an uncovered pair stays when the field loses focus", asy
   await page.getByRole("heading", { level: 1 }).click();
   await expect(find.getByText(/No one-stop itinerary from/)).toBeVisible();
   await expect(find.getByText(/connect at/).first()).toBeVisible();
+});
+
+test.describe("trips with two stops (specs/010)", () => {
+  test("three pasted flights: the whole trip's result, then its connections (US1)", async ({
+    page,
+  }) => {
+    await stubSearch(page);
+    await page.goto("./");
+    const find = findTrip(page);
+    await find.getByRole("tab", { name: "By flight numbers" }).click();
+    await find.getByLabel(/Flight numbers, or text/).fill("DL 8201, DL 8202, DL 8203");
+    await find.getByRole("button", { name: "Find" }).click();
+    await expect(
+      find.getByText("the whole trip worked on 98% of 363 days, Jul 2024 – Jun 2025"),
+    ).toBeVisible();
+    expect(new URL(page.url()).search).toBe("?flights=DL8201,DL8202,DL8203");
+    const part = find.getByText(/the connection at SEA failed on 3 more days/);
+    await expect(part).toBeHidden();
+    await find.getByText("Connections and months").click();
+    await expect(part).toBeVisible();
+    await expect(find.getByRole("table", { name: "The whole trip, by month" })).toBeVisible();
+  });
+
+  test("a link with three flights that form no trip offers each connection", async ({ page }) => {
+    await stubSearch(page, {
+      lookup: () => ({ status: 200, body: apiFixture("lookup/DL7001,DL7002.json") }),
+    });
+    await page.goto("./check/?flights=DL8201,DL8212,DL8203");
+    const find = findTrip(page);
+    await expect(find.getByText(/together they are not a covered trip/)).toBeVisible();
+    await expect(find).not.toContainText(/worked on/);
+    await find.getByRole("button", { name: "DL 8201 and DL 8212" }).click();
+    await expect(page).toHaveURL(/\?flights=DL8201,DL8212$/);
+  });
+
+  test("a pair that only two-stop trips serve (US2)", async ({ page }) => {
+    await stubSearch(page);
+    await stubApi(page, () => ({
+      status: 404,
+      body: apiFixture("errors/not-covered-SEA-MIA.json"),
+    }));
+    const { find, trips } = await browseTwoStopPair(page);
+    await expect(find.getByText(/No one-stop itinerary from Little Rock/)).toBeVisible();
+    await expect(trips.getByText(/the whole trip worked on 98%/)).toBeVisible();
+  });
+
+  test("the card does not overflow at 320 px, open or closed", async ({ page }) => {
+    await stubSearch(page);
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto("./check/?flights=DL8201,DL8202,DL8203&date=2026-03-14");
+    const find = findTrip(page);
+    await expect(
+      find.getByText("History for March 2025: worked on 100% of 31 days."),
+    ).toBeVisible();
+    await find.getByText("Connections and months").click();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBe(0);
+  });
 });

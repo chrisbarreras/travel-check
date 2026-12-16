@@ -17,7 +17,25 @@ import { airportText, matchAirports } from "./airports";
 import { type BrowseFilters, browseRows, NO_FILTERS, type TimeOfDay } from "./browse";
 import { monthFor } from "./parse";
 import { historyText, smallSampleText } from "./text";
+import { TwoStopTrips } from "./TwoStop";
 import { type SearchAirport, useSearchAirports } from "./useSearch";
+
+/** Every arrival from `a`, with one stop or with two (specs/010 FR-009). */
+const arrivalsOf = (a: SearchAirport): Set<string> => new Set([...a.destinations, ...a.twoStop]);
+
+const arrivalCount = (n: number) => `${String(n)} arrival ${n === 1 ? "airport" : "airports"}`;
+
+/** How many arrivals are covered, and how many of them only with two stops. */
+function arrivalsText(from: SearchAirport): string {
+  const only = from.twoStop.filter((c) => !from.destinations.includes(c)).length;
+  const one = from.destinations.length;
+  const name = airportText(from);
+  if (one === 0) return `${arrivalCount(only)} can be reached from ${name}, only with two stops.`;
+  return (
+    `${arrivalCount(one)} ${one === 1 ? "has" : "have"} a covered one-stop itinerary from ${name}` +
+    (only > 0 ? `, and ${String(only)} more only a trip with two stops.` : ".")
+  );
+}
 
 export function Browse({
   index,
@@ -32,10 +50,9 @@ export function Browse({
   const loaded = airports.state === "ready" || airports.state === "examples";
   const list = loaded ? airports.value : [];
   // FR-001: only airports with a covered itinerary in that direction.
-  const departures = list.filter((a) => a.destinations.length > 0);
-  const arrivals = from
-    ? list.filter((a) => from.destinations.includes(a.code))
-    : list.filter((a) => list.some((o) => o.destinations.includes(a.code)));
+  const departures = list.filter((a) => arrivalsOf(a).size > 0);
+  const reached = new Set((from ? [from] : list).flatMap((o) => [...arrivalsOf(o)]));
+  const arrivals = list.filter((a) => reached.has(a.code));
 
   return (
     <div className="browse">
@@ -71,7 +88,7 @@ export function Browse({
           }
           onChange={(a) => {
             setFrom(a);
-            if (a && to && !a.destinations.includes(to.code)) setTo(null);
+            if (a && to && !arrivalsOf(a).has(to.code)) setTo(null);
           }}
         />
         <AirportCombobox
@@ -94,12 +111,7 @@ export function Browse({
           }}
         />
       </div>
-      {from && !to ? (
-        <p className="muted">
-          {from.destinations.length} arrival airports have a covered one-stop itinerary from{" "}
-          {airportText(from)}.
-        </p>
-      ) : null}
+      {from && !to ? <p className="muted">{arrivalsText(from)}</p> : null}
       {from && to ? (
         <BrowseResults
           key={`${from.code}-${to.code}`}
@@ -107,6 +119,14 @@ export function Browse({
           from={from}
           to={to}
           onOpen={onOpen}
+        />
+      ) : null}
+      {from && to && from.twoStop.includes(to.code) ? (
+        <TwoStopTrips
+          key={`two-stop-${from.code}-${to.code}`}
+          origin={from.code}
+          dest={to.code}
+          filtered={from.destinations.includes(to.code)}
         />
       ) : null}
     </div>
@@ -145,10 +165,10 @@ function NotCovered({
         <p>
           {facts.hubs_from_origin.length > 0
             ? `Covered itineraries from ${from.code} connect at ${facts.hubs_from_origin.join(", ")}.`
-            : `No covered itinerary leaves from ${from.code}.`}{" "}
+            : `No covered one-stop itinerary leaves from ${from.code}.`}{" "}
           {facts.hubs_to_dest.length > 0
             ? `Covered itineraries to ${to.code} connect at ${facts.hubs_to_dest.join(", ")}.`
-            : `No covered itinerary arrives at ${to.code}.`}
+            : `No covered one-stop itinerary arrives at ${to.code}.`}
         </p>
       ) : null}
     </>

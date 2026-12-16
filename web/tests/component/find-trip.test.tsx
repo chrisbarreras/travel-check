@@ -3,7 +3,15 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { AirportList, ApiRoute, Lookup, PairCoverage, SmallSamples } from "@contract";
+import type {
+  AirportList,
+  ApiRoute,
+  Lookup,
+  PairCoverage,
+  SmallSamples,
+  TwoStopLookup,
+  TwoStopRoute,
+} from "@contract";
 import type { ApiRouteLoader, SearchApi } from "../../src/data/api";
 import { memorySource, type Result, type RouteData } from "../../src/data";
 import { shareText } from "../../src/search/text";
@@ -43,6 +51,21 @@ function search(overrides: Partial<SearchApi> = {}): SearchApi & { asked: string
         ok: true,
         value: apiFixture(`coverage/${origin}-${dest}.json`) as PairCoverage,
       }),
+    twoStopAirports: () =>
+      Promise.resolve({ ok: true, value: apiFixture("two-stop/airports.json") as AirportList }),
+    twoStopRoute: (origin, dest) =>
+      Promise.resolve({
+        ok: true,
+        value: apiFixture(`two-stop/routes/${origin}-${dest}.json`) as TwoStopRoute,
+      }),
+    twoStopLookup: (flights, date) => {
+      const name = `${flights.join(",")}${date ? `@${date}` : ""}`;
+      asked.push(name);
+      return Promise.resolve({
+        ok: true,
+        value: apiFixture(`two-stop/lookup/${name}.json`) as TwoStopLookup,
+      });
+    },
     ...overrides,
   };
 }
@@ -238,11 +261,14 @@ describe("paste flight numbers (US2)", () => {
     expect(await screen.findByText(/reverse order/)).toBeInTheDocument();
   });
 
-  it("uses the first two numbers and offers the rest", async () => {
-    open("/");
-    await paste("DL1565 DL557 UA12");
+  it("reads four flights as a trip there and back, and offers the way back together", async () => {
+    const api = search();
+    open("/", api);
+    const user = await paste("DL1565 DL557 DL7001 DL7002");
     expect(await screen.findByText(/Used the first two flight numbers/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "UA 12" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "DL 7001, DL 7002" }));
+    expect(await screen.findByText(/These flights do not meet/)).toBeInTheDocument();
+    expect(api.asked).toEqual(["DL1565,DL557", "DL7001,DL7002"]);
   });
 
   it("says when no flight number is found", async () => {
@@ -447,7 +473,7 @@ describe("coverage fallbacks (specs/008)", () => {
     expect(
       await screen.findByText(/Covered itineraries from LIT connect at ATL, DFW, ORD/),
     ).toBeInTheDocument();
-    expect(screen.getByText(/No covered itinerary arrives at COS/)).toBeInTheDocument();
+    expect(screen.getByText(/No covered one-stop itinerary arrives at COS/)).toBeInTheDocument();
   });
 });
 
@@ -794,5 +820,215 @@ describe("without the data service (US4)", () => {
     open("/", api);
     await paste("DL1565 DL557");
     expect(await screen.findByText(/Waking the data service/)).toBeInTheDocument();
+  });
+});
+
+async function choose(from: string, to: string) {
+  const user = userEvent.setup();
+  await screen.findByRole("region", { name: "Find a trip" });
+  await user.type(screen.getByRole("combobox", { name: "From" }), from);
+  const fromList = screen.getByRole("listbox", { name: "From suggestions" });
+  await within(fromList).findAllByRole("option");
+  await user.keyboard("{Enter}");
+  await user.type(screen.getByRole("combobox", { name: "To" }), to);
+  const toList = screen.getByRole("listbox", { name: "To suggestions" });
+  await within(toList).findAllByRole("option");
+  await user.keyboard("{Enter}");
+  return user;
+}
+
+describe("trips with two stops (specs/010)", () => {
+  it("shows how often the whole trip worked, and which connection failed (US1)", async () => {
+    const api = search();
+    open("/", api);
+    await paste("DL 8201, DL 8202, DL 8203");
+    const region = findTrip();
+    expect(await within(region).findByText("LIT to ANC: Delta via ATL and SEA")).toBeVisible();
+    // Hand-counted: 357 of 363 days (api/tests/fixtures/two_stop.py).
+    expect(
+      within(region).getByText("the whole trip worked on 98% of 363 days, Jul 2024 – Jun 2025"),
+    ).toBeVisible();
+    expect(region).toHaveTextContent(/Layovers: 1 h at ATL, 1 h 30 min at SEA/);
+    expect(region).toHaveTextContent(/the connection at ATL failed on 3 days/);
+    expect(region).toHaveTextContent(
+      /the connection at SEA failed on 3 more days, when the one at ATL had worked/,
+    );
+    expect(region).toHaveTextContent(
+      /3 days with a cancelled flight and 1 day with a diverted one/,
+    );
+    expect(region).toHaveTextContent(/1 more day not counted/);
+    expect(within(region).getByText(/What “the whole trip worked” means/)).toBeVisible();
+    expect(screen.getByRole("region", { name: "DL 8202: its own record" })).toBeInTheDocument();
+    expect(api.asked).toEqual(["DL8201,DL8202,DL8203"]);
+    expect(window.location.search).toBe("?flights=DL8201,DL8202,DL8203");
+  });
+
+  it("says when the flights are flown in another order", async () => {
+    open("/check/?flights=DL8203,DL8202,DL8201");
+    expect(
+      await screen.findByText("These flights are flown in another order: DL8201, DL8202, DL8203."),
+    ).toBeVisible();
+  });
+
+  it("keeps the day and the numbers apart, and labels history as history", async () => {
+    open("/");
+    const user = await paste("DL8201 DL8202 DL8203 2024-07-12");
+    expect(
+      await screen.findByText(
+        /The flights connected on Fri, Jul 12, 2024, on schedule\. The numbers asked for were not/,
+      ),
+    ).toBeVisible();
+    const box = screen.getByLabelText(/Flight numbers, or text/);
+    await user.clear(box);
+    await user.type(box, "DL8201 DL8202 DL8203 2024-07-08");
+    await user.click(screen.getByRole("button", { name: "Find" }));
+    expect(
+      await screen.findByText(/These flights did not connect as a trip on Mon, Jul 8, 2024/),
+    ).toBeVisible();
+    await user.clear(box);
+    await user.type(box, "DL8201 DL8202 DL8203 2026-03-14");
+    await user.click(screen.getByRole("button", { name: "Find" }));
+    expect(
+      await screen.findByText("History for March 2025: worked on 100% of 31 days."),
+    ).toBeVisible();
+    expect(findTrip()).not.toHaveTextContent(/will |expected|forecast/i);
+  });
+
+  it("never combines two connections: no figure, and each one as its own lookup (FR-004)", async () => {
+    const api = search({
+      lookup: () => Promise.resolve({ ok: true, value: lookupFixture("DL7001,DL7002") }),
+    });
+    open("/", api);
+    const user = await paste("DL8201 DL8212 DL8203");
+    expect(await screen.findByText(/together they are not a covered trip/)).toBeVisible();
+    expect(findTrip()).not.toHaveTextContent(/worked on/);
+    expect(screen.getByRole("region", { name: "DL 8212: its own record" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "DL 8212 and DL 8203" }));
+    await waitFor(() => {
+      expect(window.location.search).toBe("?flights=DL8212,DL8203");
+    });
+  });
+
+  it("names the number that is not in the data", async () => {
+    open("/");
+    await paste("DL8201 DL9999 DL8203");
+    expect(await screen.findByText(/DL 9999 is not in the U.S. on-time data/)).toBeVisible();
+    expect(findTrip()).not.toHaveTextContent(/DL 8201 is not in/);
+  });
+
+  it("gives no rate for too few days", async () => {
+    open("/");
+    await paste("DL8231 DL8232 DL8233");
+    expect(
+      await screen.findByText("insufficient data (25 days, Jul 2024 – Jun 2025)"),
+    ).toBeVisible();
+    expect(findTrip()).not.toHaveTextContent(/This connection alone/);
+  });
+
+  it("says that the examples have no such trips, and Retry asks again", async () => {
+    let calls = 0;
+    open(
+      "/",
+      search({
+        twoStopLookup: () => {
+          calls += 1;
+          return Promise.resolve({
+            ok: false,
+            error: { kind: "unavailable", file: "", detail: "down" },
+          });
+        },
+      }),
+    );
+    const user = await paste("DL8201 DL8202 DL8203");
+    expect(
+      await screen.findByText(/the example routes have no trips with two stops/),
+    ).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Retry" }));
+    await waitFor(() => {
+      expect(calls).toBe(2);
+    });
+  });
+
+  it("lists two-stop trips after the one-stop list, under their own heading (US2, FR-013)", async () => {
+    const lga = apiFixture("routes/LIT-LGA.json") as ApiRoute;
+    window.history.replaceState(null, "", "/");
+    renderApp(
+      memorySource(committedFiles()),
+      () => Promise.resolve({ ok: true, value: { route: lga.route, airports: lga.airports } }),
+      search(),
+    );
+    await choose("Little Rock", "LGA");
+    const trips = await screen.findByRole("region", {
+      name: "LIT to LGA: 2 covered trips with two stops",
+    });
+    expect(trips).toHaveTextContent(/The choices above narrow the one-stop list only/);
+    const oneStop = screen.getByRole("region", { name: /covered one-stop itineraries/ });
+    expect(oneStop.compareDocumentPosition(trips) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(oneStop).queryByText(/whole trip/)).toBeNull();
+    const rates = within(trips).getAllByText(/^the whole trip worked on/);
+    expect(rates.map((r) => /\d+%/.exec(r.textContent)?.[0])).toEqual(["100%", "80%"]);
+  });
+
+  it("offers an airport only two-stop trips serve, and lists its trips (FR-009)", async () => {
+    open("/");
+    await choose("Little Rock", "Anchorage");
+    expect(
+      await screen.findByText(/No one-stop itinerary from Little Rock \(LIT\) to Anchorage/),
+    ).toBeVisible();
+    const trips = await screen.findByRole("region", {
+      name: "LIT to ANC: 1 covered trip with two stops",
+    });
+    expect(trips).not.toHaveTextContent(/The choices above/);
+    expect(trips).not.toHaveTextContent(/most reliable/);
+  });
+
+  it("counts the arrivals reached only with two stops", async () => {
+    const user = userEvent.setup();
+    open("/");
+    await screen.findByRole("region", { name: "Find a trip" });
+    await user.type(screen.getByRole("combobox", { name: "From" }), "Little Rock");
+    await within(screen.getByRole("listbox", { name: "From suggestions" })).findAllByRole("option");
+    await user.keyboard("{Enter}");
+    expect(await screen.findByText(/, and 1 more only a trip with two stops\./)).toBeVisible();
+  });
+
+  it("keeps one-stop browsing when the two-stop lists are not there", async () => {
+    const missing = () =>
+      Promise.resolve({
+        ok: false as const,
+        error: { kind: "unavailable" as const, file: "", detail: "HTTP 404" },
+      });
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    open("/", search({ twoStopAirports: missing, twoStopRoute: missing }));
+    await choose("Little Rock", "Bos");
+    expect(
+      await screen.findByRole("region", { name: /Little Rock \(LIT\) to Boston/ }),
+    ).toBeVisible();
+    expect(findTrip()).not.toHaveTextContent(/two stops could not/);
+    vi.restoreAllMocks();
+  });
+
+  it("offers Retry when a pair's two-stop trips cannot be loaded", async () => {
+    let calls = 0;
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    open(
+      "/",
+      search({
+        twoStopRoute: () => {
+          calls += 1;
+          return Promise.resolve({
+            ok: false,
+            error: { kind: "unavailable", file: "", detail: "down" },
+          });
+        },
+      }),
+    );
+    const user = await choose("Little Rock", "Anchorage");
+    expect(await screen.findByText("Trips with two stops could not be loaded.")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Retry" }));
+    await waitFor(() => {
+      expect(calls).toBe(2);
+    });
+    vi.restoreAllMocks();
   });
 });

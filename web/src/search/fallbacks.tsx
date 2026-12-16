@@ -2,8 +2,9 @@
 // own record, why two flights are not covered, and similar connections at the hub. Every
 // figure is labelled for what it is, with its sample and period (constitution I).
 import type { FlightRecord, FlightRecords, HubPool, UncoveredPair } from "@contract";
+import { Definition } from "../components/Definition";
 import { duration, localTime, percentOf } from "../format";
-import { bandText, count, smallSampleText } from "./text";
+import { bandText, count, ON_TIME, ON_TIME_ANCHOR, smallSampleText } from "./text";
 
 const days = (n: number) => `${String(n)} ${n === 1 ? "day" : "days"}`;
 const leg = (r: FlightRecord) =>
@@ -50,6 +51,33 @@ export function FlightRecordView({ records, period }: { records: FlightRecords; 
         </p>
       ) : null}
     </section>
+  );
+}
+
+/** Each asked flight's own record (specs/008 US2). */
+export function FlightRecordsView({
+  records,
+  period,
+}: {
+  records: readonly FlightRecords[];
+  period: string;
+}) {
+  if (!records.some((r) => r.legs.length > 0)) return null;
+  return (
+    <div className="flight-records">
+      <h3 className="results-heading">Each flight’s own record</h3>
+      <Definition
+        summary="What “on time” means"
+        definition={{ key: "flight_on_time", methodology_anchor: ON_TIME_ANCHOR, text: ON_TIME }}
+      />
+      {records.map((r) => (
+        <FlightRecordView
+          key={`${r.flight.airline}${String(r.flight.number)}`}
+          records={r}
+          period={period}
+        />
+      ))}
+    </div>
   );
 }
 

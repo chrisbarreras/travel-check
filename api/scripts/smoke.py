@@ -6,7 +6,8 @@ It waits while the free tier wakes and the new image starts (up to 10 minutes), 
 checks the health, one showcase route and one route outside the showcase, each with the
 data version recorded in api/data.lock.json, then the search (specs/007): the airport list,
 a lookup of the showcase route's first itinerary by its usual numbers, which must find it,
-and a number that is not in the data. It prints each response time.
+and a number that is not in the data; then the two-stop trips (specs/010): their airports, one
+pair, and a lookup of its first trip by its usual numbers. It prints each response time.
 """
 
 from __future__ import annotations
@@ -27,6 +28,8 @@ from flight_pipeline.api_models import (
     Lookup,
     PairCoverage,
     RouteList,
+    TwoStopLookup,
+    TwoStopRoute,
 )
 
 LOCK = Path(__file__).resolve().parents[1] / "data.lock.json"
@@ -131,6 +134,25 @@ def run(
     if (pair.covered, pair.reverse_covered) != (f"{dest}-{origin}" in listed, True):
         raise SmokeError(f"/v1/coverage/{dest}-{origin}: differs from the route list")
     lines.append(f"/v1/coverage/{dest}-{origin}: agrees with the routes, in {t * 1000:.0f} ms")
+    body, t = timed(client, "/v1/two-stop/airports")
+    reached = AirportList.model_validate(body)
+    start = next((a for a in reached.airports if a.destinations), None)
+    if start is None:
+        raise SmokeError("/v1/two-stop/airports: no two-stop trips")
+    lines.append(f"/v1/two-stop/airports: {len(reached.airports)} airports in {t * 1000:.0f} ms")
+    path = f"/v1/two-stop/routes/{start.code}-{start.destinations[0]}"
+    body, t = timed(client, path)
+    route = TwoStopRoute.model_validate(body)
+    if not route.trips or route.data_version != expected:
+        raise SmokeError(f"{path}: no trips, or the wrong data version")
+    lines.append(f"{path}: {route.total} trips in {t * 1000:.0f} ms")
+    trip = route.trips[0]
+    path = f"/v1/two-stop/lookup?flights={','.join(leg.flight_number for leg in trip.legs)}"
+    body, t = timed(client, path)
+    matches = TwoStopLookup.model_validate(body).matches
+    if trip.itinerary_id not in {m.trip.itinerary_id for m in matches}:
+        raise SmokeError(f"{path}: did not find {trip.itinerary_id}")
+    lines.append(f"{path}: found in {t * 1000:.0f} ms")
     return lines
 
 

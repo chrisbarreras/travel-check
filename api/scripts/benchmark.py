@@ -11,17 +11,22 @@ percentile must be at most 100 ms for the 1-second target.
 
 With ``--search`` (specs/007-route-search SC-004, research R9) it times the search endpoints
 instead: the airport list, 200 two-number lookups of random itineraries' most common numbers,
-200 one-number lookups and 50 lookups of numbers that are not in the data.
+200 one-number lookups and 50 lookups of numbers that are not in the data; and for two-stop
+trips (specs/010 SC-003) their airports, 200 random pairs and the largest one, 200 lookups of a
+trip's usual numbers, which must find it, and 100 of three flights that form no trip.
 """
 
 from __future__ import annotations
 
+import json
 import random
 import statistics
 import sys
 import time
+from collections import Counter
 from pathlib import Path
 
+import duckdb
 from fastapi.testclient import TestClient
 
 from travelcheck_api.app import create_app
@@ -90,7 +95,49 @@ def search(db: Path, app_settings: Settings) -> int:
                     print(f"{q}: HTTP {r.status_code}", file=sys.stderr)
                     return 1
             ok &= report(f"lookup, {name}", timings)
+        ok &= two_stop(client, db, rng)
     return 0 if ok else 1
+
+
+def two_stop(client: TestClient, db: Path, rng: random.Random) -> bool:
+    con = duckdb.connect(str(db), read_only=True, config={"threads": 1, "memory_limit": "256MB"})
+    rows = con.execute(
+        "SELECT route_id, itinerary_id, document FROM two_stop_trips ORDER BY itinerary_id"
+    ).fetchall()
+    con.close()
+    trips = {
+        str(i): ",".join(leg["flight_number"] for leg in json.loads(d)["legs"]) for _, i, d in rows
+    }
+    sizes = Counter(str(r) for r, _, _ in rows)
+    pairs = rng.sample(sorted(sizes), min(200, len(sizes)))
+    sample = rng.sample(sorted(trips), min(200, len(trips)))
+    mixed = [
+        ",".join([*trips[a].split(",")[:2], trips[b].split(",")[2]])
+        for a, b in zip(sample[:100], sample[100:], strict=False)
+    ]
+    groups: dict[str, list[tuple[str, str | None]]] = {
+        "airports": [("/v1/two-stop/airports", None)] * 5,
+        "pairs": [(f"/v1/two-stop/routes/{r}", None) for r in [*pairs, sizes.most_common(1)[0][0]]],
+        "three numbers": [(f"/v1/two-stop/lookup?flights={trips[i]}", i) for i in sample],
+        "three numbers, no trip": [(f"/v1/two-stop/lookup?flights={q}", None) for q in mixed],
+    }
+    ok = True
+    for name, requests in groups.items():
+        timings: list[tuple[float, str]] = []
+        for path, wanted in requests:
+            started = time.perf_counter()
+            r = client.get(path, headers={"Accept-Encoding": "gzip"})
+            timings.append(((time.perf_counter() - started) * 1000, path))
+            if r.status_code != 200:
+                print(f"{path}: HTTP {r.status_code}", file=sys.stderr)
+                return False
+            if wanted is not None and wanted not in {
+                m["trip"]["itinerary_id"] for m in r.json()["matches"]
+            }:
+                print(f"{path}: did not find {wanted}", file=sys.stderr)
+                ok = False
+        ok &= report(f"two stops, {name}", timings)
+    return ok
 
 
 def main(argv: list[str]) -> int:
