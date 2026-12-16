@@ -271,6 +271,23 @@ describe("paste flight numbers (US2)", () => {
     expect(api.asked).toEqual(["DL1565,DL557", "DL7001,DL7002"]);
   });
 
+  it("does not look up the way back on the way there's date (D43)", async () => {
+    const asked: string[] = [];
+    const api = search({
+      lookup: (flights, date) => {
+        asked.push(`${flights.join()}@${String(date)}`);
+        return Promise.resolve({ ok: true, value: lookupFixture("DL7001,DL7002") });
+      },
+    });
+    open("/", api);
+    const user = await paste("DL1565 DL557 Mar 14, 2025 DL7001 DL7002 Mar 21, 2025");
+    await user.click(await screen.findByRole("button", { name: "DL 7001, DL 7002 (any date)" }));
+    await waitFor(() => {
+      expect(asked).toEqual(["DL1565,DL557@2025-03-14", "DL7001,DL7002@null"]);
+    });
+    expect(window.location.search).toBe("?flights=DL7001,DL7002");
+  });
+
   it("says when no flight number is found", async () => {
     open("/");
     await paste("see you at the gate at 10:45");
@@ -849,9 +866,12 @@ describe("trips with two stops (specs/010)", () => {
       within(region).getByText("the whole trip worked on 98% of 363 days, Jul 2024 – Jun 2025"),
     ).toBeVisible();
     expect(region).toHaveTextContent(/Layovers: 1 h at ATL, 1 h 30 min at SEA/);
-    expect(region).toHaveTextContent(/the connection at ATL failed on 3 days/);
+    // 30 minutes to connect and 15 for boarding.
     expect(region).toHaveTextContent(
-      /the connection at SEA failed on 3 more days, when the one at ATL had worked/,
+      /the connection at ATL \(1 h on schedule, 45 min needed\) failed on 3 days/,
+    );
+    expect(region).toHaveTextContent(
+      /the connection at SEA \(1 h 30 min on schedule, 45 min needed\) failed on 3 more days, when the one at ATL had worked/,
     );
     expect(region).toHaveTextContent(
       /3 days with a cancelled flight and 1 day with a diverted one/,
@@ -922,7 +942,79 @@ describe("trips with two stops (specs/010)", () => {
     expect(
       await screen.findByText("insufficient data (25 days, Jul 2024 – Jun 2025)"),
     ).toBeVisible();
-    expect(findTrip()).not.toHaveTextContent(/This connection alone/);
+    // Below the minimum no outcome is shown, not even a count of failures (constitution I).
+    expect(findTrip()).not.toHaveTextContent(/This connection alone|failed on|cancelled flight/);
+  });
+
+  it("does not say that flights did not connect when that is not known", async () => {
+    open("/");
+    const user = await paste("DL8201 DL8202 DL8203 2024-07-07");
+    expect(
+      await screen.findByText(
+        /were scheduled to connect on Sun, Jul 7, 2024, but that day is not counted: a flight’s/,
+      ),
+    ).toBeVisible();
+    const box = screen.getByLabelText(/Flight numbers, or text/);
+    await user.clear(box);
+    await user.type(box, "DL8231 DL8232 DL8233 2025-06-30");
+    await user.click(screen.getByRole("button", { name: "Find" }));
+    expect(
+      await screen.findByText(
+        "Not known for Mon, Jun 30, 2025: the trip ends after the data period.",
+      ),
+    ).toBeVisible();
+    expect(findTrip()).not.toHaveTextContent(/did not connect/);
+  });
+
+  it("does not say that there were no flights in a month without counted days", async () => {
+    open("/");
+    // These flights are daily; from August on their actual times are missing.
+    await paste("DL8231 DL8232 DL8233 2026-03-14");
+    expect(await screen.findByText("History for March 2025: no days counted.")).toBeVisible();
+    const march = screen.getByRole("row", { name: /March 2025/, hidden: true });
+    expect(march).toHaveTextContent("March 2025no days counted0");
+    expect(findTrip()).not.toHaveTextContent(/no flights|did not operate/);
+  });
+
+  it("keeps the date for the first connection only (D43)", async () => {
+    const asked: string[] = [];
+    open(
+      "/",
+      search({
+        twoStopLookup: () =>
+          Promise.resolve({
+            ok: true,
+            value: {
+              ...(apiFixture("two-stop/lookup/DL8201,DL8212,DL8203.json") as TwoStopLookup),
+              date: "2025-03-14",
+              date_in_period: true,
+            },
+          }),
+        lookup: (flights, date) => {
+          asked.push(`${flights.join()}@${String(date)}`);
+          return Promise.resolve({ ok: true, value: lookupFixture("DL7001,DL7002") });
+        },
+      }),
+    );
+    const user = await paste("DL8201 DL8212 DL8203 2025-03-14");
+    await user.click(await screen.findByRole("button", { name: "DL 8212 and DL 8203 (any date)" }));
+    await waitFor(() => {
+      expect(asked).toEqual(["DL8212,DL8203@null"]);
+    });
+  });
+
+  it("says that the data service is waking while a pair's trips load", async () => {
+    open(
+      "/",
+      search({
+        twoStopRoute: (_origin, _dest, onWaking) => {
+          onWaking?.();
+          return new Promise(() => undefined);
+        },
+      }),
+    );
+    await choose("Little Rock", "Anchorage");
+    expect(await screen.findByText(/Trips with two stops: waking the data service/)).toBeVisible();
   });
 
   it("says that the examples have no such trips, and Retry asks again", async () => {

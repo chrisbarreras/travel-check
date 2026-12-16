@@ -694,13 +694,19 @@ class TwoStopRoute(_Model):
         return self
 
 
+# What the data says about a trip on one day of the period: it was scheduled to connect and is
+# counted; it was, but a flight's actual times are missing; a later flight leaves after the
+# data ends, so nothing is known; or the flights were not scheduled to connect.
+TwoStopDay = Literal["connected", "not_counted", "after_data", "not_connected"]
+
+
 class TwoStopMatch(_Model):
     trip: TwoStopTrip
     # The share of each flight's days that carried the asked number, in travel order.
     number_shares: Annotated[
         list[Annotated[float, Field(gt=0.0, le=1.0)]], Field(min_length=3, max_length=3)
     ]
-    connected_on_date: bool | None
+    on_date: TwoStopDay | None
     numbers_on_date: bool | None
 
 
@@ -736,10 +742,13 @@ class TwoStopLookup(_Model):
             raise ValueError("total_matches must count every match")
         for m in self.matches:
             dated = self.date_in_period is True
-            if (m.connected_on_date is not None, m.numbers_on_date is not None) != (dated, dated):
+            if (m.on_date is not None, m.numbers_on_date is not None) != (dated, dated):
                 raise ValueError("the day's facts are set exactly for a date in the period")
-        if self.outcome == "not_on_date" and any(m.connected_on_date for m in self.matches):
-            raise ValueError("not_on_date matches did not connect that day")
+        if self.date_in_period is True and self.matches:
+            none = all(m.on_date == "not_connected" for m in self.matches)
+            shown_all = self.total_matches == len(self.matches)
+            if none != (self.outcome == "not_on_date") and (shown_all or not none):
+                raise ValueError("not_on_date means that no match was scheduled to connect")
         if [r.flight for r in self.records] != self.flights:
             raise ValueError("records must follow flights")
         codes = [f.code() for f in self.flights]

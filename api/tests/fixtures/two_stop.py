@@ -105,9 +105,10 @@ def flights(period: DataPeriod) -> list[tuple[Any, ...]]:
             _flight(date, 8221, "LIT-ORD", 360, 480),
             _flight(date, 8222, "ORD-BOS", 540, 660, "cancelled" if k % 5 == 0 else "ok"),
             _flight(date, 8223, "BOS-LGA", 720, 780),
-            _flight(date, 8231, "LAS-PHX", 480, 540, "ok" if k < THIN_DAYS else "missing"),
-            _flight(date, 8232, "PHX-SAT", 600, 720),
-            _flight(date, 8233, "SAT-MCO", 780, 900),
+            # The third flight leaves after midnight, so the last day's trip ends after the data.
+            _flight(date, 8231, "LAS-PHX", 1080, 1140, "ok" if k < THIN_DAYS else "missing"),
+            _flight(date, 8232, "PHX-SAT", 1200, 1320),
+            _flight(date, 8233, "SAT-MCO", 30, 150),
         ]
     return out
 

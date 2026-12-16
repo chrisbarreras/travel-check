@@ -33,7 +33,7 @@ def test_three_flights_of_a_covered_trip(client: TestClient) -> None:
     # Alone: ATL fails on days 0, 2 and 4; SEA on days 1 to 5.
     assert [c.count_feasible for c in t.connections] == [360, 358]
     assert m.number_shares == pytest.approx([1, 355 / 365, 1], abs=1e-6)
-    assert (m.connected_on_date, m.numbers_on_date) == (None, None)
+    assert (m.on_date, m.numbers_on_date) == (None, None)
     assert got.parameters.min_sold_passengers == 10
     assert "whole trip worked" in got.definition
     # Each flight's own record, in the asked order.
@@ -67,20 +67,28 @@ def test_a_number_that_is_not_in_the_data(client: TestClient) -> None:
 
 
 @pytest.mark.parametrize(
-    ("date", "outcome", "connected", "numbers"),
+    ("date", "outcome", "on_date", "numbers"),
     [
-        ("2024-07-01", "found", True, True),  # day 0: scheduled to connect, though it failed
-        ("2024-07-12", "found", True, False),  # day 11: the second flight was DL8292
-        ("2024-07-08", "not_on_date", False, False),  # day 7: no third flight
+        ("2024-07-01", "found", "connected", True),  # day 0: scheduled to connect, though it failed
+        ("2024-07-12", "found", "connected", False),  # day 11: the second flight was DL8292
+        ("2024-07-07", "found", "not_counted", True),  # day 6: no actual times
+        ("2024-07-08", "not_on_date", "not_connected", False),  # day 7: no third flight
     ],
 )
 def test_a_date_in_the_period(
-    client: TestClient, date: str, outcome: str, connected: bool, numbers: bool
+    client: TestClient, date: str, outcome: str, on_date: str, numbers: bool
 ) -> None:
     got = look(client, MAIN, date)
     assert (got.outcome, got.date_in_period, got.history_month) == (outcome, True, None)
     [m] = got.matches
-    assert (m.connected_on_date, m.numbers_on_date) == (connected, numbers)
+    assert (m.on_date, m.numbers_on_date) == (on_date, numbers)
+
+
+def test_a_trip_that_ends_after_the_data_is_not_called_unconnected(client: TestClient) -> None:
+    """The third flight leaves after midnight, so nothing is known about the last day's trip."""
+    got = look(client, "DL8231,DL8232,DL8233", "2025-06-30")
+    [m] = got.matches
+    assert (got.outcome, m.on_date, m.numbers_on_date) == ("found", "after_data", True)
 
 
 def test_a_number_used_for_some_days(client: TestClient) -> None:
@@ -94,7 +102,7 @@ def test_a_date_outside_the_period_names_the_history_month(client: TestClient) -
     got = look(client, MAIN, "2027-03-14")
     assert (got.date_in_period, got.history_month) == (False, "2025-03")
     [m] = got.matches
-    assert m.connected_on_date is None
+    assert m.on_date is None
     [month] = [x for x in m.trip.months if x.month == "2025-03"]
     assert (month.paired_days, month.count_worked, month.rate) == (31, 31, 1.0)
 

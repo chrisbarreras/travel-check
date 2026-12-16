@@ -2598,16 +2598,6 @@
     "TwoStopMatch": {
       "additionalProperties": false,
       "properties": {
-        "connected_on_date": {
-          "anyOf": [
-            {
-              "type": "boolean"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
         "number_shares": {
           "items": {
             "exclusiveMinimum": 0.0,
@@ -2628,6 +2618,22 @@
             }
           ]
         },
+        "on_date": {
+          "anyOf": [
+            {
+              "enum": [
+                "connected",
+                "not_counted",
+                "after_data",
+                "not_connected"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "trip": {
           "$ref": "#/$defs/TwoStopTrip"
         }
@@ -2635,7 +2641,7 @@
       "required": [
         "trip",
         "number_shares",
-        "connected_on_date",
+        "on_date",
         "numbers_on_date"
       ],
       "title": "TwoStopMatch",

@@ -1,6 +1,6 @@
 {
   "built_at": "2026-11-28T23:38:45+00:00",
-  "content_sha256": "0ffb206c837859675b4f38f651d29e2bea879007d1489b0508ab9766fa2305f6",
+  "content_sha256": "7adb13f9f8a3a65680145317b9b8c41b956a0acb5d9585d70cb45b2151c78166",
   "data_repository": "chrisbarreras/travel-check-data",
   "data_version": {
     "code_version": "0.1.0",
@@ -8,8 +8,8 @@
     "git_commit": "c3ce1fce22d2a03a26ccc8b1c6f6177f0bdfd901",
     "notes_sha256": "6f71211762688725b6a44a423dcd2c79b7f215c2e75317cdf2e2007e122ece6a"
   },
-  "database_bytes": 249835520,
-  "database_sha256": "3cc4af30919768eccd09331fec403d8fc4dd37a4d80f1b24bf084b30fa875e79",
+  "database_bytes": 259534848,
+  "database_sha256": "6e8cc583b116f512b34c5ae2da16ab4be577b2cfc2d9e9aba91a7c6af92fa6db",
   "measurements": {
     "batch_origins": 8,
     "batches": 32,
@@ -43,6 +43,6 @@
     "two_stop_slots": 28506,
     "two_stop_trips": 10289
   },
-  "release_tag": "data-0.1.0-c3ce1fce22d2-d16a5fb9d76b-6f7121176268-c0ffb206c8378",
+  "release_tag": "data-0.1.0-c3ce1fce22d2-d16a5fb9d76b-6f7121176268-c7adb13f9f8a3",
   "schema_version": "1.3.0"
 }

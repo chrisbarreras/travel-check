@@ -73,8 +73,8 @@ export function LookupPanel({
     }
   }, [initial, pasted, run]);
 
-  const pick = (flights: Flight[]) => {
-    const q: TripQuery = { flights, date: query?.date ?? null, extra: [], problems: [] };
+  const pick = (flights: Flight[], date: string | null) => {
+    const q: TripQuery = { flights, date, extra: [], problems: [] };
     setText(flights.map(spaced).join(", "));
     start(q, true);
   };
@@ -119,7 +119,13 @@ export function LookupPanel({
   );
 }
 
-function QueryEcho({ query, onPick }: { query: TripQuery; onPick: (flights: Flight[]) => void }) {
+function QueryEcho({
+  query,
+  onPick,
+}: {
+  query: TripQuery;
+  onPick: (flights: Flight[], date: string | null) => void;
+}) {
   // Two or three more flights are offered together: usually the way back (D42).
   const { extra } = query;
   const groups = extra.length > MAX_FLIGHTS ? extra.map((f) => [f]) : [extra];
@@ -153,10 +159,11 @@ function QueryEcho({ query, onPick }: { query: TripQuery; onPick: (flights: Flig
               type="button"
               className="link-button"
               onClick={() => {
-                onPick(g);
+                onPick(g, null); // the date read is the first flights' (D43)
               }}
             >
               {g.map(spaced).join(", ")}
+              {query.date ? " (any date)" : ""}
             </button>
           ))}
         </p>
@@ -178,8 +185,7 @@ function LookupView({
   lookup: LookupLoad;
   onOpen: (routeId: string, itineraryId: string) => void;
   onRetry: () => void;
-  /** Looks up other flights with the same date. */
-  onPick: (flights: Flight[]) => void;
+  onPick: (flights: Flight[], date: string | null) => void;
 }) {
   switch (lookup.state) {
     case "idle":
@@ -217,7 +223,7 @@ function LookupView({
               </button>
             </p>
           ) : null}
-          <ConnectionOffers flights={query.flights} onPick={onPick} />
+          <ConnectionOffers flights={query.flights} date={query.date} onPick={onPick} />
         </div>
       );
     case "ready":

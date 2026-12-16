@@ -37,54 +37,67 @@ function tripRate(t: TwoStopTrip, period: string): string {
 /** What happened on the asked day: the trip and the numbers apart, as for one stop. */
 function onDate(date: string, m: TwoStopMatch): string {
   const day = dayText(date);
-  const connected = m.connected_on_date
-    ? `The flights connected on ${day}, on schedule`
-    : `The flights did not connect on ${day}`;
+  const connected = {
+    connected: `The flights connected on ${day}, on schedule`,
+    not_counted: `The flights were scheduled to connect on ${day}, but that day is not counted: a flight’s actual times are missing`,
+    after_data: `Not known for ${day}: the trip ends after the data period`,
+    not_connected: `The flights did not connect on ${day}`,
+  }[m.on_date ?? "not_connected"];
   return m.numbers_on_date
     ? `${connected}.`
     : `${connected}. The numbers asked for were not on all of these flights that day.`;
 }
 
-const history = (key: string, month: TwoStopMonth | undefined): string =>
-  historyText(
-    key,
-    month && {
-      month: month.month,
-      status: month.rate === null ? "insufficient_data" : "ok",
-      rate: month.rate,
-      paired_days: month.paired_days,
-      note_ids: [],
-    },
-  );
+// Either the flights did not connect that month, or their actual times are missing.
+const NO_DAYS = "no days counted";
 
-/** Where the trip's failed days were lost, and each month. */
-function TripDetails({ trip: t }: { trip: TwoStopTrip }) {
+const history = (key: string, month: TwoStopMonth | undefined): string =>
+  month && month.paired_days > 0
+    ? historyText(key, {
+        month: month.month,
+        status: month.rate === null ? "insufficient_data" : "ok",
+        rate: month.rate,
+        paired_days: month.paired_days,
+        note_ids: [],
+      })
+    : `History for ${monthName(key)}: ${NO_DAYS}.`;
+
+/** Where the trip's failed days were lost, and each month. Below the minimum sample only the
+ * number of days is shown, without any outcome (constitution I). */
+function TripDetails({ trip: t, cutoff }: { trip: TwoStopTrip; cutoff: number }) {
   const [first, second] = t.connections;
   const n = t.paired_days;
   const alone = (count: number) =>
-    t.rate === null ? "" : ` This connection alone worked on ${String(percentOf(count, n))}%.`;
+    ` This connection alone worked on ${String(percentOf(count, n))}%.`;
+  const needed = (c: TwoStopTrip["connections"][number]) =>
+    `${duration(c.layover_min)} on schedule, ${duration(c.min_connection_min + cutoff)} needed`;
   return (
     <details className="trip-details">
       <summary>
         Connections and months<span className="visually-hidden"> of {tripTitle(t)}</span>
       </summary>
-      <p>Of the {days(n)} on which the three flights were scheduled to connect:</p>
-      <ul>
-        <li>
-          the connection at {first.airport} failed on {days(first.failed_here)}.
-          {alone(first.count_feasible)}
-        </li>
-        <li>
-          the connection at {second.airport} failed on {moreDays(second.failed_here)}, when the one
-          at {first.airport} had worked.{alone(second.count_feasible)}
-        </li>
-      </ul>
-      {t.cancelled_days + t.diverted_days > 0 ? (
-        <p>
-          These include {days(t.cancelled_days)} with a cancelled flight
-          {t.diverted_days > 0 ? ` and ${days(t.diverted_days)} with a diverted one` : ""}.
-        </p>
-      ) : null}
+      {t.rate === null ? null : (
+        <>
+          <p>Of the {days(n)} on which the three flights were scheduled to connect:</p>
+          <ul>
+            <li>
+              the connection at {first.airport} ({needed(first)}) failed on{" "}
+              {days(first.failed_here)}.{alone(first.count_feasible)}
+            </li>
+            <li>
+              the connection at {second.airport} ({needed(second)}) failed on{" "}
+              {moreDays(second.failed_here)}, when the one at {first.airport} had worked.
+              {alone(second.count_feasible)}
+            </li>
+          </ul>
+          {t.cancelled_days + t.diverted_days > 0 ? (
+            <p>
+              These include {days(t.cancelled_days)} with a cancelled flight
+              {t.diverted_days > 0 ? ` and ${days(t.diverted_days)} with a diverted one` : ""}.
+            </p>
+          ) : null}
+        </>
+      )}
       {t.excluded_quality > 0 ? (
         <p>{moreDays(t.excluded_quality)} not counted: a flight’s actual times are missing.</p>
       ) : null}
@@ -103,7 +116,7 @@ function TripDetails({ trip: t }: { trip: TwoStopTrip }) {
               <th scope="row">{monthName(m.month)}</th>
               <td>
                 {m.paired_days === 0
-                  ? "no flights"
+                  ? NO_DAYS
                   : m.rate === null
                     ? "insufficient data"
                     : `${String(percentOf(m.count_worked, m.paired_days))}%`}
@@ -120,11 +133,14 @@ function TripDetails({ trip: t }: { trip: TwoStopTrip }) {
 function TripCard({
   trip: t,
   period,
+  cutoff,
   flights,
   children,
 }: {
   trip: TwoStopTrip;
   period: string;
+  /** Minutes before departure at which boarding closes. */
+  cutoff: number;
   /** The flights' line, when it is not the usual numbers. */
   flights?: string;
   children?: ReactNode;
@@ -146,7 +162,7 @@ function TripCard({
         {t.connections.map((c) => `${duration(c.layover_min)} at ${c.airport}`).join(", ")}
       </span>
       <span>{flights ?? `Usually ${t.legs.map((l) => l.flight_number).join(", ")}`}</span>
-      <TripDetails trip={t} />
+      <TripDetails trip={t} cutoff={cutoff} />
     </li>
   );
 }
@@ -164,6 +180,7 @@ const Meaning = ({ text }: { text: string }) => (
 
 type RouteLoad =
   | { state: "loading" }
+  | { state: "waking" }
   | { state: "ready"; value: TwoStopRoute }
   | { state: "failed"; reason: Missing };
 
@@ -183,7 +200,10 @@ export function TwoStopTrips({
   const [tries, setTries] = useState(0);
   useEffect(() => {
     let live = true;
-    void source.search?.twoStopRoute?.(origin, dest).then((r) => {
+    const waking = () => {
+      if (live) setLoad({ state: "waking" });
+    };
+    void source.search?.twoStopRoute?.(origin, dest, waking).then((r) => {
       if (!live) return;
       if (r.ok) setLoad({ state: "ready", value: r.value });
       else {
@@ -201,6 +221,13 @@ export function TwoStopTrips({
   }, []);
 
   if (load.state === "loading") return <p className="muted">Loading trips with two stops…</p>;
+  if (load.state === "waking") {
+    return (
+      <p role="status" aria-live="polite">
+        Trips with two stops: waking the data service, this can take up to a minute.
+      </p>
+    );
+  }
   if (load.state === "failed") {
     return (
       <div role="alert" className="route-status">
@@ -215,7 +242,7 @@ export function TwoStopTrips({
       </div>
     );
   }
-  const { trips, total, period, definition } = load.value;
+  const { trips, total, period, definition, parameters } = load.value;
   if (total === 0) return null;
   const when = periodText(period);
   const notes = [
@@ -235,20 +262,28 @@ export function TwoStopTrips({
       <Meaning text={definition} />
       <ol className="browse-list">
         {trips.map((t) => (
-          <TripCard key={t.itinerary_id} trip={t} period={when} />
+          <TripCard
+            key={t.itinerary_id}
+            trip={t}
+            period={when}
+            cutoff={parameters.boarding_cutoff_min}
+          />
         ))}
       </ol>
     </section>
   );
 }
 
-/** Each of the two connections as a lookup of its own (D41). */
+/** Each of the two connections as a lookup of its own (D41). The date is the first flight's, so
+ * only the first connection keeps it: the second may leave the next day (D43). */
 export function ConnectionOffers({
   flights,
+  date,
   onPick,
 }: {
   flights: readonly Flight[];
-  onPick: (flights: Flight[]) => void;
+  date: string | null;
+  onPick: (flights: Flight[], date: string | null) => void;
 }) {
   const [a, b, c] = flights;
   if (!a || !b || !c) return null;
@@ -256,18 +291,19 @@ export function ConnectionOffers({
     <p>
       Look up one connection on its own:{" "}
       {[
-        [a, b],
-        [b, c],
-      ].map((pair) => (
+        { pair: [a, b], on: date },
+        { pair: [b, c], on: null },
+      ].map(({ pair, on }) => (
         <button
           key={pair.map(spaced).join()}
           type="button"
           className="link-button"
           onClick={() => {
-            onPick(pair);
+            onPick(pair, on);
           }}
         >
           {pair.map(spaced).join(" and ")}
+          {date && !on ? " (any date)" : ""}
         </button>
       ))}
     </p>
@@ -280,11 +316,11 @@ export function TwoStopResult({
   onPick,
 }: {
   lookup: TwoStopLookup;
-  onPick: (flights: Flight[]) => void;
+  onPick: (flights: Flight[], date: string | null) => void;
 }) {
   const period = periodText(lookup.period);
   const records = <FlightRecordsView records={lookup.records} period={period} />;
-  const offers = <ConnectionOffers flights={lookup.flights} onPick={onPick} />;
+  const offers = <ConnectionOffers flights={lookup.flights} date={lookup.date} onPick={onPick} />;
   if (lookup.outcome === "number_not_in_data") {
     return (
       <>
@@ -344,6 +380,7 @@ export function TwoStopResult({
             key={m.trip.itinerary_id}
             trip={m.trip}
             period={period}
+            cutoff={lookup.parameters.boarding_cutoff_min}
             flights={asked
               .map(
                 (code, k) =>
@@ -359,9 +396,7 @@ export function TwoStopResult({
                 )}
               </span>
             ) : null}
-            {lookup.date && m.connected_on_date !== null ? (
-              <span>{onDate(lookup.date, m)}</span>
-            ) : null}
+            {lookup.date && m.on_date !== null ? <span>{onDate(lookup.date, m)}</span> : null}
           </TripCard>
         ))}
       </ol>

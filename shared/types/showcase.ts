@@ -879,13 +879,13 @@ export interface TwoStopLookup {
  * via the `definition` "TwoStopMatch".
  */
 export interface TwoStopMatch {
-  connected_on_date: boolean | null;
   /**
    * @minItems 3
    * @maxItems 3
    */
   number_shares: [number, number, number];
   numbers_on_date: boolean | null;
+  on_date: ("connected" | "not_counted" | "after_data" | "not_connected") | null;
   trip: TwoStopTrip;
 }
 /**

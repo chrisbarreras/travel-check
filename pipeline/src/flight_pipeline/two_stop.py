@@ -205,12 +205,16 @@ def build_days(
 @dataclass(frozen=True)
 class TripRow:
     """A covered trip with its search keys: the slots, the days after the first flight's date
-    on which the second and third usually leave, and the paired days."""
+    on which the second and third usually leave, and three kinds of days of the first flight:
+    paired; connecting but left out (a flight's actual times are missing); and those whose trip
+    ends after the period, so that nothing is known about them."""
 
     trip: TwoStopTrip
     slots: tuple[str, str, str]
     day_offsets: tuple[int, int]
     paired_mask: bytes
+    excluded_mask: bytes
+    open_mask: bytes
 
 
 def build_trips(
@@ -270,7 +274,11 @@ def build_trips(
                count(*) FILTER (WHERE d.paired AND d.cancelled),
                count(*) FILTER (WHERE d.paired AND d.diverted AND NOT d.cancelled),
                count(*) FILTER (WHERE d.schedule = 'connects' AND NOT d.paired),
-               list(date_diff('day', ?::DATE, d.service_date)) FILTER (WHERE d.paired)
+               list(date_diff('day', $1::DATE, d.service_date)) FILTER (WHERE d.paired),
+               list(date_diff('day', $1::DATE, d.service_date))
+                   FILTER (WHERE d.schedule = 'connects' AND NOT d.paired),
+               list(date_diff('day', $1::DATE, d.service_date))
+                   FILTER (WHERE d.schedule = 'end_of_period')
         FROM _ts_cand t JOIN _ts_ok USING (trip_id) JOIN _ts_days d USING (trip_id)
         GROUP BY ALL ORDER BY t.trip_id
         """,
@@ -341,7 +349,8 @@ def build_trips(
                 for p, w in [months.get((str(trip_id), m), (0, 0))]
             ],
         )
-        out.append(TripRow(trip, trip_slots, offsets, day_mask(r[18] or [], n_days)))
+        paired, excluded, open_days = (day_mask(days or [], n_days) for days in r[18:21])
+        out.append(TripRow(trip, trip_slots, offsets, paired, excluded, open_days))
     for t in ("_ts_cand", "_ts_days", "_ts_ok"):
         con.execute(f"DROP TABLE {t}")
     return out
@@ -428,7 +437,8 @@ def _usual_schedules(con: duckdb.DuckDBPyConnection, flights: str) -> dict[str, 
 _DDL = (
     "CREATE TABLE two_stop_trips (itinerary_id VARCHAR PRIMARY KEY, route_id VARCHAR, "
     "slot1 VARCHAR, slot2 VARCHAR, slot3 VARCHAR, offset2 INTEGER, offset3 INTEGER, "
-    "rate DOUBLE, paired_days INTEGER, paired_mask BLOB, document VARCHAR)",
+    "rate DOUBLE, paired_days INTEGER, paired_mask BLOB, "
+    "excluded_mask BLOB, open_mask BLOB, document VARCHAR)",
     "CREATE TABLE two_stop_slots (airline VARCHAR, number INTEGER, slot_id VARCHAR, "
     "share DOUBLE, day_mask BLOB)",
 )
@@ -466,6 +476,8 @@ def write_tables(
                 t.trip.rate,
                 t.trip.paired_days,
                 t.paired_mask,
+                t.excluded_mask,
+                t.open_mask,
                 t.trip.model_dump_json(),
             )
             for t in trips
@@ -545,9 +557,9 @@ def table_problems(con: duckdb.DuckDBPyConnection, meta: ServeMeta) -> list[str]
         str(s) for (s,) in con.execute("SELECT DISTINCT slot_id FROM two_stop_slots").fetchall()
     }
     used: set[str] = set()
-    for iid, route_id, s1, s2, s3, rate, paired, mask, document in con.execute(
+    for iid, route_id, s1, s2, s3, rate, paired, mask, excluded, document in con.execute(
         "SELECT itinerary_id, route_id, slot1, slot2, slot3, rate, paired_days, paired_mask, "
-        "document FROM two_stop_trips"
+        "excluded_mask, document FROM two_stop_trips"
     ).fetchall():
         used |= {str(s1), str(s2), str(s3)}
         try:
@@ -559,6 +571,8 @@ def table_problems(con: duckdb.DuckDBPyConnection, meta: ServeMeta) -> list[str]
             out.append(f"{iid}: columns differ from its document")
         if mask_count(bytes(mask)) != paired:
             out.append(f"{iid}: paired_mask does not hold {paired} days")
+        if mask_count(bytes(excluded)) != t.excluded_quality:
+            out.append(f"{iid}: excluded_mask does not hold {t.excluded_quality} days")
         if (t.status == "ok") != (paired >= meta.two_stop.min_sample_days):
             out.append(f"{iid}: status does not follow the minimum sample")
         if t.sold_passengers < meta.two_stop.min_sold_passengers:

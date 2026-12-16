@@ -10,7 +10,7 @@ One row per sold routing: `origin`, `stop1`, `stop2`, `dest`, `airline1`, `airli
 
 | Table | Columns |
 |---|---|
-| `two_stop_trips` | `itinerary_id` (key), `route_id`, `slot1` to `slot3`, `offset2` and `offset3` (days after the first flight's date on which the second and third usually leave), `rate`, `paired_days`, `paired_mask` (one bit per day of the period), `document` (`TwoStopTrip` as JSON) |
+| `two_stop_trips` | `itinerary_id` (key), `route_id`, `slot1` to `slot3`, `offset2` and `offset3` (days after the first flight's date on which the second and third usually leave), `rate`, `paired_days`, `paired_mask`, `excluded_mask` (connecting days left out because actual times are missing) and `open_mask` (days whose trip ends after the data), each with one bit per day of the period, `document` (`TwoStopTrip` as JSON) |
 | `two_stop_slots` | `airline`, `number`, `slot_id`, `share` (of the slot's days with this number), `day_mask` |
 
 Airports that only these trips serve are added to `airports`. The rules are in the metadata as `meta.two_stop` (`TwoStopParameters`).
@@ -49,4 +49,4 @@ A pair's trips: `route_id`, `definition`, `parameters`, `trips` (at most 50), `t
 | `date`, `date_in_period`, `history_month` | As for `Lookup` (feature 007) |
 | `outcome` | `found`, `not_on_date`, `no_covered_trip`, `number_not_in_data` |
 | `travel_order` | The numbers in the order flown, only when it is not the asked order |
-| `matches` | At most 50 `TwoStopMatch`es, with `total_matches`: `trip`, `number_shares` (in travel order), `connected_on_date`, `numbers_on_date` (both only for a date in the period) |
+| `matches` | At most 50 `TwoStopMatch`es, with `total_matches`: `trip`, `number_shares` (in travel order), `on_date` ([states](contracts/api.md)), `numbers_on_date` (both only for a date in the period) |

@@ -253,7 +253,7 @@ export interface SearchApi {
   pairCoverage?(origin: string, dest: string): Promise<Result<PairCoverage>>;
   /** Trips with two stops (specs/010): their airports, a pair's trips, and three flights. */
   twoStopAirports?(): Promise<Result<AirportList>>;
-  twoStopRoute?(origin: string, dest: string): Promise<Result<TwoStopRoute>>;
+  twoStopRoute?(origin: string, dest: string, onWaking?: OnWaking): Promise<Result<TwoStopRoute>>;
   twoStopLookup?(
     flights: readonly string[],
     date: string | null,
@@ -311,7 +311,8 @@ export function apiSearch(
     smallSamples: (routeId) => get(`/v1/routes/${routeId}/small-samples`, checkSmallSamples),
     pairCoverage: (origin, dest) => get(`/v1/coverage/${origin}-${dest}`, checkPairCoverage),
     twoStopAirports: () => get("/v1/two-stop/airports", checkAirportList),
-    twoStopRoute: (origin, dest) => get(`/v1/two-stop/routes/${origin}-${dest}`, checkTwoStopRoute),
+    twoStopRoute: (origin, dest, onWaking) =>
+      get(`/v1/two-stop/routes/${origin}-${dest}`, checkTwoStopRoute, onWaking),
     twoStopLookup: (flights, date, onWaking) =>
       get(`/v1/two-stop/lookup${flightsQuery(flights, date)}`, checkTwoStopLookup, onWaking),
   };

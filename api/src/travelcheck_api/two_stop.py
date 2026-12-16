@@ -90,7 +90,7 @@ def trip_lookup(
             # As for one stop: the trips whose flights had these numbers that day; if none
             # did, every match, each saying so.
             found = [m for m in found if m.numbers] or found
-            if not any(m.connected for m in found):
+            if all(m.on_date == "not_connected" for m in found):
                 outcome = "not_on_date"
     elif all(r.in_data for r in refs):
         outcome = "no_covered_trip"
@@ -100,7 +100,7 @@ def trip_lookup(
         TwoStopMatch(
             trip=TwoStopTrip.model_validate_json(m.document),
             number_shares=list(m.shares),
-            connected_on_date=None if index is None else m.connected,
+            on_date=m.on_date,
             numbers_on_date=None if index is None else m.numbers,
         )
         for m in found[:MAX_LOOKUP_MATCHES]

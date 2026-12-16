@@ -170,6 +170,8 @@ def test_counts_match_the_hand_checked_days() -> None:
     assert (first.count_feasible, second.count_feasible) == (35, 33)
     assert (t.cancelled_days, t.diverted_days) == (3, 1)
     assert mask_offsets(row.paired_mask) == [d for d in range(DAYS) if d not in (6, 7)]
+    # Day 6 has no actual times; on day 7 the flights do not connect, which is neither kind.
+    assert (mask_offsets(row.excluded_mask), mask_offsets(row.open_mask)) == ([6], [])
     # March has 31 days, two of them left out; April's 9 days are too few for a rate.
     assert [(m.month, m.paired_days, m.count_worked) for m in t.months] == [
         ("2025-03", 29, 23),
@@ -212,6 +214,7 @@ def test_a_stop_overnight_matches_the_next_day_and_leaves_out_the_last_day() -> 
     assert row.trip.connections[1].layover_min == 90
     # The last day's third flight is after the period: left out, not a failure.
     assert (row.trip.paired_days, row.trip.count_worked) == (DAYS - 1, DAYS - 1)
+    assert (mask_offsets(row.excluded_mask), mask_offsets(row.open_mask)) == ([], [DAYS - 1])
 
 
 def test_the_recurrence_rule_applies_to_the_whole_trip() -> None:
@@ -390,6 +393,7 @@ def test_the_recount_finds_a_wrong_count(tmp_path: Path) -> None:
             "UPDATE two_stop_trips SET paired_mask = '\\x01\\x00\\x00\\x00\\x00'::BLOB",
             "paired_mask",
         ),
+        ("UPDATE two_stop_trips SET excluded_mask = paired_mask", "excluded_mask"),
         ("UPDATE two_stop_trips SET document = '{}'", "invalid document"),
         ("DELETE FROM two_stop_slots WHERE number = 2", "exactly the trips' slots"),
         ("DELETE FROM airports WHERE code = 'DTW'", "airports missing"),

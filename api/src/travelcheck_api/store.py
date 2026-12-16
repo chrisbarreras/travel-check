@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 import duckdb
-from flight_pipeline.api_models import AirportList, CoveredAirport, CoveredRoute
+from flight_pipeline.api_models import AirportList, CoveredAirport, CoveredRoute, TwoStopDay
 from flight_pipeline.serve import ServeMeta, read_meta, validate_database
 from flight_pipeline.serve_search import SEARCH_COLUMNS, mask_has
 
@@ -29,11 +29,12 @@ class FlightSlot:
 @dataclass(frozen=True)
 class TripMatch:
     """A two-stop trip that used three asked numbers: the share of each flight's days with its
-    number and, for a day of the period, whether the trip connected and the numbers flew."""
+    number and, for a day of the period, what is known of the trip and whether the numbers
+    flew."""
 
     document: str
     shares: tuple[float, float, float]
-    connected: bool
+    on_date: TwoStopDay | None
     numbers: bool
 
 
@@ -175,24 +176,40 @@ class Store:
         rows = (
             self._con.cursor()
             .execute(
-                "SELECT document, slot1, slot2, slot3, offset2, offset3, paired_mask "
+                "SELECT document, slot1, slot2, slot3, offset2, offset3, "
+                "paired_mask, excluded_mask, open_mask "
                 f"FROM two_stop_trips WHERE {where} "
                 "ORDER BY rate IS NULL, rate DESC, paired_days DESC, itinerary_id",
                 [s for group in slots for s in sorted(group)],
             )
             .fetchall()
         )
+        n_days = (self.meta.period.end - self.meta.period.start).days + 1
         out: list[TripMatch] = []
-        for document, s1, s2, s3, offset2, offset3, mask in rows:
+        for document, s1, s2, s3, offset2, offset3, paired, excluded, open_days in rows:
             legs = (slots[0][s1], slots[1][s2], slots[2][s3])
-            days = None if day is None else (day, day + int(offset2), day + int(offset3))
+            on_date: TwoStopDay | None = None
+            numbers = False
+            if day is not None:
+                if mask_has(bytes(paired), day):
+                    on_date = "connected"
+                elif mask_has(bytes(excluded), day):
+                    on_date = "not_counted"
+                elif mask_has(bytes(open_days), day):
+                    on_date = "after_data"
+                else:
+                    on_date = "not_connected"
+                # A flight that leaves after the data ends says nothing about its number.
+                days = (day, day + int(offset2), day + int(offset3))
+                numbers = all(
+                    mask_has(s.day_mask, d) for s, d in zip(legs, days, strict=True) if d < n_days
+                )
             out.append(
                 TripMatch(
                     document=str(document),
                     shares=(legs[0].share, legs[1].share, legs[2].share),
-                    connected=day is not None and mask_has(bytes(mask), day),
-                    numbers=days is not None
-                    and all(mask_has(s.day_mask, d) for s, d in zip(legs, days, strict=True)),
+                    on_date=on_date,
+                    numbers=numbers,
                 )
             )
         return out

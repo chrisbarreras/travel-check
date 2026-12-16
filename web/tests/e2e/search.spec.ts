@@ -194,7 +194,7 @@ test.describe("trips with two stops (specs/010)", () => {
       find.getByText("the whole trip worked on 98% of 363 days, Jul 2024 – Jun 2025"),
     ).toBeVisible();
     expect(new URL(page.url()).search).toBe("?flights=DL8201,DL8202,DL8203");
-    const part = find.getByText(/the connection at SEA failed on 3 more days/);
+    const part = find.getByText(/the connection at SEA .* failed on 3 more days/);
     await expect(part).toBeHidden();
     await find.getByText("Connections and months").click();
     await expect(part).toBeVisible();

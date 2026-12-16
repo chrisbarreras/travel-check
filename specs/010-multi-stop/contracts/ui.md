@@ -12,15 +12,17 @@ All in "Find a trip". Words follow the existing style: what happened, over which
 | 5 or 6 | The first three | The others together |
 | 7 or more | The first three | Each of the others on its own |
 
+The date read is the first flights' date. The offered flights are looked up without it, and their buttons say "(any date)" (D43). The same holds for the second connection of an uncovered trip.
+
 ## The trip card
 
 A list item, not a button: it does not open the explorer.
 
 1. Title: "LIT to ANC: Delta via ATL and SEA".
 2. "the whole trip worked on 98% of 363 days, Jul 2024 – Jun 2025", or "insufficient data (25 days, …)".
-3. With a date: the same month's history, or whether the flights connected that day, and whether they had these numbers.
+3. With a date: the same month's history, or whether the flights connected that day, or why that is not known, and whether they had these numbers.
 4. Usual times, total time, both layovers, flight numbers.
-5. "Connections and months", closed at first: the days each connection failed, each connection alone, cancellations and diversions, days not counted, and a table by month.
+5. "Connections and months", closed at first: for each connection the scheduled and the needed time, the days it failed and its own share; cancellations and diversions; days not counted; and a table by month. A month without counted days says "no days counted". Below 30 days, only the days not counted and the table.
 
 After the cards: what "the whole trip worked" means, with a link to the methodology, then each flight's own record.
 

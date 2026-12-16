@@ -314,7 +314,7 @@ test("a two-stop trip's details and its connections work by keyboard (specs/010 
   await page.keyboard.press("Tab");
   expect((await focused(page))?.outline).toBeGreaterThanOrEqual(3);
   await page.keyboard.press("Enter");
-  await expect(find.getByText(/the connection at ATL failed on 3 days/)).toBeVisible();
+  await expect(find.getByText(/the connection at ATL .* failed on 3 days/)).toBeVisible();
   // Without a covered trip, each connection is a button.
   await page.goto("./check/?flights=DL8201,DL8212,DL8203");
   await expect(find.getByText(/together they are not a covered trip/)).toBeVisible();

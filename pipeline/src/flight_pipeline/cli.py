@@ -326,6 +326,7 @@ def cmd_serve_search(cfg: Config, *, validate: bool, sample: int | None) -> str:
         progress=progress,
     )
     from flight_pipeline.serve_stage import add_two_stop
+    from flight_pipeline.two_stop import SOLD_FILE
 
     progress(add_two_stop(con, cfg, path, progress))
     meta = read_meta(path)
@@ -346,6 +347,12 @@ def cmd_serve_search(cfg: Config, *, validate: bool, sample: int | None) -> str:
             database_sha256=h.hexdigest(),
             database_bytes=path.stat().st_size,
         )
+        # The only derived file this step reads that the full stage may not have seen.
+        sold = derived(cfg, SOLD_FILE)
+        manifest["inputs"] = {
+            **manifest.get("inputs", {}),
+            SOLD_FILE: hashlib.sha256(sold.read_bytes()).hexdigest(),
+        }
         manifest_path.write_text(
             json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8"
         )

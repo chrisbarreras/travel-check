@@ -2327,17 +2327,6 @@
       "TwoStopMatch": {
         "additionalProperties": false,
         "properties": {
-          "connected_on_date": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Connected On Date"
-          },
           "number_shares": {
             "items": {
               "exclusiveMinimum": 0.0,
@@ -2360,6 +2349,23 @@
             ],
             "title": "Numbers On Date"
           },
+          "on_date": {
+            "anyOf": [
+              {
+                "enum": [
+                  "connected",
+                  "not_counted",
+                  "after_data",
+                  "not_connected"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On Date"
+          },
           "trip": {
             "$ref": "#/components/schemas/TwoStopTrip"
           }
@@ -2367,7 +2373,7 @@
         "required": [
           "trip",
           "number_shares",
-          "connected_on_date",
+          "on_date",
           "numbers_on_date"
         ],
         "title": "TwoStopMatch",
