@@ -27,6 +27,10 @@ export function AirportCombobox({
   const [active, setActive] = useState(0);
   const shownText = value && !open ? airportText(value) : text;
   const options = open ? matchAirports(airports, text) : [];
+  // Not part of the popup: it can hold links, so it stays when the field loses focus
+  // (specs/008 review round 6).
+  const unmatched =
+    value === null && text.trim() !== "" && matchAirports(airports, text, 1).length === 0;
   const listId = `${id}-list`;
   const optionId = (k: number) => `${id}-option-${String(k)}`;
 
@@ -101,9 +105,7 @@ export function AirportCombobox({
           </div>
         ))}
       </div>
-      {open && text.trim() !== "" && options.length === 0 && empty ? (
-        <div className="combobox-empty">{empty(text)}</div>
-      ) : null}
+      {unmatched && empty ? <div className="combobox-empty">{empty(text)}</div> : null}
     </div>
   );
 }

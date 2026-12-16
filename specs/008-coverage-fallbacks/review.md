@@ -74,3 +74,15 @@
 | 1 | BLOCKING | Cancelled and diverted counts were shown for flights seen on fewer than 5 days (1,677 records) | Fixed: no outcome is shown below the floor. The rule for 5 to 29 days is now explicit (D28). Fixture records and component tests for both |
 | 2 | BLOCKING | The record of the compared leg was missing when a number flies more than 10 legs (36% of sampled uncovered pairs) | Fixed: the compared legs, then the matched ones, are always among the 10 shown. `fallback_check.py` fails when a compared leg is missing. API and component tests on a 12-leg number whose last leg is the one compared |
 | 3 | NIT | An early arrival then an evening departure was described as leaving first | Fixed: it is a long wait unless the first flight lands after midnight |
+
+## Round 6 (2026-12-16, reviewer: a new `feature-reviewer` agent, at b25d781)
+
+**Verdict:** CHANGES REQUIRED (2 blocking, 1 should-fix). Every automated check it ran passed: pipeline 713 tests, API 203, web 1,355, 149 Playwright tests, and 165 in the pinned container.
+
+| # | Severity | Finding | Answer |
+|---|---|---|---|
+| 1 | BLOCKING | The "other direction is covered" link vanished before a click or Tab could reach it | Fixed: the message is no longer part of the suggestion popup and stays on the page. Browser tests click the link, reach it by Tab and open it with Enter. They failed before the fix |
+| 2 | BLOCKING | A short flight into an earlier time zone was treated as landing after midnight (UA5723 leaves at 6:05 am and lands at 6:03 am), which gave a false reason | Fixed: only a step back of more than 12 hours counts as midnight. Unit case from the real flight |
+| 3 | SHOULD-FIX | No browser test covered the US4 message, although T019 was ticked | Fixed: e2e, keyboard and axe tests at 360 and 1280 px. validation.md says so |
+
+Also fixed: the field said "No covered airport matches" while the airport list was still loading, and "From" said nothing when no departure airport matched.

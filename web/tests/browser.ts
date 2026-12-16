@@ -164,3 +164,18 @@ export async function stubSearch(
     });
   });
 }
+
+/** Browse from LGA to Little Rock, a pair covered only in the other direction (specs/008 US4). */
+export async function browseUncoveredPair(page: Page) {
+  await page.goto("./");
+  const find = page.getByRole("region", { name: "Find a trip" });
+  await find.getByRole("combobox", { name: "From" }).fill("LGA");
+  await expect(
+    page.getByRole("listbox", { name: "From suggestions" }).getByRole("option").first(),
+  ).toBeVisible();
+  await page.keyboard.press("Enter");
+  await find.getByRole("combobox", { name: "To" }).fill("Little Rock");
+  const link = find.getByRole("link", { name: /Little Rock \(LIT\) to New York \(LGA\)/ });
+  await expect(link).toBeVisible();
+  return { find, link };
+}

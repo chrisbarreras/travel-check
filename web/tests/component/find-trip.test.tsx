@@ -718,6 +718,27 @@ describe("found by reading the real page (specs/008)", () => {
   );
 });
 
+describe("airport messages, review round 6 (specs/008)", () => {
+  it("says nothing about matches while the airport list is loading", async () => {
+    const user = userEvent.setup();
+    open("/", search({ airports: () => new Promise(() => undefined) }));
+    await screen.findByRole("region", { name: "Find a trip" });
+    await user.type(screen.getByRole("combobox", { name: "To" }), "Boston");
+    await user.type(screen.getByRole("combobox", { name: "From" }), "Little Rock");
+    expect(screen.queryByText(/matches/)).toBeNull();
+  });
+
+  it("says when no departure airport matches", async () => {
+    const user = userEvent.setup();
+    open("/");
+    await screen.findByRole("region", { name: "Find a trip" });
+    await user.type(screen.getByRole("combobox", { name: "From" }), "Nowhere");
+    expect(
+      await screen.findByText(/No airport with covered departures matches “Nowhere”/),
+    ).toBeInTheDocument();
+  });
+});
+
 describe("the /check link (US3)", () => {
   it("runs the lookup from the address", async () => {
     const api = search();

@@ -1,7 +1,15 @@
 // Scripted keyboard use (FR-010, SC-004): every control is reached in order, shows a visible
 // focus outline, and works with the keyboard.
 import type { ApiRoute } from "@contract";
-import { expect, openLanding, settle, stubApi, stubSearch, test } from "../browser";
+import {
+  browseUncoveredPair,
+  expect,
+  openLanding,
+  settle,
+  stubApi,
+  stubSearch,
+  test,
+} from "../browser";
 import { apiFixture } from "../fixtures/committed";
 
 /** Names of the focusable controls, in document order. */
@@ -266,4 +274,16 @@ test("coverage fallbacks work by keyboard alone (specs/008 FR-013)", async ({ pa
     .focus();
   await page.keyboard.press("Tab");
   await expect(find.getByRole("link", { name: /All 13 covered itineraries/ })).toBeFocused();
+});
+
+test("the covered other direction is reached by Tab and opened with Enter (specs/008 US4)", async ({
+  page,
+}) => {
+  await stubSearch(page);
+  const { link } = await browseUncoveredPair(page);
+  await page.keyboard.press("Tab");
+  await expect(link).toBeFocused();
+  expect((await focused(page))?.outline).toBeGreaterThanOrEqual(3);
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\?route=LIT-LGA$/);
 });

@@ -225,8 +225,10 @@ def reason_of(
         return "airlines_not_paired", layover, params.min_connection_min
     minimum = minimum_connection(hub, partner, params)
     # Later by the clock on the day the first flight lands is a long wait, not an early
-    # departure, unless the first flight lands after midnight (review round 5).
-    crossed_midnight = first.arr_local_min < first.dep_local_min
+    # departure, unless the first flight lands after midnight (review round 5). Local times
+    # can also step back a little on a short flight into an earlier time zone, so only a
+    # large step back is midnight (review round 6).
+    crossed_midnight = first.dep_local_min - first.arr_local_min > HALF_DAY
     earlier = second.dep_local_min < first.arr_local_min or crossed_midnight
     if layover > max(HALF_DAY, params.max_layover_min) and earlier:
         return "leaves_before_arrival", layover, minimum

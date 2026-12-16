@@ -29,7 +29,8 @@ export function Browse({
   const { airports, load, retry } = useSearchAirports(index);
   const [from, setFrom] = useState<SearchAirport | null>(null);
   const [to, setTo] = useState<SearchAirport | null>(null);
-  const list = airports.state === "ready" || airports.state === "examples" ? airports.value : [];
+  const loaded = airports.state === "ready" || airports.state === "examples";
+  const list = loaded ? airports.value : [];
   // FR-001: only airports with a covered itinerary in that direction.
   const departures = list.filter((a) => a.destinations.length > 0);
   const arrivals = from
@@ -63,6 +64,9 @@ export function Browse({
           airports={departures}
           value={from}
           onFocus={load}
+          empty={(text) =>
+            loaded ? <p>No airport with covered departures matches “{text}”.</p> : null
+          }
           onChange={(a) => {
             setFrom(a);
             if (a && to && !a.destinations.includes(to.code)) setTo(null);
@@ -78,6 +82,7 @@ export function Browse({
           onFocus={load}
           onChange={setTo}
           empty={(text) => {
+            if (!loaded) return null; // the list is still on its way: nothing to say yet
             const other = matchAirports(list, text, 1)[0];
             return from && other && other.code !== from.code ? (
               <NotCovered from={from} to={other} period={periodText(index.period)} />

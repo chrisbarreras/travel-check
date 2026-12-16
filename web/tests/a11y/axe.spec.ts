@@ -1,7 +1,15 @@
 // Automated accessibility rules at WCAG 2.2 AA (FR-020, SC-004).
 import AxeBuilder from "@axe-core/playwright";
 import type { ApiRoute } from "@contract";
-import { expect, openLanding, stubApi, stubSearch, test, TEST_API } from "../browser";
+import {
+  browseUncoveredPair,
+  expect,
+  openLanding,
+  stubApi,
+  stubSearch,
+  test,
+  TEST_API,
+} from "../browser";
 import { apiFixture } from "../fixtures/committed";
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
@@ -208,6 +216,17 @@ for (const width of [360, 1280]) {
     expect((await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations).toEqual([]);
     await page.clock.runFor(95_000);
     await expect(find.getByRole("button", { name: "Retry" })).toBeVisible();
+    expect((await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations).toEqual([]);
+  });
+}
+
+for (const width of [360, 1280]) {
+  test(`an uncovered pair in browse at ${String(width)} px has no violations (specs/008 US4)`, async ({
+    page,
+  }) => {
+    await stubSearch(page);
+    await page.setViewportSize({ width, height: 900 });
+    await browseUncoveredPair(page);
     expect((await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations).toEqual([]);
   });
 }
