@@ -25,6 +25,7 @@ from flight_pipeline.api_models import (
     DataVersion,
     Health,
     Lookup,
+    PairCoverage,
     RouteList,
 )
 
@@ -114,11 +115,19 @@ def run(
     found = Lookup.model_validate(body)
     if found.outcome != "found" or first_id not in {m.itinerary_id for m in found.matches}:
         raise SmokeError(f"/v1/lookup {numbers}: did not find {first_id}")
+    if not all(r.legs for r in found.records):
+        raise SmokeError(f"/v1/lookup {numbers}: a flight's own record is missing (specs/008)")
     lines.append(f"/v1/lookup?flights={numbers}: found in {t * 1000:.0f} ms")
     body, t = timed(client, "/v1/lookup?flights=ZZ9999")
     if Lookup.model_validate(body).outcome != "number_not_in_data":
         raise SmokeError("/v1/lookup ZZ9999: expected number_not_in_data")
     lines.append(f"/v1/lookup?flights=ZZ9999: not in the data, in {t * 1000:.0f} ms")
+    origin, dest = SHOWCASE_ROUTE.split("-")
+    body, t = timed(client, f"/v1/coverage/{dest}-{origin}")
+    pair = PairCoverage.model_validate(body)
+    if pair.covered or not pair.reverse_covered:
+        raise SmokeError(f"/v1/coverage/{dest}-{origin}: expected only the reverse covered")
+    lines.append(f"/v1/coverage/{dest}-{origin}: reverse covered, in {t * 1000:.0f} ms")
     return lines
 
 

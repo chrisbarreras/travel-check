@@ -2,7 +2,7 @@
 // stand-in that answers with responses the API itself wrote (tests/fixtures/api/); nothing
 // leaves the machine.
 import type { ApiRoute } from "@contract";
-import { expect, stubApi, stubSearch, test } from "../browser";
+import { browseUncoveredPair, expect, stubApi, stubSearch, test } from "../browser";
 import { apiFixture } from "../fixtures/committed";
 
 const LIT_BOS = apiFixture("routes/LIT-BOS.json") as ApiRoute;
@@ -119,4 +119,56 @@ test.describe("while the data service sleeps (US4)", () => {
     await findTrip(page).getByRole("button", { name: "Retry" }).click();
     await asked;
   });
+});
+
+test.describe("coverage fallbacks (specs/008)", () => {
+  test("two flights not covered together: the reason, the hub figure and the records", async ({
+    page,
+  }) => {
+    await stubSearch(page);
+    await page.goto("./check/?flights=DL7031,DL7032");
+    const find = findTrip(page);
+    await expect(find.getByText(/not a covered itinerary/)).toBeVisible();
+    await expect(find.getByText(/Similar connections at ATL, not these flights/)).toBeVisible();
+    await expect(find.getByRole("region", { name: "DL 7031: its own record" })).toBeVisible();
+    await expect(find.getByText(/Covered itineraries from LIT to BOS/)).toBeVisible();
+  });
+});
+
+test("each fact of a flight record is on its own line (specs/008 review round 3)", async ({
+  page,
+}) => {
+  await stubSearch(page);
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("./check/?flights=DL7071");
+  const record = findTrip(page).getByRole("region", { name: "DL 7071: its own record" });
+  await expect(record).toBeVisible();
+  const boxes = await record
+    .locator("li")
+    .first()
+    .locator("span")
+    .evaluateAll((els) =>
+      els.map((el) => el.getBoundingClientRect()).map((b) => [b.top, b.bottom]),
+    );
+  expect(boxes.length).toBe(4);
+  for (let k = 1; k < boxes.length; k++) {
+    expect(boxes[k]?.[0]).toBeGreaterThanOrEqual(boxes[k - 1]?.[1] ?? Infinity);
+  }
+});
+
+test("the covered other direction opens with a click (specs/008 US4)", async ({ page }) => {
+  await stubSearch(page);
+  const { find, link } = await browseUncoveredPair(page);
+  await link.click();
+  await expect(page).toHaveURL(/\?route=LIT-LGA$/);
+  await expect(page.locator("#route-heading")).toHaveText(/Little Rock \(LIT\) to New York/);
+  await expect(find).toBeVisible();
+});
+
+test("the message about an uncovered pair stays when the field loses focus", async ({ page }) => {
+  await stubSearch(page);
+  const { find } = await browseUncoveredPair(page);
+  await page.getByRole("heading", { level: 1 }).click();
+  await expect(find.getByText(/No one-stop itinerary from/)).toBeVisible();
+  await expect(find.getByText(/connect at/).first()).toBeVisible();
 });

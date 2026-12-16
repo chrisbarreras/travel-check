@@ -17,7 +17,13 @@ A map-first explorer that compares how reliable flight itineraries are, using re
 **Phase 2, the API and search, is in progress.**
 - **Risk API:** a read-only API over every built one-stop itinerary (146,444 on 24,297 origin/destination pairs), precomputed by the pipeline in the Phase 1 shape. The explorer opens any covered route by its address, `?route=ORIGIN-DEST`. The showcase routes stay instant from the static files while the free-tier API wakes ([spec](specs/006-risk-api/spec.md), [ADR-0017](docs/adr/0017-static-plus-api.md)).
 - **Route search:** "Find a trip" above the explorer. Browse every covered itinerary between two airports, with filters for airline, hub, departure time, minimum feasibility and date, or paste flight numbers from a booking or confirmation email. A lookup has a shareable link, for example `/check?flights=DL988,DL1497&date=2025-03-14`. Numbers that are not in the data, flights that do not connect, and dates outside the data period are each named plainly, never guessed. Pasted text stays in the browser ([spec](specs/007-route-search/spec.md)).
-- **Next:** coverage fallbacks for itineraries that are not covered (`coverage-fallbacks`). See the [roadmap](docs/roadmap.md) and the [Phase 2 decision log](specs/phase2-decisions.md).
+- **Coverage fallbacks:** when two flights are not a covered itinerary, the page says why. It shows:
+  - each flight's own on-time record;
+  - how similar connections at that hub worked, labelled as not these flights;
+  - covered alternatives between the same airports.
+
+  Flights seen on too few days show their counts with a plain uncertainty range, never a rate ([spec](specs/008-coverage-fallbacks/spec.md)).
+- **Next:** the installable app (`installable-app`). See the [roadmap](docs/roadmap.md) and the [Phase 2 decision log](specs/phase2-decisions.md).
 
 ## How the numbers work
 

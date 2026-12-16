@@ -224,6 +224,179 @@ class MatchedLeg(_Model):
     share_of_days: Annotated[float, Field(gt=0.0, le=1.0)]
 
 
+# --- Coverage fallbacks (specs/008-coverage-fallbacks data-model.md) --------------------
+
+
+class SmallSample(_Model):
+    """Counts below the minimum sample, with the 95% Wilson interval in whole tenths
+    (constitution I: never a percentage, rank or comparison)."""
+
+    observed_days: Annotated[int, Field(ge=1)]
+    count: NonNegInt
+    low_tenths: Annotated[int, Field(ge=0, le=10)]
+    high_tenths: Annotated[int, Field(ge=0, le=10)]
+
+    @model_validator(mode="after")
+    def _consistent(self) -> SmallSample:
+        if self.count > self.observed_days:
+            raise ValueError("count exceeds observed_days")
+        if self.low_tenths > self.high_tenths:
+            raise ValueError("low_tenths exceeds high_tenths")
+        return self
+
+
+class SearchParameters(_Model):
+    """The fallback parameters, published with the data (decision D24)."""
+
+    small_sample_floor: Annotated[int, Field(ge=1)]
+    min_sample_days: Annotated[int, Field(ge=1)]
+    on_time_minutes: NonNegInt
+    pool_min_itineraries: Annotated[int, Field(ge=1)]
+    pool_min_days: Annotated[int, Field(ge=1)]
+    layover_bands: list[str]
+    min_connection_min: NonNegInt
+    max_layover_min: Annotated[int, Field(ge=1)]
+    # The itinerary builder's own rules (config [itineraries]; review round 1): flights
+    # connect within one marketing airline or a listed partner pair, which needs the
+    # partner minimum connection time.
+    min_connection_partner_min: NonNegInt
+    partners: list[list[str]]
+    min_connection_by_hub: dict[str, NonNegInt] = Field(default_factory=dict)
+
+
+class FlightRecord(_Model):
+    """One flight number on one leg over the period: its own record, not a connection's."""
+
+    flight_number: Annotated[str, Field(pattern=r"^[A-Z0-9]{2}[1-9][0-9]{0,3}$")]
+    origin: Iata
+    dest: Iata
+    dep_local_min: LocalMinute
+    arr_local_min: LocalMinute
+    scheduled_days: Annotated[int, Field(ge=1)]
+    on_time: NonNegInt
+    cancelled: NonNegInt
+    diverted: NonNegInt
+    excluded: NonNegInt
+    status: Literal["ok", "insufficient_data"]
+    on_time_rate: Share | None
+    small_sample: SmallSample | None
+
+    @model_validator(mode="after")
+    def _consistent(self) -> FlightRecord:
+        if self.origin == self.dest:
+            raise ValueError("origin and dest must differ")
+        if self.on_time + self.cancelled + self.diverted + self.excluded > self.scheduled_days:
+            raise ValueError("on_time, cancelled, diverted and excluded exceed scheduled_days")
+        if (self.status == "ok") != (self.on_time_rate is not None):
+            raise ValueError("on_time_rate is set exactly when status is ok")
+        counted = self.scheduled_days - self.excluded
+        if self.on_time_rate is not None and abs(self.on_time_rate - self.on_time / counted) > 1e-6:
+            raise ValueError("on_time_rate does not match on_time / (scheduled_days - excluded)")
+        if self.status == "ok" and self.small_sample is not None:
+            raise ValueError("small_sample is only for insufficient data")
+        if self.small_sample is not None and (
+            self.small_sample.observed_days != counted or self.small_sample.count != self.on_time
+        ):
+            raise ValueError("small_sample must count this record's days")
+        return self
+
+
+class FlightRecords(_Model):
+    flight: FlightRef
+    legs: Annotated[list[FlightRecord], Field(max_length=10)]
+    total_legs: NonNegInt
+
+    @model_validator(mode="after")
+    def _consistent(self) -> FlightRecords:
+        if self.total_legs < len(self.legs):
+            raise ValueError("total_legs must count every leg")
+        if bool(self.legs) != self.flight.in_data:
+            raise ValueError("legs are empty exactly when the number is not in the data")
+        code = self.flight.code()
+        if any(leg.flight_number != code for leg in self.legs):
+            raise ValueError("legs must be this flight's")
+        deps = [leg.dep_local_min for leg in self.legs]
+        if deps != sorted(deps):
+            raise ValueError("legs must be ordered by usual departure")
+        return self
+
+
+LayoverBand = Literal["lt45", "45_59", "60_89", "90_119", "ge120"]
+TimeOfDay = Literal["morning", "afternoon", "evening"]
+
+
+class HubPool(_Model):
+    """Similar covered connections at a hub, pooled: not specific to any flights (D20)."""
+
+    hub: Iata
+    band: LayoverBand
+    time_of_day: TimeOfDay
+    itineraries: NonNegInt
+    paired_days: NonNegInt
+    count_feasible: NonNegInt
+    status: Literal["ok", "too_few"]
+    rate: Share | None
+
+    @model_validator(mode="after")
+    def _consistent(self) -> HubPool:
+        if self.count_feasible > self.paired_days:
+            raise ValueError("count_feasible exceeds paired_days")
+        if (self.status == "ok") != (self.rate is not None):
+            raise ValueError("rate is set exactly when status is ok")
+        if self.rate is not None and abs(self.rate - self.count_feasible / self.paired_days) > 1e-6:
+            raise ValueError("rate does not match count_feasible / paired_days")
+        return self
+
+
+NotCoveredReason = Literal[
+    "no_meeting_airport",
+    "returns_to_origin",
+    "hub_not_analyzed",
+    "airlines_not_paired",
+    "leaves_before_arrival",
+    "layover_outside_limits",
+    "not_sold_or_rare",
+]
+
+
+class UncoveredPair(_Model):
+    """Why two flights in the data form no covered itinerary, with the facts (D22)."""
+
+    reason: NotCoveredReason
+    first: FlightRecord
+    second: FlightRecord
+    hub: Iata | None
+    analyzed_hubs: list[Iata]
+    layover_min: NonNegInt | None
+    # How long before the first flight's arrival the second usually leaves (review round 3).
+    leaves_early_min: Annotated[int, Field(ge=1, lt=720)] | None
+    min_connection_min: NonNegInt
+    max_layover_min: Annotated[int, Field(ge=1)]
+    hub_pool: HubPool | None
+
+    @model_validator(mode="after")
+    def _consistent(self) -> UncoveredPair:
+        meets = self.first.dest == self.second.origin
+        if (self.reason == "no_meeting_airport") == meets:
+            raise ValueError("no_meeting_airport exactly when the flights do not meet")
+        if (self.hub is None) != (self.reason == "no_meeting_airport"):
+            raise ValueError("hub is set exactly when the flights meet")
+        if self.hub is not None and self.hub != self.first.dest:
+            raise ValueError("hub must be where the flights meet")
+        early = self.reason == "leaves_before_arrival"
+        if (self.leaves_early_min is not None) != early:
+            raise ValueError("leaves_early_min is set exactly for leaves_before_arrival")
+        if (self.layover_min is None) != (self.reason == "no_meeting_airport" or early):
+            raise ValueError("layover_min is set exactly when there is a layover at the hub")
+        if self.analyzed_hubs != sorted(set(self.analyzed_hubs)):
+            raise ValueError("analyzed_hubs must be sorted and unique")
+        if self.reason == "hub_not_analyzed" and self.hub in self.analyzed_hubs:
+            raise ValueError("hub_not_analyzed needs a hub outside analyzed_hubs")
+        if (self.hub_pool is not None) != (self.reason == "not_sold_or_rare"):
+            raise ValueError("hub_pool is set exactly for not_sold_or_rare")
+        return self
+
+
 class LookupMatch(_Model):
     """One covered itinerary a lookup found; every value is its route document's."""
 
@@ -244,6 +417,8 @@ class LookupMatch(_Model):
     connected_on_date: bool | None
     numbers_on_date: bool | None
     month: MonthRate | None
+    # From the small-sample floor up to the minimum sample (specs/008).
+    small_sample: SmallSample | None
 
     @model_validator(mode="after")
     def _consistent(self) -> LookupMatch:
@@ -251,6 +426,12 @@ class LookupMatch(_Model):
             raise ValueError("route_id must be origin-dest")
         if self.hub in (self.origin, self.dest):
             raise ValueError("hub must differ from origin and dest")
+        if self.small_sample is not None and (
+            self.result.status != "insufficient_data"
+            or self.small_sample.observed_days != self.result.paired_days
+            or self.small_sample.count != self.result.count_feasible
+        ):
+            raise ValueError("small_sample must count this itinerary's insufficient result")
         roles = [leg.role for leg in self.legs]
         if roles not in (["inbound"], ["outbound"], ["inbound", "outbound"]):
             raise ValueError("legs must be the inbound leg, the outbound leg, or both in order")
@@ -283,6 +464,12 @@ class Lookup(_Model):
     matches: Annotated[list[LookupMatch], Field(max_length=MAX_LOOKUP_MATCHES)]
     total_matches: NonNegInt
     using_either: Annotated[list[LookupMatch], Field(max_length=MAX_LOOKUP_MATCHES)]
+    # specs/008: each asked flight's own record, and for two flights that form no covered
+    # itinerary, why, with covered alternatives between the same two airports.
+    records: list[FlightRecords]
+    not_covered: UncoveredPair | None
+    alternatives: Annotated[list[LookupMatch], Field(max_length=5)]
+    alternatives_total: NonNegInt
 
     @model_validator(mode="after")
     def _consistent(self) -> Lookup:
@@ -313,10 +500,54 @@ class Lookup(_Model):
                 raise ValueError("month is set exactly for a date outside the period")
         if self.outcome == "not_on_date" and any(m.connected_on_date for m in self.matches):
             raise ValueError("not_on_date matches did not connect that day")
-        for name, ms in (("matches", self.matches), ("using_either", self.using_either)):
+        if [r.flight for r in self.records] != self.flights:
+            raise ValueError("records must follow flights")
+        if self.not_covered is not None and (
+            self.outcome != "no_covered_connection" or len(self.flights) != 2
+        ):
+            raise ValueError("not_covered is only for two flights with no covered connection")
+        if self.alternatives and self.not_covered is None:
+            raise ValueError("alternatives come with not_covered")
+        if self.alternatives_total < len(self.alternatives):
+            raise ValueError("alternatives_total must count every alternative")
+        for name, ms in (
+            ("matches", self.matches),
+            ("using_either", self.using_either),
+            ("alternatives", self.alternatives),
+        ):
             keys = [match_order_key(m) for m in ms]
             if keys != sorted(keys):
                 raise ValueError(f"{name} must be in feasibility order")
+        return self
+
+
+class SmallSamples(_Model):
+    """A route's itineraries with small-sample feedback (browse rows, specs/008)."""
+
+    data_version: DataVersion
+    route_id: RouteId
+    parameters: SearchParameters
+    items: dict[str, SmallSample]
+
+
+class PairCoverage(_Model):
+    """What is covered for two airports in each direction, and which hubs serve them."""
+
+    data_version: DataVersion
+    origin: Iata
+    dest: Iata
+    covered: bool
+    reverse_covered: bool
+    hubs_from_origin: list[Iata]
+    hubs_to_dest: list[Iata]
+
+    @model_validator(mode="after")
+    def _consistent(self) -> PairCoverage:
+        if self.origin == self.dest:
+            raise ValueError("origin and dest must differ")
+        for hubs in (self.hubs_from_origin, self.hubs_to_dest):
+            if hubs != sorted(set(hubs)):
+                raise ValueError("hubs must be sorted and unique")
         return self
 
 
@@ -329,4 +560,6 @@ PUBLISHED_API_MODELS: tuple[type[BaseModel], ...] = (
     ApiError,
     AirportList,
     Lookup,
+    SmallSamples,
+    PairCoverage,
 )

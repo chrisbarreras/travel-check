@@ -4,7 +4,9 @@ import type {
   ApiError,
   ApiRoute,
   Lookup,
+  PairCoverage,
   RouteFile,
+  SmallSamples,
   ShowcaseIndex,
   ShowcaseManifest,
 } from "@contract";
@@ -14,9 +16,11 @@ import {
   validateApiError,
   validateApiRoute,
   validateLookup,
+  validatePairCoverage,
   validateRouteFile,
   validateShowcaseIndex,
   validateShowcaseManifest,
+  validateSmallSamples,
 } from "./generated/validators.js";
 import type { Result } from "./types";
 
@@ -49,3 +53,9 @@ export const checkAirportList = (file: string, data: unknown): Result<AirportLis
 
 export const checkLookup = (file: string, data: unknown): Result<Lookup> =>
   check(validateLookup, file, data);
+
+export const checkSmallSamples = (file: string, data: unknown): Result<SmallSamples> =>
+  check(validateSmallSamples, file, data);
+
+export const checkPairCoverage = (file: string, data: unknown): Result<PairCoverage> =>
+  check(validatePairCoverage, file, data);

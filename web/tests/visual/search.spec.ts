@@ -35,3 +35,13 @@ test("a lookup with history at 360 px", async ({ page }) => {
   await settle(page);
   await expect(find).toHaveScreenshot("search-lookup-360.png");
 });
+
+test("two flights not covered together at 360 px (specs/008)", async ({ page }) => {
+  await stubSearch(page);
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("./check/?flights=DL7031,DL7032");
+  const find = page.getByRole("region", { name: "Find a trip" });
+  await expect(find.getByText(/Similar connections at ATL/)).toBeVisible();
+  await settle(page);
+  await expect(find).toHaveScreenshot("search-not-covered-360.png");
+});

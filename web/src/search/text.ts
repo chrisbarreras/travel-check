@@ -58,3 +58,41 @@ export function notInData(period: string): string {
 }
 
 export const ACCEPTED_FORMS = "Use forms like DL 988, DL988 or Delta 988, one or two flights.";
+
+/**
+ * Small-sample feedback (specs/008 FR-008, constitution I): counts, labelled as too few for a
+ * rate, with the plain-language range. Never a percentage. `what` is "worked" or "arrived
+ * on time".
+ */
+export function smallSampleText(
+  what: string,
+  s: { observed_days: number; count: number; low_tenths: number; high_tenths: number },
+): string {
+  return `${what} on ${String(s.count)} of the ${String(s.observed_days)} days we saw — too few days for a rate; roughly between ${String(s.low_tenths)} and ${String(s.high_tenths)} in 10 days`;
+}
+
+const BANDS: Readonly<Record<string, string>> = {
+  lt45: "under 45 minutes",
+  "45_59": "45–59 minutes",
+  "60_89": "60–89 minutes",
+  "90_119": "90–119 minutes",
+  ge120: "2 hours or more",
+};
+
+/** "a 60–89 minute layover" wording for a layover band. */
+export const bandText = (band: string): string => BANDS[band] ?? band;
+
+/** The definition of a flight record's rate (docs/methodology.md, feature 008). */
+export const ON_TIME =
+  "Share of the flight’s scheduled days on which it arrived less than 15 minutes after its scheduled arrival (the U.S. DOT standard). Days it was cancelled or diverted count as not on time. Days with no reported arrival time are not counted.";
+export const ON_TIME_ANCHOR =
+  "docs/methodology.md#phase-2-when-an-itinerary-is-not-covered-feature-008-coverage-fallbacks";
+
+/** "92%" for a share above zero; "under 1%" when it would round to nothing. */
+export function shareText(share: number): string {
+  const whole = Math.round(share * 100);
+  return whole === 0 && share > 0 ? "under 1%" : `${String(whole)}%`;
+}
+
+/** "1,371,820". */
+export const count = (n: number): string => n.toLocaleString("en-US");

@@ -24,6 +24,7 @@ from pydantic import BaseModel
 from flight_pipeline import serve_search
 from flight_pipeline.api_models import DataVersion
 from flight_pipeline.config import Config, load_disruption_notes
+from flight_pipeline.fallbacks import parameters_for
 from flight_pipeline.feasibility import classify, daily_slack, flight_instances, itinerary_results
 from flight_pipeline.insights.build import ItineraryData, SlotData, build_insights
 from flight_pipeline.itineraries import build_itineraries
@@ -417,7 +418,12 @@ def stage_serve(
         writer.abort()
         raise
     # The search tables (specs/007 research R2), from the documents just written.
-    serve_search.build(path, con, progress=progress)
+    serve_search.build(
+        path,
+        con,
+        params=parameters_for(cfg.itineraries, cfg.feasibility.min_sample_days),
+        progress=progress,
+    )
     digest = content_digest(path)
     size = path.stat().st_size
     if size > cfg.serve.max_database_mb * 1024 * 1024:

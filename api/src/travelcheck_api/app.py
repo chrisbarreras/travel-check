@@ -25,9 +25,13 @@ from flight_pipeline.api_models import (
     ErrorKind,
     Health,
     Lookup,
+    PairCoverage,
     RouteList,
+    SmallSample,
+    SmallSamples,
     TransferRate,
 )
+from flight_pipeline.fallbacks import PARAMETERS, small_sample
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from travelcheck_api.limits import Kind, RateLimiter, client_id
@@ -401,6 +405,66 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         except LookupError_ as exc:
             return error(400, "bad_request", str(exc))
         body = lookup(store, numbers, day).model_dump_json().encode()
+        return json_bytes(request, body, None, hashlib.sha256(body).hexdigest())
+
+    @app.get(
+        "/v1/routes/{route_id}/small-samples", response_model=SmallSamples, responses=ROUTE_ERRORS
+    )
+    def small_samples(request: Request, route_id: str) -> Response:  # pyright: ignore[reportUnusedFunction]
+        """Small-sample counts of a route's thin itineraries, for browse rows (specs/008)."""
+        store = ready(request)
+        if isinstance(store, JSONResponse):
+            return store
+        resolved = resolve(store, route_id)
+        if isinstance(resolved, JSONResponse):
+            return resolved
+        rows, _ = store.route_rows(resolved)
+        params = store.meta.search or PARAMETERS
+        items: dict[str, SmallSample] = {}
+        for r in rows:
+            if r["status"] != "insufficient_data":
+                continue
+            got = small_sample(int(r["count_feasible"]), int(r["paired_days"]), params)
+            if got is not None:
+                items[str(r["itinerary_id"])] = got
+        body = (
+            SmallSamples(
+                data_version=store.meta.data_version,
+                route_id=resolved,
+                parameters=params,
+                items=items,
+            )
+            .model_dump_json()
+            .encode()
+        )
+        return json_bytes(request, body, None, hashlib.sha256(body).hexdigest())
+
+    @app.get("/v1/coverage/{pair}", response_model=PairCoverage, responses=ROUTE_ERRORS)
+    def coverage(request: Request, pair: str) -> Response:  # pyright: ignore[reportUnusedFunction]
+        """What is covered between two airports in each direction (specs/008 US4)."""
+        store = ready(request)
+        if isinstance(store, JSONResponse):
+            return store
+        m = _ROUTE_ID.fullmatch(pair.upper())
+        if m is None or m.group(1) == m.group(2):
+            return error(
+                400, "bad_request", "Pairs look like LIT-SEA: two airport codes joined by a hyphen."
+            )
+        origin, dest = m.group(1), m.group(2)
+        from_origin, to_dest = store.pair_hubs(origin, dest)
+        body = (
+            PairCoverage(
+                data_version=store.meta.data_version,
+                origin=origin,
+                dest=dest,
+                covered=store.exists(f"{origin}-{dest}"),
+                reverse_covered=store.exists(f"{dest}-{origin}"),
+                hubs_from_origin=from_origin,
+                hubs_to_dest=to_dest,
+            )
+            .model_dump_json()
+            .encode()
+        )
         return json_bytes(request, body, None, hashlib.sha256(body).hexdigest())
 
     @app.get("/v1/health", response_model=Health, responses={503: {"model": ApiError}})

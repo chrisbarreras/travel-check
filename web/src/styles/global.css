@@ -952,8 +952,13 @@ main,
   outline-offset: -2px;
 }
 
-.combobox-empty {
+.combobox-empty:not(:empty) {
   margin-top: 4px;
+}
+
+/* Always present for screen readers; takes no room (or grid gap) while it is empty. */
+.combobox-empty:empty {
+  position: absolute;
 }
 
 .browse-filters {
@@ -1027,4 +1032,30 @@ main,
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+}
+
+/* Flight records (specs/008): one line per fact, as in the list cards. */
+.flight-record h4 {
+  margin: 12px 0 4px;
+  font-size: 1rem;
+}
+
+.flight-record ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flight-record li {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.flight-record li > span:first-child {
+  font-weight: 600;
 }

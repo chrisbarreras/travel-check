@@ -1,11 +1,13 @@
 // Find an itinerary from pasted flight numbers or a /check link (specs/007-route-search US2,
 // US3, FR-006 to FR-011).
 import type { Lookup, LookupMatch, ShowcaseIndex } from "@contract";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { duration, localTime, periodText, rateText } from "../format";
 import { airlineName } from "../format/airlines";
 import { type Flight, flightCode, checkLink, type TripQuery, parseTrip } from "./parse";
-import { ACCEPTED_FORMS, dayText, historyText, notInData } from "./text";
+import { FlightRecordView, UncoveredPairView } from "./fallbacks";
+import { ON_TIME, ON_TIME_ANCHOR, shareText } from "./text";
+import { ACCEPTED_FORMS, dayText, historyText, notInData, smallSampleText } from "./text";
 import { type LookupLoad, useLookup } from "./useSearch";
 import { Definition } from "../components/Definition";
 import { itineraryName } from "../components/ItineraryCard";
@@ -165,9 +167,17 @@ function LookupView({
     case "ready":
       return (
         <>
-          <ServiceResults lookup={lookup.value} query={query} onOpen={onOpen} />
-          {lookup.value.matches.length > 0 || lookup.value.using_either.length > 0 ? (
-            // FR-015: every rate with its definition (review round 2).
+          <ServiceResults
+            lookup={lookup.value}
+            query={query}
+            onOpen={onOpen}
+            records={<Records lookup={lookup.value} />}
+          />
+          {lookup.value.matches.length > 0 ||
+          lookup.value.using_either.length > 0 ||
+          lookup.value.alternatives.length > 0 ||
+          lookup.value.not_covered?.hub_pool ? (
+            // Every "worked on" rate with its definition (specs/007 FR-015; specs/008 round 3).
             <Definition
               summary="What “worked” means"
               definition={index.definitions.find((d) => d.key === "connection_feasibility")}
@@ -176,6 +186,27 @@ function LookupView({
         </>
       );
   }
+}
+
+/** Each asked flight's own record (specs/008 US2). */
+function Records({ lookup }: { lookup: Lookup }) {
+  if (!lookup.records.some((r) => r.legs.length > 0)) return null;
+  return (
+    <div className="flight-records">
+      <h3 className="results-heading">Each flight’s own record</h3>
+      <Definition
+        summary="What “on time” means"
+        definition={{ key: "flight_on_time", methodology_anchor: ON_TIME_ANCHOR, text: ON_TIME }}
+      />
+      {lookup.records.map((r) => (
+        <FlightRecordView
+          key={`${r.flight.airline}${String(r.flight.number)}`}
+          records={r}
+          period={periodText(lookup.period)}
+        />
+      ))}
+    </div>
+  );
 }
 
 function ExampleResults({
@@ -250,34 +281,77 @@ function ServiceResults({
   lookup,
   query,
   onOpen,
+  records,
 }: {
   lookup: Lookup;
   query: TripQuery;
   onOpen: (routeId: string, itineraryId: string) => void;
+  /** The flights' own records: before any long list they would be lost under. */
+  records: ReactNode;
 }) {
   const period = periodText(lookup.period);
+  const one = lookup.flights.length === 1;
   const names = lookup.flights.map((f) => `${f.airline} ${String(f.number)}`);
   switch (lookup.outcome) {
     case "number_not_in_data":
       return (
-        <div className="lookup-message" role="alert">
-          {lookup.flights
-            .filter((f) => !f.in_data)
-            .map((f) => (
-              <p key={`${f.airline}${String(f.number)}`}>
-                {f.airline} {f.number} {notInData(period)}
-              </p>
-            ))}
-        </div>
+        <>
+          <div className="lookup-message" role="alert">
+            {lookup.flights
+              .filter((f) => !f.in_data)
+              .map((f) => (
+                <p key={`${f.airline}${String(f.number)}`}>
+                  {f.airline} {f.number} {notInData(period)}
+                </p>
+              ))}
+          </div>
+          {records}
+        </>
       );
     case "no_covered_connection":
       return (
         <div className="lookup-message">
-          <p role="alert">
-            {names.length === 2
-              ? "Both flights are in the data, but they do not form a covered one-stop itinerary."
-              : `${names[0] ?? ""} is in the data, but on no covered one-stop itinerary.`}
-          </p>
+          {lookup.not_covered && lookup.swapped ? (
+            <p>
+              The flights were in reverse order: {lookup.not_covered.first.flight_number} comes
+              first.
+            </p>
+          ) : null}
+          {lookup.not_covered ? (
+            <UncoveredPairView nc={lookup.not_covered} period={period} />
+          ) : (
+            <p role="alert">
+              {names.length === 2
+                ? "Both flights are in the data, but they do not form a covered one-stop itinerary."
+                : `${names[0] ?? ""} is in the data, but on no covered one-stop itinerary.`}
+            </p>
+          )}
+          {lookup.alternatives.length > 0 && lookup.not_covered ? (
+            <>
+              <h3 className="results-heading">
+                Covered itineraries from {lookup.not_covered.first.origin} to{" "}
+                {lookup.not_covered.second.dest}
+              </h3>
+              <MatchList
+                matches={lookup.alternatives}
+                period={period}
+                lookup={lookup}
+                onOpen={onOpen}
+                plain
+              />
+              <p className="links">
+                <a
+                  href={`${import.meta.env.BASE_URL}?route=${lookup.not_covered.first.origin}-${lookup.not_covered.second.dest}`}
+                >
+                  {lookup.alternatives_total === 1
+                    ? "The covered itinerary"
+                    : `All ${String(lookup.alternatives_total)} covered itineraries`}{" "}
+                  from {lookup.not_covered.first.origin} to {lookup.not_covered.second.dest}
+                </a>
+              </p>
+            </>
+          ) : null}
+          {records}
           {lookup.using_either.length > 0 ? (
             <>
               <h3 className="results-heading">Covered itineraries that use either flight</h3>
@@ -299,7 +373,12 @@ function ServiceResults({
             a connection on {query.date ? dayText(query.date) : "that day"}. The result over the
             whole period:
           </p>
+          {one ? records : null}
+          {one && lookup.records[0]?.legs.length ? (
+            <h3 className="results-heading">Covered itineraries that use {names[0]}</h3>
+          ) : null}
           <MatchList matches={lookup.matches} period={period} lookup={lookup} onOpen={onOpen} />
+          {one ? null : records}
         </div>
       );
     case "found":
@@ -317,7 +396,12 @@ function ServiceResults({
               most reliable. Add the connecting flight or a date to narrow it.
             </p>
           ) : null}
+          {one ? records : null}
+          {one && lookup.records[0]?.legs.length ? (
+            <h3 className="results-heading">Covered itineraries that use {names[0]}</h3>
+          ) : null}
           <MatchList matches={lookup.matches} period={period} lookup={lookup} onOpen={onOpen} />
+          {one ? null : records}
         </div>
       );
   }
@@ -339,11 +423,14 @@ function MatchList({
   period,
   lookup,
   onOpen,
+  plain = false,
 }: {
   matches: LookupMatch[];
   period: string;
   lookup: Lookup;
   onOpen: (routeId: string, itineraryId: string) => void;
+  /** Alternatives found by route, not by the asked numbers: no statement about the day. */
+  plain?: boolean;
 }) {
   return (
     <ol className="browse-list">
@@ -368,7 +455,8 @@ function MatchList({
               {lookup.history_month ? (
                 <span>{historyText(lookup.history_month, m.month)}</span>
               ) : null}
-              {lookup.date && m.connected_on_date !== null ? (
+              {m.small_sample ? <span>{smallSampleText("Worked", m.small_sample)}.</span> : null}
+              {!plain && lookup.date && m.connected_on_date !== null ? (
                 <span>{onDateText(lookup.date, m)}</span>
               ) : null}
               <span>
@@ -379,7 +467,7 @@ function MatchList({
                 {m.legs
                   .map(
                     (l) =>
-                      `${l.flight_number} (this number on ${String(Math.round(l.share_of_days * 100))}% of the flight’s days)`,
+                      `${l.flight_number} (this number on ${shareText(l.share_of_days)} of the flight’s days)`,
                   )
                   .join("; ")}
               </span>

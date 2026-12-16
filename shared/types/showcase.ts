@@ -443,6 +443,84 @@ export interface Definition {
   text: string;
 }
 /**
+ * One flight number on one leg over the period: its own record, not a connection's.
+ *
+ * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "FlightRecord".
+ */
+export interface FlightRecord {
+  arr_local_min: number;
+  cancelled: number;
+  dep_local_min: number;
+  dest: string;
+  diverted: number;
+  excluded: number;
+  flight_number: string;
+  on_time: number;
+  on_time_rate: number | null;
+  origin: string;
+  scheduled_days: number;
+  small_sample: SmallSample | null;
+  status: "ok" | "insufficient_data";
+}
+/**
+ * Counts below the minimum sample, with the 95% Wilson interval in whole tenths
+ * (constitution I: never a percentage, rank or comparison).
+ *
+ * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "SmallSample".
+ */
+export interface SmallSample {
+  count: number;
+  high_tenths: number;
+  low_tenths: number;
+  observed_days: number;
+}
+/**
+ * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "FlightRecords".
+ */
+export interface FlightRecords {
+  flight: FlightRef;
+  /**
+   * @maxItems 10
+   */
+  legs:
+    | []
+    | [FlightRecord]
+    | [FlightRecord, FlightRecord]
+    | [FlightRecord, FlightRecord, FlightRecord]
+    | [FlightRecord, FlightRecord, FlightRecord, FlightRecord]
+    | [FlightRecord, FlightRecord, FlightRecord, FlightRecord, FlightRecord]
+    | [FlightRecord, FlightRecord, FlightRecord, FlightRecord, FlightRecord, FlightRecord]
+    | [FlightRecord, FlightRecord, FlightRecord, FlightRecord, FlightRecord, FlightRecord, FlightRecord]
+    | [FlightRecord, FlightRecord, FlightRecord, FlightRecord, FlightRecord, FlightRecord, FlightRecord, FlightRecord]
+    | [
+        FlightRecord,
+        FlightRecord,
+        FlightRecord,
+        FlightRecord,
+        FlightRecord,
+        FlightRecord,
+        FlightRecord,
+        FlightRecord,
+        FlightRecord
+      ]
+    | [
+        FlightRecord,
+        FlightRecord,
+        FlightRecord,
+        FlightRecord,
+        FlightRecord,
+        FlightRecord,
+        FlightRecord,
+        FlightRecord,
+        FlightRecord,
+        FlightRecord
+      ];
+  total_legs: number;
+}
+/**
  * One flight number as asked, normalized, and whether the on-time data has it.
  *
  * This interface was referenced by `Showcase`'s JSON-Schema
@@ -464,6 +542,22 @@ export interface Health {
   status: "ok";
 }
 /**
+ * Similar covered connections at a hub, pooled: not specific to any flights (D20).
+ *
+ * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "HubPool".
+ */
+export interface HubPool {
+  band: "lt45" | "45_59" | "60_89" | "90_119" | "ge120";
+  count_feasible: number;
+  hub: string;
+  itineraries: number;
+  paired_days: number;
+  rate: number | null;
+  status: "ok" | "too_few";
+  time_of_day: "morning" | "afternoon" | "evening";
+}
+/**
  * This interface was referenced by `Showcase`'s JSON-Schema
  * via the `definition` "LandingRef".
  */
@@ -477,6 +571,17 @@ export interface LandingRef {
  * via the `definition` "Lookup".
  */
 export interface Lookup {
+  /**
+   * @maxItems 5
+   */
+  alternatives:
+    | []
+    | [LookupMatch]
+    | [LookupMatch, LookupMatch]
+    | [LookupMatch, LookupMatch, LookupMatch]
+    | [LookupMatch, LookupMatch, LookupMatch, LookupMatch]
+    | [LookupMatch, LookupMatch, LookupMatch, LookupMatch, LookupMatch];
+  alternatives_total: number;
   data_version: DataVersion;
   date: string | null;
   date_in_period: boolean | null;
@@ -490,8 +595,10 @@ export interface Lookup {
    * @maxItems 50
    */
   matches: LookupMatch[];
+  not_covered: UncoveredPair | null;
   outcome: "found" | "number_not_in_data" | "no_covered_connection" | "not_on_date";
   period: DataPeriod;
+  records: FlightRecords[];
   swapped: boolean;
   total_matches: number;
   /**
@@ -521,6 +628,7 @@ export interface LookupMatch {
   origin: string;
   result: Rate;
   route_id: string;
+  small_sample: SmallSample | null;
 }
 /**
  * This interface was referenced by `Showcase`'s JSON-Schema
@@ -530,6 +638,31 @@ export interface MatchedLeg {
   flight_number: string;
   role: "inbound" | "outbound";
   share_of_days: number;
+}
+/**
+ * Why two flights in the data form no covered itinerary, with the facts (D22).
+ *
+ * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "UncoveredPair".
+ */
+export interface UncoveredPair {
+  analyzed_hubs: string[];
+  first: FlightRecord;
+  hub: string | null;
+  hub_pool: HubPool | null;
+  layover_min: number | null;
+  leaves_early_min: number | null;
+  max_layover_min: number;
+  min_connection_min: number;
+  reason:
+    | "no_meeting_airport"
+    | "returns_to_origin"
+    | "hub_not_analyzed"
+    | "airlines_not_paired"
+    | "leaves_before_arrival"
+    | "layover_outside_limits"
+    | "not_sold_or_rare";
+  second: FlightRecord;
 }
 /**
  * Pointer to manifest.json. Only identities that change the data are here, so the
@@ -542,6 +675,21 @@ export interface ManifestRef {
   code_version: string;
   config_sha256: string;
   manifest: string;
+}
+/**
+ * What is covered for two airports in each direction, and which hubs serve them.
+ *
+ * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "PairCoverage".
+ */
+export interface PairCoverage {
+  covered: boolean;
+  data_version: DataVersion;
+  dest: string;
+  hubs_from_origin: string[];
+  hubs_to_dest: string[];
+  origin: string;
+  reverse_covered: boolean;
 }
 /**
  * This interface was referenced by `Showcase`'s JSON-Schema
@@ -566,6 +714,27 @@ export interface RouteSummary {
   regional_origin: boolean;
   route_id: string;
   share_of_showcase: number;
+}
+/**
+ * The fallback parameters, published with the data (decision D24).
+ *
+ * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "SearchParameters".
+ */
+export interface SearchParameters {
+  layover_bands: string[];
+  max_layover_min: number;
+  min_connection_by_hub: {
+    [k: string]: number;
+  };
+  min_connection_min: number;
+  min_connection_partner_min: number;
+  min_sample_days: number;
+  on_time_minutes: number;
+  partners: string[][];
+  pool_min_days: number;
+  pool_min_itineraries: number;
+  small_sample_floor: number;
 }
 /**
  * This interface was referenced by `Showcase`'s JSON-Schema
@@ -612,6 +781,20 @@ export interface SourceRecord {
   name: string;
   pinned: boolean;
   sha256: string;
+}
+/**
+ * A route's itineraries with small-sample feedback (browse rows, specs/008).
+ *
+ * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "SmallSamples".
+ */
+export interface SmallSamples {
+  data_version: DataVersion;
+  items: {
+    [k: string]: SmallSample;
+  };
+  parameters: SearchParameters;
+  route_id: string;
 }
 /**
  * An itinerary's connection feasibility at one transfer time (the shared rule of

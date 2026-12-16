@@ -9,7 +9,13 @@ import duckdb
 import pytest
 
 from flight_pipeline.cli import main
-from flight_pipeline.serve import DATABASE_NAME, content_digest, read_meta, validate_database
+from flight_pipeline.serve import (
+    DATABASE_NAME,
+    SCHEMA_VERSION,
+    content_digest,
+    read_meta,
+    validate_database,
+)
 from flight_pipeline.serve_search import mask_has, mask_offsets
 
 
@@ -116,7 +122,38 @@ def test_serve_search_again_gives_the_same_contents(served: Path) -> None:
 
     manifest = json.loads((served / "derived" / "serve_manifest.json").read_text("utf-8"))
     assert manifest["content_sha256"] == before
-    assert manifest["schema_version"] == "1.1.0"
+    assert manifest["schema_version"] == SCHEMA_VERSION
     assert manifest["measurements"]["search_itineraries"] > 0
     assert main(["serve-search", "--config", str(config), "--validate"]) == 0
     assert main(["serve-search", "--config", str(config), "--validate", "--sample", "3"]) == 0
+
+
+def test_flight_records_equal_a_recount(served: Path) -> None:
+    """specs/008 SC-002: each flight record equals a recount of the on-time data."""
+    con = duckdb.connect(str(db(served)), read_only=True)
+    stored = {
+        (a, n, o, d): (s, ot, c, dv, e)
+        for a, n, o, d, s, ot, c, dv, e, *_ in con.execute(
+            "SELECT * FROM flight_records"
+        ).fetchall()
+    }
+    recount = (
+        duckdb.connect()
+        .execute(
+            """
+        SELECT marketing_airline, flight_number, origin, dest, count(*),
+               count(*) FILTER (WHERE NOT cancelled AND NOT diverted
+                   AND actual_arr_utc IS NOT NULL
+                   AND date_diff('minute', sched_arr_utc, actual_arr_utc) < 15),
+               count(*) FILTER (WHERE cancelled),
+               count(*) FILTER (WHERE diverted AND NOT cancelled),
+               count(*) FILTER (WHERE NOT cancelled AND NOT diverted AND actual_arr_utc IS NULL)
+        FROM read_parquet(?) GROUP BY ALL
+        """,
+            [parquet(served, "flights")],
+        )
+        .fetchall()
+    )
+    assert len(recount) == len(stored)
+    for a, n, o, d, *counts in recount:
+        assert stored[(a, n, o, d)] == tuple(counts), (a, n, o, d)

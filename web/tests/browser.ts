@@ -126,6 +126,27 @@ export async function stubSearch(
       body: fixture("airports.json"),
     }),
   );
+  // specs/008: a route's small samples and a pair's coverage, when the fixture has them.
+  const fromFixture = (name: string) => async (route: import("@playwright/test").Route) => {
+    try {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        headers: { "Access-Control-Allow-Origin": "*" },
+        body: fixture(name),
+      });
+    } catch {
+      await route.fulfill({ status: 404, body: "{}" });
+    }
+  };
+  await page.route(`${TEST_API}/v1/routes/*/small-samples`, (route) => {
+    const id = new URL(route.request().url()).pathname.split("/")[3] ?? "";
+    return fromFixture(`small-samples/${id}.json`)(route);
+  });
+  await page.route(`${TEST_API}/v1/coverage/*`, (route) => {
+    const pair = new URL(route.request().url()).pathname.split("/").pop() ?? "";
+    return fromFixture(`coverage/${pair}.json`)(route);
+  });
   await page.route(`${TEST_API}/v1/lookup?*`, async (route) => {
     const url = new URL(route.request().url());
     const name = `${url.searchParams.get("flights") ?? ""}${
@@ -142,4 +163,19 @@ export async function stubSearch(
       body: JSON.stringify(answer.body),
     });
   });
+}
+
+/** Browse from LGA to Little Rock, a pair covered only in the other direction (specs/008 US4). */
+export async function browseUncoveredPair(page: Page) {
+  await page.goto("./");
+  const find = page.getByRole("region", { name: "Find a trip" });
+  await find.getByRole("combobox", { name: "From" }).fill("LGA");
+  await expect(
+    page.getByRole("listbox", { name: "From suggestions" }).getByRole("option").first(),
+  ).toBeVisible();
+  await page.keyboard.press("Enter");
+  await find.getByRole("combobox", { name: "To" }).fill("Little Rock");
+  const link = find.getByRole("link", { name: /Little Rock \(LIT\) to New York \(LGA\)/ });
+  await expect(link).toBeVisible();
+  return { find, link };
 }

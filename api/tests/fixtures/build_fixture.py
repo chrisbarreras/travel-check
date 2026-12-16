@@ -64,6 +64,65 @@ NOT_ON_DATE_NUMBERS = (("DL", 8001), ("DL", 8002))
 NOT_ON_DATE_FIRST_DAY = 300
 # In the on-time data, on no slot of a covered itinerary.
 UNCOVERED_NUMBER = ("DL", 4444)
+# specs/008-coverage-fallbacks: (slot, airline, number, origin, dest, dep, arr, days).
+FALLBACK_DAYS = 40
+FALLBACK_SLOTS = [
+    # no meeting airport: DL7001 lands at ATL, DL7002 leaves from SEA
+    ("FB-7001", "DL", 7001, "LIT", "ATL", 360, 480, FALLBACK_DAYS),
+    ("FB-7002", "DL", 7002, "SEA", "LGA", 600, 1080, FALLBACK_DAYS),
+    # meeting at MEM, not an analyzed hub
+    ("FB-7011", "DL", 7011, "LIT", "MEM", 360, 450, FALLBACK_DAYS),
+    ("FB-7012", "DL", 7012, "MEM", "LGA", 510, 720, FALLBACK_DAYS),
+    # meeting at ATL with a 15-minute layover
+    ("FB-7021", "DL", 7021, "LIT", "ATL", 360, 480, FALLBACK_DAYS),
+    ("FB-7022", "DL", 7022, "ATL", "LGA", 495, 630, FALLBACK_DAYS),
+    # meeting at ATL with a 60-minute morning layover, never built: not sold or too rare
+    ("FB-7031", "DL", 7031, "LIT", "ATL", 360, 480, FALLBACK_DAYS),
+    ("FB-7032", "DL", 7032, "ATL", "BOS", 540, 690, FALLBACK_DAYS),
+    # one number on two legs
+    ("FB-7041a", "DL", 7041, "LIT", "ATL", 360, 480, FALLBACK_DAYS),
+    ("FB-7041b", "DL", 7041, "ATL", "LGA", 600, 720, FALLBACK_DAYS - 10),
+    # a thin record: 10 days
+    ("FB-7051", "DL", 7051, "LIT", "ATL", 360, 480, 10),
+    # review round 1: records at 4, 5, 29 and 30 days
+    ("FB-7061", "DL", 7061, "LIT", "ATL", 360, 480, 4),
+    ("FB-7062", "DL", 7062, "LIT", "ATL", 360, 480, 5),
+    ("FB-7063", "DL", 7063, "LIT", "ATL", 360, 480, 29),
+    ("FB-7064", "DL", 7064, "LIT", "ATL", 360, 480, 30),
+    # cancellations, a diversion and days with no arrival time (see search_source)
+    ("FB-7071", "DL", 7071, "LIT", "ATL", 360, 480, FALLBACK_DAYS),
+    # an evening pair at ATL with a 2.5-hour layover: a hub pool with too few itineraries
+    ("FB-7081", "DL", 7081, "LIT", "ATL", 1140, 1260, FALLBACK_DAYS),
+    ("FB-7082", "DL", 7082, "ATL", "BOS", 1410, 1530 - 1440, FALLBACK_DAYS),
+    # Delta into ATL, then United out: the builder never pairs them
+    ("FB-7091", "DL", 7091, "LIT", "ATL", 360, 480, FALLBACK_DAYS),
+    ("FB-7092", "UA", 7092, "ATL", "LGA", 560, 700, FALLBACK_DAYS),
+    # back to the origin
+    ("FB-7101", "DL", 7101, "LIT", "ATL", 360, 480, FALLBACK_DAYS),
+    ("FB-7102", "DL", 7102, "ATL", "LIT", 560, 650, FALLBACK_DAYS),
+    # partners AA and AS with 35 minutes: under the 45-minute partner minimum
+    ("FB-7111", "AA", 7111, "LIT", "ATL", 360, 480, FALLBACK_DAYS),
+    ("FB-7112", "AS", 7112, "ATL", "SEA", 515, 800, FALLBACK_DAYS),
+    # review round 5: 4 days with cancellations (below the floor), and 10 days with one; a
+    # flight that meets only the last, 12th leg of DL7141
+    ("FB-7151", "DL", 7151, "LIT", "ATL", 360, 480, 4),
+    ("FB-7152", "DL", 7152, "LIT", "ATL", 360, 480, 10),
+    *[
+        (f"FB-7141-{k:02d}", "DL", 7141, "LIT", f"Y{k:02d}", 300 + 60 * k, 360 + 60 * k, 40)
+        for k in range(11)
+    ],
+    ("FB-7141-11", "DL", 7141, "LIT", "ATL", 1020, 1100, 40),
+    ("FB-7142", "DL", 7142, "ATL", "LGA", 1170, 1300, FALLBACK_DAYS),
+    # review round 3: DL7132 leaves ATL 3 h 29 min before DL7131 arrives
+    ("FB-7131", "DL", 7131, "LIT", "ATL", 700, 834, FALLBACK_DAYS),
+    ("FB-7132", "DL", 7132, "ATL", "LGA", 625, 760, FALLBACK_DAYS),
+    # review round 2: a number on 12 legs, each to its own placeholder airport (the response
+    # shows 10, with the total)
+    *[
+        (f"FB-7121-{k:02d}", "DL", 7121, "LIT", f"Z{k:02d}", 300 + 60 * k, 360 + 60 * k, 20 + k)
+        for k in range(12)
+    ],
+]
 
 
 def version() -> DataVersion:
@@ -171,6 +230,13 @@ def synthetic_routes(by_id: dict[str, RouteFile]) -> list[RouteFile]:
         [45 + (k % 7) - 3 for k in range(300)],
     )
     variant("HNL-LGA", "HNL-BOS", "FTCF" * 10, [80, 20, None, 44] * 10)
+    # specs/008 review round 1: thin itineraries at the floor (5 days) and just under the
+    # minimum (29 days), for small samples end to end.
+    variant("HNL-SFO", "HNL-BOS", "FFFFT", [80, 80, 80, 80, 20])
+    variant("SMF-BOS", "SMF-DFW", "F" * 25 + "T" * 4, [70] * 25 + [10] * 4)
+    # review round 3: just below the floor (4 days) and at the minimum (30 days)
+    variant("COS-SFO", "COS-LGA", "FFFT", [80, 80, 80, 20])
+    variant("SAT-SFO", "SAT-LGA", "F" * 24 + "T" * 6, [70] * 24 + [10] * 6)
 
     # SJC-LGA connects overnight at the hub: arrives 23:00, leaves 06:00 the next day, as its
     # search data says (OVERNIGHT_ROUTE; specs/007 review round 1).
@@ -298,6 +364,38 @@ def search_source(
     con.execute(
         "INSERT INTO slots_days SELECT 'UNCOVERED', ?::DATE + d::INTEGER, ?, ? FROM range(10) t(d)",
         [period.start, *UNCOVERED_NUMBER],
+    )
+    # specs/008: flights on no covered itinerary, one pair per not-covered reason, a number on
+    # two legs and a thin record. Each flies FALLBACK_DAYS days unless stated.
+    for slot, airline, number, origin, dest, dep, arr, days in FALLBACK_SLOTS:
+        con.execute("INSERT INTO slots VALUES (?, ?)", [slot, days])
+        con.execute("INSERT INTO slot_times VALUES (?, ?, ?, ?, ?)", [slot, origin, dest, dep, arr])
+        con.execute(
+            "INSERT INTO slots_days SELECT ?, ?::DATE + d::INTEGER, ?, ? FROM range(?) t(d)",
+            [slot, period.start, airline, number, days],
+        )
+    serve_search.flights_from_slots(con)
+    con.execute(
+        "UPDATE flights SET cancelled = true, actual_arr_utc = NULL "
+        "WHERE (flight_number = 7151 AND service_date < ?::DATE + 2) "
+        "OR (flight_number = 7152 AND service_date = ?::DATE)",
+        [period.start, period.start],
+    )
+    # DL7071: cancelled on days 0-2, diverted on day 3, no arrival time on days 4-5.
+    con.execute(
+        "UPDATE flights SET cancelled = true, actual_arr_utc = NULL "
+        "WHERE flight_number = 7071 AND service_date < ?::DATE + 3",
+        [period.start],
+    )
+    con.execute(
+        "UPDATE flights SET diverted = true, actual_arr_utc = NULL "
+        "WHERE flight_number = 7071 AND service_date = ?::DATE + 3",
+        [period.start],
+    )
+    con.execute(
+        "UPDATE flights SET actual_arr_utc = NULL WHERE flight_number = 7071 "
+        "AND service_date IN (?::DATE + 4, ?::DATE + 5)",
+        [period.start, period.start],
     )
 
 

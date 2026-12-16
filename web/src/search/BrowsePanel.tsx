@@ -1,8 +1,14 @@
 // Browse covered itineraries between two airports (specs/007-route-search US1, FR-001 to FR-005).
-import type { ShowcaseIndex, ShowcaseItinerary } from "@contract";
-import { useState } from "react";
+import type {
+  PairCoverage,
+  ShowcaseIndex,
+  ShowcaseItinerary,
+  SmallSample,
+  SmallSamples,
+} from "@contract";
+import { useEffect, useState } from "react";
 import { itineraryName } from "../components/ItineraryCard";
-import { useRouteView } from "../data";
+import { useDataSource, useRouteView } from "../data";
 import { duration, periodText, rateText } from "../format";
 import { airlineName } from "../format/airlines";
 import { timesText } from "../explorer/ItineraryList";
@@ -10,7 +16,7 @@ import { AirportCombobox } from "./AirportCombobox";
 import { airportText, matchAirports } from "./airports";
 import { type BrowseFilters, browseRows, NO_FILTERS, type TimeOfDay } from "./browse";
 import { monthFor } from "./parse";
-import { historyText } from "./text";
+import { historyText, smallSampleText } from "./text";
 import { type SearchAirport, useSearchAirports } from "./useSearch";
 
 export function Browse({
@@ -23,7 +29,8 @@ export function Browse({
   const { airports, load, retry } = useSearchAirports(index);
   const [from, setFrom] = useState<SearchAirport | null>(null);
   const [to, setTo] = useState<SearchAirport | null>(null);
-  const list = airports.state === "ready" || airports.state === "examples" ? airports.value : [];
+  const loaded = airports.state === "ready" || airports.state === "examples";
+  const list = loaded ? airports.value : [];
   // FR-001: only airports with a covered itinerary in that direction.
   const departures = list.filter((a) => a.destinations.length > 0);
   const arrivals = from
@@ -57,6 +64,9 @@ export function Browse({
           airports={departures}
           value={from}
           onFocus={load}
+          empty={(text) =>
+            loaded ? <p>No airport with covered departures matches “{text}”.</p> : null
+          }
           onChange={(a) => {
             setFrom(a);
             if (a && to && !a.destinations.includes(to.code)) setTo(null);
@@ -72,6 +82,7 @@ export function Browse({
           onFocus={load}
           onChange={setTo}
           empty={(text) => {
+            if (!loaded) return null; // the list is still on its way: nothing to say yet
             const other = matchAirports(list, text, 1)[0];
             return from && other && other.code !== from.code ? (
               <NotCovered from={from} to={other} period={periodText(index.period)} />
@@ -100,7 +111,8 @@ export function Browse({
   );
 }
 
-/** FR-004: why a pair can have no covered itinerary. */
+/** FR-004: why a pair can have no covered itinerary; with the service, what is covered near it
+ * (specs/008 US4): the other direction, and the hubs serving each end. */
 function NotCovered({
   from,
   to,
@@ -110,13 +122,68 @@ function NotCovered({
   to: SearchAirport;
   period: string;
 }) {
+  const facts = usePairCoverage(from.code, to.code);
   return (
-    <p>
-      No one-stop itinerary from {airportText(from)} to {airportText(to)} is covered in {period}.
-      That happens when no ticketed routing between them passes through one of the covered hubs, or
-      when the flights connected on too few days to count.
-    </p>
+    <>
+      <p>
+        No one-stop itinerary from {airportText(from)} to {airportText(to)} is covered in {period}.
+        That happens when no ticketed routing between them passes through one of the covered hubs,
+        or when the flights connected on too few days to count.
+      </p>
+      {facts?.reverse_covered ? (
+        <p>
+          The other direction is covered:{" "}
+          <a href={`${import.meta.env.BASE_URL}?route=${to.code}-${from.code}`}>
+            {airportText(to)} to {airportText(from)}
+          </a>
+          .
+        </p>
+      ) : null}
+      {facts ? (
+        <p>
+          {facts.hubs_from_origin.length > 0
+            ? `Covered itineraries from ${from.code} connect at ${facts.hubs_from_origin.join(", ")}.`
+            : `No covered itinerary leaves from ${from.code}.`}{" "}
+          {facts.hubs_to_dest.length > 0
+            ? `Covered itineraries to ${to.code} connect at ${facts.hubs_to_dest.join(", ")}.`
+            : `No covered itinerary arrives at ${to.code}.`}
+        </p>
+      ) : null}
+    </>
   );
+}
+
+function usePairCoverage(origin: string, dest: string): PairCoverage | null {
+  const source = useDataSource();
+  const [facts, setFacts] = useState<{ key: string; value: PairCoverage } | null>(null);
+  const key = `${origin}-${dest}`;
+  useEffect(() => {
+    let live = true;
+    void source.search?.pairCoverage?.(origin, dest).then((r) => {
+      if (live && r.ok) setFacts({ key, value: r.value });
+    });
+    return () => {
+      live = false;
+    };
+  }, [source.search, origin, dest, key]);
+  return facts?.key === key ? facts.value : null;
+}
+
+/** Small-sample counts of a route's thin itineraries (specs/008 US3), when the service has them. */
+function useSmallSamples(routeId: string, wanted: boolean): SmallSamples["items"] {
+  const source = useDataSource();
+  const [items, setItems] = useState<{ key: string; value: SmallSamples["items"] } | null>(null);
+  useEffect(() => {
+    if (!wanted) return;
+    let live = true;
+    void source.search?.smallSamples?.(routeId).then((r) => {
+      if (live && r.ok) setItems({ key: routeId, value: r.value.items });
+    });
+    return () => {
+      live = false;
+    };
+  }, [source.search, routeId, wanted]);
+  return items?.key === routeId ? items.value : {};
 }
 
 const MINIMUMS = [0.5, 0.7, 0.8, 0.9];
@@ -139,6 +206,10 @@ function BrowseResults({
 }) {
   const routeId = `${from.code}-${to.code}`;
   const route = useRouteView(routeId);
+  const thin =
+    route.state === "ready" &&
+    route.view.route.itineraries.some((i) => i.result.status === "insufficient_data");
+  const small = useSmallSamples(routeId, thin);
   const [filters, setFilters] = useState<BrowseFilters>(NO_FILTERS);
   const set = (patch: Partial<BrowseFilters>) => {
     setFilters((f) => ({ ...f, ...patch }));
@@ -295,6 +366,7 @@ function BrowseResults({
             period={periodText(period)}
             history={history}
             definition={def?.text}
+            small={small[it.itinerary_id]}
             onOpen={() => {
               onOpen(routeId, it.itinerary_id);
             }}
@@ -310,12 +382,14 @@ function BrowseRow({
   period,
   history,
   definition,
+  small,
   onOpen,
 }: {
   it: ShowcaseItinerary;
   period: string;
   history: string | null;
   definition: string | undefined;
+  small: SmallSample | undefined;
   onOpen: () => void;
 }) {
   const rate = rateText(it.result, period);
@@ -327,6 +401,7 @@ function BrowseRow({
         <span className={rate.kind === "ok" ? "list-card-rate" : "list-card-rate insufficient"}>
           {rate.text}
         </span>
+        {small ? <span>{smallSampleText("Worked", small)}.</span> : null}
         {history ? <span>{historyText(history, month)}</span> : null}
         <span>{timesText(it)}</span>
         <span>

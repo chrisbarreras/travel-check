@@ -17,7 +17,20 @@ from travelcheck_api.app import create_app
 from travelcheck_api.settings import Settings
 
 OUT = REPO / "web" / "tests" / "fixtures" / "api"
-SYNTHETIC = ["LIT-BOS", "COS-BOS", "SAT-BOS", "SMF-LGA", "SJC-LGA", "IAH-BOS", "MCO-BOS", "HNL-LGA"]
+SYNTHETIC = [
+    "LIT-BOS",
+    "COS-BOS",
+    "SAT-BOS",
+    "SMF-LGA",
+    "SJC-LGA",
+    "IAH-BOS",
+    "MCO-BOS",
+    "HNL-LGA",
+    "HNL-SFO",
+    "SMF-BOS",
+    "COS-SFO",
+    "SAT-SFO",
+]
 # Lookups the web's tests use (specs/007-route-search): file name = flights[@date].
 LOOKUPS = [
     "DL1565,DL557",
@@ -30,6 +43,32 @@ LOOKUPS = [
     "AF3584,DL557",
     "DL2565,DL557@2024-09-15",
     "DL8002@2025-04-27",
+    # specs/008-coverage-fallbacks: one per not-covered reason, a number on two legs, a thin record
+    "DL7001,DL7002",
+    "DL7011,DL7012",
+    "DL7021,DL7022",
+    "DL7031,DL7032",
+    "DL7041",
+    "DL7051",
+    "DL7061",
+    "DL7062",
+    "DL7063",
+    "DL7064",
+    "DL7071",
+    "DL7081,DL7082",
+    "DL7091,UA7092",
+    "DL7101,DL7102",
+    "AA7111,AS7112",
+    "DL7032,DL7031",
+    # review round 2
+    "DL7031,DL7041",
+    "DL7121",
+    "DL7141,DL7142",
+    "DL7151",
+    "DL7152",
+    "DL7131,DL7132",
+    "DL7001,DL7002@2024-07-05",
+    "DL7001,DL7002@2026-03-14",
 ]
 
 
@@ -43,6 +82,13 @@ EXPORTS = {
     "errors/reverse-LGA-LIT.json": "/v1/routes/LGA-LIT",
     "errors/not-covered-SEA-MIA.json": "/v1/routes/SEA-MIA",
     "airports.json": "/v1/airports",
+    "small-samples/LIT-BOS.json": "/v1/routes/LIT-BOS/small-samples",
+    "small-samples/HNL-SFO.json": "/v1/routes/HNL-SFO/small-samples",
+    "small-samples/SMF-BOS.json": "/v1/routes/SMF-BOS/small-samples",
+    "small-samples/COS-SFO.json": "/v1/routes/COS-SFO/small-samples",
+    "small-samples/SAT-SFO.json": "/v1/routes/SAT-SFO/small-samples",
+    "coverage/LIT-COS.json": "/v1/coverage/LIT-COS",
+    "coverage/LGA-LIT.json": "/v1/coverage/LGA-LIT",
     **{f"lookup/{n}.json": lookup_path(n) for n in LOOKUPS},
 }
 
