@@ -41,6 +41,8 @@ from flight_pipeline.showcase.models import (
     ShowcaseItinerary,
 )
 
+from tests.fixtures import two_stop
+
 REPO = Path(__file__).resolve().parents[3]
 SHOWCASE = REPO / "site-data" / "showcase"
 FIXTURE = REPO / "api" / "data" / "travelcheck.duckdb"
@@ -312,6 +314,7 @@ def build(path: Path = FIXTURE) -> str:
     search_source(source, documented, index.period)
     serve_search.build(path, source)
     source.close()
+    two_stop.add_trips(path, index.period)
     return content_digest(path)
 
 
@@ -397,6 +400,7 @@ def search_source(
         "AND service_date IN (?::DATE + 4, ?::DATE + 5)",
         [period.start, period.start],
     )
+    two_stop.add_flights(con, period)
 
 
 if __name__ == "__main__":

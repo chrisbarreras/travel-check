@@ -70,11 +70,22 @@ LOOKUPS = [
     "DL7001,DL7002@2024-07-05",
     "DL7001,DL7002@2026-03-14",
 ]
+# specs/010-multi-stop: three flights.
+TRIPS = [
+    "DL8201,DL8202,DL8203",
+    "DL8203,DL8202,DL8201",
+    "DL8201,DL8202,DL8203@2024-07-12",
+    "DL8201,DL8202,DL8203@2024-07-08",
+    "DL8201,DL8202,DL8203@2026-03-14",
+    "DL8201,DL8212,DL8203",
+    "DL8201,DL9999,DL8203",
+    "DL8231,DL8232,DL8233",
+]
 
 
-def lookup_path(name: str) -> str:
+def lookup_path(name: str, endpoint: str = "/v1/lookup") -> str:
     flights, _, date = name.partition("@")
-    return f"/v1/lookup?flights={flights}" + (f"&date={date}" if date else "")
+    return f"{endpoint}?flights={flights}" + (f"&date={date}" if date else "")
 
 
 EXPORTS = {
@@ -90,6 +101,10 @@ EXPORTS = {
     "coverage/LIT-COS.json": "/v1/coverage/LIT-COS",
     "coverage/LGA-LIT.json": "/v1/coverage/LGA-LIT",
     **{f"lookup/{n}.json": lookup_path(n) for n in LOOKUPS},
+    **{f"two-stop/lookup/{n}.json": lookup_path(n, "/v1/two-stop/lookup") for n in TRIPS},
+    **{f"two-stop/routes/{r}.json": f"/v1/two-stop/routes/{r}" for r in ["LIT-LGA", "LIT-ANC"]},
+    "two-stop/airports.json": "/v1/two-stop/airports",
+    "coverage/LIT-ANC.json": "/v1/coverage/LIT-ANC",
 }
 
 

@@ -2383,6 +2383,482 @@
       "title": "TransferRate",
       "type": "object"
     },
+    "TwoStopConnection": {
+      "additionalProperties": false,
+      "description": "One of a trip's two connections, on the trip's own paired days. ``count_feasible`` and\n``rate``: this connection alone. ``failed_here``: days that failed at it first.",
+      "properties": {
+        "airport": {
+          "pattern": "^[A-Z0-9]{3}$",
+          "type": "string"
+        },
+        "count_feasible": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "failed_here": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "layover_min": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "min_connection_min": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "rate": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "airport",
+        "layover_min",
+        "min_connection_min",
+        "count_feasible",
+        "rate",
+        "failed_here"
+      ],
+      "title": "TwoStopConnection",
+      "type": "object"
+    },
+    "TwoStopLeg": {
+      "additionalProperties": false,
+      "description": "One flight of a trip: its usual number and the usual schedule's local times.",
+      "properties": {
+        "airline": {
+          "maxLength": 3,
+          "minLength": 2,
+          "type": "string"
+        },
+        "arr_local_min": {
+          "maximum": 1439,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "dep_local_min": {
+          "maximum": 1439,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "dest": {
+          "pattern": "^[A-Z0-9]{3}$",
+          "type": "string"
+        },
+        "flight_number": {
+          "pattern": "^[A-Z0-9]{2}[1-9][0-9]{0,3}$",
+          "type": "string"
+        },
+        "origin": {
+          "pattern": "^[A-Z0-9]{3}$",
+          "type": "string"
+        },
+        "share_of_days": {
+          "exclusiveMinimum": 0.0,
+          "maximum": 1.0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "origin",
+        "dest",
+        "airline",
+        "flight_number",
+        "share_of_days",
+        "dep_local_min",
+        "arr_local_min"
+      ],
+      "title": "TwoStopLeg",
+      "type": "object"
+    },
+    "TwoStopLookup": {
+      "additionalProperties": false,
+      "description": "A lookup of three flight numbers.",
+      "properties": {
+        "data_version": {
+          "$ref": "#/$defs/DataVersion"
+        },
+        "date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "date_in_period": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "definition": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "flights": {
+          "items": {
+            "$ref": "#/$defs/FlightRef"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "history_month": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "matches": {
+          "items": {
+            "$ref": "#/$defs/TwoStopMatch"
+          },
+          "maxItems": 50,
+          "type": "array"
+        },
+        "outcome": {
+          "enum": [
+            "found",
+            "number_not_in_data",
+            "no_covered_trip",
+            "not_on_date"
+          ],
+          "type": "string"
+        },
+        "parameters": {
+          "$ref": "#/$defs/TwoStopParameters"
+        },
+        "period": {
+          "$ref": "#/$defs/DataPeriod"
+        },
+        "records": {
+          "items": {
+            "$ref": "#/$defs/FlightRecords"
+          },
+          "type": "array"
+        },
+        "total_matches": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "travel_order": {
+          "anyOf": [
+            {
+              "items": {
+                "pattern": "^[A-Z0-9]{2}[1-9][0-9]{0,3}$",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "data_version",
+        "period",
+        "definition",
+        "parameters",
+        "flights",
+        "date",
+        "date_in_period",
+        "history_month",
+        "outcome",
+        "travel_order",
+        "matches",
+        "total_matches",
+        "records"
+      ],
+      "title": "TwoStopLookup",
+      "type": "object"
+    },
+    "TwoStopMatch": {
+      "additionalProperties": false,
+      "properties": {
+        "connected_on_date": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "number_shares": {
+          "items": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 1.0,
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "numbers_on_date": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "trip": {
+          "$ref": "#/$defs/TwoStopTrip"
+        }
+      },
+      "required": [
+        "trip",
+        "number_shares",
+        "connected_on_date",
+        "numbers_on_date"
+      ],
+      "title": "TwoStopMatch",
+      "type": "object"
+    },
+    "TwoStopMonth": {
+      "additionalProperties": false,
+      "properties": {
+        "count_worked": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "month": {
+          "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+          "type": "string"
+        },
+        "paired_days": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "rate": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "month",
+        "paired_days",
+        "count_worked",
+        "rate"
+      ],
+      "title": "TwoStopMonth",
+      "type": "object"
+    },
+    "TwoStopParameters": {
+      "additionalProperties": false,
+      "description": "The rules of two-stop trips, published with the data (FR-014). The connection rules are\nthe one-stop ones.",
+      "properties": {
+        "boarding_cutoff_min": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "min_sample_days": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "min_sold_passengers": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "month_min_days": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "recurrence_threshold": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "min_sold_passengers",
+        "recurrence_threshold",
+        "min_sample_days",
+        "month_min_days",
+        "boarding_cutoff_min"
+      ],
+      "title": "TwoStopParameters",
+      "type": "object"
+    },
+    "TwoStopRoute": {
+      "additionalProperties": false,
+      "description": "The covered two-stop trips between two airports, the most reliable first.",
+      "properties": {
+        "data_version": {
+          "$ref": "#/$defs/DataVersion"
+        },
+        "definition": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "parameters": {
+          "$ref": "#/$defs/TwoStopParameters"
+        },
+        "period": {
+          "$ref": "#/$defs/DataPeriod"
+        },
+        "route_id": {
+          "pattern": "^[A-Z0-9]{3}-[A-Z0-9]{3}$",
+          "type": "string"
+        },
+        "total": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "trips": {
+          "items": {
+            "$ref": "#/$defs/TwoStopTrip"
+          },
+          "maxItems": 50,
+          "type": "array"
+        }
+      },
+      "required": [
+        "data_version",
+        "period",
+        "route_id",
+        "definition",
+        "parameters",
+        "trips",
+        "total"
+      ],
+      "title": "TwoStopRoute",
+      "type": "object"
+    },
+    "TwoStopTrip": {
+      "additionalProperties": false,
+      "properties": {
+        "cancelled_days": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "connections": {
+          "items": {
+            "$ref": "#/$defs/TwoStopConnection"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "count_worked": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "diverted_days": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "excluded_quality": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "itinerary_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "legs": {
+          "items": {
+            "$ref": "#/$defs/TwoStopLeg"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "months": {
+          "items": {
+            "$ref": "#/$defs/TwoStopMonth"
+          },
+          "type": "array"
+        },
+        "paired_days": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "rate": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "route_id": {
+          "pattern": "^[A-Z0-9]{3}-[A-Z0-9]{3}$",
+          "type": "string"
+        },
+        "sold_passengers": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "insufficient_data"
+          ],
+          "type": "string"
+        },
+        "travel_min": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "itinerary_id",
+        "route_id",
+        "legs",
+        "connections",
+        "travel_min",
+        "sold_passengers",
+        "status",
+        "rate",
+        "paired_days",
+        "count_worked",
+        "cancelled_days",
+        "diverted_days",
+        "excluded_quality",
+        "months"
+      ],
+      "title": "TwoStopTrip",
+      "type": "object"
+    },
     "UncoveredPair": {
       "additionalProperties": false,
       "description": "Why two flights in the data form no covered itinerary, with the facts (D22).",

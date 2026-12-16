@@ -36,6 +36,9 @@ Design (so the expected results follow from the design, not from the pipeline):
   them. The second bank's layover is the 30-minute minimum, so its connections are tight and
   mostly fail. Six outbound banks (the first two connect) keep the hubs the busiest
   airports, so the candidate pool is still the 8 hubs.
+- Two stops (specs/010): DL flies BOS-ICT daily, on time, 90 minutes after its first ATL-BOS
+  flight arrives, and CMH-ATL-BOS-ICT is sold. The only two-stop trip; with CMH-ATL the only
+  flight that can be late, every failure is at ATL.
 """
 
 from __future__ import annotations
@@ -208,6 +211,22 @@ def write_year(raw_dir: Path, seed: int = 7) -> None:
                     dep_delay=rng.randint(-5, 5),
                 )
                 rows.setdefault(key, []).append(fmt.render(row))
+        rows.setdefault(key, []).append(
+            fmt.render(
+                fmt.Row(
+                    "synthetic",
+                    day,
+                    "DL",
+                    9100,
+                    "DL",
+                    "BOS",
+                    "ICT",
+                    _hhmm(out_utc + dt.timedelta(minutes=OUT_BLOCK + LAYOVER), DESTS["BOS"]),
+                    OUT_BLOCK,
+                    dep_delay=0,
+                )
+            )
+        )
     ontime = raw_dir / "ontime"
     ontime.mkdir(parents=True, exist_ok=True)
     for key, month_rows in rows.items():
@@ -253,5 +272,8 @@ def write_db1b(raw_dir: Path) -> None:
         i += 1
         unknown = ("unknown", year, quarter, 2, "CMH:ORD:SAN", "AA:--", 3)
         lines.append(",".join(db1b.render(i, unknown)))
+        i += 1
+        two_stop = ("two stops", year, quarter, 3, "CMH:ATL:BOS:ICT", "DL:DL:DL", 5)
+        lines.append(",".join(db1b.render(i, two_stop)))
         with zipfile.ZipFile(out / f"{year}-{quarter}.zip", "w", zipfile.ZIP_DEFLATED) as zf:
             zf.writestr(f"Market_{year}_{quarter}.csv", "\n".join(lines) + "\n")

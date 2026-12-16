@@ -104,6 +104,20 @@ class SoldRouting(_Model):
     passengers: NonNegInt
 
 
+class SoldTwoStop(_Model):
+    """A routing with two connections sold in DB1B Market, summed over the period (specs/010
+    FR-001)."""
+
+    origin: Iata
+    stop1: Iata
+    stop2: Iata
+    dest: Iata
+    airline1: Airline
+    airline2: Airline
+    airline3: Airline
+    passengers: NonNegInt
+
+
 AirportRole = Literal["hub", "candidate", "regional", "other"]
 
 

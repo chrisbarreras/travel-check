@@ -25,14 +25,16 @@ from flight_pipeline.api_models import (
     ApiRoute,
     DataVersion,
     SearchParameters,
+    TwoStopParameters,
     route_airport_codes,
 )
 from flight_pipeline.showcase.models import AirportInfo, Assumptions, DataPeriod, RouteFile
 from flight_pipeline.showcase.publish import stable_bytes
 
 # 1.1.0 adds the search tables (specs/007-route-search data-model.md); 1.2.0 the flight
-# records and hub pools (specs/008-coverage-fallbacks data-model.md).
-SCHEMA_VERSION = "1.2.0"
+# records and hub pools (specs/008-coverage-fallbacks data-model.md); 1.3.0 the trips with two
+# stops (specs/010-multi-stop data-model.md).
+SCHEMA_VERSION = "1.3.0"
 DATABASE_NAME = "api/travelcheck.duckdb"
 
 
@@ -49,6 +51,8 @@ class ServeMeta(BaseModel):
     measurements: dict[str, Any]
     # The search step's fallback parameters (specs/008, decision D24).
     search: SearchParameters | None = None
+    # The rules of two-stop trips (specs/010, decision D37).
+    two_stop: TwoStopParameters | None = None
 
 
 @dataclass(frozen=True)
@@ -211,6 +215,8 @@ def content_digest(path: Path) -> str:
             ("search_itineraries", "itinerary_id"),
             ("flight_records", "airline, number, origin, dest"),
             ("hub_pools", "hub, band, time_of_day"),
+            ("two_stop_trips", "itinerary_id"),
+            ("two_stop_slots", "airline, number, slot_id"),
         ):
             digest.update(f"[{table}]\n".encode())
             if table in tables:
@@ -322,6 +328,10 @@ def validate_database(
             search_sample=search_sample,
             table_checks=only is None,
         )
+        if only is None:
+            from flight_pipeline.two_stop import table_problems
+
+            problems += table_problems(con, meta)
     finally:
         con.close()
     return problems

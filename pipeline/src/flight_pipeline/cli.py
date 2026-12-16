@@ -178,6 +178,8 @@ def cmd_prepare(cfg: Config, months: list[tuple[int, int]]) -> str:
         SoldRouting,
         ["origin", "hub", "dest", "airline_in", "airline_out"],
     )
+    # Built again from these files by the next `serve` or `serve-search` (specs/010).
+    (derived / "sold_two_stop.parquet").unlink(missing_ok=True)
     _write_json(
         derived / "sold_routings.json",
         SoldRoutingsSummary.model_validate(db1b_report.to_json()).model_dump(),
@@ -299,6 +301,13 @@ def cmd_serve_search(cfg: Config, *, validate: bool, sample: int | None) -> str:
         flights_source = connect()
         read_table(flights_source, derived(cfg, "flights.parquet"), "flights")
         problems += record_recount_problems(path, flights_source)
+        # specs/010 SC-001: a sample of two-stop trips, recounted day by day.
+        from flight_pipeline.two_stop import recount_problems
+
+        read_table(flights_source, derived(cfg, "slots_days.parquet"), "slots_days")
+        problems += recount_problems(
+            path, flights_source, max_layover=cfg.itineraries.max_layover_min
+        )
         if problems:
             raise StageError(f"{len(problems)} problems: " + "; ".join(problems[:5]))
         return "API database valid, search tables included"
@@ -316,6 +325,9 @@ def cmd_serve_search(cfg: Config, *, validate: bool, sample: int | None) -> str:
         params=parameters_for(cfg.itineraries, cfg.feasibility.min_sample_days),
         progress=progress,
     )
+    from flight_pipeline.serve_stage import add_two_stop
+
+    progress(add_two_stop(con, cfg, path, progress))
     meta = read_meta(path)
     # The manifest publish_data reads: the new file's digests and measurements.
     manifest_path = derived(cfg, "serve_manifest.json")

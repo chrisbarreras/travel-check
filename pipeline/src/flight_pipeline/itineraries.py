@@ -373,6 +373,48 @@ def _match_hub(
         con.execute(f"DROP TABLE {t}")
 
 
+def match_connections(
+    con: duckdb.DuckDBPyConnection,
+    connections: str,
+    target: str,
+    *,
+    flights: str,
+    slots: str,
+    max_layover: int,
+    period: tuple[dt.date, dt.date],
+) -> None:
+    """Create ``target``, the daily matching (rules 2 and 4 above) of the given slot pairs:
+    ``connections`` has (itinerary_id, hub, in_slot, out_slot, min_conn). The columns are
+    those of ``build_itineraries``'s days table; pairs that can never connect within the
+    limits have no rows. Used for the two connections of a two-stop trip (specs/010
+    research R1)."""
+    start, end = period
+    con.execute(f"CREATE OR REPLACE TEMP TABLE _cand AS SELECT * FROM {connections}")
+    _slot_instances(con, flights, slots)
+    bounds_table(con, f"{slots}_days", max_layover)
+    con.execute(
+        "CREATE OR REPLACE TEMP TABLE _cand_flags AS SELECT c.*, true AS bounds_ok, "
+        "true AS sold_ok FROM _cand c SEMI JOIN _bounds_ok b USING (itinerary_id)"
+    )
+    hubs = [
+        str(h)
+        for (h,) in con.execute("SELECT DISTINCT hub FROM _cand_flags ORDER BY hub").fetchall()
+    ]
+    for i, hub in enumerate(hubs or [""]):  # an empty list still creates the columns
+        _match_hub(con, hub, max_layover, start, end)
+        con.execute(
+            (f"CREATE OR REPLACE TABLE {target} AS " if i == 0 else f"INSERT INTO {target} ")
+            + """SELECT itinerary_id, service_date, status AS match_status,
+                 status = 'connects' AS match_status_ok, min_conn AS min_connection_min,
+                 in_airline, in_number, in_origin, in_dest,
+                 out_airline, out_number, out_origin, out_dest, out_date,
+                 in_dep, in_arr, out_dep, out_arr FROM _match"""
+        )
+        con.execute("DROP TABLE _match")
+    for t in ("_cand", "_bounds_ok", "_cand_flags"):
+        con.execute(f"DROP TABLE {t}")
+
+
 def _finish(
     con: duckdb.DuckDBPyConnection,
     target: str,

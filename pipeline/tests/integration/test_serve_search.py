@@ -8,6 +8,7 @@ from pathlib import Path
 import duckdb
 import pytest
 
+from flight_pipeline.api_models import TwoStopTrip
 from flight_pipeline.cli import main
 from flight_pipeline.serve import (
     DATABASE_NAME,
@@ -126,6 +127,22 @@ def test_serve_search_again_gives_the_same_contents(served: Path) -> None:
     assert manifest["measurements"]["search_itineraries"] > 0
     assert main(["serve-search", "--config", str(config), "--validate"]) == 0
     assert main(["serve-search", "--config", str(config), "--validate", "--sample", "3"]) == 0
+
+
+def test_the_sold_two_stop_trip_is_covered(served: Path) -> None:
+    """specs/010: from the ticket files to the database. Every failure is at the first stop:
+    the flights after it are never late enough to matter (synthetic.py)."""
+    con = duckdb.connect(str(db(served)), read_only=True)
+    [(document,)] = con.execute("SELECT document FROM two_stop_trips").fetchall()
+    trip = TwoStopTrip.model_validate_json(document)
+    assert [leg.origin for leg in trip.legs] == ["CMH", "ATL", "BOS"]
+    assert trip.route_id == "CMH-ICT"
+    assert trip.sold_passengers == 20  # 5 in each of the four quarters
+    assert trip.paired_days == 365
+    assert trip.connections[0].failed_here > 0
+    assert trip.connections[1].failed_here == 0
+    assert trip.count_worked == trip.connections[0].count_feasible
+    assert read_meta(db(served)).measurements["two_stop_trips"] == 1
 
 
 def test_flight_records_equal_a_recount(served: Path) -> None:

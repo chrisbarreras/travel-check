@@ -9,7 +9,7 @@ selling airline is not recorded (``--``) are not counted; their passenger share 
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -49,8 +49,10 @@ def _csv(path: Path) -> str:
     return f"read_csv('{p}', all_varchar = true, header = true)"
 
 
-def _aggregate_file(con: duckdb.DuckDBPyConnection, path: Path, table: str) -> None:
-    """2-coupon routings of one file: (year, quarter, airports, carriers, passengers)."""
+def _aggregate_file(
+    con: duckdb.DuckDBPyConnection, path: Path, table: str, coupons: int = 2
+) -> None:
+    """``coupons``-coupon routings of one file: (year, quarter, airports, carriers, passengers)."""
     cols = {
         str(row[0]).strip()
         for row in con.execute(f"DESCRIBE SELECT * FROM {_csv(path)}").fetchall()
@@ -67,7 +69,7 @@ def _aggregate_file(con: duckdb.DuckDBPyConnection, path: Path, table: str) -> N
                string_split(TkCarrierGroup, ':') AS carriers,
                sum(CAST(Passengers AS DOUBLE)) AS passengers
         FROM {_csv(path)}
-        WHERE CAST(CAST(MktCoupons AS DOUBLE) AS INTEGER) = 2
+        WHERE CAST(CAST(MktCoupons AS DOUBLE) AS INTEGER) = {int(coupons)}
         GROUP BY ALL
         """
     )
@@ -161,6 +163,61 @@ def prepare_sold_routings(
             csv_path.unlink(missing_ok=True)
         tables.append(f"_db1b_{i}")
     return _combine(con, tables, carrier_map, target)
+
+
+def load_sold_two_stop(
+    con: duckdb.DuckDBPyConnection,
+    csvs: Iterable[Path],
+    carrier_map: Mapping[str, str],
+    min_passengers: int,
+    target: str,
+) -> None:
+    """Create ``target`` (origin, stop1, stop2, dest, airline1, airline2, airline3,
+    passengers): trips with exactly three flights, with at least ``min_passengers`` sampled
+    passengers over all files (specs/010 FR-001). ``csvs`` is read one file at a time, so a
+    generator can extract and delete each."""
+    con.execute("CREATE OR REPLACE TEMP TABLE _ts_map (code VARCHAR, mapped VARCHAR)")
+    if carrier_map:
+        con.executemany("INSERT INTO _ts_map VALUES (?, ?)", sorted(carrier_map.items()))
+    tables: list[str] = []
+    for i, path in enumerate(csvs):
+        tables.append(f"_ts_{i}")
+        _aggregate_file(con, path, tables[-1], coupons=3)
+    union = " UNION ALL ".join(f"SELECT * FROM {t}" for t in tables)
+    con.execute(
+        f"""
+        CREATE OR REPLACE TABLE {target} AS
+        SELECT airports[1] AS origin, airports[2] AS stop1, airports[3] AS stop2,
+               airports[4] AS dest,
+               coalesce(m1.mapped, carriers[1]) AS airline1,
+               coalesce(m2.mapped, carriers[2]) AS airline2,
+               coalesce(m3.mapped, carriers[3]) AS airline3,
+               CAST(round(sum(passengers)) AS INTEGER) AS passengers
+        FROM ({union}) r
+        LEFT JOIN _ts_map m1 ON m1.code = r.carriers[1]
+        LEFT JOIN _ts_map m2 ON m2.code = r.carriers[2]
+        LEFT JOIN _ts_map m3 ON m3.code = r.carriers[3]
+        WHERE len(r.airports) = 4 AND len(r.carriers) = 3
+          AND NOT list_contains(r.carriers, '{UNKNOWN}')
+        GROUP BY ALL
+        HAVING sum(passengers) >= {int(min_passengers)}
+        ORDER BY ALL
+        """
+    )
+    for t in [*tables, "_ts_map"]:
+        con.execute(f"DROP TABLE {t}")
+
+
+def extracted_csvs(zips: Sequence[tuple[str, Path]], work_dir: Path) -> Iterator[Path]:
+    """Each quarter's CSV, extracted for the caller and deleted before the next."""
+    work_dir.mkdir(parents=True, exist_ok=True)
+    for key, zip_path in zips:
+        csv_path = work_dir / f"{key}.csv"
+        try:
+            extract_single_csv(zip_path, csv_path)
+            yield csv_path
+        finally:
+            csv_path.unlink(missing_ok=True)
 
 
 def unmapped_airlines(
