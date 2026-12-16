@@ -49,7 +49,7 @@ from flight_pipeline.stages import (
     stage_select_hubs,
     write_showcase_manifest,
 )
-from flight_pipeline.storage import connect, write_table
+from flight_pipeline.storage import connect, read_table, write_table
 
 USER_AGENT = f"flight-pipeline/{__version__}"
 
@@ -280,6 +280,56 @@ def cmd_serve(cfg: Config, config_path: Path, *, check: bool) -> str:
     return "API database reproduced: same content digest"
 
 
+def cmd_serve_search(cfg: Config, *, validate: bool, sample: int | None) -> str:
+    """Add the search tables to the existing API database (specs/007-route-search research
+    R2), or with ``validate`` check them against the documents (every route, or the
+    showcase routes and every ``sample``-th route)."""
+    from flight_pipeline.serve import DATABASE_NAME, content_digest, read_meta, validate_database
+    from flight_pipeline.serve_search import build
+    from flight_pipeline.showcase.publish import validation_context
+
+    path = derived(cfg, DATABASE_NAME)
+    if not path.exists():
+        raise StageError(f"{path} not found; run `serve` first")
+    if validate:
+        problems = validate_database(path, None, validation_context(cfg), search_sample=sample)
+        if problems:
+            raise StageError(f"{len(problems)} problems: " + "; ".join(problems[:5]))
+        return "API database valid, search tables included"
+    con = connect()
+    read_table(con, derived(cfg, "itineraries.parquet"), "itineraries")
+    read_table(con, derived(cfg, "slots.parquet"), "slots")
+    read_table(con, derived(cfg, "slots_days.parquet"), "slots_days")
+    started = time.perf_counter()
+    counts = build(path, con, progress=progress)
+    meta = read_meta(path)
+    # The manifest publish_data reads: the new file's digests and measurements.
+    manifest_path = derived(cfg, "serve_manifest.json")
+    if manifest_path.exists():
+        import hashlib
+
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        h = hashlib.sha256()
+        with path.open("rb") as f:
+            while chunk := f.read(1 << 20):
+                h.update(chunk)
+        manifest.update(
+            schema_version=meta.schema_version,
+            measurements=meta.measurements,
+            content_sha256=content_digest(path),
+            database_sha256=h.hexdigest(),
+            database_bytes=path.stat().st_size,
+        )
+        manifest_path.write_text(
+            json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
+    return (
+        f"search tables: {counts}; data version {meta.data_version.header()}; "
+        f"content {content_digest(path)[:12]}; {path.stat().st_size / 1024 / 1024:.1f} MB; "
+        f"{time.perf_counter() - started:.0f} s"
+    )
+
+
 def cmd_verify(cfg: Config, config_path: Path) -> str:
     """SC-001, specs/002 FR-025: rerun every stage after acquire into a temporary directory
     (DB1B extraction included) and compare every output with the committed files: the Phase 0
@@ -371,6 +421,7 @@ def _parser() -> argparse.ArgumentParser:
         ("publish", "write the validated showcase JSON within the size budgets", False),
         ("schemas", "write the JSON Schema and generated TypeScript types", False),
         ("serve", "write the API database of every built itinerary (specs/006)", False),
+        ("serve-search", "add the search tables to the API database (specs/007)", False),
         ("report", "write summary.json, summary.md and manifest.json", False),
         ("run", "run every stage in order", False),
         ("verify", "rerun and compare with the committed reports (SC-001)", False),
@@ -390,6 +441,19 @@ def _parser() -> argparse.ArgumentParser:
                 "--check",
                 action="store_true",
                 help="compare with the committed files and exit 1 on any difference",
+            )
+        if name == "serve-search":
+            p.add_argument(
+                "--validate",
+                action="store_true",
+                help="check the search tables against the route documents instead of building",
+            )
+            p.add_argument(
+                "--sample",
+                type=int,
+                default=None,
+                metavar="N",
+                help="with --validate: compare the showcase routes and every N-th route only",
             )
         if name == "run":
             p.add_argument(
@@ -416,6 +480,9 @@ def main(argv: Sequence[str] | None = None, *, client: httpx.Client | None = Non
             "publish": lambda: stage_publish(connect(), cfg, args.config),
             "schemas": lambda: cmd_schemas(cfg, check=args.check),
             "serve": lambda: cmd_serve(cfg, args.config, check=args.check),
+            "serve-search": lambda: cmd_serve_search(
+                cfg, validate=args.validate, sample=args.sample
+            ),
             "report": lambda: stage_report(connect(), cfg, args.config),
             "run": lambda: cmd_run(cfg, args.config, client, acquire=not args.no_acquire),
             "verify": lambda: cmd_verify(cfg, args.config),

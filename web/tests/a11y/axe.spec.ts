@@ -1,7 +1,7 @@
 // Automated accessibility rules at WCAG 2.2 AA (FR-020, SC-004).
 import AxeBuilder from "@axe-core/playwright";
 import type { ApiRoute } from "@contract";
-import { expect, openLanding, stubApi, test, TEST_API } from "../browser";
+import { expect, openLanding, stubApi, stubSearch, test, TEST_API } from "../browser";
 import { apiFixture } from "../fixtures/committed";
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
@@ -134,6 +134,78 @@ for (const width of [360, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("./?route=ATL-BOS");
     await expect(page.getByRole("alert")).toContainText("Only the example routes");
+    expect((await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations).toEqual([]);
+  });
+}
+
+// Search (specs/007-route-search FR-016, SC-006).
+for (const width of [360, 1280]) {
+  test(`the browse list and its filters at ${String(width)} px have no violations`, async ({
+    page,
+  }) => {
+    const litBos = apiFixture("routes/LIT-BOS.json") as ApiRoute;
+    await stubSearch(page);
+    await stubApi(page, (id) => (id === "LIT-BOS" ? { status: 200, body: litBos } : "hang"));
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("./");
+    const find = page.getByRole("region", { name: "Find a trip" });
+    await find.getByRole("combobox", { name: "From" }).fill("Lit");
+    await expect(find.getByRole("option").first()).toBeVisible();
+    expect((await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations).toEqual([]);
+    await page.keyboard.press("Enter");
+    await find.getByRole("combobox", { name: "To" }).fill("Bos");
+    await expect(
+      page.getByRole("listbox", { name: "To suggestions" }).getByRole("option").first(),
+    ).toBeVisible();
+    await page.keyboard.press("Enter");
+    await expect(find.getByRole("region", { name: /to Boston/ })).toBeVisible();
+    expect((await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations).toEqual([]);
+    // A date outside the period: each row's month history (review round 2).
+    await find.getByLabel("Date").fill("2026-03-14");
+    await expect(find.getByText(/not a forecast/)).toBeVisible();
+    expect((await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations).toEqual([]);
+  });
+
+  for (const [name, text] of [
+    ["found with history", "DL1565 DL557 March 14, 2026"],
+    ["not in the data", "AF3584 DL557"],
+    ["no covered connection", "DL4444 DL557"],
+    ["unreadable", "nothing here"],
+    ["did not connect that day", "DL8001 DL8002 2025-04-27"],
+  ] as const) {
+    test(`the lookup result "${name}" at ${String(width)} px has no violations`, async ({
+      page,
+    }) => {
+      await stubSearch(page);
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("./");
+      const find = page.getByRole("region", { name: "Find a trip" });
+      await find.getByRole("tab", { name: "By flight numbers" }).click();
+      await find.getByLabel(/Flight numbers, or text/).fill(text);
+      await find.getByRole("button", { name: "Find" }).click();
+      await expect(find.locator(".lookup-message").first()).toBeVisible();
+      expect((await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations).toEqual([]);
+    });
+  }
+}
+
+for (const width of [360, 1280]) {
+  test(`search waking and unavailable at ${String(width)} px have no violations`, async ({
+    page,
+  }) => {
+    await page.clock.install();
+    await stubSearch(page, { lookup: () => "hang" });
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("./");
+    const find = page.getByRole("region", { name: "Find a trip" });
+    await find.getByRole("tab", { name: "By flight numbers" }).click();
+    await find.getByLabel(/Flight numbers, or text/).fill("DL1565 DL557");
+    await find.getByRole("button", { name: "Find" }).click();
+    await page.clock.runFor(1_500);
+    await expect(find.getByText(/Waking the data service/)).toBeVisible();
+    expect((await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations).toEqual([]);
+    await page.clock.runFor(95_000);
+    await expect(find.getByRole("button", { name: "Retry" })).toBeVisible();
     expect((await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations).toEqual([]);
   });
 }

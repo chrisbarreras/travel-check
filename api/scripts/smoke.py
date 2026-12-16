@@ -4,7 +4,9 @@
 
 It waits while the free tier wakes and the new image starts (up to 10 minutes), then
 checks the health, one showcase route and one route outside the showcase, each with the
-data version recorded in api/data.lock.json, and prints each response time.
+data version recorded in api/data.lock.json, then the search (specs/007): the airport list,
+a lookup of the showcase route's first itinerary by its usual numbers, which must find it,
+and a number that is not in the data. It prints each response time.
 """
 
 from __future__ import annotations
@@ -17,7 +19,14 @@ from pathlib import Path
 from typing import Any
 
 import httpx
-from flight_pipeline.api_models import ApiRoute, DataVersion, Health, RouteList
+from flight_pipeline.api_models import (
+    AirportList,
+    ApiRoute,
+    DataVersion,
+    Health,
+    Lookup,
+    RouteList,
+)
 
 LOCK = Path(__file__).resolve().parents[1] / "data.lock.json"
 SHOWCASE_ROUTE = "LIT-LGA"
@@ -83,6 +92,7 @@ def run(
     other = next((r.route_id for r in routes.routes if not r.showcase), None)
     if other is None:
         raise SmokeError("no route outside the showcase is listed")
+    first_id, numbers = "", ""
     for route_id in (SHOWCASE_ROUTE, other):
         body, t = timed(client, f"/v1/routes/{route_id}")
         api = ApiRoute.model_validate(body)
@@ -91,6 +101,24 @@ def run(
         lines.append(
             f"/v1/routes/{route_id}: {len(api.route.itineraries)} itineraries in {t * 1000:.0f} ms"
         )
+        if route_id == SHOWCASE_ROUTE:
+            first = api.route.itineraries[0]
+            first_id = first.itinerary_id
+            numbers = ",".join(leg.flight_number for leg in first.find.legs)
+    body, t = timed(client, "/v1/airports")
+    airports = AirportList.model_validate(body)
+    if airports.data_version != expected:
+        raise SmokeError("/v1/airports: wrong data version")
+    lines.append(f"/v1/airports: {len(airports.airports)} airports in {t * 1000:.0f} ms")
+    body, t = timed(client, f"/v1/lookup?flights={numbers}")
+    found = Lookup.model_validate(body)
+    if found.outcome != "found" or first_id not in {m.itinerary_id for m in found.matches}:
+        raise SmokeError(f"/v1/lookup {numbers}: did not find {first_id}")
+    lines.append(f"/v1/lookup?flights={numbers}: found in {t * 1000:.0f} ms")
+    body, t = timed(client, "/v1/lookup?flights=ZZ9999")
+    if Lookup.model_validate(body).outcome != "number_not_in_data":
+        raise SmokeError("/v1/lookup ZZ9999: expected number_not_in_data")
+    lines.append(f"/v1/lookup?flights=ZZ9999: not in the data, in {t * 1000:.0f} ms")
     return lines
 
 

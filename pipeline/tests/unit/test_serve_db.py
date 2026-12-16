@@ -6,8 +6,10 @@ import json
 import shutil
 from pathlib import Path
 
+import duckdb
 import pytest
 
+from flight_pipeline import serve_search
 from flight_pipeline.api_models import ApiRoute, DataVersion
 from flight_pipeline.serve import (
     SCHEMA_VERSION,
@@ -19,6 +21,7 @@ from flight_pipeline.serve import (
     route_doc,
     validate_database,
 )
+from flight_pipeline.serve_search import source_from_routes
 from flight_pipeline.showcase.models import AirportInfo, DataPeriod, RouteFile, ShowcaseIndex
 from flight_pipeline.showcase.publish import stable_bytes
 
@@ -59,14 +62,21 @@ def meta(**measurements: object) -> ServeMeta:
     )
 
 
-def build(path: Path, *, built_at: str = "2026-11-28T00:00:00+00:00") -> str:
+def build(path: Path, *, built_at: str = "2026-11-28T00:00:00+00:00", search: bool = True) -> str:
     airports = {a.code: a for a in index().airports}
     writer = DatabaseWriter(path)
     docs = [route_doc(r, airports, version(), showcase=True) for r in routes()]
     writer.add(docs[:5])
     writer.add(docs[5:])
     m = meta().model_copy(update={"built_at": built_at})
-    return writer.finish(m, list(airports.values()))
+    digest = writer.finish(m, list(airports.values()))
+    if not search:
+        return digest
+    source = duckdb.connect()
+    source_from_routes(source, routes(), index().period)
+    serve_search.build(path, source)
+    source.close()
+    return content_digest(path)
 
 
 def test_showcase_database_is_valid_and_matches_committed_files(tmp_path: Path) -> None:
@@ -205,4 +215,90 @@ def test_a_showcase_document_may_list_more_itineraries(tmp_path: Path) -> None:
     writer = DatabaseWriter(db)
     writer.add(docs)
     writer.finish(meta(), list(airports.values()))
+    source = duckdb.connect()
+    documented = [
+        RouteFile.model_validate_json(
+            ApiRoute.model_validate_json(d.document).route.model_dump_json()
+        )
+        for d in docs
+    ]
+    source_from_routes(source, documented, index().period)
+    serve_search.build(db, source)
     assert validate_database(db, SHOWCASE, CONTEXT) == []
+
+
+# --- Search tables (specs/007-route-search data-model.md "Validation additions") ---------
+
+
+def test_search_tables_are_built_and_counted(tmp_path: Path) -> None:
+    db = tmp_path / "travelcheck.duckdb"
+    build(db)
+    m = read_meta(db)
+    n = sum(len(r.itineraries) for r in routes())
+    assert m.schema_version == "1.1.0"
+    assert m.measurements["search_itineraries"] == n
+    assert m.measurements["search_flight_slots"] > 0
+    assert m.data_version == version()
+
+
+def test_missing_search_tables_are_reported(tmp_path: Path) -> None:
+    db = tmp_path / "travelcheck.duckdb"
+    build(db, search=False)
+    assert any("search tables missing" in p for p in validate_database(db, SHOWCASE, CONTEXT))
+
+
+def test_rebuilding_the_search_tables_keeps_the_digest(tmp_path: Path) -> None:
+    db = tmp_path / "travelcheck.duckdb"
+    first = build(db)
+    source = duckdb.connect()
+    source_from_routes(source, routes(), index().period)
+    serve_search.build(db, source)
+    assert content_digest(db) == first
+    con = duckdb.connect(str(db))
+    con.execute(
+        "UPDATE flight_slots SET share = share / 2 WHERE slot_id = ("
+        "SELECT min(slot_id) FROM flight_slots)"
+    )
+    con.close()
+    assert content_digest(db) != first
+
+
+@pytest.mark.parametrize(
+    ("sql", "message"),
+    [
+        (
+            "UPDATE search_itineraries SET hub = 'XXX' WHERE itinerary_id = ("
+            "SELECT min(itinerary_id) FROM search_itineraries)",
+            "differs from its document",
+        ),
+        (
+            "UPDATE search_itineraries SET paired_days = paired_days + 1 WHERE itinerary_id = ("
+            "SELECT min(itinerary_id) FROM search_itineraries)",
+            "differs from its document",
+        ),
+        (
+            "DELETE FROM search_itineraries WHERE itinerary_id = ("
+            "SELECT min(itinerary_id) FROM search_itineraries)",
+            "no search row",
+        ),
+        (
+            "UPDATE flight_slots SET days = days + 1 WHERE slot_id = ("
+            "SELECT min(slot_id) FROM flight_slots)",
+            "day_mask",
+        ),
+        (
+            "UPDATE flight_slots SET slot_id = 'NOPE' WHERE slot_id = ("
+            "SELECT min(slot_id) FROM flight_slots)",
+            "used by no itinerary",
+        ),
+        ("DELETE FROM flight_numbers", "not in flight_numbers"),
+    ],
+)
+def test_tampered_search_tables_are_reported(tmp_path: Path, sql: str, message: str) -> None:
+    db = tmp_path / "travelcheck.duckdb"
+    build(db)
+    con = duckdb.connect(str(db))
+    con.execute(sql)
+    con.close()
+    problems = validate_database(db, SHOWCASE, CONTEXT)
+    assert any(message in p for p in problems), problems

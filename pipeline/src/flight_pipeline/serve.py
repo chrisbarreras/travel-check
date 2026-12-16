@@ -25,7 +25,8 @@ from flight_pipeline.api_models import ApiRoute, DataVersion, route_airport_code
 from flight_pipeline.showcase.models import AirportInfo, Assumptions, DataPeriod, RouteFile
 from flight_pipeline.showcase.publish import stable_bytes
 
-SCHEMA_VERSION = "1.0.0"
+# 1.1.0 adds the search tables (specs/007-route-search data-model.md).
+SCHEMA_VERSION = "1.1.0"
 DATABASE_NAME = "api/travelcheck.duckdb"
 
 
@@ -192,6 +193,19 @@ def content_digest(path: Path) -> str:
             "SELECT route_id, document_sha256 FROM routes ORDER BY route_id"
         ).fetchall():
             digest.update(f"{route_id}:{sha}\n".encode())
+        # The search tables (specs/007 data-model.md), in key order.
+        tables = {
+            str(t) for (t,) in con.execute("SELECT table_name FROM duckdb_tables()").fetchall()
+        }
+        for table, key in (
+            ("flight_numbers", "airline, number"),
+            ("flight_slots", "airline, number, slot_id"),
+            ("search_itineraries", "itinerary_id"),
+        ):
+            digest.update(f"[{table}]\n".encode())
+            if table in tables:
+                for row in con.execute(f"SELECT * FROM {table} ORDER BY {key}").fetchall():
+                    digest.update(repr(row).encode())
         return digest.hexdigest()
     finally:
         con.close()
@@ -232,6 +246,7 @@ def validate_database(
     context: Mapping[str, Any],
     *,
     only: Sequence[str] | None = None,
+    search_sample: int | None = None,
 ) -> list[str]:
     """Every problem found: documents that are not valid ``ApiRoute``s for their row, a
     data version that differs from ``meta``, hubs or ends without airport data, counts that
@@ -286,9 +301,103 @@ def validate_database(
                     f"showcase routes {sorted(showcase_ids)} differ from the committed "
                     f"{sorted(committed_ids)}"
                 )
+        # The API's startup check (``only``) compares just the routes it names; a full or
+        # sampled validation also runs the table-wide checks.
+        checked = [r[0] for r in rows if wanted is None or r[0] in wanted]
+        problems += search_problems(
+            con,
+            meta,
+            checked,
+            showcase_ids,
+            search_sample=search_sample,
+            table_checks=only is None,
+        )
     finally:
         con.close()
     return problems
+
+
+def search_problems(
+    con: duckdb.DuckDBPyConnection,
+    meta: ServeMeta,
+    route_ids: Sequence[str],
+    showcase_ids: set[str],
+    *,
+    search_sample: int | None = None,
+    table_checks: bool = True,
+) -> list[str]:
+    """The search tables' checks (specs/007 data-model.md "Validation additions"). Every
+    route's itineraries are compared with their rows, or, with ``search_sample``, the
+    showcase routes and every ``search_sample``-th route in id order."""
+    from flight_pipeline.serve_search import (
+        SEARCH_COLUMNS,
+        SEARCH_TABLES,
+        mask_count,
+        period_days,
+        search_row,
+    )
+
+    tables = {str(t) for (t,) in con.execute("SELECT table_name FROM duckdb_tables()").fetchall()}
+    missing = [t for t in SEARCH_TABLES if t not in tables]
+    if missing:
+        return [f"search tables missing: {missing}"]
+    out: list[str] = []
+    n_days = period_days(meta.period)
+    select = f"SELECT {', '.join(SEARCH_COLUMNS)} FROM search_itineraries"
+    if table_checks:
+        fetched = con.execute(select).fetchall()
+    else:  # only the named routes' rows: the startup check stays small
+        fetched = con.execute(f"{select} WHERE list_contains(?, route_id)", [list(route_ids)])
+        fetched = fetched.fetchall()
+    rows = {str(r[0]): r for r in fetched}
+    seen = 0
+    for k, route_id in enumerate(route_ids):
+        if search_sample is not None and route_id not in showcase_ids and k % search_sample:
+            continue
+        data = read_document(con, route_id)
+        if data is None:
+            continue
+        api = ApiRoute.model_validate_json(data)
+        for it in api.route.itineraries:
+            seen += 1
+            row = rows.get(it.itinerary_id)
+            if row is None:
+                out.append(f"{it.itinerary_id}: no search row")
+                continue
+            want = search_row(it, route_id, str(row[5]), str(row[6]), n_days)
+            got = dict(zip(SEARCH_COLUMNS, row, strict=True))
+            got["paired_mask"] = bytes(got["paired_mask"])
+            if got != want.__dict__:
+                diff = sorted(c for c in SEARCH_COLUMNS if got[c] != want.__dict__[c])
+                out.append(f"{it.itinerary_id}: search row differs from its document in {diff}")
+    if not table_checks:
+        return out
+    if search_sample is None and seen != len(rows):
+        out.append(f"search_itineraries has {len(rows)} rows for {seen} itineraries")
+    slots = {str(r[5]) for r in rows.values()} | {str(r[6]) for r in rows.values()}
+    numbers = {
+        (str(a), int(n))
+        for a, n in con.execute("SELECT airline, number FROM flight_numbers").fetchall()
+    }
+    for airline, number, slot_id, days, share, mask in con.execute(
+        "SELECT airline, number, slot_id, days, share, day_mask FROM flight_slots"
+    ).fetchall():
+        name = f"{airline}{number} on {slot_id}"
+        if str(slot_id) not in slots:
+            out.append(f"{name}: slot used by no itinerary")
+        if (str(airline), int(number)) not in numbers:
+            out.append(f"{name}: not in flight_numbers")
+        last = int.from_bytes(bytes(mask), "little").bit_length() - 1
+        if mask_count(bytes(mask)) != days or last >= n_days:
+            out.append(f"{name}: day_mask does not hold {days} days of the period")
+        if not 0 < share <= 1:
+            out.append(f"{name}: share {share} outside (0, 1]")
+    for itinerary_id, paired, mask in con.execute(
+        "SELECT itinerary_id, paired_days, paired_mask FROM search_itineraries"
+    ).fetchall():
+        if mask_count(bytes(mask)) != paired:
+            out.append(f"{itinerary_id}: paired_mask does not hold {paired} days")
+    return out
 
 
 def utc_now() -> str:

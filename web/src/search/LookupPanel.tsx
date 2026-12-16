@@ -1,0 +1,392 @@
+// Find an itinerary from pasted flight numbers or a /check link (specs/007-route-search US2,
+// US3, FR-006 to FR-011).
+import type { Lookup, LookupMatch, ShowcaseIndex } from "@contract";
+import { useEffect, useId, useRef, useState } from "react";
+import { duration, localTime, periodText, rateText } from "../format";
+import { airlineName } from "../format/airlines";
+import { type Flight, flightCode, checkLink, type TripQuery, parseTrip } from "./parse";
+import { ACCEPTED_FORMS, dayText, historyText, notInData } from "./text";
+import { type LookupLoad, useLookup } from "./useSearch";
+import { Definition } from "../components/Definition";
+import { itineraryName } from "../components/ItineraryCard";
+import { timesText } from "../explorer/ItineraryList";
+
+const spaced = (f: Flight) => `${f.airline} ${String(f.number)}`;
+
+/** Where the page's /check address lives. */
+export const checkPath = (): string => `${import.meta.env.BASE_URL}check/`;
+
+export function LookupPanel({
+  index,
+  initial,
+  onOpen,
+}: {
+  index: ShowcaseIndex;
+  /** A lookup from the address (/check?flights=…), run once on load. */
+  initial: TripQuery | null;
+  onOpen: (routeId: string, itineraryId: string) => void;
+}) {
+  const id = useId();
+  const { lookup, run, retry } = useLookup(index);
+  const [text, setText] = useState(initial ? initial.flights.map(spaced).join(", ") : "");
+  const [query, setQuery] = useState<TripQuery | null>(initial);
+  const ran = useRef(false);
+
+  const start = (q: TripQuery, updateAddress: boolean) => {
+    setQuery(q);
+    if (q.flights.length === 0) return;
+    run(q.flights, q.date);
+    if (updateAddress) {
+      window.history.replaceState(null, "", `${checkPath()}${checkLink(q)}`);
+    }
+  };
+
+  useEffect(() => {
+    if (ran.current || !initial) return;
+    ran.current = true;
+    if (initial.flights.length > 0) run(initial.flights, initial.date);
+  }, [initial, run]);
+
+  return (
+    <div className="lookup">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          start(parseTrip(text), true);
+        }}
+      >
+        <label htmlFor={`${id}-text`}>Flight numbers, or text copied from a booking</label>
+        <textarea
+          id={`${id}-text`}
+          rows={3}
+          value={text}
+          placeholder="For example: DL 988, DL 1497 on Mar 14, 2025"
+          onChange={(e) => {
+            setText(e.target.value);
+          }}
+        />
+        <p className="muted">
+          The text stays in your browser: only the flight numbers and the date are looked up.
+        </p>
+        <button type="submit">Find</button>
+      </form>
+      <div role="status" aria-live="polite" className="lookup-result">
+        {query ? (
+          <QueryEcho
+            query={query}
+            onPick={(f) => {
+              const q: TripQuery = { flights: [f], date: query.date, extra: [], problems: [] };
+              setText(spaced(f));
+              start(q, true);
+            }}
+          />
+        ) : null}
+        {query && query.flights.length > 0 ? (
+          <LookupView index={index} query={query} lookup={lookup} onOpen={onOpen} onRetry={retry} />
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function QueryEcho({ query, onPick }: { query: TripQuery; onPick: (f: Flight) => void }) {
+  if (query.flights.length === 0) {
+    return (
+      <div className="lookup-message">
+        {query.problems.map((p) => (
+          <p key={p}>{p}</p>
+        ))}
+        <p>No flight number found. {ACCEPTED_FORMS}</p>
+      </div>
+    );
+  }
+  return (
+    <div className="lookup-echo">
+      <p>
+        Read: {query.flights.map(spaced).join(", ")}
+        {query.date ? ` · ${dayText(query.date)}` : ""}
+      </p>
+      {query.problems.map((p) => (
+        <p key={p} className="note">
+          {p}
+        </p>
+      ))}
+      {query.extra.length > 0 ? (
+        <p>
+          Used the first two flight numbers. Also found:{" "}
+          {query.extra.map((f) => (
+            <button
+              key={flightCode(f)}
+              type="button"
+              className="link-button"
+              onClick={() => {
+                onPick(f);
+              }}
+            >
+              {spaced(f)}
+            </button>
+          ))}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function LookupView({
+  index,
+  query,
+  lookup,
+  onOpen,
+  onRetry,
+}: {
+  index: ShowcaseIndex;
+  query: TripQuery;
+  lookup: LookupLoad;
+  onOpen: (routeId: string, itineraryId: string) => void;
+  onRetry: () => void;
+}) {
+  switch (lookup.state) {
+    case "idle":
+      return null;
+    case "loading":
+      return <p className="muted">Looking up…</p>;
+    case "waking":
+      return <p>Waking the data service, this can take up to a minute.</p>;
+    case "examples":
+      return (
+        <ExampleResults
+          index={index}
+          query={query}
+          lookup={lookup}
+          onOpen={onOpen}
+          onRetry={onRetry}
+        />
+      );
+    case "ready":
+      return (
+        <>
+          <ServiceResults lookup={lookup.value} query={query} onOpen={onOpen} />
+          {lookup.value.matches.length > 0 || lookup.value.using_either.length > 0 ? (
+            // FR-015: every rate with its definition (review round 2).
+            <Definition
+              summary="What “worked” means"
+              definition={index.definitions.find((d) => d.key === "connection_feasibility")}
+            />
+          ) : null}
+        </>
+      );
+  }
+}
+
+function ExampleResults({
+  index,
+  query,
+  lookup,
+  onOpen,
+  onRetry,
+}: {
+  index: ShowcaseIndex;
+  query: TripQuery;
+  lookup: Extract<LookupLoad, { state: "examples" }>;
+  onOpen: (routeId: string, itineraryId: string) => void;
+  onRetry: () => void;
+}) {
+  const period = periodText(index.period);
+  return (
+    <div className="lookup-message">
+      <p>
+        {lookup.reason === "unavailable"
+          ? "Search is unavailable right now. Searching the example routes only, which are always available."
+          : "Only the example routes can be searched here."}
+        {query.date ? " The date is not checked against single days for the examples." : ""}
+      </p>
+      {lookup.reason === "unavailable" ? (
+        <p className="route-status-actions">
+          <button type="button" className="retry" onClick={onRetry}>
+            Retry
+          </button>
+        </p>
+      ) : null}
+      {lookup.value.matches.length === 0 ? (
+        <p>{query.flights.map(spaced).join(" then ")} is not on one of the example routes.</p>
+      ) : (
+        <>
+          {lookup.value.swapped ? <p>The flights were in reverse order.</p> : null}
+          <h3 className="results-heading">Example routes (always available)</h3>
+          <ol className="browse-list">
+            {lookup.value.matches.map(({ routeId, itinerary }) => (
+              <li key={itinerary.itinerary_id}>
+                <button
+                  type="button"
+                  className="list-card"
+                  onClick={() => {
+                    onOpen(routeId, itinerary.itinerary_id);
+                  }}
+                >
+                  <span className="list-card-title">
+                    {routeId.replace("-", " to ")}: {itineraryName(itinerary)}
+                  </span>
+                  <span>{rateText(itinerary.result, period).text}</span>
+                  <span>{timesText(itinerary)}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
+    </div>
+  );
+}
+
+function matchTitle(m: LookupMatch): string {
+  const airlines =
+    m.airline === m.airline_out
+      ? airlineName(m.airline)
+      : `${airlineName(m.airline)} and ${airlineName(m.airline_out)}`;
+  return `${m.origin} to ${m.dest}: ${airlines} via ${m.hub}`;
+}
+
+function ServiceResults({
+  lookup,
+  query,
+  onOpen,
+}: {
+  lookup: Lookup;
+  query: TripQuery;
+  onOpen: (routeId: string, itineraryId: string) => void;
+}) {
+  const period = periodText(lookup.period);
+  const names = lookup.flights.map((f) => `${f.airline} ${String(f.number)}`);
+  switch (lookup.outcome) {
+    case "number_not_in_data":
+      return (
+        <div className="lookup-message" role="alert">
+          {lookup.flights
+            .filter((f) => !f.in_data)
+            .map((f) => (
+              <p key={`${f.airline}${String(f.number)}`}>
+                {f.airline} {f.number} {notInData(period)}
+              </p>
+            ))}
+        </div>
+      );
+    case "no_covered_connection":
+      return (
+        <div className="lookup-message">
+          <p role="alert">
+            {names.length === 2
+              ? "Both flights are in the data, but they do not form a covered one-stop itinerary."
+              : `${names[0] ?? ""} is in the data, but on no covered one-stop itinerary.`}
+          </p>
+          {lookup.using_either.length > 0 ? (
+            <>
+              <h3 className="results-heading">Covered itineraries that use either flight</h3>
+              <MatchList
+                matches={lookup.using_either}
+                period={period}
+                lookup={lookup}
+                onOpen={onOpen}
+              />
+            </>
+          ) : null}
+        </div>
+      );
+    case "not_on_date":
+      return (
+        <div className="lookup-message">
+          <p role="alert">
+            {names.length === 2 ? "These flights" : "This flight's itineraries"} did not operate as
+            a connection on {query.date ? dayText(query.date) : "that day"}. The result over the
+            whole period:
+          </p>
+          <MatchList matches={lookup.matches} period={period} lookup={lookup} onOpen={onOpen} />
+        </div>
+      );
+    case "found":
+      return (
+        <div className="lookup-message">
+          {lookup.swapped ? (
+            <p>
+              The flights were in reverse order; showing {lookup.matches[0]?.origin ?? ""} to{" "}
+              {lookup.matches[0]?.dest ?? ""}.
+            </p>
+          ) : null}
+          {lookup.flights.length === 1 && lookup.total_matches > lookup.matches.length ? (
+            <p>
+              {lookup.total_matches} itineraries use {names[0]}. Showing the {lookup.matches.length}{" "}
+              most reliable. Add the connecting flight or a date to narrow it.
+            </p>
+          ) : null}
+          <MatchList matches={lookup.matches} period={period} lookup={lookup} onOpen={onOpen} />
+        </div>
+      );
+  }
+}
+
+/** What happened on the asked day (review round 1): the connection and the numbers apart. */
+export function onDateText(date: string, m: LookupMatch): string {
+  const day = dayText(date);
+  const connected = m.connected_on_date
+    ? `Connected on ${day}`
+    : `Did not operate as a connection on ${day}`;
+  return m.numbers_on_date
+    ? `${connected}.`
+    : `${connected}. The numbers asked for were not on these flights that day.`;
+}
+
+function MatchList({
+  matches,
+  period,
+  lookup,
+  onOpen,
+}: {
+  matches: LookupMatch[];
+  period: string;
+  lookup: Lookup;
+  onOpen: (routeId: string, itineraryId: string) => void;
+}) {
+  return (
+    <ol className="browse-list">
+      {matches.map((m) => {
+        const rate = rateText(m.result, period);
+        return (
+          <li key={m.itinerary_id}>
+            <button
+              type="button"
+              className="list-card"
+              data-itinerary={m.itinerary_id}
+              onClick={() => {
+                onOpen(m.route_id, m.itinerary_id);
+              }}
+            >
+              <span className="list-card-title">{matchTitle(m)}</span>
+              <span
+                className={rate.kind === "ok" ? "list-card-rate" : "list-card-rate insufficient"}
+              >
+                {lookup.history_month ? `Whole period: ${rate.text}` : rate.text}
+              </span>
+              {lookup.history_month ? (
+                <span>{historyText(lookup.history_month, m.month)}</span>
+              ) : null}
+              {lookup.date && m.connected_on_date !== null ? (
+                <span>{onDateText(lookup.date, m)}</span>
+              ) : null}
+              <span>
+                {localTime(m.dep_local_min).text} to {localTime(m.arr_local_min).text}, local times
+                · layover {duration(m.layover_min)}
+              </span>
+              <span>
+                {m.legs
+                  .map(
+                    (l) =>
+                      `${l.flight_number} (this number on ${String(Math.round(l.share_of_days * 100))}% of the flight’s days)`,
+                  )
+                  .join("; ")}
+              </span>
+            </button>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}

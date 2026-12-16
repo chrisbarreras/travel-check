@@ -1,5 +1,5 @@
 /// <reference types="vitest/config" />
-import { cpSync } from "node:fs";
+import { copyFileSync, cpSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
@@ -22,9 +22,28 @@ function copyShowcase(): Plugin {
   };
 }
 
+/**
+ * Writes `check/index.html`, a copy of the app shell, so `/check?flights=…` loads the app on a
+ * static host without a single-page fallback (specs/007-route-search research R7, decision D10).
+ */
+function checkShell(): Plugin {
+  let outDir = "dist";
+  return {
+    name: "check-shell",
+    apply: "build",
+    configResolved(config) {
+      outDir = config.build.outDir;
+    },
+    closeBundle() {
+      mkdirSync(`${outDir}/check`, { recursive: true });
+      copyFileSync(`${outDir}/index.html`, `${outDir}/check/index.html`);
+    },
+  };
+}
+
 export default defineConfig({
   base: process.env.GITHUB_PAGES === "1" ? "/travel-check/" : "/",
-  plugins: [react(), copyShowcase()],
+  plugins: [react(), copyShowcase(), checkShell()],
   resolve: { alias: { "@contract": contract } },
   build: { target: "es2022", sourcemap: false },
   preview: { port: 4173, strictPort: true },

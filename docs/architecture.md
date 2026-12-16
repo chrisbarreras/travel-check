@@ -54,7 +54,15 @@ web/src/data/routed.ts: showcase routes from the static files at once;
 - **Precomputed responses.** The `serve` stage writes each route's complete response once, so a request is one lookup that returns the stored gzip bytes. Only the transfer-time rate is computed per request.
 - **The same contract.** The API's response models are Pydantic models in the pipeline package, generated into the same schema and TypeScript types as the showcase files. The OpenAPI document (`shared/schemas/api.openapi.json`) is generated from the app, and CI fails when either is stale.
 - **Private data, public code.** The database is not in this repository or in a public image. Its checksum, size and data version are in `api/data.lock.json`. The API returns one route per request, with per-client limits (30 route documents a minute, 600 an hour), so reading everything takes a client over a day.
-- **Endpoints:** `/v1/health`, `/v1/routes`, `/v1/routes/{id}`, `/v1/routes/{id}/itineraries/{id}` and `/v1/routes/{id}/itineraries/{id}/rate?transfer=N` ([contract](../specs/006-risk-api/contracts/api.md)).
+- **Endpoints:** `/v1/health`, `/v1/routes`, `/v1/routes/{id}`, `/v1/routes/{id}/itineraries/{id}` and `/v1/routes/{id}/itineraries/{id}/rate?transfer=N` ([contract](../specs/006-risk-api/contracts/api.md)), and since feature 007 `/v1/airports` and `/v1/lookup?flights=…&date=…` ([contract](../specs/007-route-search/contracts/api.md)).
+
+## Search (Phase 2, feature `007-route-search`)
+
+- **Index in the same database.** `flight-pipeline serve-search` adds three tables to the API database (schema 1.1.0): `flight_numbers` (every number in the data), `flight_slots` (each number on each slot of a covered itinerary, with a 365-bit day mask) and `search_itineraries` (one row per itinerary, copied from its route document, with the monthly results and a paired-day mask). The route documents and the data version are unchanged, so the static showcase files still match. The full `serve` stage runs the same step, and the validator compares every row with its document.
+- **Browse** is built in the browser from the route document the explorer then shows (`web/src/search/browse.ts`). **Lookup** answers from the index with point queries, at most 50 matches with the total.
+- **Pasted text stays in the browser.** `web/src/search/parse.ts` reads flight numbers and a date; only those are sent.
+- **`/check` on GitHub Pages.** The build writes `check/index.html`, a copy of the app shell, so `/check?flights=…` loads the app without a single-page fallback.
+- **Fallback.** Without the API, the example routes stay searchable from the static files (their usual flight numbers).
 
 ## Checks and delivery
 

@@ -1,8 +1,8 @@
 // Routes from the API (specs/006 contracts/data-access.md, FR-012, FR-017, FR-018). The API is
 // stood in for by fetch functions over files the API itself wrote (tests/fixtures/api/).
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ApiRoute, DataVersion } from "@contract";
-import { apiRouteLoader, type ApiTiming, type Fetch } from "../../src/data/api";
+import type { ApiRoute, DataVersion, Lookup } from "@contract";
+import { apiRouteLoader, apiSearch, type ApiTiming, type Fetch } from "../../src/data/api";
 import { routedSource } from "../../src/data/routed";
 import { memorySource } from "../../src/data";
 import { readdirSync } from "node:fs";
@@ -237,5 +237,73 @@ describe("the API fixture files (review round 2)", () => {
         notes_sha256: m.notes_sha256,
       });
     }
+  });
+});
+
+// --- Search endpoints (specs/007-route-search contracts/api.md) ------------------------
+
+describe("apiSearch", () => {
+  const AIRPORTS = read("airports.json");
+  const FOUND = read("lookup/DL1565,DL557.json") as Lookup;
+  const search = (fetchImpl: Fetch, version: DataVersion = VERSION) =>
+    apiSearch(
+      "https://api.example/",
+      () => Promise.resolve({ ok: true, value: version }),
+      fetchImpl,
+      TIMING,
+    );
+
+  it("loads and checks the airports", async () => {
+    const calls: string[] = [];
+    const got = await search((url) => {
+      calls.push(url);
+      return Promise.resolve(json(200, AIRPORTS));
+    }).airports();
+    expect(calls).toEqual(["https://api.example/v1/airports"]);
+    expect(got.ok && got.value.airports.length).toBeGreaterThan(0);
+  });
+
+  it("asks for a lookup with the numbers and date", async () => {
+    const calls: string[] = [];
+    const got = await search((url) => {
+      calls.push(url);
+      return Promise.resolve(json(200, FOUND));
+    }).lookup(["DL1565", "DL557"], "2025-03-14");
+    expect(calls).toEqual(["https://api.example/v1/lookup?flights=DL1565,DL557&date=2025-03-14"]);
+    expect(got.ok && got.value.outcome).toBe("found");
+  });
+
+  it("refuses another data version or a broken answer", async () => {
+    const other = { ...VERSION, git_commit: "other" };
+    const a = await search(() => Promise.resolve(json(200, FOUND)), other).lookup(["DL1"], null);
+    expect(!a.ok && a.error.kind).toBe("version_mismatch");
+    const b = await search(() => Promise.resolve(json(200, { ...FOUND, outcome: "maybe" }))).lookup(
+      ["DL1"],
+      null,
+    );
+    expect(!b.ok && b.error.kind).toBe("unavailable");
+    const c = await search(() =>
+      Promise.resolve(json(400, { error: "bad_request", message: "x" })),
+    ).lookup(["DL1"], null);
+    expect(!c.ok && c.error.kind).toBe("unavailable");
+  });
+
+  describe("while the service wakes", () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("says it is waking after a second and gives up at the limit", async () => {
+      const onWaking = vi.fn();
+      const pending = search(asleep).airports(onWaking);
+      await vi.advanceTimersByTimeAsync(1_000);
+      expect(onWaking).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(TIMING.limitMs);
+      const got = await pending;
+      expect(!got.ok && got.error.kind).toBe("unavailable");
+    });
   });
 });

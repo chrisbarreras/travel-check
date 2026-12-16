@@ -19,7 +19,10 @@ def test_smoke_passes_on_a_healthy_service(client: TestClient) -> None:
     lines = run(client, version(client))
     assert lines[0].startswith("health ok")
     assert any("LIT-LGA" in line for line in lines)
-    assert len(lines) == 4  # health, the list, a showcase route and one outside it
+    # health, the list, a showcase route, one outside it, airports and two lookups
+    assert len(lines) == 7
+    assert any("found in" in line for line in lines)
+    assert any("not in the data" in line for line in lines)
 
 
 def test_smoke_waits_for_the_expected_data_version(client: TestClient) -> None:

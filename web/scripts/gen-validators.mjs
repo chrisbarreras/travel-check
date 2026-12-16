@@ -19,6 +19,9 @@ const TARGETS = {
   // API responses (specs/006-risk-api contracts/data-access.md)
   validateApiRoute: "ApiRoute",
   validateApiError: "ApiError",
+  // Search (specs/007-route-search contracts/api.md)
+  validateAirportList: "AirportList",
+  validateLookup: "Lookup",
 };
 
 let schema;

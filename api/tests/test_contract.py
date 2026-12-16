@@ -30,6 +30,15 @@ def check(name: str, body: Any) -> None:
         ("/v1/routes/LGA-LIT", 404, "ApiError"),
         ("/v1/routes/SEA-MIA", 404, "ApiError"),
         ("/v1/routes/LIT-LGA/itineraries/none", 404, "ApiError"),
+        ("/v1/airports", 200, "AirportList"),
+        ("/v1/lookup?flights=DL1565,DL557", 200, "Lookup"),
+        ("/v1/lookup?flights=DL1565,DL557&date=2024-09-15", 200, "Lookup"),
+        ("/v1/lookup?flights=DL1565,DL557&date=2026-03-14", 200, "Lookup"),
+        ("/v1/lookup?flights=DL8001,DL8002&date=2025-04-27", 200, "Lookup"),
+        ("/v1/lookup?flights=DL4444,DL557", 200, "Lookup"),
+        ("/v1/lookup?flights=AF3584", 200, "Lookup"),
+        ("/v1/lookup?flights=DL1565", 200, "Lookup"),
+        ("/v1/lookup?flights=nope", 400, "ApiError"),
     ],
 )
 def test_responses_follow_the_contract(
@@ -54,6 +63,8 @@ def test_every_path_is_documented() -> None:
         "/v1/routes/{route_id}",
         "/v1/routes/{route_id}/itineraries/{itinerary_id}",
         "/v1/routes/{route_id}/itineraries/{itinerary_id}/rate",
+        "/v1/airports",
+        "/v1/lookup",
     }
 
 

@@ -2,9 +2,9 @@
 // The free hosting tier sleeps when idle, so a first request can take up to about a minute:
 // while it wakes, the caller is told (to show a message) and the request is retried. No
 // number is ever passed on before it is validated and its data version checked.
-import type { DataVersion } from "@contract";
+import type { AirportList, DataVersion, Lookup } from "@contract";
 import type { OnWaking, Result, RouteData } from "./types";
-import { checkApiError, checkApiRoute } from "./validate";
+import { checkAirportList, checkApiError, checkApiRoute, checkLookup } from "./validate";
 
 export interface ApiTiming {
   /** How long without an answer before the caller is told the service is waking (SC-005). */
@@ -67,7 +67,52 @@ async function attempt(fetchImpl: Fetch, url: string, ms: number): Promise<Attem
   }
 }
 
-function sameVersion(a: DataVersion, b: DataVersion): boolean {
+type Answer =
+  | { kind: "answer"; response: Response; body: unknown; parsed: boolean }
+  | { kind: "unavailable"; detail: string };
+
+/**
+ * One GET with the free tier's waking logic (SC-005): `onWaking` is called once after a second
+ * without an answer, and attempts repeat until `timing.limitMs`. 502, 503 and 504 are what a
+ * waking host answers, so they count as still waking.
+ */
+export async function apiCall(
+  url: string,
+  fetchImpl: Fetch,
+  timing: ApiTiming,
+  onWaking?: OnWaking,
+): Promise<Answer> {
+  const started = Date.now();
+  // A sleeping host holds the first request while it wakes: say so after a second of
+  // silence, not only when the attempt times out (SC-005, review round 1).
+  let waking = false;
+  const wake = () => {
+    if (!waking) {
+      waking = true;
+      onWaking?.();
+    }
+  };
+  const silence = setTimeout(wake, timing.wakingMs);
+  try {
+    for (;;) {
+      const tried = await attempt(fetchImpl, url, timing.attemptMs);
+      const starting = tried.kind === "response" && STARTING.has(tried.response.status);
+      if (tried.kind === "no_answer" || starting) {
+        if (Date.now() - started + timing.retryMs >= timing.limitMs) {
+          return { kind: "unavailable", detail: "the data service did not answer in time" };
+        }
+        wake();
+        await sleep(timing.retryMs);
+        continue;
+      }
+      return { kind: "answer", response: tried.response, body: tried.body, parsed: tried.parsed };
+    }
+  } finally {
+    clearTimeout(silence);
+  }
+}
+
+export function sameVersion(a: DataVersion, b: DataVersion): boolean {
   return (
     a.code_version === b.code_version &&
     a.git_commit === b.git_commit &&
@@ -95,96 +140,118 @@ export function apiRouteLoader(
       ok: false,
       error: { kind, file, detail },
     });
-    const started = Date.now();
-    // A sleeping host holds the first request while it wakes: say so after a second of
-    // silence, not only when the attempt times out (SC-005, review round 1).
-    let waking = false;
-    const wake = () => {
-      if (!waking) {
-        waking = true;
-        onWaking?.();
-      }
-    };
-    const silence = setTimeout(wake, timing.wakingMs);
-    try {
-      return await load();
-    } finally {
-      clearTimeout(silence);
-    }
-
-    async function load(): Promise<Result<RouteData>> {
-      for (;;) {
-        const tried = await attempt(fetchImpl, `${base}${file}`, timing.attemptMs);
-        const starting = tried.kind === "response" && STARTING.has(tried.response.status);
-        if (tried.kind === "no_answer" || starting) {
-          if (Date.now() - started + timing.retryMs >= timing.limitMs) {
-            return fail("unavailable", "the data service did not answer in time");
-          }
-          wake();
-          await sleep(timing.retryMs);
-          continue;
-        }
-        const { response, body } = tried;
-        if (!tried.parsed) return fail("unavailable", "the answer is not JSON");
-        if (response.status === 404 || response.status === 400) {
-          const err = checkApiError(file, body);
-          if (!err.ok) return fail("unavailable", err.error.detail);
-          if (err.value.error === "reverse_covered" && err.value.reverse_route_id) {
-            return {
-              ok: false,
-              error: {
-                kind: "reverse_covered",
-                file,
-                detail: err.value.message,
-                reverseRouteId: err.value.reverse_route_id,
-              },
-            };
-          }
-          return {
-            ok: false,
-            error: {
-              kind: "not_covered",
-              file,
-              detail: err.value.message,
-              message: err.value.message,
-            },
-          };
-        }
-        if (!response.ok) return fail("unavailable", `HTTP ${String(response.status)}`);
-        const checked = checkApiRoute(file, body);
-        if (!checked.ok) return fail("unavailable", checked.error.detail);
-        if (checked.value.route.route_id !== routeId) {
-          return fail("unavailable", `the service answered for ${checked.value.route.route_id}`);
-        }
-        // The contract's model rule, which the schema cannot state: the airports are exactly the
-        // route's ends and hubs.
-        const needed = [
-          ...new Set([...routeId.split("-"), ...checked.value.route.itineraries.map((i) => i.hub)]),
-        ].sort();
-        const given = checked.value.airports.map((a) => a.code);
-        if (needed.join() !== given.join()) {
-          return fail(
-            "unavailable",
-            `airports ${given.join()} are not the route's ${needed.join()}`,
-          );
-        }
-        const version = await expected();
-        if (!version.ok) return version;
-        if (!sameVersion(version.value, checked.value.data_version)) {
-          return {
-            ok: false,
-            error: {
-              kind: "version_mismatch",
-              file,
-              detail: "the data service has another data version than the page",
-            },
-          };
-        }
+    const answer = await apiCall(`${base}${file}`, fetchImpl, timing, onWaking);
+    if (answer.kind === "unavailable") return fail("unavailable", answer.detail);
+    const { response, body } = answer;
+    if (!answer.parsed) return fail("unavailable", "the answer is not JSON");
+    if (response.status === 404 || response.status === 400) {
+      const err = checkApiError(file, body);
+      if (!err.ok) return fail("unavailable", err.error.detail);
+      if (err.value.error === "reverse_covered" && err.value.reverse_route_id) {
         return {
-          ok: true,
-          value: { route: checked.value.route, airports: checked.value.airports },
+          ok: false,
+          error: {
+            kind: "reverse_covered",
+            file,
+            detail: err.value.message,
+            reverseRouteId: err.value.reverse_route_id,
+          },
         };
       }
+      return {
+        ok: false,
+        error: {
+          kind: "not_covered",
+          file,
+          detail: err.value.message,
+          message: err.value.message,
+        },
+      };
     }
+    if (!response.ok) return fail("unavailable", `HTTP ${String(response.status)}`);
+    const checked = checkApiRoute(file, body);
+    if (!checked.ok) return fail("unavailable", checked.error.detail);
+    if (checked.value.route.route_id !== routeId) {
+      return fail("unavailable", `the service answered for ${checked.value.route.route_id}`);
+    }
+    // The contract's model rule, which the schema cannot state: the airports are exactly the
+    // route's ends and hubs.
+    const needed = [
+      ...new Set([...routeId.split("-"), ...checked.value.route.itineraries.map((i) => i.hub)]),
+    ].sort();
+    const given = checked.value.airports.map((a) => a.code);
+    if (needed.join() !== given.join()) {
+      return fail("unavailable", `airports ${given.join()} are not the route's ${needed.join()}`);
+    }
+    const version = await expected();
+    if (!version.ok) return version;
+    if (!sameVersion(version.value, checked.value.data_version)) {
+      return {
+        ok: false,
+        error: {
+          kind: "version_mismatch",
+          file,
+          detail: "the data service has another data version than the page",
+        },
+      };
+    }
+    return { ok: true, value: { route: checked.value.route, airports: checked.value.airports } };
+  };
+}
+
+/** The search endpoints (specs/007-route-search contracts/api.md). */
+export interface SearchApi {
+  airports(onWaking?: OnWaking): Promise<Result<AirportList>>;
+  lookup(
+    flights: readonly string[],
+    date: string | null,
+    onWaking?: OnWaking,
+  ): Promise<Result<Lookup>>;
+}
+
+export function apiSearch(
+  apiBase: string,
+  expected: () => Promise<Result<DataVersion>>,
+  fetchImpl: Fetch = (url, init) => fetch(url, init),
+  timing: ApiTiming = API_TIMING,
+): SearchApi {
+  const base = apiBase.replace(/\/+$/, "");
+  async function get<T extends { data_version: DataVersion }>(
+    file: string,
+    check: (file: string, data: unknown) => Result<T>,
+    onWaking?: OnWaking,
+  ): Promise<Result<T>> {
+    const fail = (detail: string): Result<T> => ({
+      ok: false,
+      error: { kind: "unavailable", file, detail },
+    });
+    const answer = await apiCall(`${base}${file}`, fetchImpl, timing, onWaking);
+    if (answer.kind === "unavailable") return fail(answer.detail);
+    if (!answer.parsed) return fail("the answer is not JSON");
+    if (!answer.response.ok) return fail(`HTTP ${String(answer.response.status)}`);
+    const checked = check(file, answer.body);
+    if (!checked.ok) return fail(checked.error.detail);
+    const version = await expected();
+    if (!version.ok) return version;
+    if (!sameVersion(version.value, checked.value.data_version)) {
+      return {
+        ok: false,
+        error: {
+          kind: "version_mismatch",
+          file,
+          detail: "the data service has another data version than the page",
+        },
+      };
+    }
+    return checked;
+  }
+  return {
+    airports: (onWaking) => get("/v1/airports", checkAirportList, onWaking),
+    lookup: (flights, date, onWaking) => {
+      const params = new URLSearchParams({ flights: flights.join(",") });
+      if (date) params.set("date", date);
+      const query = params.toString().replaceAll("%2C", ",");
+      return get(`/v1/lookup?${query}`, checkLookup, onWaking);
+    },
   };
 }

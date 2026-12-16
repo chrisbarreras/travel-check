@@ -11,7 +11,8 @@ VERSION = {
 
 
 def test_release_tag_names_the_data_version() -> None:
-    assert release_tag(VERSION) == f"data-0.1.0-abc123-{'a' * 12}-{'b' * 12}"
+    tag = release_tag(VERSION, "c" * 64)
+    assert tag == f"data-0.1.0-abc123-{'a' * 12}-{'b' * 12}-c{'c' * 12}"
 
 
 def test_lock_records_what_the_deploy_checks() -> None:
@@ -22,8 +23,10 @@ def test_lock_records_what_the_deploy_checks() -> None:
         "data_version": VERSION,
         "built_at": "2026-11-28T00:00:00+00:00",
         "measurements": {"routes": 1},
+        "schema_version": "1.1.0",
     }
     lock = lock_document(manifest, "data-x")
+    assert lock["schema_version"] == "1.1.0"
     assert lock["release_tag"] == "data-x"
     assert lock["database_sha256"] == "c" * 64
     assert lock["data_version"] == VERSION

@@ -109,7 +109,7 @@ describe("page states", () => {
 
   it("renders the example from the same App with the committed source", async () => {
     renderApp(memorySource(committedFiles()));
-    expect(await screen.findByRole("heading", { level: 2 })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 2, name: /\) to / })).toBeInTheDocument();
     expect(screen.queryByText(MESSAGE, { exact: false })).not.toBeInTheDocument();
   });
 });

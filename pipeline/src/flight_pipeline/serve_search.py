@@ -1,0 +1,360 @@
+"""Search tables of the API database (specs/007-route-search research R2-R4, data-model.md).
+
+``build`` adds three tables to a finished API database:
+
+- ``flight_numbers``: every (airline, number) in the on-time data for the period;
+- ``flight_slots``: for each number and each schedule slot of a covered itinerary that
+  carried it, the days it did, as a bit set over the period (``day_mask``);
+- ``search_itineraries``: one row per covered itinerary, every value copied from its own
+  route document, with its paired days as a bit set (``paired_mask``).
+
+The route documents and ``meta.data_version`` are left unchanged: the tables index numbers
+that already exist (decision D8).
+"""
+
+from __future__ import annotations
+
+import gzip
+import json
+from collections.abc import Iterable
+from dataclasses import astuple, dataclass, fields
+from pathlib import Path
+from typing import Any
+
+import duckdb
+
+from flight_pipeline.api_models import ApiRoute
+from flight_pipeline.showcase.models import DataPeriod, ShowcaseItinerary
+
+SEARCH_TABLES = ("flight_numbers", "flight_slots", "search_itineraries")
+
+
+def period_days(period: DataPeriod) -> int:
+    return (period.end - period.start).days + 1
+
+
+def mask_bytes(n_days: int) -> int:
+    return (n_days + 7) // 8
+
+
+def day_mask(days: Iterable[int], n_days: int) -> bytes:
+    """A bit set over the period's days: bit ``i % 8`` of byte ``i // 8`` is day ``i``."""
+    out = bytearray(mask_bytes(n_days))
+    for d in days:
+        if not 0 <= d < n_days:
+            raise ValueError(f"day {d} is outside the period of {n_days} days")
+        out[d // 8] |= 1 << (d % 8)
+    return bytes(out)
+
+
+def mask_has(mask: bytes, day: int) -> bool:
+    return 0 <= day < len(mask) * 8 and bool(mask[day // 8] >> (day % 8) & 1)
+
+
+def mask_count(mask: bytes) -> int:
+    return int.from_bytes(mask, "little").bit_count()
+
+
+def mask_offsets(mask: bytes) -> list[int]:
+    return [i for i in range(len(mask) * 8) if mask_has(mask, i)]
+
+
+@dataclass(frozen=True)
+class FlightSlotRow:
+    airline: str
+    number: int
+    slot_id: str
+    days: int
+    share: float
+    day_mask: bytes
+
+
+def flight_slot_row(
+    airline: str,
+    number: int,
+    slot_id: str,
+    offsets: Iterable[int],
+    *,
+    scheduled_days: int,
+    n_days: int,
+) -> FlightSlotRow:
+    days = sorted(set(offsets))
+    if not days:
+        raise ValueError(f"{airline}{number} on {slot_id}: no days")
+    if len(days) > scheduled_days:
+        raise ValueError(
+            f"{airline}{number} on {slot_id}: {len(days)} days, more than the slot's "
+            f"{scheduled_days} scheduled days"
+        )
+    return FlightSlotRow(
+        airline=airline,
+        number=number,
+        slot_id=slot_id,
+        days=len(days),
+        share=len(days) / scheduled_days,
+        day_mask=day_mask(days, n_days),
+    )
+
+
+def outbound_day_offset(schedule: Any) -> int:
+    """Days from the inbound flight's service date to the outbound flight's, from the usual
+    schedule (review round 1): 0 for a same-day connection, 1 when the outbound leaves the
+    next day. Local clock times are at each airport, so the origin-to-hub clock difference
+    is recovered from the inbound flight's duration first."""
+    dep, inbound = schedule.dep_local_min, schedule.inbound_min
+    shift = ((dep + inbound - schedule.hub_arr_local_min + 720) % 1440) - 720
+    return (dep - shift + inbound + schedule.layover_min) // 1440
+
+
+@dataclass(frozen=True)
+class SearchRow:
+    itinerary_id: str
+    route_id: str
+    origin: str
+    hub: str
+    dest: str
+    slot_in: str
+    slot_out: str
+    airline: str
+    airline_out: str
+    dep_local_min: int
+    arr_local_min: int
+    layover_min: int
+    out_day_offset: int
+    status: str
+    rate: float | None
+    paired_days: int
+    count_feasible: int
+    month_keys: list[str]
+    month_status: list[str]
+    month_paired: list[int]
+    month_rate: list[float | None]
+    paired_mask: bytes
+
+
+def search_row(
+    it: ShowcaseItinerary, route_id: str, slot_in: str, slot_out: str, n_days: int
+) -> SearchRow:
+    origin, dest = route_id.split("-")
+    return SearchRow(
+        itinerary_id=it.itinerary_id,
+        route_id=route_id,
+        origin=origin,
+        hub=it.hub,
+        dest=dest,
+        slot_in=slot_in,
+        slot_out=slot_out,
+        airline=it.airline,
+        airline_out=it.airline_out,
+        dep_local_min=it.schedule.dep_local_min,
+        arr_local_min=it.schedule.arr_local_min,
+        layover_min=it.schedule.layover_min,
+        out_day_offset=outbound_day_offset(it.schedule),
+        status=it.result.status,
+        rate=it.result.rate,
+        paired_days=it.result.paired_days,
+        count_feasible=it.result.count_feasible,
+        month_keys=[m.month for m in it.monthly],
+        month_status=[m.status for m in it.monthly],
+        month_paired=[m.paired_days for m in it.monthly],
+        month_rate=[m.rate for m in it.monthly],
+        paired_mask=day_mask(it.daily.day_offset, n_days),
+    )
+
+
+_DDL = (
+    "CREATE TABLE flight_numbers (airline VARCHAR, number INTEGER)",
+    "CREATE TABLE flight_slots (airline VARCHAR, number INTEGER, slot_id VARCHAR, "
+    "days INTEGER, share DOUBLE, day_mask BLOB)",
+    "CREATE TABLE search_itineraries (itinerary_id VARCHAR PRIMARY KEY, route_id VARCHAR, "
+    "origin VARCHAR, hub VARCHAR, dest VARCHAR, slot_in VARCHAR, slot_out VARCHAR, "
+    "airline VARCHAR, airline_out VARCHAR, dep_local_min INTEGER, arr_local_min INTEGER, "
+    "layover_min INTEGER, out_day_offset INTEGER, status VARCHAR, rate DOUBLE, "
+    "paired_days INTEGER, count_feasible INTEGER, month_keys VARCHAR[], month_status VARCHAR[], "
+    "month_paired INTEGER[], month_rate DOUBLE[], paired_mask BLOB)",
+)
+_INDEXES = (
+    "CREATE INDEX search_slot_in ON search_itineraries (slot_in)",
+    "CREATE INDEX search_slot_out ON search_itineraries (slot_out)",
+)
+
+
+def insert_rows(con: duckdb.DuckDBPyConnection, table: str, rows: list[tuple[Any, ...]]) -> None:
+    """Insert many rows at once: each column goes in as one list and the lists are zipped
+    by ``unnest`` (``executemany`` inserts one row at a time)."""
+    if not rows:
+        return
+    columns = [list(c) for c in zip(*rows, strict=True)]
+    names = [str(r[0]) for r in con.execute(f"DESCRIBE {table}").fetchall()]
+    types = [str(r[1]) for r in con.execute(f"DESCRIBE {table}").fetchall()]
+    select = ", ".join(f"unnest(?::{t}[]) AS {n}" for n, t in zip(names, types, strict=True))
+    con.execute(f"INSERT INTO {table} SELECT {select}", columns)
+
+
+def build(
+    database: Path,
+    source: duckdb.DuckDBPyConnection,
+    *,
+    itineraries: str = "itineraries",
+    slots: str = "slots",
+    slots_days: str = "slots_days",
+    progress: Any = None,
+) -> dict[str, int]:
+    """Add (or replace) the search tables in ``database``. ``source`` holds the stage
+    outputs as tables: ``itineraries`` (itinerary_id, inbound_slot, outbound_slot),
+    ``slots`` (slot_id, scheduled_days) and ``slots_days`` (slot_id, service_date,
+    marketing_airline, flight_number). Returns the row counts, which are also added to
+    ``meta.measurements`` with the schema version set to 1.1.0."""
+    from flight_pipeline.serve import SCHEMA_VERSION
+
+    con = duckdb.connect(str(database))
+    try:
+        [(meta_doc,)] = con.execute("SELECT document FROM meta").fetchall()
+        meta = json.loads(meta_doc)
+        period = DataPeriod.model_validate(meta["period"])
+        n_days = period_days(period)
+
+        slot_of = {
+            str(i): (str(a), str(b))
+            for i, a, b in source.execute(
+                f"SELECT itinerary_id, inbound_slot, outbound_slot FROM {itineraries}"
+            ).fetchall()
+        }
+        search: list[tuple[Any, ...]] = []
+        route_ids = [
+            str(r)
+            for (r,) in con.execute("SELECT route_id FROM routes ORDER BY route_id").fetchall()
+        ]
+        for n, route_id in enumerate(route_ids, 1):
+            [(gz,)] = con.execute(
+                "SELECT document_gz FROM routes WHERE route_id = ?", [route_id]
+            ).fetchall()
+            doc = ApiRoute.model_validate_json(gzip.decompress(gz))
+            for it in doc.route.itineraries:
+                if it.itinerary_id not in slot_of:
+                    raise ValueError(f"{it.itinerary_id}: not in the itineraries table")
+                s_in, s_out = slot_of[it.itinerary_id]
+                search.append(astuple(search_row(it, route_id, s_in, s_out, n_days)))
+            if progress is not None and n % 2000 == 0:
+                progress(f"serve-search: {n}/{len(route_ids)} routes read")
+        search.sort(key=lambda r: r[0])
+        used = sorted({r[5] for r in search} | {r[6] for r in search})
+
+        source.execute("CREATE OR REPLACE TEMP TABLE _search_used (slot_id VARCHAR)")
+        insert_rows(source, "_search_used", [(s,) for s in used])
+        scheduled = {
+            str(s): int(d)
+            for s, d in source.execute(
+                f"SELECT s.slot_id, s.scheduled_days FROM {slots} s "
+                "JOIN _search_used u USING (slot_id)"
+            ).fetchall()
+        }
+        grouped = source.execute(
+            f"""
+            SELECT d.marketing_airline, d.flight_number::INTEGER, d.slot_id,
+                   list(DISTINCT date_diff('day', ?::DATE, d.service_date) ORDER BY 1)
+            FROM {slots_days} d JOIN _search_used u USING (slot_id)
+            GROUP BY 1, 2, 3 ORDER BY 1, 2, 3
+            """,
+            [period.start],
+        ).fetchall()
+        flight_slots = [
+            astuple(
+                flight_slot_row(
+                    str(a), int(num), str(s), offs, scheduled_days=scheduled[str(s)], n_days=n_days
+                )
+            )
+            for a, num, s, offs in grouped
+        ]
+        numbers = source.execute(
+            f"SELECT DISTINCT marketing_airline, flight_number::INTEGER FROM {slots_days} "
+            "ORDER BY 1, 2"
+        ).fetchall()
+        source.execute("DROP TABLE _search_used")
+
+        for table in SEARCH_TABLES:
+            con.execute(f"DROP TABLE IF EXISTS {table}")
+        for sql in _DDL:
+            con.execute(sql)
+        insert_rows(con, "flight_numbers", [tuple(r) for r in numbers])
+        insert_rows(con, "flight_slots", flight_slots)
+        insert_rows(con, "search_itineraries", search)
+        for sql in _INDEXES:
+            con.execute(sql)
+
+        counts = {
+            "search_flight_numbers": len(numbers),
+            "search_flight_slots": len(flight_slots),
+            "search_itineraries": len(search),
+        }
+        meta["schema_version"] = SCHEMA_VERSION
+        meta["measurements"] = {**meta.get("measurements", {}), **counts}
+        con.execute("DELETE FROM meta")
+        con.execute(
+            "INSERT INTO meta VALUES (?, ?)", [SCHEMA_VERSION, json.dumps(meta, sort_keys=True)]
+        )
+        con.execute("CHECKPOINT")
+        return counts
+    finally:
+        con.close()
+
+
+SEARCH_COLUMNS = tuple(f.name for f in fields(SearchRow))
+
+
+def split_flight_number(code: str) -> tuple[str, int]:
+    """``"DL1565"`` → ``("DL", 1565)``."""
+    return code[:2], int(code[2:])
+
+
+def source_from_routes(
+    con: duckdb.DuckDBPyConnection, routes: Iterable[Any], period: DataPeriod
+) -> None:
+    """Stage-output tables for a database built from published route files only (tests and
+    the API fixture), where the daily flight records are not at hand. Each itinerary's
+    slots are named after its id's parts (``LIT-ATL:DL0530``; an id without them gets
+    slots of its own), and each slot carries its
+    usual number (``find.legs``) on the itinerary's paired days; a slot whose usual share is
+    below 1 gets proportionally more scheduled days."""
+    days: dict[tuple[str, str, int], set[int]] = {}
+    scheduled: dict[str, int] = {}
+    pairs: list[tuple[str, str, str]] = []
+    for route in routes:
+        for it in route.itineraries:
+            ends, _, parts = it.itinerary_id.partition(":")
+            origin, hub, dest = ends.split("-")
+            first, plus, second = parts.partition("+")
+            if plus:
+                slot_in, slot_out = f"{origin}-{hub}:{first}", f"{hub}-{dest}:{second}"
+            else:  # a synthetic id without slot parts: slots of its own
+                slot_in, slot_out = f"{it.itinerary_id}:in", f"{it.itinerary_id}:out"
+            pairs.append((it.itinerary_id, slot_in, slot_out))
+            for slot, leg in zip((slot_in, slot_out), it.find.legs, strict=False):
+                airline, number = split_flight_number(leg.flight_number)
+                offs = days.setdefault((slot, airline, number), set())
+                offs.update(it.daily.day_offset)
+                need = round(len(offs) / leg.share_of_days) if leg.share_of_days else len(offs)
+                scheduled[slot] = max(scheduled.get(slot, 0), need, len(offs))
+    con.execute(
+        "CREATE OR REPLACE TABLE itineraries "
+        "(itinerary_id VARCHAR, inbound_slot VARCHAR, outbound_slot VARCHAR)"
+    )
+    insert_rows(con, "itineraries", pairs)
+    con.execute("CREATE OR REPLACE TABLE slots (slot_id VARCHAR, scheduled_days INTEGER)")
+    insert_rows(con, "slots", sorted(scheduled.items()))
+    con.execute(
+        "CREATE OR REPLACE TEMP TABLE _slot_offsets (slot_id VARCHAR, "
+        "marketing_airline VARCHAR, flight_number INTEGER, offsets INTEGER[])"
+    )
+    insert_rows(
+        con,
+        "_slot_offsets",
+        [(slot, a, n, sorted(offs)) for (slot, a, n), offs in sorted(days.items())],
+    )
+    con.execute(
+        "CREATE OR REPLACE TABLE slots_days AS SELECT slot_id, "
+        "?::DATE + unnest(offsets) AS service_date, marketing_airline, flight_number "
+        "FROM _slot_offsets",
+        [period.start],
+    )
+    con.execute("DROP TABLE _slot_offsets")

@@ -29,6 +29,16 @@ const extra = files(built)
   .filter((f) => !sourceFiles.includes(f));
 for (const file of extra) problems.push(`${file}: not in site-data/showcase/`);
 
+// The /check address's shell is the app's own (specs/007-route-search research R7).
+const dist = fileURLToPath(new URL("../dist/", import.meta.url));
+try {
+  if (sha(join(dist, "check", "index.html")) !== sha(join(dist, "index.html"))) {
+    problems.push("check/index.html: differs from index.html");
+  }
+} catch {
+  problems.push("check/index.html: missing from dist/");
+}
+
 if (problems.length > 0) {
   console.error(`check-data-copy: ${problems.length} problem(s)\n  ${problems.join("\n  ")}`);
   process.exit(1);

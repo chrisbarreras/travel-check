@@ -102,3 +102,44 @@ export async function stubApi(
     });
   });
 }
+
+/**
+ * The stand-in API's search endpoints (specs/007-route-search): airports and lookups answered
+ * from tests/fixtures/api/, or by `lookup` when given. Call before `page.goto`.
+ */
+export async function stubSearch(
+  page: Page,
+  options: {
+    lookup?: (query: string) => { status: number; body: unknown } | "hang";
+  } = {},
+): Promise<void> {
+  await page.addInitScript((api) => {
+    window.__travelCheckApiBase = api;
+  }, TEST_API);
+  const fixture = (name: string) =>
+    readFileSync(join(process.cwd(), "tests", "fixtures", "api", name), "utf8");
+  await page.route(`${TEST_API}/v1/airports`, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      headers: { "Access-Control-Allow-Origin": "*" },
+      body: fixture("airports.json"),
+    }),
+  );
+  await page.route(`${TEST_API}/v1/lookup?*`, async (route) => {
+    const url = new URL(route.request().url());
+    const name = `${url.searchParams.get("flights") ?? ""}${
+      url.searchParams.get("date") ? `@${url.searchParams.get("date") ?? ""}` : ""
+    }`;
+    const answer = options.lookup
+      ? options.lookup(name)
+      : { status: 200, body: JSON.parse(fixture(`lookup/${name}.json`)) as unknown };
+    if (answer === "hang") return;
+    await route.fulfill({
+      status: answer.status,
+      contentType: "application/json",
+      headers: { "Access-Control-Allow-Origin": "*" },
+      body: JSON.stringify(answer.body),
+    });
+  });
+}

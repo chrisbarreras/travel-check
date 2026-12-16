@@ -37,7 +37,8 @@ async function ready() {
 describe("the landing comparison, from the committed data (US1)", () => {
   it("names the app and the route with its period", async () => {
     await ready();
-    const heading = screen.getByRole("heading", { level: 2 });
+    // The route heading; the search section above has its own ("Find a trip").
+    const heading = screen.getByRole("heading", { level: 2, name: /\) to / });
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Travel Check");
     const origin = a.find.origin;
     const dest = a.find.dest;
@@ -115,6 +116,6 @@ describe("the landing comparison, from the committed data (US1)", () => {
 
   it("introduces the explorer", async () => {
     await ready();
-    expect(screen.getByText(/Twelve example routes/)).toBeInTheDocument();
+    expect(screen.getByText(/Find a trip by airports or flight numbers/)).toBeInTheDocument();
   });
 });

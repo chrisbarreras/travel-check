@@ -18,10 +18,32 @@ from travelcheck_api.settings import Settings
 
 OUT = REPO / "web" / "tests" / "fixtures" / "api"
 SYNTHETIC = ["LIT-BOS", "COS-BOS", "SAT-BOS", "SMF-LGA", "SJC-LGA", "IAH-BOS", "MCO-BOS", "HNL-LGA"]
+# Lookups the web's tests use (specs/007-route-search): file name = flights[@date].
+LOOKUPS = [
+    "DL1565,DL557",
+    "DL557,DL1565",
+    "DL1565,DL557@2024-09-15",
+    "DL1565,DL557@2026-03-14",
+    "DL8001,DL8002@2025-04-27",
+    "DL1565",
+    "DL4444,DL557",
+    "AF3584,DL557",
+    "DL2565,DL557@2024-09-15",
+    "DL8002@2025-04-27",
+]
+
+
+def lookup_path(name: str) -> str:
+    flights, _, date = name.partition("@")
+    return f"/v1/lookup?flights={flights}" + (f"&date={date}" if date else "")
+
+
 EXPORTS = {
     **{f"routes/{r}.json": f"/v1/routes/{r}" for r in [*SYNTHETIC, "LIT-LGA"]},
     "errors/reverse-LGA-LIT.json": "/v1/routes/LGA-LIT",
     "errors/not-covered-SEA-MIA.json": "/v1/routes/SEA-MIA",
+    "airports.json": "/v1/airports",
+    **{f"lookup/{n}.json": lookup_path(n) for n in LOOKUPS},
 }
 
 

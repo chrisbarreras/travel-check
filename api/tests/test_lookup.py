@@ -1,0 +1,220 @@
+"""GET /v1/lookup (specs/007-route-search contracts/api.md, FR-007 to FR-010, research R5).
+
+Fixture facts (tests/fixtures/build_fixture.py):
+- DL1565 then DL557 is LIT-ATL-LGA:DL0530+DL0930, and three synthetic copies with slots of
+  their own (LIT-ATL-LGA:SYNTHETIC-EXTRA, LIT-ATL-BOS:SYNTHETIC-OK and -THIN, which has
+  insufficient data). The real one's inbound flew as DL2565 for its first 30 days.
+- DL8101 then DL8102 (SJC-LGA) has an outbound that leaves the day after the inbound.
+- DL8001 then DL8002 (MCO-BOS) also flew on days 300-309 without connecting.
+- DL4444 is in the data on no covered slot; AF3584 is not in the data at all.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+import pytest
+from fastapi.testclient import TestClient
+from flight_pipeline.api_models import Lookup
+
+REAL = "LIT-ATL-LGA:DL0530+DL0930"
+
+
+def get(client: TestClient, **params: str) -> Lookup:
+    r = client.get("/v1/lookup", params=params)
+    assert r.status_code == 200, r.text
+    return Lookup.model_validate_json(r.content)
+
+
+def ids(lookup: Lookup) -> list[str]:
+    return [m.itinerary_id for m in lookup.matches]
+
+
+def test_two_numbers_without_a_date(client: TestClient) -> None:
+    got = get(client, flights="DL1565,DL557")
+    assert got.outcome == "found"
+    assert not got.swapped
+    assert set(ids(got)) == {
+        REAL,
+        "LIT-ATL-LGA:SYNTHETIC-EXTRA",
+        "LIT-ATL-BOS:SYNTHETIC-OK",
+        "LIT-ATL-BOS:SYNTHETIC-THIN",
+    }
+    assert got.total_matches == 4
+    assert ids(got)[-1] == "LIT-ATL-BOS:SYNTHETIC-THIN"  # insufficient data last
+    real = next(m for m in got.matches if m.itinerary_id == REAL)
+    assert [(leg.role, leg.flight_number) for leg in real.legs] == [
+        ("inbound", "DL1565"),
+        ("outbound", "DL557"),
+    ]
+    assert real.legs[0].share_of_days < 1  # the number changed for 30 days
+    assert real.connected_on_date is None
+    assert real.month is None
+    assert [f.in_data for f in got.flights] == [True, True]
+
+
+def test_the_result_is_the_documents(client: TestClient) -> None:
+    got = get(client, flights="DL1565,DL557")
+    real = next(m for m in got.matches if m.itinerary_id == REAL)
+    doc = client.get("/v1/routes/LIT-LGA").json()
+    it = next(i for i in doc["route"]["itineraries"] if i["itinerary_id"] == REAL)
+    assert real.result.model_dump() == it["result"]
+    assert real.dep_local_min == it["schedule"]["dep_local_min"]
+    assert real.layover_min == it["schedule"]["layover_min"]
+
+
+def test_matches_by_the_days_actual_number(client: TestClient) -> None:
+    assert ids(get(client, flights="DL2565,DL557")) == [REAL]
+    early = get(client, flights="DL2565,DL557", date="2024-07-03")
+    assert early.outcome == "found"
+    assert ids(early) == [REAL]
+    assert early.matches[0].connected_on_date is True
+    assert early.matches[0].numbers_on_date is True
+    # On those days the real itinerary did not fly DL1565: the copies that did are matched.
+    assert REAL not in ids(get(client, flights="DL1565,DL557", date="2024-07-03"))
+    later = get(client, flights="DL1565,DL557", date="2024-09-15")  # after the change
+    assert REAL in ids(later)
+
+
+def test_an_old_number_after_the_change_does_not_deny_the_connection(client: TestClient) -> None:
+    """Review round 1: DL2565 was the inbound number only for the first 30 days. On a later
+    day the itinerary still connected, under DL1565: say so, never "did not connect"."""
+    got = get(client, flights="DL2565,DL557", date="2024-09-15")
+    assert got.outcome == "found"
+    [m] = got.matches
+    assert m.itinerary_id == REAL
+    assert m.numbers_on_date is False
+    assert m.connected_on_date is True
+
+
+def test_reversed_order_is_found_and_labelled(client: TestClient) -> None:
+    got = get(client, flights="DL557,DL1565")
+    assert got.swapped
+    assert REAL in ids(got)
+    assert got.matches[0].legs[0].flight_number == "DL1565"
+
+
+def test_overnight_outbound(client: TestClient) -> None:
+    got = get(client, flights="DL8101,DL8102", date="2024-07-01")
+    assert got.outcome == "found"
+    assert got.matches[0].connected_on_date is True
+    assert got.matches[0].numbers_on_date is True
+    assert got.matches[0].route_id == "SJC-LGA"
+    # The outbound flight on 2 July belongs to the connection that left on 1 July.
+    out = get(client, flights="DL8102", date="2024-07-02")
+    assert out.matches[0].connected_on_date is True
+    assert out.matches[0].numbers_on_date is True
+
+
+def test_not_on_date(client: TestClient) -> None:
+    got = get(client, flights="DL8001,DL8002", date="2025-04-27")  # day 300
+    assert got.outcome == "not_on_date"
+    assert [m.connected_on_date for m in got.matches] == [False]
+    assert [m.numbers_on_date for m in got.matches] == [True]
+    assert got.matches[0].result.paired_days == 300
+    day_before = get(client, flights="DL8001,DL8002", date="2025-04-26")
+    assert day_before.outcome == "found"
+
+
+def test_date_outside_the_period_gives_the_same_month(client: TestClient) -> None:
+    got = get(client, flights="DL1565,DL557", date="2026-03-14")
+    assert got.date_in_period is False
+    assert got.history_month == "2025-03"
+    for m in got.matches:
+        assert m.month is not None
+        assert m.month.month == "2025-03"
+        assert m.connected_on_date is None
+        if m.month.status != "ok":
+            assert m.month.rate is None
+    early = get(client, flights="DL1565,DL557", date="2019-08-01")
+    assert early.history_month == "2024-08"
+
+
+@pytest.mark.parametrize("date", ["2024-07-01", "2025-06-30"])
+def test_period_edges_are_inside(client: TestClient, date: str) -> None:
+    assert get(client, flights="DL1565", date=date).date_in_period is True
+
+
+def test_one_number_lists_both_roles(client: TestClient) -> None:
+    inbound = get(client, flights="DL1565")
+    assert inbound.outcome == "found"
+    assert all(m.legs[0].role == "inbound" for m in inbound.matches)
+    assert inbound.total_matches >= 5
+    outbound = get(client, flights="DL557")
+    assert all(m.legs[0].role == "outbound" for m in outbound.matches)
+    assert len(inbound.flights) == 1
+
+
+def test_number_not_in_data(client: TestClient) -> None:
+    got = get(client, flights="AF3584,DL557")
+    assert got.outcome == "number_not_in_data"
+    assert got.matches == []
+    assert got.total_matches == 0
+    assert [f.in_data for f in got.flights] == [False, True]
+
+
+def test_no_covered_connection_lists_either_flight(client: TestClient) -> None:
+    got = get(client, flights="DL4444,DL557")
+    assert got.outcome == "no_covered_connection"
+    assert got.matches == []
+    assert got.using_either
+    assert all(any(leg.flight_number == "DL557" for leg in m.legs) for m in got.using_either)
+    alone = get(client, flights="DL4444")
+    assert alone.outcome == "no_covered_connection"
+    assert alone.using_either == []
+
+
+@pytest.mark.parametrize("flights", ["dl1565,dl557", "DL01565,DL0557", " DL1565 , DL 557"])
+def test_numbers_are_normalized(client: TestClient, flights: str) -> None:
+    assert REAL in ids(get(client, flights=flights))
+
+
+@pytest.mark.parametrize(
+    "params",
+    [
+        {},
+        {"flights": ""},
+        {"flights": "DL"},
+        {"flights": "DL12345"},
+        {"flights": "DAL988"},
+        {"flights": "DL0"},
+        {"flights": "DL1,DL2,DL3"},
+        {"flights": "DL1", "date": "14/03/2025"},
+        {"flights": "DL1", "date": "2025-02-30"},
+        {"flights": "DL1", "date": "1999-01-01"},
+    ],
+)
+def test_bad_parameters(client: TestClient, params: dict[str, Any]) -> None:
+    r = client.get("/v1/lookup", params=params)
+    assert r.status_code == 400
+    assert r.json()["error"] == "bad_request"
+
+
+def test_cached_deterministic_and_limited_as_other(client: TestClient) -> None:
+    a = client.get("/v1/lookup", params={"flights": "DL1565"})
+    b = client.get("/v1/lookup", params={"flights": "DL1565"})
+    assert a.content == b.content
+    assert a.headers["Cache-Control"] == "public, max-age=3600"
+    assert a.headers["ETag"] == b.headers["ETag"]
+    for _ in range(40):  # above the route-document limit of 30
+        assert client.get("/v1/lookup", params={"flights": "DL557"}).status_code == 200
+
+
+def test_matches_are_capped_at_50(monkeypatch: pytest.MonkeyPatch, client: TestClient) -> None:
+    from travelcheck_api import lookup as module
+
+    monkeypatch.setattr(module, "MAX_LOOKUP_MATCHES", 2)
+    got = get(client, flights="DL1565")
+    assert len(got.matches) == 2
+    assert got.total_matches >= 5
+
+
+@pytest.mark.parametrize("flights", ["DL8001", "DL8002"])
+def test_one_number_on_a_day_without_a_connection(client: TestClient, flights: str) -> None:
+    """Review round 1: a same-day outbound flight on day 300 belongs to day 300's
+    connection, which did not happen; never to the day before's."""
+    got = get(client, flights=flights, date="2025-04-27")
+    assert got.outcome == "not_on_date"
+    assert [m.connected_on_date for m in got.matches] == [False]
+    before = get(client, flights=flights, date="2025-04-26")
+    assert before.outcome == "found"
