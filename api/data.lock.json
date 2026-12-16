@@ -1,6 +1,6 @@
 {
   "built_at": "2026-11-28T23:38:45+00:00",
-  "content_sha256": "7dc57f6a71db64fbe2d9838cda33feead1d2424cf24dea592951973cfb9fb53f",
+  "content_sha256": "1d4a46e99edb605524dbc8eab0e0df2e474a80a6d529fde650df43e7a1665ecd",
   "data_repository": "chrisbarreras/travel-check-data",
   "data_version": {
     "code_version": "0.1.0",
@@ -8,8 +8,8 @@
     "git_commit": "c3ce1fce22d2a03a26ccc8b1c6f6177f0bdfd901",
     "notes_sha256": "6f71211762688725b6a44a423dcd2c79b7f215c2e75317cdf2e2007e122ece6a"
   },
-  "database_bytes": 249835520,
-  "database_sha256": "bc87e52050ba903cf3feb1bc1842600a63373c256fbb555511bcf7dce7d1197f",
+  "database_bytes": 249573376,
+  "database_sha256": "2ae9aad2dcb9cf4df657d90a0190171c88d71ed1c6530672adef2946051f25c7",
   "measurements": {
     "batch_origins": 8,
     "batches": 32,
@@ -41,6 +41,6 @@
       "SMF-DFW"
     ]
   },
-  "release_tag": "data-0.1.0-c3ce1fce22d2-d16a5fb9d76b-6f7121176268-c7dc57f6a71db",
+  "release_tag": "data-0.1.0-c3ce1fce22d2-d16a5fb9d76b-6f7121176268-c1d4a46e99edb",
   "schema_version": "1.2.0"
 }
