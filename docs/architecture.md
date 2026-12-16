@@ -63,6 +63,10 @@ web/src/data/routed.ts: showcase routes from the static files at once;
 - **Pasted text stays in the browser.** `web/src/search/parse.ts` reads flight numbers and a date; only those are sent.
 - **`/check` on GitHub Pages.** The build writes `check/index.html`, a copy of the app shell, so `/check?flights=…` loads the app without a single-page fallback.
 - **Fallback.** Without the API, the example routes stay searchable from the static files (their usual flight numbers).
+- **Coverage fallbacks (feature `008-coverage-fallbacks`).**
+  - **Tables:** `serve-search` also writes `flight_records`, each flight number's own record per leg from the on-time data, and `hub_pools`, pooled results by hub, layover band and time of day (schema 1.2.0). Their parameters are in `meta.search`.
+  - **Lookup:** it returns each flight's records. For two flights that form no covered itinerary, it also returns the reason, the hub pool and covered alternatives.
+  - **New endpoints:** `/v1/routes/{id}/small-samples` (counts for thin itineraries in browse) and `/v1/coverage/{pair}` (the other direction and the hubs serving each end).
 
 ## Checks and delivery
 

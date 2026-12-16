@@ -44,6 +44,7 @@ def report(name: str, timings: list[tuple[float, str]]) -> bool:
 
 def search(db: Path, app_settings: Settings) -> int:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from scripts.fallback_check import candidate_pairs
     from scripts.lookup_coverage import most_common
 
     rng = random.Random(0)
@@ -57,8 +58,12 @@ def search(db: Path, app_settings: Settings) -> int:
         f"{p}&date=2025-{rng.randrange(1, 7):02d}-{rng.randrange(1, 29):02d}" for p in pairs[:100]
     ]
     unmatched = [f"{pairs[k].split(',')[0]},{pairs[k + 1].split(',')[1]}" for k in range(0, 100, 2)]
+    # specs/008: pairs that are not covered, built to meet at an airport (records, reason,
+    # hub pool, alternatives).
+    fallback = [f"{a}{n},{b}{m}" for (a, n), (b, m) in candidate_pairs(db, 200, seed=1)[100:]]
     groups = {
         "two numbers": pairs,
+        "not covered (fallbacks)": fallback,
         "one number": singles,
         "dated": dated,
         "no covered connection": unmatched,

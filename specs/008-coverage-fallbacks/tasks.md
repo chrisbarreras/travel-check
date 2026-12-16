@@ -38,11 +38,11 @@
 
 ## Phase 7: Data and polish
 
-- [ ] T015 Run `serve-search` and `--validate` on the full data; record the counts in `specs/008-coverage-fallbacks/validation.md`
-- [ ] T016 [P] `api/scripts/fallback_check.py` (SC-001) with a fixture test; run it on the full data and record the result
-- [ ] T017 [P] Benchmark: add records and fallback paths to `benchmark.py --search`; run it and record the result
-- [ ] T018 Extend `smoke.py` with the coverage endpoint; publish; commit the lock
+- [X] T015 Run `serve-search` and `--validate` on the full data; record the counts in `specs/008-coverage-fallbacks/validation.md`
+- [X] T016 [P] `api/scripts/fallback_check.py` (SC-001) with a fixture test; run it on the full data and record the result
+- [X] T017 [P] Benchmark: add records and fallback paths to `benchmark.py --search`; run it and record the result
+- [X] T018 Extend `smoke.py` with the coverage endpoint; publish; commit the lock
 - [X] T019 [P] E2E, axe and keyboard tests for the new states in `web/tests/e2e/search.spec.ts`, `web/tests/a11y/axe.spec.ts` and `web/tests/keyboard/keyboard.spec.ts`; update the visual references in Docker
-- [ ] T020 [P] Docs: methodology (flight records, hub pools, small samples, reasons), architecture, README, roadmap
+- [X] T020 [P] Docs: methodology (flight records, hub pools, small samples, reasons), architecture, README, roadmap
 - [ ] T021 Independent review rounds until APPROVE; `review.md`
 - [ ] T022 PR, wait for green checks, merge, verify live

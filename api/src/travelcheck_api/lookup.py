@@ -24,9 +24,9 @@ from flight_pipeline.api_models import (
     LookupMatch,
     LookupOutcome,
     MatchedLeg,
-    UncoveredPair,
     SearchParameters,
     TimeOfDay,
+    UncoveredPair,
 )
 from flight_pipeline.fallbacks import (
     PARAMETERS,

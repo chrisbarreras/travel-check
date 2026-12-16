@@ -229,3 +229,24 @@ Search adds no statistic. Every rate it shows is the itinerary's own full-period
 - **Dates.** A date is the departure date of the first flight. Inside the period, each itinerary's outbound flight is taken on its own day: the inbound date plus the itinerary's usual outbound day offset (0, or 1 for an overnight connection), derived from its schedule. The page says, separately, whether the itinerary connected that day (its paired days) and whether its flights carried the asked numbers that day; itineraries that carried them are preferred. When none connected, the full-period result is shown, labelled. Outside the period, the page shows the result for the same calendar month of the period, labelled as history for that month, never as a forecast. A month below the minimum sample shows "insufficient data" with its count.
 - **Browse order.** Itineraries on a pair are listed by full-period rate, highest first, then by more paired days; insufficient data last. A minimum-rate filter excludes itineraries with insufficient data and says how many it hides. Time of day is the scheduled local departure: morning before 12:00, afternoon 12:00–17:59, evening 18:00 or later.
 - **Checked.** Every row of the search index is compared with its route document. A lookup of each itinerary's most common numbers finds that itinerary, checked over all 146,444 (`api/scripts/lookup_coverage.py`).
+
+## Phase 2: when an itinerary is not covered (feature `008-coverage-fallbacks`)
+
+When a search finds no covered itinerary, the page says why and shows what the data does hold. Each figure is labelled for what it is. None is ever shown as the connection's own rate.
+
+- **A flight's own record.** For one flight number on one leg (airline, number, origin, destination), over the period:
+  - **Days counted:** scheduled days, less days with no reported arrival time although the flight was neither cancelled nor diverted.
+  - **On time:** flights that arrived within 15 minutes of the scheduled arrival (the U.S. DOT standard). A cancelled or diverted flight is not on time.
+  - **Rate:** the share on time, from 30 counted days. A number reused through the day is several legs, each with its own record.
+- **Why two flights are not covered.** The first reason that applies, judged from each number's usual leg (the leg it flew on the most days):
+  1. they do not meet at an airport;
+  2. they meet at an airport that is not one of the 7 analyzed hubs;
+  3. the usual layover is outside the analyzed limits (the default minimum connection time, 30 minutes, to 4 hours);
+  4. otherwise, the connection is not sold as one ticket often enough in the DB1B sample, or did not connect on enough days.
+- **Similar connections at a hub.** A pooled share of days over every covered itinerary at the same hub, in the same layover band (under 45 minutes, 45–59, 60–89, 90–119, 2 hours or more) and with the inbound arrival in the same part of the day (morning before 12:00, afternoon, evening from 18:00). It is all their feasible days divided by all their paired days, and needs at least 3 itineraries and 30 paired days. It describes similar connections, not the flights asked about, and is never ranked against itineraries.
+- **Covered alternatives:** the covered itineraries between the first flight's origin and the second flight's destination, the most reliable first.
+- **Small samples.** From 5 observed days up to the 30-day minimum, the page gives counts, not a rate. For example: "worked on 8 of the 10 days we saw — too few days for a rate; roughly between 4 and 10 in 10 days".
+  - The range is the 95% Wilson score interval, with the low end rounded down and the high end rounded up to whole tenths (`shared/test-cases/small-sample.json`).
+  - It is never a percentage, never ranked, and never used in a filter or comparison (constitution I).
+  - Below 5 days, only "insufficient data" and the count are shown.
+- **Parameters.** The floor, the on-time threshold, the bands and the pooled minimums are set in the search step (`pipeline/src/flight_pipeline/fallbacks.py`). They are published with the data in the database's metadata (decision D24).
