@@ -326,7 +326,7 @@ function ServiceResults({
                 onOpen={onOpen}
                 plain
               />
-              <p>
+              <p className="links">
                 <a
                   href={`${import.meta.env.BASE_URL}?route=${lookup.not_covered.first.origin}-${lookup.not_covered.second.dest}`}
                 >
