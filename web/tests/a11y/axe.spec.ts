@@ -154,6 +154,9 @@ for (const width of [360, 1280]) {
     expect((await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations).toEqual([]);
     await page.keyboard.press("Enter");
     await find.getByRole("combobox", { name: "To" }).fill("Bos");
+    await expect(
+      page.getByRole("listbox", { name: "To suggestions" }).getByRole("option").first(),
+    ).toBeVisible();
     await page.keyboard.press("Enter");
     await expect(find.getByRole("region", { name: /to Boston/ })).toBeVisible();
     expect((await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations).toEqual([]);

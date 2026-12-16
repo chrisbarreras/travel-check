@@ -27,7 +27,8 @@ export function App() {
           <a href={`${import.meta.env.BASE_URL}?view=method`}>How the numbers work</a>
         </p>
         <p className="notice">
-          Twelve example routes from a year of U.S. on-time data. Pick a route, then an itinerary.
+          A year of U.S. on-time data. Find a trip by airports or flight numbers, or start with an
+          example route below.
         </p>
       </header>
       <main id="main" aria-busy={showcase.state === "loading"}>

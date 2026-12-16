@@ -18,9 +18,15 @@ test.describe("browse by airports (US1)", () => {
     const from = findTrip(page).getByRole("combobox", { name: "From" });
     await from.click();
     await from.fill("Lit");
+    await expect(
+      page.getByRole("listbox", { name: "From suggestions" }).getByRole("option").first(),
+    ).toBeVisible();
     await page.keyboard.press("Enter");
     const to = findTrip(page).getByRole("combobox", { name: "To" });
     await to.fill("Bos");
+    await expect(
+      page.getByRole("listbox", { name: "To suggestions" }).getByRole("option").first(),
+    ).toBeVisible();
     await page.keyboard.press("Enter");
     const results = findTrip(page).getByRole("region", { name: /Little Rock \(LIT\) to Boston/ });
     await expect(results.getByRole("listitem")).toHaveCount(LIT_BOS.route.itineraries.length);

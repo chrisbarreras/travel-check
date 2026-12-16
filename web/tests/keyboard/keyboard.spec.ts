@@ -213,12 +213,18 @@ test("search works by keyboard alone (specs/007 FR-016)", async ({ page }) => {
   // Combobox: type, arrow to an option, Enter.
   await page.keyboard.press("Tab");
   await page.keyboard.type("lit");
+  await expect(
+    page.getByRole("listbox", { name: "From suggestions" }).getByRole("option").first(),
+  ).toBeVisible();
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("ArrowUp");
   await page.keyboard.press("Enter");
   await expect(find.getByRole("combobox", { name: "From" })).toHaveValue("Little Rock (LIT)");
   await page.keyboard.press("Tab");
   await page.keyboard.type("bos");
+  await expect(
+    page.getByRole("listbox", { name: "To suggestions" }).getByRole("option").first(),
+  ).toBeVisible();
   await page.keyboard.press("Enter");
   const results = find.getByRole("region", { name: /to Boston/ });
   await expect(results).toBeVisible();

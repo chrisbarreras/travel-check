@@ -116,6 +116,6 @@ describe("the landing comparison, from the committed data (US1)", () => {
 
   it("introduces the explorer", async () => {
     await ready();
-    expect(screen.getByText(/Twelve example routes/)).toBeInTheDocument();
+    expect(screen.getByText(/Find a trip by airports or flight numbers/)).toBeInTheDocument();
   });
 });
