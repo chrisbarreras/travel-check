@@ -1106,6 +1106,16 @@
             }
           ]
         },
+        "numbers_on_date": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "origin": {
           "pattern": "^[A-Z0-9]{3}$",
           "type": "string"
@@ -1132,6 +1142,7 @@
         "result",
         "legs",
         "connected_on_date",
+        "numbers_on_date",
         "month"
       ],
       "title": "LookupMatch",

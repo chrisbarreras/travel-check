@@ -517,6 +517,7 @@ export interface LookupMatch {
   layover_min: number;
   legs: MatchedLeg[];
   month: MonthRate | null;
+  numbers_on_date: boolean | null;
   origin: string;
   result: Rate;
   route_id: string;

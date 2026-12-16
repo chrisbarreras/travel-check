@@ -935,6 +935,17 @@
               }
             ]
           },
+          "numbers_on_date": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numbers On Date"
+          },
           "origin": {
             "pattern": "^[A-Z0-9]{3}$",
             "title": "Origin",
@@ -963,6 +974,7 @@
           "result",
           "legs",
           "connected_on_date",
+          "numbers_on_date",
           "month"
         ],
         "title": "LookupMatch",

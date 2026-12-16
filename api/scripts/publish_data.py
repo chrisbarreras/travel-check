@@ -49,6 +49,8 @@ def lock_document(manifest: dict[str, Any], tag: str) -> dict[str, Any]:
         "database_bytes": manifest["database_bytes"],
         "content_sha256": manifest["content_sha256"],
         "release_tag": tag,
+        # The API opens only its own schema version (specs/007 review round 1).
+        "schema_version": manifest["schema_version"],
         "data_repository": DATA_REPO,
         "data_version": manifest["data_version"],
         "built_at": manifest["built_at"],

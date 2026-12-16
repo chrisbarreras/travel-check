@@ -9,9 +9,11 @@ import { parseCheckLink } from "./search/parse";
 
 /** A /check address (specs/007-route-search FR-011): /check?flights=DL988,DL1497&date=… */
 function checkQuery() {
-  return /\/check\/?$/.test(window.location.pathname)
-    ? parseCheckLink(window.location.search)
-    : null;
+  // A /check address without flights (for example after moving on) is not a lookup.
+  const lookup =
+    /\/check\/?$/.test(window.location.pathname) &&
+    new URLSearchParams(window.location.search).has("flights");
+  return lookup ? parseCheckLink(window.location.search) : null;
 }
 
 export function App() {

@@ -20,7 +20,12 @@ export function useSelection(index: IndexLike): {
   const write = useCallback(
     (next: Selection, mode: "push" | "replace") => {
       const search = serializeSelection(next, index.landing.route_id);
-      const url = `${window.location.pathname}${search}${window.location.hash}`;
+      // A selection is the site's own address, also when the page opened as a /check link
+      // (specs/007 review round 1).
+      const path = /\/check\/?$/.test(window.location.pathname)
+        ? import.meta.env.BASE_URL
+        : window.location.pathname;
+      const url = `${path}${search}${window.location.hash}`;
       if (mode === "push") window.history.pushState(null, "", url);
       else window.history.replaceState(null, "", url);
     },

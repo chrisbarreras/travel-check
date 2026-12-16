@@ -5,8 +5,9 @@ common flight numbers.
 
 For each itinerary, the number its inbound slot carried on the most days and the number its
 outbound slot carried on the most days are looked up with the API's own lookup, without a
-date. The itinerary must be among the matches (or counted, when one number is used by more
-than the 50 shown). Prints the count and the first failures; exits 1 on any failure.
+date, with the lookup's own matching (``_pair``) and its full match list, before the 50-row
+cap of a response (review round 1). The itinerary must be among them. Prints the count and
+the first failures; exits 1 on any failure.
 """
 
 from __future__ import annotations
@@ -17,7 +18,7 @@ from pathlib import Path
 
 import duckdb
 
-from travelcheck_api.lookup import lookup
+from travelcheck_api.lookup import _pair  # pyright: ignore[reportPrivateUsage]
 from travelcheck_api.store import Store
 
 
@@ -58,19 +59,13 @@ def main(argv: list[str]) -> int:
     failures: list[str] = []
     try:
         by_pair: dict[tuple[tuple[str, int], tuple[str, int]], set[str]] = {}
-        for _, a, b in cases:
-            by_pair.setdefault((a, b), set())
-        for k, (a, b) in enumerate(by_pair, 1):
-            got = lookup(store, [a, b], None)
-            ids = {m.itinerary_id for m in got.matches}
-            if got.total_matches > len(got.matches):  # more than shown: count, not list
-                ids.add("*")
-            by_pair[(a, b)] = ids
+        for k, (_, a, b) in enumerate(cases, 1):
+            if (a, b) not in by_pair:
+                by_pair[(a, b)] = {c.row["itinerary_id"] for c in _pair(store, a, b, None)}
             if k % 10000 == 0:
-                print(f"  {k}/{len(by_pair)} lookups", file=sys.stderr)
+                print(f"  {k}/{len(cases)} itineraries", file=sys.stderr, flush=True)
         for iid, a, b in cases:
-            found = by_pair[(a, b)]
-            if iid not in found and "*" not in found:
+            if iid not in by_pair[(a, b)]:
                 failures.append(f"{iid}: {a[0]}{a[1]} then {b[0]}{b[1]} did not find it")
     finally:
         store.close()

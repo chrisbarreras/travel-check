@@ -52,7 +52,9 @@ export function dayText(iso: string): string {
   });
 }
 
-export const NOT_IN_DATA =
-  "is not in the U.S. on-time data for July 2024 to June 2025. This happens with another airline’s codeshare number, flights outside the U.S., flights newer than the data, and airlines that do not report. Try the number of the airline that operates the flight.";
+/** After a flight number (FR-009); `period` as `periodText` writes it. */
+export function notInData(period: string): string {
+  return `is not in the U.S. on-time data for ${period}. This happens with another airline’s codeshare number, flights outside the U.S., flights newer than the data, and airlines that do not report. Try the number of the airline that operates the flight.`;
+}
 
 export const ACCEPTED_FORMS = "Use forms like DL 988, DL988 or Delta 988, one or two flights.";

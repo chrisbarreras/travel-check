@@ -41,6 +41,8 @@ const fromList = (list: AirportList): SearchAirport[] => list.airports.map((a) =
 export function useSearchAirports(index: ShowcaseIndex): {
   airports: SearchLoad<SearchAirport[]>;
   load: () => void;
+  /** Loads the list again after it was unavailable (FR-014). */
+  retry: () => void;
 } {
   const source = useDataSource();
   const [state, setState] = useState<SearchLoad<SearchAirport[]>>({ state: "idle" });
@@ -80,7 +82,11 @@ export function useSearchAirports(index: ShowcaseIndex): {
         }
       });
   }, [index, source.search]);
-  return { airports: state, load };
+  const retry = useCallback(() => {
+    started.current = false;
+    load();
+  }, [load]);
+  return { airports: state, load, retry };
 }
 
 export type LookupLoad =
@@ -99,11 +105,14 @@ export type LookupLoad =
 export function useLookup(index: ShowcaseIndex): {
   lookup: LookupLoad;
   run: (flights: readonly Flight[], date: string | null) => void;
+  /** Runs the last lookup again (the "Retry" of FR-014). */
+  retry: () => void;
   reset: () => void;
 } {
   const source = useDataSource();
   const [state, setState] = useState<LookupLoad>({ state: "idle" });
   const generation = useRef(0);
+  const last = useRef<{ flights: readonly Flight[]; date: string | null } | null>(null);
   useEffect(
     () => () => {
       generation.current += 1;
@@ -123,6 +132,7 @@ export function useLookup(index: ShowcaseIndex): {
   const run = useCallback(
     (flights: readonly Flight[], date: string | null) => {
       generation.current += 1;
+      last.current = { flights, date };
       const mine = generation.current;
       const current = () => generation.current === mine;
       const key = `${flights.map(flightCode).join(",")}@${date ?? ""}`;
@@ -152,10 +162,14 @@ export function useLookup(index: ShowcaseIndex): {
     [examples, source.search],
   );
 
+  const retry = useCallback(() => {
+    if (last.current) run(last.current.flights, last.current.date);
+  }, [run]);
+
   const reset = useCallback(() => {
     generation.current += 1;
     setState({ state: "idle" });
   }, []);
 
-  return { lookup: state, run, reset };
+  return { lookup: state, run, retry, reset };
 }

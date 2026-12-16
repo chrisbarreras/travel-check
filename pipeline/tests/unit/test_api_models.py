@@ -300,6 +300,7 @@ def match(**over: Any) -> dict[str, Any]:
         "result": RATE_OK,
         "legs": LEGS,
         "connected_on_date": None,
+        "numbers_on_date": None,
         "month": None,
     }
     return {**base, **over}
@@ -355,7 +356,11 @@ def test_lookup_flights_one_or_two() -> None:
 
 def test_lookup_date_fields_agree() -> None:
     Lookup.model_validate(
-        lookup(date="2025-03-14", date_in_period=True, matches=[match(connected_on_date=True)])
+        lookup(
+            date="2025-03-14",
+            date_in_period=True,
+            matches=[match(connected_on_date=True, numbers_on_date=True)],
+        )
     )
     Lookup.model_validate(
         lookup(
@@ -378,6 +383,10 @@ def test_lookup_date_fields_agree() -> None:
     with pytest.raises(ValidationError, match="month"):
         Lookup.model_validate(
             lookup(date="2026-03-14", date_in_period=False, history_month="2025-03")
+        )
+    with pytest.raises(ValidationError, match="numbers_on_date"):
+        Lookup.model_validate(
+            lookup(date="2025-03-14", date_in_period=True, matches=[match(connected_on_date=True)])
         )
 
 
@@ -417,7 +426,7 @@ def test_lookup_outcomes_and_matches() -> None:
             outcome="not_on_date",
             date="2025-03-14",
             date_in_period=True,
-            matches=[match(connected_on_date=False)],
+            matches=[match(connected_on_date=False, numbers_on_date=True)],
         )
     )
 

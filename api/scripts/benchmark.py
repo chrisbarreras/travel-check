@@ -51,7 +51,19 @@ def search(db: Path, app_settings: Settings) -> int:
     pairs = [f"{a[0]}{a[1]},{b[0]}{b[1]}" for _, a, b in cases]
     singles = [p.split(",")[rng.randrange(2)] for p in pairs]
     missing = [f"ZZ{n}" for n in rng.sample(range(1, 10000), 50)]
-    groups = {"two numbers": pairs, "one number": singles, "not in the data": missing}
+    # Dated lookups (a day in the period), and pairs that form no covered itinerary: the
+    # latter run both one-number searches for the "using either flight" list (review round 1).
+    dated = [
+        f"{p}&date=2025-{rng.randrange(1, 7):02d}-{rng.randrange(1, 29):02d}" for p in pairs[:100]
+    ]
+    unmatched = [f"{pairs[k].split(',')[0]},{pairs[k + 1].split(',')[1]}" for k in range(0, 100, 2)]
+    groups = {
+        "two numbers": pairs,
+        "one number": singles,
+        "dated": dated,
+        "no covered connection": unmatched,
+        "not in the data": missing,
+    }
     ok = True
     with TestClient(create_app(app_settings)) as client:
         client.get("/v1/health")
@@ -67,9 +79,7 @@ def search(db: Path, app_settings: Settings) -> int:
             timings = []
             for q in queries:
                 started = time.perf_counter()
-                r = client.get(
-                    "/v1/lookup", params={"flights": q}, headers={"Accept-Encoding": "gzip"}
-                )
+                r = client.get(f"/v1/lookup?flights={q}", headers={"Accept-Encoding": "gzip"})
                 timings.append(((time.perf_counter() - started) * 1000, q))
                 if r.status_code != 200:
                     print(f"{q}: HTTP {r.status_code}", file=sys.stderr)

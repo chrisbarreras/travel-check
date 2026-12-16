@@ -239,7 +239,10 @@ class LookupMatch(_Model):
     layover_min: NonNegInt
     result: Rate
     legs: list[MatchedLeg]
+    # With a date in the period: whether the itinerary connected that day (its paired days),
+    # and whether its flights carried the asked numbers that day (review round 1).
     connected_on_date: bool | None
+    numbers_on_date: bool | None
     month: MonthRate | None
 
     @model_validator(mode="after")
@@ -304,6 +307,8 @@ class Lookup(_Model):
         for m in self.matches + self.using_either:
             if (m.connected_on_date is not None) != (self.date_in_period is True):
                 raise ValueError("connected_on_date is set exactly for a date in the period")
+            if (m.numbers_on_date is not None) != (self.date_in_period is True):
+                raise ValueError("numbers_on_date is set exactly for a date in the period")
             if (m.month is not None) != (self.date_in_period is False):
                 raise ValueError("month is set exactly for a date outside the period")
         if self.outcome == "not_on_date" and any(m.connected_on_date for m in self.matches):

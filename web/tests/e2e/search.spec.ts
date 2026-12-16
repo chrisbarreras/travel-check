@@ -114,5 +114,9 @@ test.describe("while the data service sleeps (US4)", () => {
     await page.clock.runFor(95_000);
     await expect(findTrip(page).getByText(/Search is unavailable right now/)).toBeVisible();
     await expect(findTrip(page).getByText("Example routes (always available)")).toBeVisible();
+    // FR-014: Retry asks the service again.
+    const asked = page.waitForRequest((r) => r.url().includes("/v1/lookup"));
+    await findTrip(page).getByRole("button", { name: "Retry" }).click();
+    await asked;
   });
 });

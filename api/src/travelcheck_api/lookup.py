@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import datetime as dt
 import re
-from collections.abc import Callable, Sequence
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any, Literal, Protocol
 
@@ -125,15 +125,19 @@ def _month(row: dict[str, Any], key: str) -> MonthRate:
 
 
 def _connected(row: dict[str, Any], day: int) -> bool:
-    return mask_has(bytes(row["paired_mask"]), day)
+    return day >= 0 and mask_has(bytes(row["paired_mask"]), day)
 
 
 @dataclass
 class Candidate:
+    """An itinerary that used the asked numbers, and, with a date, what happened that day."""
+
     row: dict[str, Any]
     legs: list[MatchedLeg]
-    # The connection's departure day when the number flew on the asked date, else None.
-    on_day: int | None = None
+    # With a date in the period: the asked numbers flew on the itinerary's flights that day,
+    # and the itinerary connected that day (its paired days; review round 1).
+    numbers_on_date: bool = False
+    connected: bool = False
 
 
 def _code(airline: str, number: int) -> str:
@@ -145,13 +149,13 @@ def _pair(
     first: tuple[str, int],
     second: tuple[str, int],
     day: int | None,
-) -> tuple[list[Candidate], list[Candidate]]:
-    """Itineraries whose inbound slot carried ``first`` and outbound slot ``second``: all of
-    them, and (with a day) those whose numbers flew that day and that connected that day."""
+) -> list[Candidate]:
+    """Itineraries whose inbound slot carried ``first`` and outbound slot ``second``. With a
+    day (the inbound flight's date), each says whether both numbers flew that day (the
+    outbound on its own day, ``out_day_offset`` later) and whether the itinerary connected."""
     ins = {s.slot_id: s for s in store.slots_for(*first)}
     outs = {s.slot_id: s for s in store.slots_for(*second)}
     found: list[Candidate] = []
-    on_day: list[Candidate] = []
     for row in store.itineraries_on("slot_in", sorted(ins)):
         s_out = outs.get(row["slot_out"])
         if s_out is None:
@@ -166,26 +170,21 @@ def _pair(
                 ),
             ],
         )
-        found.append(c)
         if day is not None:
-            flew = mask_has(s_in.day_mask, day) and (
-                mask_has(s_out.day_mask, day) or mask_has(s_out.day_mask, day + 1)
+            c.numbers_on_date = mask_has(s_in.day_mask, day) and mask_has(
+                s_out.day_mask, day + int(row["out_day_offset"])
             )
-            if flew and _connected(row, day):
-                c.on_day = day
-                on_day.append(c)
-    return found, on_day
+            c.connected = _connected(row, day)
+        found.append(c)
+    return found
 
 
-def _single(
-    store: SearchStore, flight: tuple[str, int], day: int | None
-) -> tuple[list[Candidate], list[Candidate]]:
-    """Itineraries that used ``flight`` in either role, and (with a day) those where it flew
-    that day and the itinerary connected (an outbound flight belongs to a connection that
-    left that day or the day before)."""
+def _single(store: SearchStore, flight: tuple[str, int], day: int | None) -> list[Candidate]:
+    """Itineraries that used ``flight`` in either role. With a day (that flight's own date),
+    the connection it belongs to left that day for an inbound flight, or ``out_day_offset``
+    days earlier for an outbound one."""
     slots = {s.slot_id: s for s in store.slots_for(*flight)}
     found: list[Candidate] = []
-    on_day: list[Candidate] = []
     seen: set[str] = set()
     for role, column in (("inbound", "slot_in"), ("outbound", "slot_out")):
         for row in store.itineraries_on(column, sorted(slots)):
@@ -195,18 +194,17 @@ def _single(
             slot = slots[row[column]]
             leg = MatchedLeg(role=role, flight_number=_code(*flight), share_of_days=slot.share)  # pyright: ignore[reportArgumentType]
             c = Candidate(row, [leg])
+            if day is not None:
+                c.numbers_on_date = mask_has(slot.day_mask, day)
+                start = day if role == "inbound" else day - int(row["out_day_offset"])
+                c.connected = _connected(row, start)
             found.append(c)
-            if day is not None and mask_has(slot.day_mask, day):
-                starts = [day] if role == "inbound" else [day, day - 1]
-                hit = next((d for d in starts if d >= 0 and _connected(row, d)), None)
-                if hit is not None:
-                    c.on_day = hit
-                    on_day.append(c)
-    return found, on_day
+    return found
 
 
-def _match(c: Candidate, day: Day | None, *, connected: bool | None) -> LookupMatch:
+def _match(c: Candidate, day: Day | None) -> LookupMatch:
     r = c.row
+    dated = day is not None and day.index is not None
     return LookupMatch(
         route_id=r["route_id"],
         itinerary_id=r["itinerary_id"],
@@ -220,16 +218,14 @@ def _match(c: Candidate, day: Day | None, *, connected: bool | None) -> LookupMa
         layover_min=r["layover_min"],
         result=_rate(r),
         legs=c.legs,
-        connected_on_date=connected if day is not None and day.index is not None else None,
+        connected_on_date=c.connected if dated else None,
+        numbers_on_date=c.numbers_on_date if dated else None,
         month=_month(r, day.month) if day is not None and day.month is not None else None,
     )
 
 
-def _ordered(
-    cs: Sequence[Candidate], day: Day | None, connected: Callable[[Candidate], bool]
-) -> list[LookupMatch]:
-    ms = [_match(c, day, connected=connected(c)) for c in cs]
-    return sorted(ms, key=match_order_key)
+def _ordered(cs: Sequence[Candidate], day: Day | None) -> list[LookupMatch]:
+    return sorted((_match(c, day) for c in cs), key=match_order_key)
 
 
 def lookup(store: SearchStore, flights: list[tuple[str, int]], date: dt.date | None) -> Lookup:
@@ -248,21 +244,25 @@ def lookup(store: SearchStore, flights: list[tuple[str, int]], date: dt.date | N
 
     swapped = False
     if len(flights) == 2:
-        found, on_day = _pair(store, flights[0], flights[1], index)
+        found = _pair(store, flights[0], flights[1], index)
         if not found:
-            found, on_day = _pair(store, flights[1], flights[0], index)
+            found = _pair(store, flights[1], flights[0], index)
             swapped = bool(found)
     else:
-        found, on_day = _single(store, flights[0], index)
+        found = _single(store, flights[0], index)
 
     outcome: LookupOutcome
     using: list[LookupMatch] = []
     if found:
-        if index is not None and not on_day:
-            outcome, chosen = "not_on_date", found
+        # With a date: the itineraries whose flights carried the asked numbers that day; if
+        # none did, every match, each saying so. Found when one of them connected that day.
+        chosen = found
+        if index is not None:
+            chosen = [c for c in found if c.numbers_on_date] or found
+            outcome = "found" if any(c.connected for c in chosen) else "not_on_date"
         else:
-            outcome, chosen = "found", (on_day if index is not None else found)
-        matches = _ordered(chosen, day, lambda c: c.on_day is not None)
+            outcome = "found"
+        matches = _ordered(chosen, day)
     else:
         matches = []
         if not all(r.in_data for r in refs):
@@ -272,16 +272,9 @@ def lookup(store: SearchStore, flights: list[tuple[str, int]], date: dt.date | N
             if len(flights) == 2:
                 either: dict[str, Candidate] = {}
                 for f in flights:
-                    for c in _single(store, f, index)[0]:
+                    for c in _single(store, f, index):
                         either.setdefault(c.row["itinerary_id"], c)
-                using = _ordered(
-                    list(either.values()),
-                    day,
-                    lambda c: (
-                        index is not None
-                        and any(_connected(c.row, d) for d in (index, index - 1) if d >= 0)
-                    ),
-                )[:MAX_LOOKUP_MATCHES]
+                using = _ordered(list(either.values()), day)[:MAX_LOOKUP_MATCHES]
 
     return Lookup(
         data_version=meta.data_version,

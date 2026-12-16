@@ -96,6 +96,16 @@ def flight_slot_row(
     )
 
 
+def outbound_day_offset(schedule: Any) -> int:
+    """Days from the inbound flight's service date to the outbound flight's, from the usual
+    schedule (review round 1): 0 for a same-day connection, 1 when the outbound leaves the
+    next day. Local clock times are at each airport, so the origin-to-hub clock difference
+    is recovered from the inbound flight's duration first."""
+    dep, inbound = schedule.dep_local_min, schedule.inbound_min
+    shift = ((dep + inbound - schedule.hub_arr_local_min + 720) % 1440) - 720
+    return (dep - shift + inbound + schedule.layover_min) // 1440
+
+
 @dataclass(frozen=True)
 class SearchRow:
     itinerary_id: str
@@ -110,6 +120,7 @@ class SearchRow:
     dep_local_min: int
     arr_local_min: int
     layover_min: int
+    out_day_offset: int
     status: str
     rate: float | None
     paired_days: int
@@ -138,6 +149,7 @@ def search_row(
         dep_local_min=it.schedule.dep_local_min,
         arr_local_min=it.schedule.arr_local_min,
         layover_min=it.schedule.layover_min,
+        out_day_offset=outbound_day_offset(it.schedule),
         status=it.result.status,
         rate=it.result.rate,
         paired_days=it.result.paired_days,
@@ -157,8 +169,8 @@ _DDL = (
     "CREATE TABLE search_itineraries (itinerary_id VARCHAR PRIMARY KEY, route_id VARCHAR, "
     "origin VARCHAR, hub VARCHAR, dest VARCHAR, slot_in VARCHAR, slot_out VARCHAR, "
     "airline VARCHAR, airline_out VARCHAR, dep_local_min INTEGER, arr_local_min INTEGER, "
-    "layover_min INTEGER, status VARCHAR, rate DOUBLE, paired_days INTEGER, "
-    "count_feasible INTEGER, month_keys VARCHAR[], month_status VARCHAR[], "
+    "layover_min INTEGER, out_day_offset INTEGER, status VARCHAR, rate DOUBLE, "
+    "paired_days INTEGER, count_feasible INTEGER, month_keys VARCHAR[], month_status VARCHAR[], "
     "month_paired INTEGER[], month_rate DOUBLE[], paired_mask BLOB)",
 )
 _INDEXES = (

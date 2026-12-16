@@ -36,6 +36,7 @@ from flight_pipeline.showcase.models import (
     FailureBreakdown,
     Rate,
     RouteFile,
+    Schedule,
     ShowcaseIndex,
     ShowcaseItinerary,
 )
@@ -113,6 +114,24 @@ def series(base: ShowcaseItinerary, iid: str, outcome: str, slack: Sequence[int 
     )
 
 
+def overnight(it: ShowcaseItinerary) -> ShowcaseItinerary:
+    """``it`` with a schedule that arrives at the hub at 23:00 and leaves at 06:00."""
+    s = it.schedule
+    hub_arr, layover = 23 * 60, 7 * 60
+    hub_dep = (hub_arr + layover) % 1440
+    schedule = s.model_copy(
+        update={
+            "dep_local_min": hub_arr - s.inbound_min,
+            "hub_arr_local_min": hub_arr,
+            "layover_min": layover,
+            "hub_dep_local_min": hub_dep,
+            "arr_local_min": (hub_dep + s.outbound_min) % 1440,
+            "travel_min": s.inbound_min + layover + s.outbound_min,
+        }
+    )
+    return it.model_copy(update={"schedule": Schedule.model_validate(schedule.model_dump())})
+
+
 def _first(route: RouteFile, hub: str | None = None) -> ShowcaseItinerary:
     return next(i for i in route.itineraries if hub is None or i.hub == hub)
 
@@ -152,6 +171,12 @@ def synthetic_routes(by_id: dict[str, RouteFile]) -> list[RouteFile]:
         [45 + (k % 7) - 3 for k in range(300)],
     )
     variant("HNL-LGA", "HNL-BOS", "FTCF" * 10, [80, 20, None, 44] * 10)
+
+    # SJC-LGA connects overnight at the hub: arrives 23:00, leaves 06:00 the next day, as its
+    # search data says (OVERNIGHT_ROUTE; specs/007 review round 1).
+    for k, (route_id, source, its) in enumerate(specs):
+        if route_id == OVERNIGHT_ROUTE:
+            specs[k] = (route_id, source, [overnight(i) for i in its])
 
     out: list[RouteFile] = []
     for route_id, source, its in specs:

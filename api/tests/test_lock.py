@@ -23,3 +23,16 @@ def test_lock_and_published_manifest_name_the_same_build() -> None:
         "config_sha256": m["config_sha256"],
         "notes_sha256": m["notes_sha256"],
     }, "republish the API database (publish_data.py) with the static files"
+
+
+def test_lock_names_a_database_this_api_can_open() -> None:
+    """specs/007 review round 1: a lock left on an older schema would deploy an image whose
+    API refuses its own database."""
+    from flight_pipeline.serve import SCHEMA_VERSION
+
+    if not LOCK.exists():
+        pytest.skip("no API database published yet")
+    lock = json.loads(LOCK.read_text(encoding="utf-8"))
+    assert lock.get("schema_version") == SCHEMA_VERSION, (
+        "rebuild and republish the API database (serve-search, publish_data.py)"
+    )

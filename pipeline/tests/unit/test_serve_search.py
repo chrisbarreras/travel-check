@@ -75,6 +75,7 @@ def test_search_row_copies_the_document() -> None:
     assert (row.slot_in, row.slot_out) == ("SIN", "SOUT")
     assert (row.airline, row.airline_out) == ("UA", "UA")
     assert (row.dep_local_min, row.arr_local_min, row.layover_min) == (480, 840, 90)
+    assert row.out_day_offset == 0
     assert (row.status, row.rate, row.paired_days, row.count_feasible) == ("ok", 0.75, 40, 30)
     assert row.month_keys == ["2024-07", "2024-08", "2024-09"]
     assert row.month_status == ["ok", "insufficient_data", "no_flights"]
@@ -102,3 +103,39 @@ def test_search_row_insufficient_data() -> None:
 def test_period_days_counts_both_ends() -> None:
     period = PERIOD.model_copy(update={"start": dt.date(2024, 1, 1), "end": dt.date(2024, 1, 1)})
     assert period_days(period) == 1
+
+
+def _schedule(dep: int, inbound: int, hub_arr: int, layover: int):  # type: ignore[no-untyped-def]
+    from flight_pipeline.showcase.models import Schedule
+
+    return Schedule(
+        dep_local_min=dep,
+        arr_local_min=0,
+        layover_min=layover,
+        travel_min=inbound + layover + 60,
+        nonstop_median_min=None,
+        nonstop_ratio=None,
+        hub_arr_local_min=hub_arr,
+        hub_dep_local_min=(hub_arr + layover) % 1440,
+        inbound_min=inbound,
+        outbound_min=60,
+    )
+
+
+@pytest.mark.parametrize(
+    ("dep", "inbound", "hub_arr", "layover", "offset"),
+    [
+        (360, 120, 480, 60, 0),  # same clock zone, morning
+        (360, 120, 600, 60, 0),  # hub two hours ahead
+        (1320, 120, 1440 - 1440 + 60, 90, 1),  # leaves 22:00, arrives 01:00 next day
+        (1260, 120, 1380, 420, 1),  # arrives 23:00, overnight layover
+        (1380, 60, 1260, 60, 0),  # hub three hours behind: arrives 21:00 the same day
+        (30, 60, 1410, 60, 0),  # origin two hours ahead: hub 23:30 the day before, then 00:30
+    ],
+)
+def test_outbound_day_offset(
+    dep: int, inbound: int, hub_arr: int, layover: int, offset: int
+) -> None:
+    from flight_pipeline.serve_search import outbound_day_offset
+
+    assert outbound_day_offset(_schedule(dep, inbound, hub_arr, layover)) == offset

@@ -38,7 +38,7 @@
   - test in `pipeline/tests/integration/test_serve_search.py` on the synthetic run: the tables are complete, and running `serve-search` again gives the same content digest;
   - extend `pipeline/tests/unit/test_cli.py`.
 - [X] T009 Extend the API fixture in `api/tests/fixtures/build_fixture.py` with search tables built by `serve_search.build`. The schedule slots are synthesized from each showcase itinerary's `find.legs` and `daily.day_offset`. Add one flight number that changes during the year, one overnight outbound and one number that is in the data but on no covered slot. Update `api/tests/test_fixture.py`
-- [X] T010 Extend `api/src/travelcheck_api/store.py`: the startup check of the search tables (row counts, and showcase rows against their documents); `airports_response()`, built once; and the query helpers `flight_refs`, `slots_for`, `itineraries_for_slots`. Test first in `api/tests/test_store.py`
+- [X] T010 Extend `api/src/travelcheck_api/store.py`: the startup check of the search tables (row counts, and showcase rows against their documents); `airports_response()`, built once; and the query helpers `flight_refs`, `slots_for`, `itineraries_for_slots`. Tested through `api/tests/test_airports.py`, `test_lookup.py` and `test_contract.py`, which use the store's helpers (corrected in review round 1)
 
 **Checkpoint**: models, contract, search tables and the fixture are in place, and the API reads them.
 
@@ -52,7 +52,7 @@
 
 - [X] T011 [US1] Write failing tests in `api/tests/test_airports.py` (contracts/api.md): the shape, `AirportList.airports` and `CoveredAirport.destinations` equal the `routes` table, the ETag and 304, gzip, and the limit kind "other"
 - [X] T012 [US1] Implement `GET /v1/airports` in `api/src/travelcheck_api/app.py`. Extend `api/tests/test_contract.py` and regenerate `shared/schemas/api.openapi.json`
-- [X] T013 [P] [US1] Write failing tests, then implement `matchAirports` in `web/src/search/airports.ts`, with tests in `web/tests/unit/search-airports.test.ts` per contracts/search-ui.md
+- [X] T013 [P] [US1] Write failing tests, then implement `matchAirports` in `web/src/search/airports.ts`, with tests in `web/tests/unit/search-browse.test.ts` ("matchAirports") per contracts/search-ui.md
 - [X] T014 [P] [US1] Write failing tests, then implement `browseRows` and `timeOfDay` in `web/src/search/browse.ts` (FR-002, FR-003, the date filter from the clarifications), with tests in `web/tests/unit/search-browse.test.ts`
 - [X] T015 [US1] Add `getAirports` to `web/src/data/api.ts` and `routed.ts`, with the same waking logic, validation and version check as routes. Generate its validator in `web/src/data/validate.ts`. Tests in `web/tests/unit/api-source.test.ts`
 - [X] T016 [US1] Build the browse components in `web/src/search/FindTrip.tsx` and `web/src/search/Browse.tsx`:
@@ -62,7 +62,7 @@
   - the hidden count;
   - the no-itinerary message (FR-004).
 
-  Each result links to `?route=&itinerary=`. Mount `FindTrip` in `web/src/App.tsx` and add styles in `web/src/styles/`. Component tests go in `web/tests/component/find-trip-browse.test.tsx`
+  Each result links to `?route=&itinerary=`. Mount `FindTrip` in `web/src/App.tsx` and add styles in `web/src/styles/`. Component tests go in `web/tests/component/find-trip.test.tsx` ("browse by airports")
 - [X] T017 [US1] Write the e2e test `web/tests/e2e/search.spec.ts` (browse part) with request routing to the fixture's exported JSON. Extend `api/tests/fixtures/export_json.py` with airports and lookups. Add keyboard tests for the combobox and results to `web/tests/keyboard/keyboard.spec.ts`, and the browse states to `web/tests/a11y/axe.spec.ts`
 
 **Checkpoint**: US1 works against the fixture API.
@@ -86,7 +86,7 @@
 - [X] T019 [US2] Implement `api/src/travelcheck_api/lookup.py` (parse parameters, match, order, build `Lookup`) and `GET /v1/lookup` in `app.py`, with the cache headers and ETag. Extend `test_contract.py` and regenerate the OpenAPI document
 - [X] T020 [P] [US2] Write failing tests, then implement `parseTrip` and `monthFor` in `web/src/search/parse.ts`, and the code, name and regional-operator list in `web/src/search/airlines.ts` (research R6). The fixtures in `web/tests/fixtures/trip-texts.ts` are at least 10 real-world formats, written without personal data (SC-005), plus negative cases. Tests go in `web/tests/unit/parse-trip.test.ts`
 - [X] T021 [US2] Add `lookup(query)` to `web/src/data/api.ts` and `routed.ts`, with validation and the version check. Tests in `web/tests/unit/api-source.test.ts`
-- [X] T022 [US2] Build the `PasteBox` and `LookupResult` components in `web/src/search/Lookup.tsx`: what was read, the extra numbers as buttons, every message in contracts/search-ui.md, history labelling, the swapped notice and the one-number cap. Component tests go in `web/tests/component/find-trip-lookup.test.tsx`, with one case per message and a check that no rate is shown on any not-found outcome (SC-003)
+- [X] T022 [US2] Build the `PasteBox` and `LookupResult` components in `web/src/search/Lookup.tsx`: what was read, the extra numbers as buttons, every message in contracts/search-ui.md, history labelling, the swapped notice and the one-number cap. Component tests go in `web/tests/component/find-trip.test.tsx` ("paste flight numbers", "review round 1"), with one case per message and a check that no rate is shown on any not-found outcome (SC-003)
 - [X] T023 [US2] Add the paste part of `web/tests/e2e/search.spec.ts`, plus keyboard and axe coverage for the lookup states
 
 **Checkpoint**: US1 and US2 work against the fixture API.
@@ -99,8 +99,8 @@
 
 **Independent test**: open a found link, a not-found link, a future-date link and a malformed link.
 
-- [X] T024 [P] [US3] Write failing tests, then implement `parseCheckLink` and `checkLink` in `web/src/search/parse.ts`. Tests go in `web/tests/unit/check-link.test.ts`, including the round trip
-- [X] T025 [US3] Add `/check` routing in `web/src/App.tsx`: the flight-number tab, the address updated with `history.replaceState` when a lookup finishes, and messages for an unreadable link. Make `web/vite.config.ts` write `check/index.html`, and add a test that the build output contains it in `web/tests/unit/build-output.test.ts`
+- [X] T024 [P] [US3] Write failing tests, then implement `parseCheckLink` and `checkLink` in `web/src/search/parse.ts`. Tests go in `web/tests/unit/parse-trip.test.ts` ("the check link"), including the round trip
+- [X] T025 [US3] Add `/check` routing in `web/src/App.tsx`: the flight-number tab, the address updated with `history.replaceState` when a lookup finishes, and messages for an unreadable link. Make `web/vite.config.ts` write `check/index.html`, and check after every build that `check/index.html` equals `index.html` in `web/scripts/check-data-copy.mjs`
 - [X] T026 [US3] Add the e2e cases for the link to `web/tests/e2e/search.spec.ts`: found, not found, future date, malformed, `/check` and `/check/`
 
 ---
@@ -112,20 +112,20 @@
 **Independent test**: delayed and blocked API in e2e.
 
 - [X] T027 [P] [US4] Write failing tests, then implement `showcaseLookup` in `web/src/search/showcase.ts` (research R10), with tests in `web/tests/unit/search-showcase.test.ts`
-- [X] T028 [US4] Add the search load states (waking, unavailable, version mismatch, examples only) to `FindTrip`, with the showcase pairs in browse and the showcase lookup in the paste box while the service is unavailable. Component tests go in `web/tests/component/find-trip-states.test.tsx`
-- [X] T029 [US4] Add the e2e test `web/tests/e2e/search-states.spec.ts`: a delayed answer shows the waking message, a blocked API shows unavailable with Retry, and the showcase stays searchable (SC-007). Add axe coverage of these states
+- [X] T028 [US4] Add the search load states (waking, unavailable, version mismatch, examples only) to `FindTrip`, with the showcase pairs in browse and the showcase lookup in the paste box while the service is unavailable. A version mismatch is shown as unavailable, as for routes (feature 006). Component tests go in `web/tests/component/find-trip.test.tsx` ("without the data service", Retry in "review round 1")
+- [X] T029 [US4] Add to the e2e test `web/tests/e2e/search.spec.ts` ("while the data service sleeps"): a delayed answer shows the waking message, a blocked API shows unavailable with Retry, and the showcase stays searchable (SC-007). Add axe coverage of these states in `web/tests/a11y/axe.spec.ts`
 
 ---
 
 ## Phase 7: Data, deploy and polish
 
 - [X] T030 Run `flight-pipeline serve-search` and then `serve-search --validate` on the full database, after checking its sha256 against `api/data.lock.json`. Record the counts, the size growth and the duration in `specs/007-route-search/validation.md`
-- [ ] T031 [P] Extend `api/scripts/benchmark.py` with airports and lookups (research R9) and run it on the full database. Record the 95th percentiles for SC-004 in validation.md
-- [ ] T032 [P] Write `api/scripts/lookup_coverage.py` (SC-002: every itinerary found by its most common numbers), with a test on the fixture in `api/tests/test_lookup_coverage.py`. Run it on the full database and record the result
-- [ ] T033 Extend `api/scripts/smoke.py` with checks of airports, a found lookup and a not-found lookup, using real numbers taken from the lock's showcase routes. Make `api/scripts/publish_data.py` end the release tag with the content digest. Update the tests in `api/tests/test_smoke.py` and `api/tests/test_publish_data.py`
+- [X] T031 [P] Extend `api/scripts/benchmark.py` with airports and lookups (research R9) and run it on the full database. Record the 95th percentiles for SC-004 in validation.md
+- [X] T032 [P] Write `api/scripts/lookup_coverage.py` (SC-002: every itinerary found by its most common numbers), with a test on the fixture in `api/tests/test_lookup_coverage.py`. Run it on the full database and record the result
+- [X] T033 Extend `api/scripts/smoke.py` with checks of airports, a found lookup and a not-found lookup, using real numbers taken from the lock's showcase routes. Make `api/scripts/publish_data.py` end the release tag with the content digest. Update the tests in `api/tests/test_smoke.py` and `api/tests/test_publish_data.py`
 - [ ] T034 Publish: run `publish_data.py`, then commit `api/data.lock.json`
-- [ ] T035 [P] Add the phone-width visual tests for the browse list and a lookup result in `web/tests/visual/search.spec.ts`, with reviewed reference images. Check the bundle and Lighthouse budgets
-- [ ] T036 [P] Update the docs:
+- [X] T035 [P] Add the phone-width visual tests for the browse list and a lookup result in `web/tests/visual/search.spec.ts`, with reviewed reference images. Check the bundle and Lighthouse budgets
+- [X] T036 [P] Update the docs:
   - `docs/architecture.md` (search tables and endpoints);
   - `docs/methodology.md` (how a lookup matches numbers and dates; history is not a forecast);
   - `README.md` (search and the `/check` link);

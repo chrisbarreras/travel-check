@@ -69,10 +69,22 @@ def test_matches_by_the_days_actual_number(client: TestClient) -> None:
     assert early.outcome == "found"
     assert ids(early) == [REAL]
     assert early.matches[0].connected_on_date is True
-    # On those days the real itinerary did not fly DL1565.
+    assert early.matches[0].numbers_on_date is True
+    # On those days the real itinerary did not fly DL1565: the copies that did are matched.
     assert REAL not in ids(get(client, flights="DL1565,DL557", date="2024-07-03"))
     later = get(client, flights="DL1565,DL557", date="2024-09-15")  # after the change
     assert REAL in ids(later)
+
+
+def test_an_old_number_after_the_change_does_not_deny_the_connection(client: TestClient) -> None:
+    """Review round 1: DL2565 was the inbound number only for the first 30 days. On a later
+    day the itinerary still connected, under DL1565: say so, never "did not connect"."""
+    got = get(client, flights="DL2565,DL557", date="2024-09-15")
+    assert got.outcome == "found"
+    [m] = got.matches
+    assert m.itinerary_id == REAL
+    assert m.numbers_on_date is False
+    assert m.connected_on_date is True
 
 
 def test_reversed_order_is_found_and_labelled(client: TestClient) -> None:
@@ -86,13 +98,19 @@ def test_overnight_outbound(client: TestClient) -> None:
     got = get(client, flights="DL8101,DL8102", date="2024-07-01")
     assert got.outcome == "found"
     assert got.matches[0].connected_on_date is True
+    assert got.matches[0].numbers_on_date is True
     assert got.matches[0].route_id == "SJC-LGA"
+    # The outbound flight on 2 July belongs to the connection that left on 1 July.
+    out = get(client, flights="DL8102", date="2024-07-02")
+    assert out.matches[0].connected_on_date is True
+    assert out.matches[0].numbers_on_date is True
 
 
 def test_not_on_date(client: TestClient) -> None:
     got = get(client, flights="DL8001,DL8002", date="2025-04-27")  # day 300
     assert got.outcome == "not_on_date"
     assert [m.connected_on_date for m in got.matches] == [False]
+    assert [m.numbers_on_date for m in got.matches] == [True]
     assert got.matches[0].result.paired_days == 300
     day_before = get(client, flights="DL8001,DL8002", date="2025-04-26")
     assert day_before.outcome == "found"
@@ -189,3 +207,14 @@ def test_matches_are_capped_at_50(monkeypatch: pytest.MonkeyPatch, client: TestC
     got = get(client, flights="DL1565")
     assert len(got.matches) == 2
     assert got.total_matches >= 5
+
+
+@pytest.mark.parametrize("flights", ["DL8001", "DL8002"])
+def test_one_number_on_a_day_without_a_connection(client: TestClient, flights: str) -> None:
+    """Review round 1: a same-day outbound flight on day 300 belongs to day 300's
+    connection, which did not happen; never to the day before's."""
+    got = get(client, flights=flights, date="2025-04-27")
+    assert got.outcome == "not_on_date"
+    assert [m.connected_on_date for m in got.matches] == [False]
+    before = get(client, flights=flights, date="2025-04-26")
+    assert before.outcome == "found"

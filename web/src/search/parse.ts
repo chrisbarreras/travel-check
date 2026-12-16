@@ -47,7 +47,7 @@ const CODE_RE = new RegExp(
 );
 const NAME_RE = new RegExp(
   `(?<![A-Za-z])(${NAME_CODES.map(([n]) => n.replace(" ", "\\s+")).join("|")})` +
-    `(?:\\s+(?:air\\s*lines|airlines|airways))?\\s+(?:flight\\s*)?(?:#\\s*)?0*([1-9][0-9]{0,3})${NUMBER_END}`,
+    `(?:\\s+(?:air\\s*lines|airlines|airways))?\\s+((?:flight\\s*)?(?:#\\s*)?)0*([1-9][0-9]{0,3})${NUMBER_END}`,
   "gi",
 );
 
@@ -74,10 +74,17 @@ function nameFlights(text: string): Found<Flight>[] {
   for (const m of text.matchAll(NAME_RE)) {
     const name = (m[1] ?? "").toLowerCase().replace(/\s+/g, " ");
     const code = NAME_CODES.find(([n]) => n === name)?.[1];
-    if (code) out.push({ at: m.index, value: { airline: code, number: Number(m[2]) } });
+    const number = Number(m[3]);
+    // "Delta 2025 itinerary" is a year, not a flight: a 4-digit 1900-2099 number after a name
+    // counts only after "flight" or "#" (review round 1).
+    const year = number >= 1900 && number <= 2099 && (m[2] ?? "").trim() === "";
+    if (code && !year) out.push({ at: m.index, value: { airline: code, number } });
   }
   return out;
 }
+
+/** The years the data service accepts (specs/007 contracts/api.md). */
+export const YEARS = { min: 2000, max: 2100 } as const;
 
 function iso(year: number, month: number, day: number): string | null {
   const d = new Date(Date.UTC(year, month - 1, day));
@@ -94,7 +101,12 @@ type DateFind = Found<{ iso: string | null; problem: string | null }>;
 
 function dates(text: string): DateFind[] {
   const out: DateFind[] = [];
-  const add = (at: number, raw: string, value: string | null, problem?: string) => {
+  const add = (at: number, raw: string, found: string | null, problem?: string) => {
+    const year = found ? Number(found.slice(0, 4)) : 0;
+    const outside = found !== null && (year < YEARS.min || year > YEARS.max);
+    const value = outside ? null : found;
+    if (outside)
+      problem = `"${raw}" is outside the years ${String(YEARS.min)} to ${String(YEARS.max)}`;
     out.push({
       at,
       value: {
@@ -192,7 +204,13 @@ export function parseCheckLink(search: string): TripQuery {
   if (rawDate) {
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(rawDate);
     date = m ? iso(Number(m[1]), Number(m[2]), Number(m[3])) : null;
-    if (date === null) problems.push(`"${rawDate}" is not a date such as 2025-03-14`);
+    const year = date ? Number(date.slice(0, 4)) : 0;
+    if (date !== null && (year < YEARS.min || year > YEARS.max)) {
+      date = null;
+      problems.push(
+        `"${rawDate}" is outside the years ${String(YEARS.min)} to ${String(YEARS.max)}`,
+      );
+    } else if (date === null) problems.push(`"${rawDate}" is not a date such as 2025-03-14`);
   }
   return assemble(flights, date, problems);
 }

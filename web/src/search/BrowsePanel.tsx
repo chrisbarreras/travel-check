@@ -20,11 +20,15 @@ export function Browse({
   index: ShowcaseIndex;
   onOpen: (routeId: string, itineraryId: string) => void;
 }) {
-  const { airports, load } = useSearchAirports(index);
+  const { airports, load, retry } = useSearchAirports(index);
   const [from, setFrom] = useState<SearchAirport | null>(null);
   const [to, setTo] = useState<SearchAirport | null>(null);
   const list = airports.state === "ready" || airports.state === "examples" ? airports.value : [];
-  const arrivals = from ? list.filter((a) => from.destinations.includes(a.code)) : list;
+  // FR-001: only airports with a covered itinerary in that direction.
+  const departures = list.filter((a) => a.destinations.length > 0);
+  const arrivals = from
+    ? list.filter((a) => from.destinations.includes(a.code))
+    : list.filter((a) => list.some((o) => o.destinations.includes(a.code)));
 
   return (
     <div className="browse">
@@ -39,11 +43,18 @@ export function Browse({
               : "Only the example routes are available here."}
           </p>
         ) : null}
+        {airports.state === "examples" && airports.reason === "unavailable" ? (
+          <p className="route-status-actions">
+            <button type="button" className="retry" onClick={retry}>
+              Retry
+            </button>
+          </p>
+        ) : null}
       </div>
       <div className="browse-airports">
         <AirportCombobox
           label="From"
-          airports={list}
+          airports={departures}
           value={from}
           onFocus={load}
           onChange={(a) => {
@@ -60,7 +71,7 @@ export function Browse({
           empty={(text) => {
             const other = matchAirports(list, text, 1)[0];
             return from && other && other.code !== from.code ? (
-              <NotCovered from={from} to={other} />
+              <NotCovered from={from} to={other} period={periodText(index.period)} />
             ) : (
               <p>No covered airport matches “{text}”.</p>
             );
@@ -87,12 +98,20 @@ export function Browse({
 }
 
 /** FR-004: why a pair can have no covered itinerary. */
-function NotCovered({ from, to }: { from: SearchAirport; to: SearchAirport }) {
+function NotCovered({
+  from,
+  to,
+  period,
+}: {
+  from: SearchAirport;
+  to: SearchAirport;
+  period: string;
+}) {
   return (
     <p>
-      No one-stop itinerary from {airportText(from)} to {airportText(to)} is covered in July 2024 to
-      June 2025. That happens when no ticketed routing between them passes through one of the
-      covered hubs, or when the flights connected on too few days to count.
+      No one-stop itinerary from {airportText(from)} to {airportText(to)} is covered in {period}.
+      That happens when no ticketed routing between them passes through one of the covered hubs, or
+      when the flights connected on too few days to count.
     </p>
   );
 }
@@ -133,7 +152,7 @@ function BrowseResults({
   if (route.state === "not_covered" || route.state === "reverse_covered") {
     return (
       <div role="alert">
-        <NotCovered from={from} to={to} />
+        <NotCovered from={from} to={to} period={periodText(index.period)} />
       </div>
     );
   }

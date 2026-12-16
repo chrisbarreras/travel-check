@@ -23,8 +23,10 @@ def test_lock_records_what_the_deploy_checks() -> None:
         "data_version": VERSION,
         "built_at": "2026-11-28T00:00:00+00:00",
         "measurements": {"routes": 1},
+        "schema_version": "1.1.0",
     }
     lock = lock_document(manifest, "data-x")
+    assert lock["schema_version"] == "1.1.0"
     assert lock["release_tag"] == "data-x"
     assert lock["database_sha256"] == "c" * 64
     assert lock["data_version"] == VERSION

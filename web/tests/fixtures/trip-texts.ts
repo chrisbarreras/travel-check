@@ -89,7 +89,7 @@ Return 2025-06-27: F9 2216 LGA-DEN, F9 1421 DEN-COS`,
     extra: ["F92216", "F91421"],
   },
   {
-    name: "codeshare number with its operating flight",
+    name: "codeshare number with its operating flight: both numbers are read in order (D3), and the lookup then says AF 3584 is not in the data",
     text: `AF 3584 operated by Delta Air Lines DL 988
 Departure: Thursday 13 March 2025`,
     flights: ["AF3584", "DL988"],

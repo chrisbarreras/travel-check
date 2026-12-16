@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { duration, localTime, periodText, rateText } from "../format";
 import { airlineName } from "../format/airlines";
 import { type Flight, flightCode, checkLink, type TripQuery, parseTrip } from "./parse";
-import { ACCEPTED_FORMS, dayText, historyText, NOT_IN_DATA } from "./text";
+import { ACCEPTED_FORMS, dayText, historyText, notInData } from "./text";
 import { type LookupLoad, useLookup } from "./useSearch";
 import { itineraryName } from "../components/ItineraryCard";
 import { timesText } from "../explorer/ItineraryList";
@@ -26,7 +26,7 @@ export function LookupPanel({
   onOpen: (routeId: string, itineraryId: string) => void;
 }) {
   const id = useId();
-  const { lookup, run } = useLookup(index);
+  const { lookup, run, retry } = useLookup(index);
   const [text, setText] = useState(initial ? initial.flights.map(spaced).join(", ") : "");
   const [query, setQuery] = useState<TripQuery | null>(initial);
   const ran = useRef(false);
@@ -81,7 +81,7 @@ export function LookupPanel({
           />
         ) : null}
         {query && query.flights.length > 0 ? (
-          <LookupView index={index} query={query} lookup={lookup} onOpen={onOpen} />
+          <LookupView index={index} query={query} lookup={lookup} onOpen={onOpen} onRetry={retry} />
         ) : null}
       </div>
     </div>
@@ -136,11 +136,13 @@ function LookupView({
   query,
   lookup,
   onOpen,
+  onRetry,
 }: {
   index: ShowcaseIndex;
   query: TripQuery;
   lookup: LookupLoad;
   onOpen: (routeId: string, itineraryId: string) => void;
+  onRetry: () => void;
 }) {
   switch (lookup.state) {
     case "idle":
@@ -150,7 +152,15 @@ function LookupView({
     case "waking":
       return <p>Waking the data service, this can take up to a minute.</p>;
     case "examples":
-      return <ExampleResults index={index} query={query} lookup={lookup} onOpen={onOpen} />;
+      return (
+        <ExampleResults
+          index={index}
+          query={query}
+          lookup={lookup}
+          onOpen={onOpen}
+          onRetry={onRetry}
+        />
+      );
     case "ready":
       return <ServiceResults lookup={lookup.value} query={query} onOpen={onOpen} />;
   }
@@ -161,11 +171,13 @@ function ExampleResults({
   query,
   lookup,
   onOpen,
+  onRetry,
 }: {
   index: ShowcaseIndex;
   query: TripQuery;
   lookup: Extract<LookupLoad, { state: "examples" }>;
   onOpen: (routeId: string, itineraryId: string) => void;
+  onRetry: () => void;
 }) {
   const period = periodText(index.period);
   return (
@@ -176,6 +188,13 @@ function ExampleResults({
           : "Only the example routes can be searched here."}
         {query.date ? " The date is not checked against single days for the examples." : ""}
       </p>
+      {lookup.reason === "unavailable" ? (
+        <p className="route-status-actions">
+          <button type="button" className="retry" onClick={onRetry}>
+            Retry
+          </button>
+        </p>
+      ) : null}
       {lookup.value.matches.length === 0 ? (
         <p>{query.flights.map(spaced).join(" then ")} is not on one of the example routes.</p>
       ) : (
@@ -234,7 +253,7 @@ function ServiceResults({
             .filter((f) => !f.in_data)
             .map((f) => (
               <p key={`${f.airline}${String(f.number)}`}>
-                {f.airline} {f.number} {NOT_IN_DATA}
+                {f.airline} {f.number} {notInData(period)}
               </p>
             ))}
         </div>
@@ -264,8 +283,9 @@ function ServiceResults({
       return (
         <div className="lookup-message">
           <p role="alert">
-            These flights did not connect on {query.date ? dayText(query.date) : "that day"}. The
-            result over the whole period:
+            {names.length === 2 ? "These flights" : "This flight's itineraries"} did not operate as
+            a connection on {query.date ? dayText(query.date) : "that day"}. The result over the
+            whole period:
           </p>
           <MatchList matches={lookup.matches} period={period} lookup={lookup} onOpen={onOpen} />
         </div>
@@ -285,13 +305,21 @@ function ServiceResults({
               most reliable. Add the connecting flight or a date to narrow it.
             </p>
           ) : null}
-          {lookup.date_in_period === true ? (
-            <p>Itineraries that connected on {query.date ? dayText(query.date) : "that day"}:</p>
-          ) : null}
           <MatchList matches={lookup.matches} period={period} lookup={lookup} onOpen={onOpen} />
         </div>
       );
   }
+}
+
+/** What happened on the asked day (review round 1): the connection and the numbers apart. */
+export function onDateText(date: string, m: LookupMatch): string {
+  const day = dayText(date);
+  const connected = m.connected_on_date
+    ? `Connected on ${day}`
+    : `Did not operate as a connection on ${day}`;
+  return m.numbers_on_date
+    ? `${connected}.`
+    : `${connected}. The numbers asked for were not on these flights that day.`;
 }
 
 function MatchList({
@@ -327,6 +355,9 @@ function MatchList({
               </span>
               {lookup.history_month ? (
                 <span>{historyText(lookup.history_month, m.month)}</span>
+              ) : null}
+              {lookup.date && m.connected_on_date !== null ? (
+                <span>{onDateText(lookup.date, m)}</span>
               ) : null}
               <span>
                 {localTime(m.dep_local_min).text} to {localTime(m.arr_local_min).text}, local times

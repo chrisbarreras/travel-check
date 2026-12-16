@@ -2,6 +2,7 @@
 // contracts/search-ui.md). Tabs follow the ARIA tabs pattern: arrow keys move between them.
 import type { ShowcaseIndex } from "@contract";
 import { useId, useRef, useState } from "react";
+import { periodText } from "../format";
 import { Browse } from "./BrowsePanel";
 import { LookupPanel } from "./LookupPanel";
 import type { TripQuery } from "./parse";
@@ -34,7 +35,7 @@ export function FindTrip({
     <section className="find-trip" aria-labelledby={`${id}-heading`}>
       <h2 id={`${id}-heading`}>Find a trip</h2>
       <p className="muted">
-        Any covered one-stop itinerary in a year of U.S. on-time data, July 2024 to June 2025.
+        Any covered one-stop itinerary in U.S. on-time data, {periodText(index.period)}.
       </p>
       <div role="tablist" aria-label="Find a trip by" className="tabs">
         {tabs.map((t) => (

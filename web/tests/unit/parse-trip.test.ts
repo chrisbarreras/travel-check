@@ -36,6 +36,13 @@ describe("flight numbers", () => {
     expect(codes("Spirit 9")).toEqual(["NK9"]);
   });
 
+  it("does not read a year after an airline name (review round 1)", () => {
+    expect(codes("Delta 2025 itinerary DL988 DL1497 on Mar 14, 2025")).toEqual(["DL988", "DL1497"]);
+    expect(codes("Our Alaska 2025 trip: AS 3402 then AS 1189")).toEqual(["AS3402", "AS1189"]);
+    expect(codes("Delta flight 2025")).toEqual(["DL2025"]);
+    expect(codes("Delta 1497")).toEqual(["DL1497"]);
+  });
+
   it("reads digit-letter codes", () => {
     expect(codes("9E 4021 and B6 12")).toEqual(["9E4021", "B612"]);
   });
@@ -85,6 +92,7 @@ describe("dates", () => {
     ["3/14/25", /two-digit year/],
     ["Fri, Mar 14", /year/],
     ["February 30, 2025", /not a date/],
+    ["Mar 14, 1999", /outside the years 2000 to 2100/],
   ])("does not guess %s", (text, problem) => {
     const got = parseTrip(`DL988 ${text}`);
     expect(got.date).toBeNull();
@@ -119,6 +127,9 @@ describe("the check link (FR-011)", () => {
     expect(parseCheckLink("").problems.join(" ")).toMatch(/no flight numbers/);
     expect(parseCheckLink("?flights=hello").problems.join(" ")).toMatch(/hello/);
     expect(parseCheckLink("?flights=DL1&date=tomorrow").problems.join(" ")).toMatch(/tomorrow/);
+    expect(parseCheckLink("?flights=DL1&date=1999-03-14").problems.join(" ")).toMatch(
+      /outside the years/,
+    );
     const three = parseCheckLink("?flights=DL1,DL2,DL3");
     expect(three.flights.map(flightCode)).toEqual(["DL1", "DL2"]);
     expect(three.extra.map(flightCode)).toEqual(["DL3"]);

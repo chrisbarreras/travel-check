@@ -167,6 +167,7 @@ for (const width of [360, 1280]) {
     ["not in the data", "AF3584 DL557"],
     ["no covered connection", "DL4444 DL557"],
     ["unreadable", "nothing here"],
+    ["did not connect that day", "DL8001 DL8002 2025-04-27"],
   ] as const) {
     test(`the lookup result "${name}" at ${String(width)} px has no violations`, async ({
       page,
@@ -182,4 +183,25 @@ for (const width of [360, 1280]) {
       expect((await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations).toEqual([]);
     });
   }
+}
+
+for (const width of [360, 1280]) {
+  test(`search waking and unavailable at ${String(width)} px have no violations`, async ({
+    page,
+  }) => {
+    await page.clock.install();
+    await stubSearch(page, { lookup: () => "hang" });
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("./");
+    const find = page.getByRole("region", { name: "Find a trip" });
+    await find.getByRole("tab", { name: "By flight numbers" }).click();
+    await find.getByLabel(/Flight numbers, or text/).fill("DL1565 DL557");
+    await find.getByRole("button", { name: "Find" }).click();
+    await page.clock.runFor(1_500);
+    await expect(find.getByText(/Waking the data service/)).toBeVisible();
+    expect((await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations).toEqual([]);
+    await page.clock.runFor(95_000);
+    await expect(find.getByRole("button", { name: "Retry" })).toBeVisible();
+    expect((await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations).toEqual([]);
+  });
 }

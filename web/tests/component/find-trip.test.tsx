@@ -161,7 +161,9 @@ describe("paste flight numbers (US2)", () => {
   it("says when the flights did not connect that day", async () => {
     open("/");
     await paste("DL8001 DL8002 2025-04-27");
-    expect(await screen.findByText(/did not connect on Sun, Apr 27, 2025/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/did not operate as a connection on Sun, Apr 27, 2025/),
+    ).toBeInTheDocument();
   });
 
   it("notes swapped order", async () => {
@@ -181,6 +183,110 @@ describe("paste flight numbers (US2)", () => {
     open("/");
     await paste("see you at the gate at 10:45");
     expect(await screen.findByText(/No flight number found/)).toBeInTheDocument();
+  });
+});
+
+describe("review round 1", () => {
+  it("says the itinerary connected under other numbers, never that it did not", async () => {
+    open("/");
+    await paste("DL2565 DL557 2024-09-15");
+    expect(
+      await screen.findByText(
+        /Connected on Sun, Sep 15, 2024\. The numbers asked for were not on these flights/,
+      ),
+    ).toBeInTheDocument();
+    expect(findTrip()).not.toHaveTextContent(/did not operate as a connection/);
+  });
+
+  it("an outbound flight on a day without a connection is not credited to the day before", async () => {
+    open("/");
+    await paste("DL8002 2025-04-27");
+    expect(
+      await screen.findByText(/did not operate as a connection on Sun, Apr 27, 2025/),
+    ).toBeInTheDocument();
+  });
+
+  it("offers only airports with covered departures in From (FR-001)", async () => {
+    const user = userEvent.setup();
+    open("/");
+    await screen.findByRole("region", { name: "Find a trip" });
+    const from = screen.getByRole("combobox", { name: "From" });
+    await user.type(from, "Boston");
+    const arrivalOnly = AIRPORTS.airports.find((a) => a.code === "BOS");
+    expect(arrivalOnly?.destinations).toEqual([]);
+    const fromList = screen.getByRole("listbox", { name: "From suggestions" });
+    expect(within(fromList).queryByRole("option", { name: /Boston \(BOS\)/ })).toBeNull();
+    const to = screen.getByRole("combobox", { name: "To" });
+    await user.type(to, "Boston");
+    const toList = screen.getByRole("listbox", { name: "To suggestions" });
+    expect(
+      await within(toList).findByRole("option", { name: /Boston \(BOS\)/ }),
+    ).toBeInTheDocument();
+  });
+
+  it("offers Retry when the lookup is unavailable, and runs it again (FR-014)", async () => {
+    let calls = 0;
+    const api = search({
+      lookup: () => {
+        calls += 1;
+        return Promise.resolve({
+          ok: false,
+          error: { kind: "unavailable", file: "", detail: "down" },
+        });
+      },
+    });
+    open("/", api);
+    const user = await paste("DL1 DL2");
+    await user.click(await screen.findByRole("button", { name: "Retry" }));
+    await waitFor(() => {
+      expect(calls).toBe(2);
+    });
+  });
+
+  it("offers Retry when the airport list is unavailable", async () => {
+    let calls = 0;
+    const user = userEvent.setup();
+    open(
+      "/",
+      search({
+        airports: () => {
+          calls += 1;
+          return Promise.resolve({
+            ok: false,
+            error: { kind: "unavailable", file: "", detail: "down" },
+          });
+        },
+      }),
+    );
+    await screen.findByRole("region", { name: "Find a trip" });
+    await user.click(screen.getByRole("combobox", { name: "From" }));
+    await user.click(await screen.findByRole("button", { name: "Retry" }));
+    await waitFor(() => {
+      expect(calls).toBe(2);
+    });
+  });
+
+  it("moving on from a /check link gives the site's own address", async () => {
+    const user = userEvent.setup();
+    open("/check/?flights=DL1565,DL557");
+    const region = await screen.findByRole("region", { name: "Find a trip" });
+    const [first] = await within(region).findAllByRole("button", { name: /LIT to LGA/ });
+    if (!first) throw new Error("a result");
+    await user.click(first);
+    await waitFor(() => {
+      expect(window.location.pathname).toBe("/");
+    });
+    expect(new URL(window.location.href).searchParams.get("route")).toBe("LIT-LGA");
+  });
+
+  it("a /check address without flights is not a lookup", async () => {
+    open("/check/?route=LIT-LGA");
+    await screen.findByRole("region", { name: "Find a trip" });
+    expect(screen.queryByText(/No flight number found/)).not.toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "By airports" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
   });
 });
 
