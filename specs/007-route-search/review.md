@@ -52,4 +52,4 @@
 | 6 | NIT | Month history wording differs from the contract's example | The contract now uses the code's wording, a whole percent with its sample, as every rate on the site |
 | 7 | NIT | Browse filters are single-choice | Intended: FR-003 asks that filters combine, which they do. One value per filter keeps the controls native and simple on a phone. The filter type accepts several, for later |
 
-**Full pipeline suite (finding 4):** recorded once CI finishes on the pull request.
+**Full pipeline suite (finding 4):** passed in CI on pull request #21 (`checks`, 24 min 33 s), with `web-checks`, `web-browser`, `web-lighthouse` and `api-checks`.
