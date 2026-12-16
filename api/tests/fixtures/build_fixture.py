@@ -103,6 +103,16 @@ FALLBACK_SLOTS = [
     # partners AA and AS with 35 minutes: under the 45-minute partner minimum
     ("FB-7111", "AA", 7111, "LIT", "ATL", 360, 480, FALLBACK_DAYS),
     ("FB-7112", "AS", 7112, "ATL", "SEA", 515, 800, FALLBACK_DAYS),
+    # review round 5: 4 days with cancellations (below the floor), and 10 days with one; a
+    # flight that meets only the last, 12th leg of DL7141
+    ("FB-7151", "DL", 7151, "LIT", "ATL", 360, 480, 4),
+    ("FB-7152", "DL", 7152, "LIT", "ATL", 360, 480, 10),
+    *[
+        (f"FB-7141-{k:02d}", "DL", 7141, "LIT", f"Y{k:02d}", 300 + 60 * k, 360 + 60 * k, 40)
+        for k in range(11)
+    ],
+    ("FB-7141-11", "DL", 7141, "LIT", "ATL", 1020, 1100, 40),
+    ("FB-7142", "DL", 7142, "ATL", "LGA", 1170, 1300, FALLBACK_DAYS),
     # review round 3: DL7132 leaves ATL 3 h 29 min before DL7131 arrives
     ("FB-7131", "DL", 7131, "LIT", "ATL", 700, 834, FALLBACK_DAYS),
     ("FB-7132", "DL", 7132, "ATL", "LGA", 625, 760, FALLBACK_DAYS),
@@ -365,6 +375,12 @@ def search_source(
             [slot, period.start, airline, number, days],
         )
     serve_search.flights_from_slots(con)
+    con.execute(
+        "UPDATE flights SET cancelled = true, actual_arr_utc = NULL "
+        "WHERE (flight_number = 7151 AND service_date < ?::DATE + 2) "
+        "OR (flight_number = 7152 AND service_date = ?::DATE)",
+        [period.start, period.start],
+    )
     # DL7071: cancelled on days 0-2, diverted on day 3, no arrival time on days 4-5.
     con.execute(
         "UPDATE flights SET cancelled = true, actual_arr_utc = NULL "

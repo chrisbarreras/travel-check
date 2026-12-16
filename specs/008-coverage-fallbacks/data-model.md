@@ -34,7 +34,7 @@ One flight number on one leg over the period.
 | Field | Type | Rules |
 |---|---|---|
 | `flight` | FlightRef | from feature 007 |
-| `legs` | list[FlightRecord] | at most 10, ordered by usual departure. Empty exactly when `flight.in_data` is false |
+| `legs` | list[FlightRecord] | at most 10, ordered by usual departure. The compared legs, then the legs of the listed itineraries, are kept before any others (review round 5). Empty exactly when `flight.in_data` is false |
 | `total_legs` | int | ≥ len(legs) |
 
 ## HubPool

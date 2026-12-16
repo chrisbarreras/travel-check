@@ -3,7 +3,7 @@
 // figure is labelled for what it is, with its sample and period (constitution I).
 import type { FlightRecord, FlightRecords, HubPool, UncoveredPair } from "@contract";
 import { duration, localTime, percentOf } from "../format";
-import { bandText, smallSampleText } from "./text";
+import { bandText, count, smallSampleText } from "./text";
 
 const days = (n: number) => `${String(n)} ${n === 1 ? "day" : "days"}`;
 const leg = (r: FlightRecord) =>
@@ -32,7 +32,8 @@ export function FlightRecordView({ records, period }: { records: FlightRecords; 
             {r.small_sample ? (
               <span>{smallSampleText("Arrived on time", r.small_sample)}.</span>
             ) : null}
-            {r.cancelled > 0 || r.diverted > 0 ? (
+            {/* Below the small-sample floor, only the number of days (FR-008, D28). */}
+            {(r.status === "ok" || r.small_sample) && (r.cancelled > 0 || r.diverted > 0) ? (
               <span>
                 Cancelled on {days(r.cancelled)}, diverted on {days(r.diverted)}.
               </span>
@@ -52,22 +53,24 @@ export function FlightRecordView({ records, period }: { records: FlightRecords; 
   );
 }
 
-/** Similar covered connections at the hub (D20): not specific to these flights. */
+/** Similar covered connections at the hub (D20): not specific to these flights. The sample is
+ * connections scheduled, over many itineraries, so it is not called days. */
 export function HubPoolView({ pool, period }: { pool: HubPool; period: string }) {
-  const when = `${pool.time_of_day} arrivals with a layover of ${bandText(pool.band)}`;
+  const similar = `reaching ${pool.hub} in the ${pool.time_of_day}, with a layover of ${bandText(pool.band)}`;
   if (pool.status !== "ok" || pool.rate === null) {
     return (
       <p className="hub-pool">
-        Similar connections at {pool.hub} ({when}): too few similar connections or days to give a
+        Similar connections at {pool.hub} ({similar}): too few similar connections or days to give a
         figure.
       </p>
     );
   }
   return (
     <p className="hub-pool">
-      Similar connections at {pool.hub}, not these flights: covered one-stop itineraries with {when}{" "}
-      worked on {percentOf(pool.count_feasible, pool.paired_days)}% of {days(pool.paired_days)},
-      pooled over {pool.itineraries} itineraries, {period}.
+      Similar connections at {pool.hub}, not these flights: covered one-stop itineraries {similar},
+      worked {percentOf(pool.count_feasible, pool.paired_days)}% of the time, over{" "}
+      {count(pool.paired_days)} scheduled connections on {count(pool.itineraries)} itineraries,{" "}
+      {period}.
     </p>
   );
 }

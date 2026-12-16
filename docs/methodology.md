@@ -248,13 +248,13 @@ When a search finds no covered itinerary, the page says why and shows what the d
   2. the second flight returns to the first one's origin: a round trip, not a one-stop itinerary;
   3. they meet at an airport that is not one of the 7 analyzed hubs;
   4. they are sold by different airlines that are not a listed partner pair, which the builder never connects;
-  5. the second flight usually leaves before the first arrives. Clock times wrap at midnight, so a wait of more than 12 hours is read as leaving that much earlier;
+  5. the second flight usually leaves before the first arrives. Clock times wrap at midnight, so a gap of more than 12 hours is read as leaving that much earlier when the second flight leaves earlier by the clock, or the first lands after midnight;
   6. the usual layover is outside the analyzed limits: the minimum connection time (30 minutes, or 45 for partner airlines) to 4 hours;
   7. otherwise, the connection is not sold as one ticket often enough in the DB1B sample, or did not connect on enough days.
-- **Similar connections at a hub.** A pooled share of days over every covered itinerary at the same hub, in the same layover band (under 45 minutes, 45–59, 60–89, 90–119, 2 hours or more) and with the inbound arrival in the same part of the day (morning before 12:00, afternoon, evening from 18:00). It is all their feasible days divided by all their paired days, and needs at least 3 itineraries and 30 paired days. It describes similar connections, not the flights asked about, and is never ranked against itineraries.
+- **Similar connections at a hub.** A pooled share of days over every covered itinerary at the same hub, in the same layover band (under 45 minutes, 45–59, 60–89, 90–119, 2 hours or more) and with the inbound arrival in the same part of the day (morning before 12:00, afternoon, evening from 18:00). It is all their feasible days divided by all their paired days, and needs at least 3 itineraries and 30 paired days. Each itinerary's paired day is one scheduled connection, so the page gives the sample as scheduled connections, not days. It describes similar connections, not the flights asked about, and is never ranked against itineraries.
 - **Covered alternatives:** the covered itineraries between the first flight's origin and the second flight's destination, the most reliable first.
 - **Small samples.** From 5 observed days up to the 30-day minimum, the page gives counts, not a rate. For example: "worked on 8 of the 10 days we saw — too few days for a rate; roughly between 4 and 10 in 10 days".
   - The range is the 95% Wilson score interval, with the low end rounded down and the high end rounded up to whole tenths (`shared/test-cases/small-sample.json`).
   - It is never a percentage, never ranked, and never used in a filter or comparison (constitution I).
-  - Below 5 days, only "insufficient data" and the count are shown.
+  - Below 5 days, only "insufficient data" and the count are shown, with no outcome: not even cancellations.
 - **Parameters.** The floor, the on-time threshold, the bands and the pooled minimums are set in the search step (`pipeline/src/flight_pipeline/fallbacks.py`). They are published with the data in the database's metadata (decision D24).

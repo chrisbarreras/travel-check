@@ -51,7 +51,7 @@ Measured 2026-12-16 on the owner's machine, after review rounds 1 to 4 (on time 
 
 ## Browser checks
 
-- Vitest: 1,349 tests.
+- Vitest: 1,355 tests.
 - Playwright: 149 e2e, axe and keyboard tests. Axe covers the not-covered result with its hub figure and records, and a thin flight record.
 - Visual references: updated in the pinned container. Correction: up to review round 3 this line said they were checked by eye, but the changed lookup image had not been opened, and it showed flight-record text running together. Since round 3, both search lookup images (found, and not covered) were opened and read, and a browser test checks that each fact of a record is on its own line.
 
@@ -59,3 +59,10 @@ Measured 2026-12-16 on the owner's machine, after review rounds 1 to 4 (on time 
 
 - **Usual times:** no flight record has a departure and arrival pair that was never scheduled (7,051 had before the fix). `DL3847` MSP–GTF reads 6:55 pm to 8:32 pm.
 - **Lookups:** 3,000 fresh pairs, a third of them with a date. None had a layover over 12 hours, alternatives for another route, or a round trip under another reason.
+
+## The real page on the real data, after review round 5
+
+The built page was run against the API on the full database, and the results of 7 lookups were read, the reviewers' examples included. The reasons, times and compared legs were right. Three problems no review had raised were fixed:
+- shares that round to 0% now read "under 1%" (live since feature 007);
+- the hub figure's sample is given as scheduled connections, with thousands separators, not as days;
+- a flight's own record comes before the long list of itineraries that use it.

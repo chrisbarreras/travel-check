@@ -316,3 +316,45 @@ def test_the_published_parameters_decide(fixture_db: Path, tmp_path: Path) -> No
         assert leg.scheduled_days == 40
         assert leg.on_time_rate is None
         assert leg.small_sample is not None
+
+
+# --- Review round 5 -----------------------------------------------------------------------
+
+
+def test_the_compared_legs_are_among_the_records(client: TestClient) -> None:
+    """DL7141 flies 12 legs and only the last meets DL7142: its record must be shown."""
+    got = get(client, "DL7141,DL7142")
+    nc = got.not_covered
+    assert nc is not None
+    assert (nc.first.dest, nc.first.dep_local_min) == ("ATL", 1020)
+    assert nc.first in got.records[0].legs
+    assert nc.second in got.records[1].legs
+    assert (len(got.records[0].legs), got.records[0].total_legs) == (10, 12)
+
+
+def test_matched_legs_come_before_others_in_the_records() -> None:
+    from flight_pipeline.api_models import FlightRef
+    from flight_pipeline.fallbacks import flight_record
+
+    from travelcheck_api.lookup import shown_records
+
+    legs = [
+        flight_record(
+            "DL1",
+            "LIT",
+            f"Z{k:02d}",
+            60 * k,
+            60 * k + 50,
+            scheduled=40,
+            on_time=30,
+            cancelled=0,
+            diverted=0,
+            excluded=0,
+        )
+        for k in range(12)
+    ]
+    ref = FlightRef(airline="DL", number=1, in_data=True)
+    shown = shown_records(ref, legs, [("LIT", "Z11"), ("LIT", "Z11"), ("LIT", "Z10")])
+    assert [r.dest for r in shown.legs] == [f"Z{k:02d}" for k in (*range(8), 10, 11)]
+    every = shown_records(ref, legs, [("LIT", f"Z{k:02d}") for k in range(12)])
+    assert len(every.legs) == 10

@@ -74,6 +74,14 @@ def main(argv: list[str]) -> int:
                 failures.append(f"{name}: no reason")
             elif any(not r.legs for r in got.records):
                 failures.append(f"{name}: a record is missing")
+            elif any(
+                leg not in shown.legs
+                for leg in (got.not_covered.first, got.not_covered.second)
+                for shown in got.records
+                if shown.flight.code() == leg.flight_number
+            ):
+                # review round 5: the page must show the records of the legs it compares
+                failures.append(f"{name}: a compared leg is missing from the records")
             elif built_to_meet and got.not_covered.reason == "no_meeting_airport":
                 # review round 2: a leg of the first arrives where a leg of the second leaves
                 failures.append(f"{name}: built to meet, but reported as not meeting")

@@ -87,3 +87,12 @@ export const ON_TIME =
   "Share of the flight’s scheduled days on which it arrived less than 15 minutes after its scheduled arrival (the U.S. DOT standard). Days it was cancelled or diverted count as not on time. Days with no reported arrival time are not counted.";
 export const ON_TIME_ANCHOR =
   "docs/methodology.md#phase-2-when-an-itinerary-is-not-covered-feature-008-coverage-fallbacks";
+
+/** "92%" for a share above zero; "under 1%" when it would round to nothing. */
+export function shareText(share: number): string {
+  const whole = Math.round(share * 100);
+  return whole === 0 && share > 0 ? "under 1%" : `${String(whole)}%`;
+}
+
+/** "1,371,820". */
+export const count = (n: number): string => n.toLocaleString("en-US");

@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AirportList, ApiRoute, Lookup, PairCoverage, SmallSamples } from "@contract";
 import type { ApiRouteLoader, SearchApi } from "../../src/data/api";
 import { memorySource, type Result, type RouteData } from "../../src/data";
+import { shareText } from "../../src/search/text";
 import { apiFixture, committedFiles } from "../fixtures/committed";
 import { renderApp } from "../fixtures/render";
 
@@ -391,7 +392,9 @@ describe("coverage fallbacks (specs/008)", () => {
     open("/");
     await paste("DL7031 DL7032");
     const pool = await screen.findByText(/Similar connections at ATL, not these flights/);
-    expect(pool).toHaveTextContent(/pooled over \d+ itineraries, Jul 2024 – Jun 2025/);
+    expect(pool).toHaveTextContent(
+      /reaching ATL in the morning, .* worked \d+% of the time, over 3,278 scheduled connections on 14 itineraries, Jul 2024 – Jun 2025/,
+    );
     expect(pool).toHaveTextContent(/60–89 minutes/);
   });
 
@@ -667,6 +670,52 @@ describe("coverage fallbacks, review round 3 (specs/008)", () => {
     expect(row).toHaveTextContent(label);
     expect(row).not.toHaveTextContent(/days we saw/);
   });
+});
+
+describe("coverage fallbacks, review round 5 (specs/008)", () => {
+  it("shows no outcome counts below 5 days, cancellations included (FR-008)", async () => {
+    open("/");
+    await paste("DL7151");
+    const records = await screen.findByRole("region", { name: "DL 7151: its own record" });
+    expect(records).toHaveTextContent("insufficient data for a rate (4 days");
+    expect(records).not.toHaveTextContent(/ancelled|iverted|on time/);
+  });
+
+  it("counts cancellations within the labelled small sample from 5 days", async () => {
+    open("/");
+    await paste("DL7152");
+    const records = await screen.findByRole("region", { name: "DL 7152: its own record" });
+    expect(records).toHaveTextContent(/too few days for a rate; roughly between/);
+    expect(records).toHaveTextContent("Cancelled on 1 day, diverted on 0 days.");
+  });
+
+  it("shows the record of the leg it compared when a number flies many", async () => {
+    open("/");
+    await paste("DL7141 DL7142");
+    expect(await screen.findByText(/Compared: DL7141 from LIT to ATL/)).toBeInTheDocument();
+    const records = screen.getByRole("region", { name: "DL 7141: its own record" });
+    expect(records).toHaveTextContent("LIT 5:00 pm → ATL 6:20 pm");
+    expect(within(records).getAllByRole("listitem")).toHaveLength(10);
+  });
+});
+
+describe("found by reading the real page (specs/008)", () => {
+  it("never says a number flew 0% of the days it was matched on", () => {
+    expect(shareText(0.004)).toBe("under 1%");
+    expect(shareText(0.005)).toBe("1%");
+    expect(shareText(1)).toBe("100%");
+  });
+
+  it.each(["DL1565", "DL4444 DL557"])(
+    "puts the flights' own records above the long list for %s",
+    async (text) => {
+      open("/");
+      await paste(text);
+      const records = await screen.findByText("Each flight’s own record");
+      const list = screen.getByText(/^Covered itineraries that use (DL 1565|either flight)$/);
+      expect(records.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    },
+  );
 });
 
 describe("the /check link (US3)", () => {

@@ -302,13 +302,10 @@ def _ordered(
     return [_match(c, day, params) for c in top]
 
 
-def _records(
-    store: FallbackStore, ref: FlightRef, params: SearchParameters
-) -> tuple[FlightRecords, list[FlightRecord]]:
-    """A flight's own record on each leg (specs/008 US2): the first 10 by usual departure
-    for the response, and all of them for its usual leg."""
+def _records(store: FallbackStore, ref: FlightRef, params: SearchParameters) -> list[FlightRecord]:
+    """A flight number's own record on every leg it flew (specs/008 US2)."""
     code = ref.code()
-    legs = [
+    return [
         flight_record(
             code,
             str(o),
@@ -324,8 +321,38 @@ def _records(
         )
         for o, d, s, ot, c, dv, e, dep, arr in store.records_for(ref.airline, ref.number)
     ]
-    shown = sorted(legs, key=lambda r: (r.dep_local_min, r.origin, r.dest))[:10]
-    return FlightRecords(flight=ref, legs=shown, total_legs=len(legs)), legs
+
+
+MAX_RECORD_LEGS = 10
+
+
+def shown_records(
+    ref: FlightRef, legs: Sequence[FlightRecord], wanted: Sequence[tuple[str, str]]
+) -> FlightRecords:
+    """At most 10 of a number's legs, ordered by usual departure. The legs the answer is
+    about (``wanted``, as origin and destination, the most important first) always come
+    before the others, which fill the rest from the earliest (review round 5)."""
+    by_departure = sorted(legs, key=lambda r: (r.dep_local_min, r.origin, r.dest))
+    rank = {pair: k for k, pair in reversed(list(enumerate(wanted)))}
+    chosen = sorted(by_departure, key=lambda r: rank.get((r.origin, r.dest), len(wanted)))
+    keep = {(r.origin, r.dest) for r in chosen[:MAX_RECORD_LEGS]}
+    shown = [r for r in by_departure if (r.origin, r.dest) in keep]
+    return FlightRecords(flight=ref, legs=shown, total_legs=len(legs))
+
+
+def _wanted_legs(
+    ref: FlightRef, nc: UncoveredPair | None, matches: Sequence[LookupMatch]
+) -> list[tuple[str, str]]:
+    """The legs of ``ref`` the answer names: the compared ones, then the matched ones."""
+    code = ref.code()
+    compared = [] if nc is None else [nc.first, nc.second]
+    out = [(r.origin, r.dest) for r in compared if r.flight_number == code]
+    for m in matches:
+        for leg in m.legs:
+            if leg.flight_number == code:
+                inbound = leg.role == "inbound"
+                out.append((m.origin, m.hub) if inbound else (m.hub, m.dest))
+    return out
 
 
 def _pool(store: FallbackStore, params: SearchParameters) -> PoolLookup:
@@ -440,7 +467,7 @@ def lookup(store: SearchStore, flights: list[tuple[str, int]], date: dt.date | N
                     for c in _single(store, f, index):
                         either.setdefault(c.row["itinerary_id"], c)
                 using = _ordered(list(either.values()), day, params)
-                nc, swapped = _not_covered(raw, recorded[0][1], recorded[1][1], params)
+                nc, swapped = _not_covered(raw, recorded[0], recorded[1], params)
                 alternatives, alternatives_total = _alternatives(raw, nc, day, params)
 
     return Lookup(
@@ -455,7 +482,10 @@ def lookup(store: SearchStore, flights: list[tuple[str, int]], date: dt.date | N
         matches=matches,
         total_matches=total,
         using_either=using,
-        records=[r for r, _ in recorded],
+        records=[
+            shown_records(r, legs, _wanted_legs(r, nc, [*matches, *using]))
+            for r, legs in zip(refs, recorded, strict=True)
+        ],
         not_covered=nc,
         alternatives=alternatives,
         alternatives_total=alternatives_total,

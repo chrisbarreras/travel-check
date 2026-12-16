@@ -209,8 +209,9 @@ def reason_of(
     the minimum connection time that applies: no meeting airport; back to the origin (a
     round trip); a hub that is not analyzed; airlines the builder never pairs; a second
     flight that leaves before the first arrives; a layover outside the limits; otherwise
-    not sold or too rare. Clock times wrap at midnight, so a gap of 12 hours or more
-    forwards is read as the shorter gap backwards (review round 3)."""
+    not sold or too rare. Clock times wrap at midnight, so a gap of more than 12 hours
+    forwards is read as the shorter gap backwards when the second flight leaves earlier by
+    the clock, or the first lands after midnight (review rounds 3 and 5)."""
     if first.dest != second.origin:
         return "no_meeting_airport", None, params.min_connection_min
     hub = first.dest
@@ -223,7 +224,11 @@ def reason_of(
     if not may:
         return "airlines_not_paired", layover, params.min_connection_min
     minimum = minimum_connection(hub, partner, params)
-    if layover > max(HALF_DAY, params.max_layover_min):
+    # Later by the clock on the day the first flight lands is a long wait, not an early
+    # departure, unless the first flight lands after midnight (review round 5).
+    crossed_midnight = first.arr_local_min < first.dep_local_min
+    earlier = second.dep_local_min < first.arr_local_min or crossed_midnight
+    if layover > max(HALF_DAY, params.max_layover_min) and earlier:
         return "leaves_before_arrival", layover, minimum
     if not minimum <= layover <= params.max_layover_min:
         return "layover_outside_limits", layover, minimum

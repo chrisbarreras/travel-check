@@ -64,3 +64,13 @@
 | 2 | SHOULD-FIX | No link to the full browse list at 5 or fewer alternatives (FR-007) | Fixed: the link always shows. Component test for a pair with 2 |
 | 3 | NIT | No published itinerary is below the minimum, but the README described thin itineraries as live | Fixed: the README names flights seen on too few days, and US3 says that no current itinerary is thin |
 | 4 | NIT | The spec, research and D19 still had the old on-time rule | Fixed |
+
+## Round 5 (2026-12-16, reviewer: a new `feature-reviewer` agent, at fe46c78)
+
+**Verdict:** CHANGES REQUIRED (2 blocking, 1 nit). Every automated check it ran passed: pipeline 711 tests, API 201, web 1,349, 149 Playwright tests, and 165 in the pinned container with the visual comparisons.
+
+| # | Severity | Finding | Answer |
+|---|---|---|---|
+| 1 | BLOCKING | Cancelled and diverted counts were shown for flights seen on fewer than 5 days (1,677 records) | Fixed: no outcome is shown below the floor. The rule for 5 to 29 days is now explicit (D28). Fixture records and component tests for both |
+| 2 | BLOCKING | The record of the compared leg was missing when a number flies more than 10 legs (36% of sampled uncovered pairs) | Fixed: the compared legs, then the matched ones, are always among the 10 shown. `fallback_check.py` fails when a compared leg is missing. API and component tests on a 12-leg number whose last leg is the one compared |
+| 3 | NIT | An early arrival then an evening departure was described as leaving first | Fixed: it is a long wait unless the first flight lands after midnight |

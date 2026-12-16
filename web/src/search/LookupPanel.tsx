@@ -1,12 +1,12 @@
 // Find an itinerary from pasted flight numbers or a /check link (specs/007-route-search US2,
 // US3, FR-006 to FR-011).
 import type { Lookup, LookupMatch, ShowcaseIndex } from "@contract";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { duration, localTime, periodText, rateText } from "../format";
 import { airlineName } from "../format/airlines";
 import { type Flight, flightCode, checkLink, type TripQuery, parseTrip } from "./parse";
 import { FlightRecordView, UncoveredPairView } from "./fallbacks";
-import { ON_TIME, ON_TIME_ANCHOR } from "./text";
+import { ON_TIME, ON_TIME_ANCHOR, shareText } from "./text";
 import { ACCEPTED_FORMS, dayText, historyText, notInData, smallSampleText } from "./text";
 import { type LookupLoad, useLookup } from "./useSearch";
 import { Definition } from "../components/Definition";
@@ -167,27 +167,12 @@ function LookupView({
     case "ready":
       return (
         <>
-          <ServiceResults lookup={lookup.value} query={query} onOpen={onOpen} />
-          {lookup.value.records.some((r) => r.legs.length > 0) ? (
-            <div className="flight-records">
-              <h3 className="results-heading">Each flight’s own record</h3>
-              <Definition
-                summary="What “on time” means"
-                definition={{
-                  key: "flight_on_time",
-                  methodology_anchor: ON_TIME_ANCHOR,
-                  text: ON_TIME,
-                }}
-              />
-              {lookup.value.records.map((r) => (
-                <FlightRecordView
-                  key={`${r.flight.airline}${String(r.flight.number)}`}
-                  records={r}
-                  period={periodText(lookup.value.period)}
-                />
-              ))}
-            </div>
-          ) : null}
+          <ServiceResults
+            lookup={lookup.value}
+            query={query}
+            onOpen={onOpen}
+            records={<Records lookup={lookup.value} />}
+          />
           {lookup.value.matches.length > 0 ||
           lookup.value.using_either.length > 0 ||
           lookup.value.alternatives.length > 0 ||
@@ -201,6 +186,27 @@ function LookupView({
         </>
       );
   }
+}
+
+/** Each asked flight's own record (specs/008 US2). */
+function Records({ lookup }: { lookup: Lookup }) {
+  if (!lookup.records.some((r) => r.legs.length > 0)) return null;
+  return (
+    <div className="flight-records">
+      <h3 className="results-heading">Each flight’s own record</h3>
+      <Definition
+        summary="What “on time” means"
+        definition={{ key: "flight_on_time", methodology_anchor: ON_TIME_ANCHOR, text: ON_TIME }}
+      />
+      {lookup.records.map((r) => (
+        <FlightRecordView
+          key={`${r.flight.airline}${String(r.flight.number)}`}
+          records={r}
+          period={periodText(lookup.period)}
+        />
+      ))}
+    </div>
+  );
 }
 
 function ExampleResults({
@@ -275,25 +281,32 @@ function ServiceResults({
   lookup,
   query,
   onOpen,
+  records,
 }: {
   lookup: Lookup;
   query: TripQuery;
   onOpen: (routeId: string, itineraryId: string) => void;
+  /** The flights' own records: before any long list they would be lost under. */
+  records: ReactNode;
 }) {
   const period = periodText(lookup.period);
+  const one = lookup.flights.length === 1;
   const names = lookup.flights.map((f) => `${f.airline} ${String(f.number)}`);
   switch (lookup.outcome) {
     case "number_not_in_data":
       return (
-        <div className="lookup-message" role="alert">
-          {lookup.flights
-            .filter((f) => !f.in_data)
-            .map((f) => (
-              <p key={`${f.airline}${String(f.number)}`}>
-                {f.airline} {f.number} {notInData(period)}
-              </p>
-            ))}
-        </div>
+        <>
+          <div className="lookup-message" role="alert">
+            {lookup.flights
+              .filter((f) => !f.in_data)
+              .map((f) => (
+                <p key={`${f.airline}${String(f.number)}`}>
+                  {f.airline} {f.number} {notInData(period)}
+                </p>
+              ))}
+          </div>
+          {records}
+        </>
       );
     case "no_covered_connection":
       return (
@@ -338,6 +351,7 @@ function ServiceResults({
               </p>
             </>
           ) : null}
+          {records}
           {lookup.using_either.length > 0 ? (
             <>
               <h3 className="results-heading">Covered itineraries that use either flight</h3>
@@ -359,7 +373,12 @@ function ServiceResults({
             a connection on {query.date ? dayText(query.date) : "that day"}. The result over the
             whole period:
           </p>
+          {one ? records : null}
+          {one && lookup.records[0]?.legs.length ? (
+            <h3 className="results-heading">Covered itineraries that use {names[0]}</h3>
+          ) : null}
           <MatchList matches={lookup.matches} period={period} lookup={lookup} onOpen={onOpen} />
+          {one ? null : records}
         </div>
       );
     case "found":
@@ -377,7 +396,12 @@ function ServiceResults({
               most reliable. Add the connecting flight or a date to narrow it.
             </p>
           ) : null}
+          {one ? records : null}
+          {one && lookup.records[0]?.legs.length ? (
+            <h3 className="results-heading">Covered itineraries that use {names[0]}</h3>
+          ) : null}
           <MatchList matches={lookup.matches} period={period} lookup={lookup} onOpen={onOpen} />
+          {one ? null : records}
         </div>
       );
   }
@@ -443,7 +467,7 @@ function MatchList({
                 {m.legs
                   .map(
                     (l) =>
-                      `${l.flight_number} (this number on ${String(Math.round(l.share_of_days * 100))}% of the flight’s days)`,
+                      `${l.flight_number} (this number on ${shareText(l.share_of_days)} of the flight’s days)`,
                   )
                   .join("; ")}
               </span>

@@ -526,3 +526,26 @@ def test_the_recount_rejects_times_that_were_never_one_schedule(tmp_path: Path) 
         con.execute("UPDATE flight_records SET dep_local_min = ?, arr_local_min = ?", [dep, arr])
         con.close()
         assert any("usual times" in x for x in record_recount_problems(db, source))
+
+
+# --- Review round 5 -----------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("first_departs", "arrives", "departs", "reason"),
+    [
+        (300, 440, 1185, "layover_outside_limits"),  # 07:20, then 19:45 the same day
+        (1380, 30, 1430, "leaves_before_arrival"),  # lands 00:30 after the 23:50 left
+    ],
+)
+def test_a_later_departure_the_same_day_is_a_long_wait(
+    first_departs: int, arrives: int, departs: int, reason: str
+) -> None:
+    nc = not_covered(
+        _rec("AA1", "LIT", "ATL", first_departs, arrives),
+        _rec("AA2", "ATL", "LGA", departs, 1400),
+        HUBS,
+        _pool,
+    )
+    assert nc.reason == reason
+    assert (nc.layover_min, nc.leaves_early_min) == ((745, None) if arrives == 440 else (None, 40))

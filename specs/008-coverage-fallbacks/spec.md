@@ -101,7 +101,7 @@ A visitor looks up one flight number. Besides the covered itineraries that use i
    - the days it flew as scheduled;
    - the on-time arrival share with its sample (or counts, below the minimum);
    - cancellations and diversions.
-2. **Given** a number on many legs (a number reused through the day), **When** it is looked up, **Then** the legs are listed in their usual order through the day, up to 10, with the total count.
+2. **Given** a number on many legs (a number reused through the day), **When** it is looked up, **Then** the legs are listed in their usual order through the day, up to 10, with the total count. The legs the answer is about (compared, or on a matched itinerary) are always among the 10 (decision D28).
 
 ---
 
@@ -177,7 +177,7 @@ A visitor browses two airports with no covered itinerary. The page explains the 
 
 **Small samples**
 
-- **FR-008**: For an itinerary or a flight record whose sample is below the 30-day minimum and at least the small-sample floor (5 days), the service MUST provide the observed counts and the 95% Wilson interval, as whole tenths rounded outward. The page MUST word it as counts, labelled as too few for a rate, with "roughly between a and b in 10 days". It MUST never show a percentage, rank it or use it in a filter or comparison. Below the floor, only "insufficient data" and the count are shown.
+- **FR-008**: For an itinerary or a flight record whose sample is below the 30-day minimum and at least the small-sample floor (5 days), the service MUST provide the observed counts and the 95% Wilson interval, as whole tenths rounded outward. The page MUST word it as counts, labelled as too few for a rate, with "roughly between a and b in 10 days". It MUST never show a percentage, rank it or use it in a filter or comparison. Below the floor, only "insufficient data" and the count are shown: no outcome of any kind, cancellations and diversions included. From the floor up, a flight record's cancelled and diverted days are shown as counts under its small-sample line (decision D28).
 - **FR-009**: The small-sample floor and the other fallback parameters (the on-time threshold, the layover bands, and the pooled minimums) MUST be set in one place in the pipeline, published with the data in the service's metadata, and documented in the methodology (decision D24).
 
 **Browse**
