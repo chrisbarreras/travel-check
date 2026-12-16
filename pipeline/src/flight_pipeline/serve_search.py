@@ -24,9 +24,16 @@ from typing import Any
 import duckdb
 
 from flight_pipeline.api_models import ApiRoute
+from flight_pipeline.fallbacks import PARAMETERS, pool_rows
 from flight_pipeline.showcase.models import DataPeriod, ShowcaseItinerary
 
-SEARCH_TABLES = ("flight_numbers", "flight_slots", "search_itineraries")
+SEARCH_TABLES = (
+    "flight_numbers",
+    "flight_slots",
+    "search_itineraries",
+    "flight_records",
+    "hub_pools",
+)
 
 
 def period_days(period: DataPeriod) -> int:
@@ -120,6 +127,7 @@ class SearchRow:
     dep_local_min: int
     arr_local_min: int
     layover_min: int
+    hub_arr_local_min: int
     out_day_offset: int
     status: str
     rate: float | None
@@ -149,6 +157,7 @@ def search_row(
         dep_local_min=it.schedule.dep_local_min,
         arr_local_min=it.schedule.arr_local_min,
         layover_min=it.schedule.layover_min,
+        hub_arr_local_min=it.schedule.hub_arr_local_min,
         out_day_offset=outbound_day_offset(it.schedule),
         status=it.result.status,
         rate=it.result.rate,
@@ -169,14 +178,52 @@ _DDL = (
     "CREATE TABLE search_itineraries (itinerary_id VARCHAR PRIMARY KEY, route_id VARCHAR, "
     "origin VARCHAR, hub VARCHAR, dest VARCHAR, slot_in VARCHAR, slot_out VARCHAR, "
     "airline VARCHAR, airline_out VARCHAR, dep_local_min INTEGER, arr_local_min INTEGER, "
-    "layover_min INTEGER, out_day_offset INTEGER, status VARCHAR, rate DOUBLE, "
-    "paired_days INTEGER, count_feasible INTEGER, month_keys VARCHAR[], month_status VARCHAR[], "
-    "month_paired INTEGER[], month_rate DOUBLE[], paired_mask BLOB)",
+    "layover_min INTEGER, hub_arr_local_min INTEGER, out_day_offset INTEGER, status VARCHAR, "
+    "rate DOUBLE, paired_days INTEGER, count_feasible INTEGER, month_keys VARCHAR[], "
+    "month_status VARCHAR[], month_paired INTEGER[], month_rate DOUBLE[], paired_mask BLOB)",
+    # specs/008-coverage-fallbacks research R1, R2
+    "CREATE TABLE flight_records (airline VARCHAR, number INTEGER, origin VARCHAR, "
+    "dest VARCHAR, scheduled_days INTEGER, on_time INTEGER, cancelled INTEGER, "
+    "diverted INTEGER, excluded INTEGER, dep_local_min INTEGER, arr_local_min INTEGER)",
+    "CREATE TABLE hub_pools (hub VARCHAR, band VARCHAR, time_of_day VARCHAR, "
+    "itineraries INTEGER, paired_days INTEGER, feasible INTEGER)",
 )
 _INDEXES = (
     "CREATE INDEX search_slot_in ON search_itineraries (slot_in)",
     "CREATE INDEX search_slot_out ON search_itineraries (slot_out)",
+    "CREATE INDEX search_route ON search_itineraries (route_id)",
 )
+
+
+def flight_record_rows(
+    source: duckdb.DuckDBPyConnection, flights: str, on_time_minutes: int
+) -> list[tuple[Any, ...]]:
+    """One row per marketing airline, number, origin and destination (research R1): days
+    scheduled, arrivals within ``on_time_minutes`` of schedule, cancellations, diversions,
+    days with no arrival time though neither cancelled nor diverted, and the median
+    scheduled local times. Sorted by airline and number."""
+    return [
+        tuple(r)
+        for r in source.execute(
+            f"""
+            SELECT marketing_airline, flight_number::INTEGER, origin, dest,
+                   count(*)::INTEGER,
+                   count(*) FILTER (WHERE NOT cancelled AND NOT diverted
+                       AND actual_arr_utc IS NOT NULL
+                       AND actual_arr_utc <= sched_arr_utc + to_minutes(?))::INTEGER,
+                   count(*) FILTER (WHERE cancelled)::INTEGER,
+                   count(*) FILTER (WHERE diverted AND NOT cancelled)::INTEGER,
+                   count(*) FILTER (WHERE NOT cancelled AND NOT diverted
+                       AND actual_arr_utc IS NULL)::INTEGER,
+                   round(median(sched_dep_local_min))::INTEGER,
+                   round(median(sched_arr_local_min))::INTEGER
+            FROM {flights}
+            GROUP BY 1, 2, 3, 4
+            ORDER BY 1, 2, 3, 4
+            """,
+            [on_time_minutes],
+        ).fetchall()
+    ]
 
 
 def insert_rows(con: duckdb.DuckDBPyConnection, table: str, rows: list[tuple[Any, ...]]) -> None:
@@ -198,12 +245,14 @@ def build(
     itineraries: str = "itineraries",
     slots: str = "slots",
     slots_days: str = "slots_days",
+    flights: str = "flights",
     progress: Any = None,
 ) -> dict[str, int]:
     """Add (or replace) the search tables in ``database``. ``source`` holds the stage
     outputs as tables: ``itineraries`` (itinerary_id, inbound_slot, outbound_slot),
     ``slots`` (slot_id, scheduled_days) and ``slots_days`` (slot_id, service_date,
-    marketing_airline, flight_number). Returns the row counts, which are also added to
+    marketing_airline, flight_number) and ``flights`` (the normalized on-time records, for
+    each flight's own record; specs/008). Returns the row counts, which are also added to
     ``meta.measurements`` with the schema version set to 1.1.0."""
     from flight_pipeline.serve import SCHEMA_VERSION
 
@@ -271,6 +320,10 @@ def build(
             "ORDER BY 1, 2"
         ).fetchall()
         source.execute("DROP TABLE _search_used")
+        records = flight_record_rows(source, flights, PARAMETERS.on_time_minutes)
+        pools = pool_rows(
+            (str(r[3]), int(r[11]), int(r[12]), int(r[16]), int(r[17])) for r in search
+        )
 
         for table in SEARCH_TABLES:
             con.execute(f"DROP TABLE IF EXISTS {table}")
@@ -279,6 +332,8 @@ def build(
         insert_rows(con, "flight_numbers", [tuple(r) for r in numbers])
         insert_rows(con, "flight_slots", flight_slots)
         insert_rows(con, "search_itineraries", search)
+        insert_rows(con, "flight_records", records)
+        insert_rows(con, "hub_pools", [tuple(r) for r in pools])
         for sql in _INDEXES:
             con.execute(sql)
 
@@ -286,7 +341,10 @@ def build(
             "search_flight_numbers": len(numbers),
             "search_flight_slots": len(flight_slots),
             "search_itineraries": len(search),
+            "search_flight_records": len(records),
+            "search_hub_pools": len(pools),
         }
+        meta["search"] = PARAMETERS.model_dump(mode="json")
         meta["schema_version"] = SCHEMA_VERSION
         meta["measurements"] = {**meta.get("measurements", {}), **counts}
         con.execute("DELETE FROM meta")
@@ -319,6 +377,7 @@ def source_from_routes(
     days: dict[tuple[str, str, int], set[int]] = {}
     scheduled: dict[str, int] = {}
     pairs: list[tuple[str, str, str]] = []
+    times: dict[str, tuple[str, str, int, int]] = {}
     for route in routes:
         for it in route.itineraries:
             ends, _, parts = it.itinerary_id.partition(":")
@@ -329,6 +388,9 @@ def source_from_routes(
             else:  # a synthetic id without slot parts: slots of its own
                 slot_in, slot_out = f"{it.itinerary_id}:in", f"{it.itinerary_id}:out"
             pairs.append((it.itinerary_id, slot_in, slot_out))
+            sch = it.schedule
+            times.setdefault(slot_in, (origin, hub, sch.dep_local_min, sch.hub_arr_local_min))
+            times.setdefault(slot_out, (hub, dest, sch.hub_dep_local_min, sch.arr_local_min))
             for slot, leg in zip((slot_in, slot_out), it.find.legs, strict=False):
                 airline, number = split_flight_number(leg.flight_number)
                 offs = days.setdefault((slot, airline, number), set())
@@ -358,3 +420,35 @@ def source_from_routes(
         [period.start],
     )
     con.execute("DROP TABLE _slot_offsets")
+    con.execute(
+        "CREATE OR REPLACE TABLE slot_times (slot_id VARCHAR, origin VARCHAR, dest VARCHAR, "
+        "dep_local_min INTEGER, arr_local_min INTEGER)"
+    )
+    insert_rows(con, "slot_times", [(k, *v) for k, v in sorted(times.items())])
+    flights_from_slots(con)
+
+
+def flights_from_slots(con: duckdb.DuckDBPyConnection) -> None:
+    """A ``flights`` table for a synthetic source: one flight per slot and day, at the slot's
+    usual times (clock times read as UTC), arriving 30 minutes late on every fifth day of
+    the year and on time otherwise. Run again after changing ``slots_days``. A slot without
+    times (one on no itinerary) flies 08:00 to 10:00 between placeholder airports."""
+    con.execute(
+        """
+        CREATE OR REPLACE TABLE flights AS
+        SELECT d.marketing_airline, d.flight_number::INTEGER AS flight_number, d.service_date,
+               coalesce(t.origin, 'AAA') AS origin, coalesce(t.dest, 'BBB') AS dest,
+               coalesce(t.dep_local_min, 480) AS sched_dep_local_min,
+               coalesce(t.arr_local_min, 600) AS sched_arr_local_min,
+               d.service_date + to_minutes(coalesce(t.arr_local_min, 600)
+                   + CASE WHEN coalesce(t.arr_local_min, 600) < coalesce(t.dep_local_min, 480)
+                          THEN 1440 ELSE 0 END) AS sched_arr_utc,
+               d.service_date + to_minutes(coalesce(t.arr_local_min, 600)
+                   + CASE WHEN coalesce(t.arr_local_min, 600) < coalesce(t.dep_local_min, 480)
+                          THEN 1440 ELSE 0 END
+                   + CASE WHEN dayofyear(d.service_date) % 5 = 0 THEN 30 ELSE 0 END)
+                   AS actual_arr_utc,
+               false AS cancelled, false AS diverted
+        FROM slots_days d LEFT JOIN slot_times t USING (slot_id)
+        """
+    )

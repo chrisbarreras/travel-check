@@ -684,6 +684,140 @@
         "title": "FindParams",
         "type": "object"
       },
+      "FlightRecord": {
+        "additionalProperties": false,
+        "description": "One flight number on one leg over the period: its own record, not a connection's.",
+        "properties": {
+          "arr_local_min": {
+            "maximum": 1439.0,
+            "minimum": 0.0,
+            "title": "Arr Local Min",
+            "type": "integer"
+          },
+          "cancelled": {
+            "minimum": 0.0,
+            "title": "Cancelled",
+            "type": "integer"
+          },
+          "dep_local_min": {
+            "maximum": 1439.0,
+            "minimum": 0.0,
+            "title": "Dep Local Min",
+            "type": "integer"
+          },
+          "dest": {
+            "pattern": "^[A-Z0-9]{3}$",
+            "title": "Dest",
+            "type": "string"
+          },
+          "diverted": {
+            "minimum": 0.0,
+            "title": "Diverted",
+            "type": "integer"
+          },
+          "excluded": {
+            "minimum": 0.0,
+            "title": "Excluded",
+            "type": "integer"
+          },
+          "flight_number": {
+            "pattern": "^[A-Z0-9]{2}[1-9][0-9]{0,3}$",
+            "title": "Flight Number",
+            "type": "string"
+          },
+          "on_time": {
+            "minimum": 0.0,
+            "title": "On Time",
+            "type": "integer"
+          },
+          "on_time_rate": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On Time Rate"
+          },
+          "origin": {
+            "pattern": "^[A-Z0-9]{3}$",
+            "title": "Origin",
+            "type": "string"
+          },
+          "scheduled_days": {
+            "minimum": 1.0,
+            "title": "Scheduled Days",
+            "type": "integer"
+          },
+          "small_sample": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SmallSample"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "insufficient_data"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "flight_number",
+          "origin",
+          "dest",
+          "dep_local_min",
+          "arr_local_min",
+          "scheduled_days",
+          "on_time",
+          "cancelled",
+          "diverted",
+          "excluded",
+          "status",
+          "on_time_rate",
+          "small_sample"
+        ],
+        "title": "FlightRecord",
+        "type": "object"
+      },
+      "FlightRecords": {
+        "additionalProperties": false,
+        "properties": {
+          "flight": {
+            "$ref": "#/components/schemas/FlightRef"
+          },
+          "legs": {
+            "items": {
+              "$ref": "#/components/schemas/FlightRecord"
+            },
+            "maxItems": 10,
+            "title": "Legs",
+            "type": "array"
+          },
+          "total_legs": {
+            "minimum": 0.0,
+            "title": "Total Legs",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "flight",
+          "legs",
+          "total_legs"
+        ],
+        "title": "FlightRecords",
+        "type": "object"
+      },
       "FlightRef": {
         "additionalProperties": false,
         "description": "One flight number as asked, normalized, and whether the on-time data has it.",
@@ -755,9 +889,101 @@
         "title": "Health",
         "type": "object"
       },
+      "HubPool": {
+        "additionalProperties": false,
+        "description": "Similar covered connections at a hub, pooled: not specific to any flights (D20).",
+        "properties": {
+          "band": {
+            "enum": [
+              "lt45",
+              "45_59",
+              "60_89",
+              "90_119",
+              "ge120"
+            ],
+            "title": "Band",
+            "type": "string"
+          },
+          "count_feasible": {
+            "minimum": 0.0,
+            "title": "Count Feasible",
+            "type": "integer"
+          },
+          "hub": {
+            "pattern": "^[A-Z0-9]{3}$",
+            "title": "Hub",
+            "type": "string"
+          },
+          "itineraries": {
+            "minimum": 0.0,
+            "title": "Itineraries",
+            "type": "integer"
+          },
+          "paired_days": {
+            "minimum": 0.0,
+            "title": "Paired Days",
+            "type": "integer"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "too_few"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "time_of_day": {
+            "enum": [
+              "morning",
+              "afternoon",
+              "evening"
+            ],
+            "title": "Time Of Day",
+            "type": "string"
+          }
+        },
+        "required": [
+          "hub",
+          "band",
+          "time_of_day",
+          "itineraries",
+          "paired_days",
+          "count_feasible",
+          "status",
+          "rate"
+        ],
+        "title": "HubPool",
+        "type": "object"
+      },
       "Lookup": {
         "additionalProperties": false,
         "properties": {
+          "alternatives": {
+            "items": {
+              "$ref": "#/components/schemas/LookupMatch"
+            },
+            "maxItems": 5,
+            "title": "Alternatives",
+            "type": "array"
+          },
+          "alternatives_total": {
+            "minimum": 0.0,
+            "title": "Alternatives Total",
+            "type": "integer"
+          },
           "data_version": {
             "$ref": "#/components/schemas/DataVersion"
           },
@@ -812,6 +1038,16 @@
             "title": "Matches",
             "type": "array"
           },
+          "not_covered": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NotCovered"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "outcome": {
             "enum": [
               "found",
@@ -824,6 +1060,13 @@
           },
           "period": {
             "$ref": "#/components/schemas/DataPeriod"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/FlightRecords"
+            },
+            "title": "Records",
+            "type": "array"
           },
           "swapped": {
             "title": "Swapped",
@@ -854,7 +1097,11 @@
           "swapped",
           "matches",
           "total_matches",
-          "using_either"
+          "using_either",
+          "records",
+          "not_covered",
+          "alternatives",
+          "alternatives_total"
         ],
         "title": "Lookup",
         "type": "object"
@@ -958,6 +1205,16 @@
             "pattern": "^[A-Z0-9]{3}-[A-Z0-9]{3}$",
             "title": "Route Id",
             "type": "string"
+          },
+          "small_sample": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SmallSample"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -975,7 +1232,8 @@
           "legs",
           "connected_on_date",
           "numbers_on_date",
-          "month"
+          "month",
+          "small_sample"
         ],
         "title": "LookupMatch",
         "type": "object"
@@ -1061,6 +1319,93 @@
           "note_ids"
         ],
         "title": "MonthRate",
+        "type": "object"
+      },
+      "NotCovered": {
+        "additionalProperties": false,
+        "description": "Why two flights in the data form no covered itinerary, with the facts (D22).",
+        "properties": {
+          "analyzed_hubs": {
+            "items": {
+              "pattern": "^[A-Z0-9]{3}$",
+              "type": "string"
+            },
+            "title": "Analyzed Hubs",
+            "type": "array"
+          },
+          "first": {
+            "$ref": "#/components/schemas/FlightRecord"
+          },
+          "hub": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Z0-9]{3}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hub"
+          },
+          "hub_pool": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HubPool"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "layover_min": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Layover Min"
+          },
+          "max_layover_min": {
+            "minimum": 1.0,
+            "title": "Max Layover Min",
+            "type": "integer"
+          },
+          "min_connection_min": {
+            "minimum": 0.0,
+            "title": "Min Connection Min",
+            "type": "integer"
+          },
+          "reason": {
+            "enum": [
+              "no_meeting_airport",
+              "hub_not_analyzed",
+              "layover_outside_limits",
+              "not_sold_or_rare"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "second": {
+            "$ref": "#/components/schemas/FlightRecord"
+          }
+        },
+        "required": [
+          "reason",
+          "first",
+          "second",
+          "hub",
+          "analyzed_hubs",
+          "layover_min",
+          "min_connection_min",
+          "max_layover_min",
+          "hub_pool"
+        ],
+        "title": "NotCovered",
         "type": "object"
       },
       "Rate": {
@@ -1516,6 +1861,42 @@
           "sold"
         ],
         "title": "ShowcaseItinerary",
+        "type": "object"
+      },
+      "SmallSample": {
+        "additionalProperties": false,
+        "description": "Counts below the minimum sample, with the 95% Wilson interval in whole tenths\n(constitution I: never a percentage, rank or comparison).",
+        "properties": {
+          "count": {
+            "minimum": 0.0,
+            "title": "Count",
+            "type": "integer"
+          },
+          "high_tenths": {
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "title": "High Tenths",
+            "type": "integer"
+          },
+          "low_tenths": {
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "title": "Low Tenths",
+            "type": "integer"
+          },
+          "observed_days": {
+            "minimum": 1.0,
+            "title": "Observed Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "observed_days",
+          "count",
+          "low_tenths",
+          "high_tenths"
+        ],
+        "title": "SmallSample",
         "type": "object"
       },
       "SoldRouting": {

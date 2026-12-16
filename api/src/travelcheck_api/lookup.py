@@ -11,15 +11,31 @@ import datetime as dt
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Any, Literal, Protocol
+from typing import Any, Literal, Protocol, cast
 
 from flight_pipeline.api_models import (
     MAX_LOOKUP_MATCHES,
+    FlightRecord,
+    FlightRecords,
     FlightRef,
+    HubPool,
+    LayoverBand,
     Lookup,
     LookupMatch,
     LookupOutcome,
     MatchedLeg,
+    NotCovered,
+    SearchParameters,
+    TimeOfDay,
+)
+from flight_pipeline.fallbacks import (
+    PARAMETERS,
+    PoolLookup,
+    flight_record,
+    hub_pool,
+    not_covered,
+    small_sample,
+    usual_leg,
 )
 from flight_pipeline.serve import ServeMeta
 from flight_pipeline.serve_search import mask_has
@@ -88,6 +104,18 @@ class SearchStore(Protocol):
     def in_data(self, airline: str, number: int) -> bool: ...
     def slots_for(self, airline: str, number: int) -> Sequence[Slot]: ...
     def itineraries_on(self, column: str, slot_ids: list[str]) -> list[dict[str, Any]]: ...
+
+
+class FallbackStore(SearchStore, Protocol):
+    """The reads of specs/008-coverage-fallbacks."""
+
+    def records_for(self, airline: str, number: int) -> list[tuple[Any, ...]]: ...
+    def pool_for(self, hub: str, band: str, time_of_day: str) -> tuple[int, int, int]: ...
+    def analyzed_hubs(self) -> list[str]: ...
+    def route_rows(
+        self, route_id: str, limit: int | None = None
+    ) -> tuple[list[dict[str, Any]], int]: ...
+    def usual_numbers(self, slot_ids: list[str]) -> dict[str, tuple[str, int, float, bytes]]: ...
 
 
 class _Cached:
@@ -247,6 +275,11 @@ def _match(c: Candidate, day: Day | None) -> LookupMatch:
         connected_on_date=c.connected if dated else None,
         numbers_on_date=c.numbers_on_date if dated else None,
         month=_month(r, day.month) if day is not None and day.month is not None else None,
+        small_sample=(
+            small_sample(int(r["count_feasible"]), int(r["paired_days"]), _params)
+            if r["status"] == "insufficient_data"
+            else None
+        ),
     )
 
 
@@ -268,6 +301,94 @@ def _ordered(cs: Sequence[Candidate], day: Day | None) -> list[LookupMatch]:
     return [_match(c, day) for c in top]
 
 
+_params: SearchParameters = PARAMETERS
+
+
+def _records(store: FallbackStore, ref: FlightRef) -> tuple[FlightRecords, list[FlightRecord]]:
+    """A flight's own record on each leg (specs/008 US2): the first 10 by usual departure
+    for the response, and all of them for its usual leg."""
+    code = ref.code()
+    legs = [
+        flight_record(
+            code,
+            str(o),
+            str(d),
+            int(dep),
+            int(arr),
+            scheduled=int(s),
+            on_time=int(ot),
+            cancelled=int(c),
+            diverted=int(dv),
+            excluded=int(e),
+            params=_params,
+        )
+        for o, d, s, ot, c, dv, e, dep, arr in store.records_for(ref.airline, ref.number)
+    ]
+    shown = sorted(legs, key=lambda r: (r.dep_local_min, r.origin, r.dest))[:10]
+    return FlightRecords(flight=ref, legs=shown, total_legs=len(legs)), legs
+
+
+def _pool(store: FallbackStore) -> PoolLookup:
+    def lookup_pool(hub: str, band_: LayoverBand, tod: TimeOfDay) -> HubPool:
+        n, paired, feasible = store.pool_for(hub, band_, tod)
+        return hub_pool(
+            hub, band_, tod, itineraries=n, paired=paired, feasible=feasible, params=_params
+        )
+
+    return lookup_pool
+
+
+def _not_covered(
+    store: FallbackStore, first: list[FlightRecord], second: list[FlightRecord]
+) -> NotCovered:
+    """The reason for the order in which the flights meet, when one does (research R4)."""
+    a, b = usual_leg(first), usual_leg(second)
+    hubs = store.analyzed_hubs()
+    straight = not_covered(a, b, hubs, _pool(store), _params)
+    if straight.reason != "no_meeting_airport":
+        return straight
+    reverse = not_covered(b, a, hubs, _pool(store), _params)
+    return straight if reverse.reason == "no_meeting_airport" else reverse
+
+
+def _alternatives(
+    store: FallbackStore, nc: NotCovered, day: Day | None
+) -> tuple[list[LookupMatch], int]:
+    """Up to 5 covered itineraries from the first flight's origin to the second flight's
+    destination, each with its usual numbers (decision D23)."""
+    if nc.first.origin == nc.second.dest:
+        return [], 0
+    rows, total = store.route_rows(f"{nc.first.origin}-{nc.second.dest}", limit=5)
+    usual = store.usual_numbers(
+        sorted({r["slot_in"] for r in rows} | {r["slot_out"] for r in rows})
+    )
+    index = day.index if day is not None else None
+    out: list[Candidate] = []
+    for row in rows:
+        legs: list[MatchedLeg] = []
+        masks: list[bytes] = []
+        roles: tuple[tuple[Role, str], ...] = (("inbound", "slot_in"), ("outbound", "slot_out"))
+        for role, column in roles:
+            got = usual.get(row[column])
+            if got is None:
+                break
+            airline, number, share, mask = got
+            legs.append(
+                MatchedLeg(role=role, flight_number=_code(airline, number), share_of_days=share)
+            )
+            masks.append(mask)
+        if len(legs) != 2:
+            continue
+        c = Candidate(row, legs)
+        if index is not None:
+            c.numbers_on_date = mask_has(masks[0], index) and mask_has(
+                masks[1], index + int(row["out_day_offset"])
+            )
+            c.connected = _connected(row, index)
+        out.append(c)
+    return _ordered(out, day), total
+
+
 def lookup(store: SearchStore, flights: list[tuple[str, int]], date: dt.date | None) -> Lookup:
     meta = store.meta
     start, end = meta.period.start, meta.period.end
@@ -280,8 +401,13 @@ def lookup(store: SearchStore, flights: list[tuple[str, int]], date: dt.date | N
             month=None if inside else history_month(date, start, end),
         )
     index = day.index if day is not None else None
+    raw = cast("FallbackStore", store)
     store = _Cached(store)
     refs = [FlightRef(airline=a, number=n, in_data=store.in_data(a, n)) for a, n in flights]
+    recorded = [_records(raw, r) for r in refs]
+    nc: NotCovered | None = None
+    alternatives: list[LookupMatch] = []
+    alternatives_total = 0
 
     swapped = False
     if len(flights) == 2:
@@ -318,6 +444,8 @@ def lookup(store: SearchStore, flights: list[tuple[str, int]], date: dt.date | N
                     for c in _single(store, f, index):
                         either.setdefault(c.row["itinerary_id"], c)
                 using = _ordered(list(either.values()), day)
+                nc = _not_covered(raw, recorded[0][1], recorded[1][1])
+                alternatives, alternatives_total = _alternatives(raw, nc, day)
 
     return Lookup(
         data_version=meta.data_version,
@@ -331,4 +459,8 @@ def lookup(store: SearchStore, flights: list[tuple[str, int]], date: dt.date | N
         matches=matches,
         total_matches=total,
         using_either=using,
+        records=[r for r, _ in recorded],
+        not_covered=nc,
+        alternatives=alternatives,
+        alternatives_total=alternatives_total,
     )

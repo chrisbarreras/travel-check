@@ -21,12 +21,18 @@ from typing import Any
 import duckdb
 from pydantic import BaseModel, ConfigDict
 
-from flight_pipeline.api_models import ApiRoute, DataVersion, route_airport_codes
+from flight_pipeline.api_models import (
+    ApiRoute,
+    DataVersion,
+    SearchParameters,
+    route_airport_codes,
+)
 from flight_pipeline.showcase.models import AirportInfo, Assumptions, DataPeriod, RouteFile
 from flight_pipeline.showcase.publish import stable_bytes
 
-# 1.1.0 adds the search tables (specs/007-route-search data-model.md).
-SCHEMA_VERSION = "1.1.0"
+# 1.1.0 adds the search tables (specs/007-route-search data-model.md); 1.2.0 the flight
+# records and hub pools (specs/008-coverage-fallbacks data-model.md).
+SCHEMA_VERSION = "1.2.0"
 DATABASE_NAME = "api/travelcheck.duckdb"
 
 
@@ -41,6 +47,8 @@ class ServeMeta(BaseModel):
     period: DataPeriod
     assumptions: Assumptions  # the published ones: cutoff and minimum sample for rates
     measurements: dict[str, Any]
+    # The search step's fallback parameters (specs/008, decision D24).
+    search: SearchParameters | None = None
 
 
 @dataclass(frozen=True)
@@ -201,6 +209,8 @@ def content_digest(path: Path) -> str:
             ("flight_numbers", "airline, number"),
             ("flight_slots", "airline, number, slot_id"),
             ("search_itineraries", "itinerary_id"),
+            ("flight_records", "airline, number, origin, dest"),
+            ("hub_pools", "hub, band, time_of_day"),
         ):
             digest.update(f"[{table}]\n".encode())
             if table in tables:
@@ -397,6 +407,26 @@ def search_problems(
     ).fetchall():
         if mask_count(bytes(mask)) != paired:
             out.append(f"{itinerary_id}: paired_mask does not hold {paired} days")
+    # specs/008: each record's counts fit its days; each pool equals a recount of the rows.
+    bad = con.execute(
+        "SELECT airline, number, origin, dest FROM flight_records WHERE scheduled_days < 1 "
+        "OR on_time + cancelled + diverted + excluded > scheduled_days OR origin = dest"
+    ).fetchall()
+    out += [f"{a}{n} {o}-{d}: flight record counts do not fit its days" for a, n, o, d in bad]
+    from flight_pipeline.fallbacks import pool_rows
+
+    recount = pool_rows(
+        (str(r[3]), int(r[11]), int(r[12]), int(r[16]), int(r[17])) for r in rows.values()
+    )
+    stored = [
+        tuple(r)
+        for r in con.execute(
+            "SELECT hub, band, time_of_day, itineraries, paired_days, feasible FROM hub_pools "
+            "ORDER BY hub, band, time_of_day"
+        ).fetchall()
+    ]
+    if sorted(recount) != stored:
+        out.append("hub_pools differ from a recount of search_itineraries")
     return out
 
 

@@ -302,6 +302,7 @@ def match(**over: Any) -> dict[str, Any]:
         "connected_on_date": None,
         "numbers_on_date": None,
         "month": None,
+        "small_sample": None,
     }
     return {**base, **over}
 
@@ -322,7 +323,39 @@ def test_lookup_match_ends_and_legs() -> None:
 MONTH = {"month": "2025-03", "status": "ok", "rate": 0.8, "paired_days": 30, "note_ids": []}
 
 
+def record(code: str = "DL988", **over: Any) -> dict[str, Any]:
+    base: dict[str, Any] = {
+        "flight_number": code,
+        "origin": "LIT",
+        "dest": "ATL",
+        "dep_local_min": 360,
+        "arr_local_min": 500,
+        "scheduled_days": 40,
+        "on_time": 30,
+        "cancelled": 2,
+        "diverted": 0,
+        "excluded": 0,
+        "status": "ok",
+        "on_time_rate": 0.75,
+        "small_sample": None,
+    }
+    return {**base, **over}
+
+
+def records_for(flights: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return [
+        {
+            "flight": f,
+            "legs": [record(f"{f['airline']}{f['number']}")] if f["in_data"] else [],
+            "total_legs": 1 if f["in_data"] else 0,
+        }
+        for f in flights
+    ]
+
+
 def lookup(**over: Any) -> dict[str, Any]:
+    if "flights" in over and "records" not in over:
+        over["records"] = records_for(over["flights"])
     base: dict[str, Any] = {
         "data_version": VERSION,
         "period": PERIOD,
@@ -338,6 +371,15 @@ def lookup(**over: Any) -> dict[str, Any]:
         "matches": [match()],
         "total_matches": 1,
         "using_either": [],
+        "records": records_for(
+            [
+                {"airline": "DL", "number": 988, "in_data": True},
+                {"airline": "DL", "number": 1497, "in_data": True},
+            ]
+        ),
+        "not_covered": None,
+        "alternatives": [],
+        "alternatives_total": 0,
     }
     return {**base, **over}
 
@@ -454,3 +496,181 @@ def test_lookup_matches_are_ordered() -> None:
     Lookup.model_validate(lookup(matches=[match(), low, thin], total_matches=3))
     with pytest.raises(ValidationError, match="order"):
         Lookup.model_validate(lookup(matches=[thin, match()], total_matches=2))
+
+
+# --- Coverage fallbacks (specs/008-coverage-fallbacks data-model.md) ---------------------
+
+from flight_pipeline.api_models import (  # noqa: E402
+    FlightRecord,
+    FlightRecords,
+    HubPool,
+    NotCovered,
+    PairCoverage,
+    SmallSample,
+)
+
+SMALL = {"observed_days": 10, "count": 8, "low_tenths": 4, "high_tenths": 10}
+
+
+def test_small_sample_bounds() -> None:
+    SmallSample.model_validate(SMALL)
+    for bad in (
+        {**SMALL, "count": 11},
+        {**SMALL, "low_tenths": 9, "high_tenths": 8},
+        {**SMALL, "high_tenths": 11},
+    ):
+        with pytest.raises(ValidationError):
+            SmallSample.model_validate(bad)
+
+
+def test_flight_record_rate_and_small_sample() -> None:
+    FlightRecord.model_validate(record())
+    with pytest.raises(ValidationError, match="on_time_rate"):
+        FlightRecord.model_validate(record(on_time_rate=0.5))
+    with pytest.raises(ValidationError, match="on_time_rate"):
+        FlightRecord.model_validate(record(status="insufficient_data"))
+    with pytest.raises(ValidationError, match="exceed"):
+        FlightRecord.model_validate(record(cancelled=20))
+    thin = record(
+        scheduled_days=10,
+        on_time=8,
+        cancelled=0,
+        status="insufficient_data",
+        on_time_rate=None,
+        small_sample=SMALL,
+    )
+    FlightRecord.model_validate(thin)
+    with pytest.raises(ValidationError, match="small_sample"):
+        FlightRecord.model_validate({**thin, "on_time": 7})
+    with pytest.raises(ValidationError, match="small_sample"):
+        FlightRecord.model_validate(record(small_sample=SMALL))
+
+
+def test_flight_records_legs() -> None:
+    f = {"airline": "DL", "number": 988, "in_data": True}
+    FlightRecords.model_validate({"flight": f, "legs": [record()], "total_legs": 3})
+    with pytest.raises(ValidationError, match="empty"):
+        FlightRecords.model_validate({"flight": f, "legs": [], "total_legs": 0})
+    with pytest.raises(ValidationError, match="empty"):
+        FlightRecords.model_validate(
+            {"flight": {**f, "in_data": False}, "legs": [record()], "total_legs": 1}
+        )
+    with pytest.raises(ValidationError, match="ordered"):
+        FlightRecords.model_validate(
+            {"flight": f, "legs": [record(dep_local_min=900), record()], "total_legs": 2}
+        )
+    with pytest.raises(ValidationError, match="this flight"):
+        FlightRecords.model_validate({"flight": f, "legs": [record("DL1")], "total_legs": 1})
+
+
+POOL = {
+    "hub": "ATL",
+    "band": "45_59",
+    "time_of_day": "morning",
+    "itineraries": 4,
+    "paired_days": 100,
+    "count_feasible": 80,
+    "status": "ok",
+    "rate": 0.8,
+}
+
+
+def test_hub_pool_rate() -> None:
+    HubPool.model_validate(POOL)
+    HubPool.model_validate({**POOL, "itineraries": 2, "status": "too_few", "rate": None})
+    with pytest.raises(ValidationError, match="rate"):
+        HubPool.model_validate({**POOL, "rate": 0.5})
+    with pytest.raises(ValidationError, match="rate"):
+        HubPool.model_validate({**POOL, "status": "too_few"})
+
+
+def not_covered(**over: Any) -> dict[str, Any]:
+    base: dict[str, Any] = {
+        "reason": "not_sold_or_rare",
+        "first": record("DL988"),
+        "second": record("DL1497", origin="ATL", dest="LGA", dep_local_min=560),
+        "hub": "ATL",
+        "analyzed_hubs": ["ATL", "DFW"],
+        "layover_min": 60,
+        "min_connection_min": 30,
+        "max_layover_min": 240,
+        "hub_pool": POOL,
+    }
+    return {**base, **over}
+
+
+def test_not_covered_reasons_and_facts() -> None:
+    NotCovered.model_validate(not_covered())
+    apart = record("DL1497", origin="SEA", dest="LGA", dep_local_min=560)
+    NotCovered.model_validate(
+        not_covered(
+            reason="no_meeting_airport", second=apart, hub=None, layover_min=None, hub_pool=None
+        )
+    )
+    with pytest.raises(ValidationError, match="no_meeting_airport"):
+        NotCovered.model_validate(not_covered(second=apart))
+    with pytest.raises(ValidationError, match="hub_not_analyzed"):
+        NotCovered.model_validate(not_covered(reason="hub_not_analyzed", hub_pool=None))
+    with pytest.raises(ValidationError, match="hub_pool"):
+        NotCovered.model_validate(not_covered(reason="layover_outside_limits"))
+    with pytest.raises(ValidationError, match="hub must be"):
+        NotCovered.model_validate(not_covered(hub="DFW"))
+
+
+def test_lookup_fallback_fields() -> None:
+    nc = not_covered()
+    Lookup.model_validate(
+        lookup(
+            outcome="no_covered_connection",
+            matches=[],
+            total_matches=0,
+            not_covered=nc,
+            alternatives=[match()],
+            alternatives_total=7,
+        )
+    )
+    with pytest.raises(ValidationError, match="not_covered"):
+        Lookup.model_validate(lookup(not_covered=nc))
+    with pytest.raises(ValidationError, match="alternatives"):
+        Lookup.model_validate(lookup(alternatives=[match()], alternatives_total=1))
+    with pytest.raises(ValidationError, match="records"):
+        Lookup.model_validate(lookup(records=[]))
+
+
+def test_lookup_match_small_sample() -> None:
+    thin = {
+        **RATE_OK,
+        "status": "insufficient_data",
+        "rate": None,
+        "paired_days": 10,
+        "count_feasible": 8,
+    }
+    LookupMatch.model_validate(match(result=thin, small_sample=SMALL))
+    with pytest.raises(ValidationError, match="small_sample"):
+        LookupMatch.model_validate(match(small_sample=SMALL))
+
+
+def test_pair_coverage() -> None:
+    PairCoverage.model_validate(
+        {
+            "data_version": VERSION,
+            "origin": "LIT",
+            "dest": "SEA",
+            "covered": False,
+            "reverse_covered": False,
+            "hubs_from_origin": ["ATL", "DFW"],
+            "hubs_to_dest": [],
+        }
+    )
+    with pytest.raises(ValidationError, match="hubs"):
+        PairCoverage.model_validate(
+            {
+                "data_version": VERSION,
+                "origin": "LIT",
+                "dest": "SEA",
+                "covered": False,
+                "reverse_covered": False,
+                "hubs_from_origin": ["DFW", "ATL"],
+                "hubs_to_dest": [],
+            }
+        )

@@ -64,6 +64,27 @@ NOT_ON_DATE_NUMBERS = (("DL", 8001), ("DL", 8002))
 NOT_ON_DATE_FIRST_DAY = 300
 # In the on-time data, on no slot of a covered itinerary.
 UNCOVERED_NUMBER = ("DL", 4444)
+# specs/008-coverage-fallbacks: (slot, airline, number, origin, dest, dep, arr, days).
+FALLBACK_DAYS = 40
+FALLBACK_SLOTS = [
+    # no meeting airport: DL7001 lands at ATL, DL7002 leaves from SEA
+    ("FB-7001", "DL", 7001, "LIT", "ATL", 360, 480, FALLBACK_DAYS),
+    ("FB-7002", "DL", 7002, "SEA", "LGA", 600, 1080, FALLBACK_DAYS),
+    # meeting at MEM, not an analyzed hub
+    ("FB-7011", "DL", 7011, "LIT", "MEM", 360, 450, FALLBACK_DAYS),
+    ("FB-7012", "DL", 7012, "MEM", "LGA", 510, 720, FALLBACK_DAYS),
+    # meeting at ATL with a 15-minute layover
+    ("FB-7021", "DL", 7021, "LIT", "ATL", 360, 480, FALLBACK_DAYS),
+    ("FB-7022", "DL", 7022, "ATL", "LGA", 495, 630, FALLBACK_DAYS),
+    # meeting at ATL with a 60-minute morning layover, never built: not sold or too rare
+    ("FB-7031", "DL", 7031, "LIT", "ATL", 360, 480, FALLBACK_DAYS),
+    ("FB-7032", "DL", 7032, "ATL", "BOS", 540, 690, FALLBACK_DAYS),
+    # one number on two legs
+    ("FB-7041a", "DL", 7041, "LIT", "ATL", 360, 480, FALLBACK_DAYS),
+    ("FB-7041b", "DL", 7041, "ATL", "LGA", 600, 720, FALLBACK_DAYS - 10),
+    # a thin record: 10 days
+    ("FB-7051", "DL", 7051, "LIT", "ATL", 360, 480, 10),
+]
 
 
 def version() -> DataVersion:
@@ -299,6 +320,16 @@ def search_source(
         "INSERT INTO slots_days SELECT 'UNCOVERED', ?::DATE + d::INTEGER, ?, ? FROM range(10) t(d)",
         [period.start, *UNCOVERED_NUMBER],
     )
+    # specs/008: flights on no covered itinerary, one pair per not-covered reason, a number on
+    # two legs and a thin record. Each flies FALLBACK_DAYS days unless stated.
+    for slot, airline, number, origin, dest, dep, arr, days in FALLBACK_SLOTS:
+        con.execute("INSERT INTO slots VALUES (?, ?)", [slot, days])
+        con.execute("INSERT INTO slot_times VALUES (?, ?, ?, ?, ?)", [slot, origin, dest, dep, arr])
+        con.execute(
+            "INSERT INTO slots_days SELECT ?, ?::DATE + d::INTEGER, ?, ? FROM range(?) t(d)",
+            [slot, period.start, airline, number, days],
+        )
+    serve_search.flights_from_slots(con)
 
 
 if __name__ == "__main__":

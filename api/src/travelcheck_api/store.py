@@ -32,6 +32,7 @@ class Store:
     meta: ServeMeta
     _con: duckdb.DuckDBPyConnection
     _ids: frozenset[str]
+    _hubs: list[str] | None = None
 
     @classmethod
     def open(cls, path: Path) -> Store:
@@ -103,6 +104,89 @@ class Store:
             .fetchall()
         )
         return [FlightSlot(str(s), float(sh), bytes(m)) for s, sh, m in rows]
+
+    # --- Coverage fallbacks (specs/008-coverage-fallbacks) -------------------------------
+
+    def records_for(self, airline: str, number: int) -> list[tuple[Any, ...]]:
+        """(origin, dest, scheduled, on_time, cancelled, diverted, excluded, dep, arr) per leg."""
+        return (
+            self._con.cursor()
+            .execute(
+                "SELECT origin, dest, scheduled_days, on_time, cancelled, diverted, excluded, "
+                "dep_local_min, arr_local_min FROM flight_records "
+                "WHERE airline = ? AND number = ? ORDER BY dep_local_min, origin, dest",
+                [airline, number],
+            )
+            .fetchall()
+        )
+
+    def pool_for(self, hub: str, band: str, time_of_day: str) -> tuple[int, int, int]:
+        """(itineraries, paired days, feasible days) of a hub pool, zeros when there is none."""
+        row = (
+            self._con.cursor()
+            .execute(
+                "SELECT itineraries, paired_days, feasible FROM hub_pools "
+                "WHERE hub = ? AND band = ? AND time_of_day = ?",
+                [hub, band, time_of_day],
+            )
+            .fetchone()
+        )
+        return (0, 0, 0) if row is None else (int(row[0]), int(row[1]), int(row[2]))
+
+    def analyzed_hubs(self) -> list[str]:
+        if self._hubs is None:
+            self._hubs = sorted(
+                str(h)
+                for (h,) in self._con.cursor()
+                .execute("SELECT DISTINCT hub FROM search_itineraries")
+                .fetchall()
+            )
+        return self._hubs
+
+    def route_rows(
+        self, route_id: str, limit: int | None = None
+    ) -> tuple[list[dict[str, Any]], int]:
+        """A route's search rows in feasibility order (at most ``limit``) and their count."""
+        cur = self._con.cursor()
+        order = "ORDER BY rate IS NULL, rate DESC, paired_days DESC, itinerary_id"
+        rows = cur.execute(
+            f"SELECT {', '.join(SEARCH_COLUMNS)} FROM search_itineraries WHERE route_id = ? "
+            f"{order}" + (f" LIMIT {int(limit)}" if limit is not None else ""),
+            [route_id],
+        ).fetchall()
+        [(total,)] = cur.execute(
+            "SELECT count(*) FROM search_itineraries WHERE route_id = ?", [route_id]
+        ).fetchall()
+        return [dict(zip(SEARCH_COLUMNS, r, strict=True)) for r in rows], int(total)
+
+    def usual_numbers(self, slot_ids: list[str]) -> dict[str, tuple[str, int, float, bytes]]:
+        """For each slot, the number it carried on the most days, with its share and mask."""
+        if not slot_ids:
+            return {}
+        marks = ", ".join("?" * len(slot_ids))
+        rows = (
+            self._con.cursor()
+            .execute(
+                "SELECT slot_id, arg_max(airline, share), arg_max(number, share), max(share), "
+                f"arg_max(day_mask, share) FROM flight_slots WHERE slot_id IN ({marks}) "
+                "GROUP BY slot_id",
+                slot_ids,
+            )
+            .fetchall()
+        )
+        return {str(s): (str(a), int(n), float(sh), bytes(m)) for s, a, n, sh, m in rows}
+
+    def pair_hubs(self, origin: str, dest: str) -> tuple[list[str], list[str]]:
+        """The hubs of covered routes from ``origin`` and to ``dest``."""
+        cur = self._con.cursor()
+
+        def hubs(column: str, code: str) -> list[str]:
+            rows = cur.execute(
+                f"SELECT DISTINCT unnest(hubs) FROM routes WHERE {column} = ?", [code]
+            ).fetchall()
+            return sorted(str(h) for (h,) in rows)
+
+        return hubs("origin", origin), hubs("dest", dest)
 
     def itineraries_on(self, column: str, slot_ids: list[str]) -> list[dict[str, Any]]:
         """Search rows whose ``slot_in`` or ``slot_out`` is one of ``slot_ids``."""

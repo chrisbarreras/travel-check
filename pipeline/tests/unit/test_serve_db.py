@@ -235,7 +235,7 @@ def test_search_tables_are_built_and_counted(tmp_path: Path) -> None:
     build(db)
     m = read_meta(db)
     n = sum(len(r.itineraries) for r in routes())
-    assert m.schema_version == "1.1.0"
+    assert m.schema_version == SCHEMA_VERSION
     assert m.measurements["search_itineraries"] == n
     assert m.measurements["search_flight_slots"] > 0
     assert m.data_version == version()
@@ -302,3 +302,38 @@ def test_tampered_search_tables_are_reported(tmp_path: Path, sql: str, message: 
     con.close()
     problems = validate_database(db, SHOWCASE, CONTEXT)
     assert any(message in p for p in problems), problems
+
+
+# --- Flight records and hub pools (specs/008-coverage-fallbacks) -------------------------
+
+
+def test_flight_records_and_hub_pools_are_built(tmp_path: Path) -> None:
+    db = tmp_path / "travelcheck.duckdb"
+    build(db)
+    m = read_meta(db)
+    assert m.search is not None
+    assert m.search.small_sample_floor == 5
+    con = duckdb.connect(str(db), read_only=True)
+    records = con.execute(
+        "SELECT scheduled_days, on_time, cancelled, diverted, excluded FROM flight_records"
+    ).fetchall()
+    assert records
+    assert m.measurements["search_flight_records"] == len(records)
+    # Synthetic flights arrive 30 minutes late on every fifth day of the year.
+    assert all(c == d == e == 0 for _, _, c, d, e in records)
+    assert any(on < days for days, on, *_ in records)
+    pools = con.execute("SELECT itineraries, paired_days, feasible FROM hub_pools").fetchall()
+    assert pools
+    assert all(f <= p for _, p, f in pools)
+    con.close()
+
+
+def test_tampered_hub_pool_is_reported(tmp_path: Path) -> None:
+    db = tmp_path / "travelcheck.duckdb"
+    build(db)
+    con = duckdb.connect(str(db))
+    con.execute(
+        "UPDATE hub_pools SET feasible = feasible + 1 WHERE hub = (SELECT min(hub) FROM hub_pools)"
+    )
+    con.close()
+    assert any("hub_pools" in p for p in validate_database(db, SHOWCASE, CONTEXT))

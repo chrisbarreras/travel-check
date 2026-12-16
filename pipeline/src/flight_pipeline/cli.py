@@ -300,6 +300,7 @@ def cmd_serve_search(cfg: Config, *, validate: bool, sample: int | None) -> str:
     read_table(con, derived(cfg, "itineraries.parquet"), "itineraries")
     read_table(con, derived(cfg, "slots.parquet"), "slots")
     read_table(con, derived(cfg, "slots_days.parquet"), "slots_days")
+    read_table(con, derived(cfg, "flights.parquet"), "flights")
     started = time.perf_counter()
     counts = build(path, con, progress=progress)
     meta = read_meta(path)

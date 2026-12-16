@@ -30,6 +30,13 @@ LOOKUPS = [
     "AF3584,DL557",
     "DL2565,DL557@2024-09-15",
     "DL8002@2025-04-27",
+    # specs/008-coverage-fallbacks: one per not-covered reason, a number on two legs, a thin record
+    "DL7001,DL7002",
+    "DL7011,DL7012",
+    "DL7021,DL7022",
+    "DL7031,DL7032",
+    "DL7041",
+    "DL7051",
 ]
 
 

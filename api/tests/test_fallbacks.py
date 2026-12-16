@@ -1,0 +1,163 @@
+"""Coverage fallbacks in the lookup (specs/008-coverage-fallbacks contracts/api.md).
+
+Fixture flights (tests/fixtures/build_fixture.py FALLBACK_SLOTS), each flying 40 days from
+the period's first day and arriving 30 minutes late on every fifth day of the year:
+- DL7001 LIT-ATL and DL7002 SEA-LGA: no meeting airport;
+- DL7011 LIT-MEM and DL7012 MEM-LGA: MEM is not an analyzed hub;
+- DL7021 and DL7022 at ATL with a 15-minute layover;
+- DL7031 LIT-ATL 08:00 and DL7032 ATL-BOS 09:00: within limits, never built;
+- DL7041 on two legs; DL7051 on 10 days.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+from pathlib import Path
+
+import duckdb
+from fastapi.testclient import TestClient
+from flight_pipeline.api_models import Lookup
+from flight_pipeline.fallbacks import band, hub_pool, time_of_day
+
+
+def get(client: TestClient, flights: str, date: str | None = None) -> Lookup:
+    params = {"flights": flights} | ({"date": date} if date else {})
+    r = client.get("/v1/lookup", params=params)
+    assert r.status_code == 200, r.text
+    return Lookup.model_validate_json(r.content)
+
+
+def late_days(days: int) -> int:
+    start = dt.date(2024, 7, 1)
+    return sum(1 for d in range(days) if (start + dt.timedelta(d)).timetuple().tm_yday % 5 == 0)
+
+
+def test_no_meeting_airport(client: TestClient) -> None:
+    got = get(client, "DL7001,DL7002")
+    assert got.outcome == "no_covered_connection"
+    nc = got.not_covered
+    assert nc is not None
+    assert nc.reason == "no_meeting_airport"
+    assert (nc.first.dest, nc.second.origin) == ("ATL", "SEA")
+    assert nc.hub_pool is None
+    # Alternatives between the first flight's origin and the second's destination.
+    assert got.alternatives_total > 0
+    assert all(m.route_id == "LIT-LGA" for m in got.alternatives)
+    assert len(got.alternatives) <= 5
+
+
+def test_hub_not_analyzed(client: TestClient) -> None:
+    nc = get(client, "DL7011,DL7012").not_covered
+    assert nc is not None
+    assert nc.reason == "hub_not_analyzed"
+    assert nc.hub == "MEM"
+    assert nc.layover_min == 60
+    assert "MEM" not in nc.analyzed_hubs
+    assert "ATL" in nc.analyzed_hubs
+
+
+def test_layover_outside_limits(client: TestClient) -> None:
+    nc = get(client, "DL7021,DL7022").not_covered
+    assert nc is not None
+    assert nc.reason == "layover_outside_limits"
+    assert nc.layover_min == 15
+    assert (nc.min_connection_min, nc.max_layover_min) == (30, 240)
+
+
+def test_not_sold_or_rare_with_a_recounted_hub_pool(client: TestClient, fixture_db: Path) -> None:
+    got = get(client, "DL7031,DL7032")
+    nc = got.not_covered
+    assert nc is not None
+    assert nc.reason == "not_sold_or_rare"
+    pool = nc.hub_pool
+    assert pool is not None
+    assert (pool.hub, pool.band, pool.time_of_day) == ("ATL", "60_89", "morning")
+    con = duckdb.connect(
+        str(fixture_db), read_only=True, config={"memory_limit": "256MB", "threads": 1}
+    )
+    rows = con.execute(
+        "SELECT layover_min, hub_arr_local_min, paired_days, count_feasible "
+        "FROM search_itineraries "
+        "WHERE hub = 'ATL' AND paired_days > 0"
+    ).fetchall()
+    con.close()
+    same = [r for r in rows if band(r[0]) == "60_89" and time_of_day(r[1]) == "morning"]
+    expected = hub_pool(
+        "ATL",
+        "60_89",
+        "morning",
+        itineraries=len(same),
+        paired=sum(r[2] for r in same),
+        feasible=sum(r[3] for r in same),
+    )
+    assert pool == expected
+
+
+def test_reversed_pair_reasons_in_the_order_that_meets(client: TestClient) -> None:
+    nc = get(client, "DL7032,DL7031").not_covered
+    assert nc is not None
+    assert nc.reason == "not_sold_or_rare"
+    assert nc.first.flight_number == "DL7031"
+
+
+def test_each_flight_record_is_a_recount(client: TestClient) -> None:
+    got = get(client, "DL7031,DL7032")
+    [a, b] = got.records
+    assert [len(a.legs), len(b.legs)] == [1, 1]
+    leg = a.legs[0]
+    assert (leg.origin, leg.dest, leg.scheduled_days) == ("LIT", "ATL", 40)
+    assert leg.on_time == 40 - late_days(40)
+    assert (leg.cancelled, leg.diverted, leg.excluded) == (0, 0, 0)
+    assert leg.status == "ok"
+    assert leg.on_time_rate is not None
+
+
+def test_a_number_on_two_legs(client: TestClient) -> None:
+    [rec] = get(client, "DL7041").records
+    assert [(leg.origin, leg.dest) for leg in rec.legs] == [("LIT", "ATL"), ("ATL", "LGA")]
+    assert rec.total_legs == 2
+    assert rec.legs[1].scheduled_days == 30
+
+
+def test_a_thin_record_has_counts_not_a_rate(client: TestClient) -> None:
+    [rec] = get(client, "DL7051").records
+    leg = rec.legs[0]
+    assert leg.status == "insufficient_data"
+    assert leg.on_time_rate is None
+    assert leg.small_sample is not None
+    assert (leg.small_sample.observed_days, leg.small_sample.count) == (10, 10 - late_days(10))
+
+
+def test_a_number_not_in_the_data_has_no_record(client: TestClient) -> None:
+    got = get(client, "AF3584,DL557")
+    assert got.records[0].legs == []
+    assert got.records[0].total_legs == 0
+    assert got.not_covered is None
+
+
+def test_records_come_with_found_lookups_too(client: TestClient) -> None:
+    got = get(client, "DL1565,DL557")
+    assert got.outcome == "found"
+    assert all(r.legs for r in got.records)
+    assert got.not_covered is None
+    assert got.alternatives == []
+
+
+def test_thin_matches_carry_a_small_sample(client: TestClient) -> None:
+    got = get(client, "DL1565,DL557")
+    thin = next(m for m in got.matches if m.result.status == "insufficient_data")
+    assert thin.small_sample is not None
+    assert thin.small_sample.observed_days == thin.result.paired_days
+    ok = next(m for m in got.matches if m.result.status == "ok")
+    assert ok.small_sample is None
+
+
+def test_small_samples_endpoint(client: TestClient) -> None:
+    r = client.get("/v1/routes/LIT-BOS/small-samples")
+    assert r.status_code == 200
+    body = r.json()
+    assert list(body["items"]) == ["LIT-ATL-BOS:SYNTHETIC-THIN"]
+    assert body["parameters"]["small_sample_floor"] == 5
+    # One day only: below the floor, no item.
+    assert client.get("/v1/routes/SMF-LGA/small-samples").json()["items"] == {}
+    assert client.get("/v1/routes/LGA-LIT/small-samples").json()["error"] == "reverse_covered"
