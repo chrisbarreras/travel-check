@@ -122,12 +122,15 @@ def run(
     if Lookup.model_validate(body).outcome != "number_not_in_data":
         raise SmokeError("/v1/lookup ZZ9999: expected number_not_in_data")
     lines.append(f"/v1/lookup?flights=ZZ9999: not in the data, in {t * 1000:.0f} ms")
+    # Coverage must agree with the route list, whatever the data holds: the fixture covers
+    # LIT-LGA in one direction only, the published data in both.
+    listed = {r.route_id for r in routes.routes}
     origin, dest = SHOWCASE_ROUTE.split("-")
     body, t = timed(client, f"/v1/coverage/{dest}-{origin}")
     pair = PairCoverage.model_validate(body)
-    if pair.covered or not pair.reverse_covered:
-        raise SmokeError(f"/v1/coverage/{dest}-{origin}: expected only the reverse covered")
-    lines.append(f"/v1/coverage/{dest}-{origin}: reverse covered, in {t * 1000:.0f} ms")
+    if (pair.covered, pair.reverse_covered) != (f"{dest}-{origin}" in listed, True):
+        raise SmokeError(f"/v1/coverage/{dest}-{origin}: differs from the route list")
+    lines.append(f"/v1/coverage/{dest}-{origin}: agrees with the routes, in {t * 1000:.0f} ms")
     return lines
 
 
