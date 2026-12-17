@@ -342,6 +342,18 @@ describe("How the numbers work (FR-010)", () => {
     for (const d of index.definitions) expect(screen.getByText(d.text)).toBeInTheDocument();
   });
 
+  it("dates the passenger count by the ticket sample, not by the flights (specs/011 FR-004)", async () => {
+    const changed = clone(index);
+    changed.period.db1b_quarters = ["2023-1", "2023-2", "2023-3", "2023-4"];
+    const [route] = routes;
+    const it_ = route?.itineraries[0];
+    if (!route || !it_) throw new Error("no itinerary");
+    open(link(route.route_id, it_.itinerary_id), memorySource({ ...files, "index.json": changed }));
+    expect(
+      await screen.findByText(/sampled passengers flew this routing in Jan 2023 – Dec 2023/),
+    ).toBeInTheDocument();
+  });
+
   it("gives the ticket sample's own period (specs/011 FR-004)", async () => {
     open("?view=method");
     await screen.findByRole("heading", { name: "How the numbers work" });

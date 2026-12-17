@@ -158,7 +158,7 @@ The typical scheduled nonstop time of an airport pair is the median scheduled el
 
 ### Sold routings
 
-As in Phase 0: sampled DB1B passengers on the same origin, hub, destination and selling airlines, summed over the period. Several itineraries can share one routing; each reports the routing's passengers and how many itineraries share it.
+As in Phase 0: sampled DB1B passengers on the same origin, hub, destination and selling airlines, summed over the ticket sample's own quarters. Several itineraries can share one routing; each reports the routing's passengers and how many itineraries share it.
 
 ### Comparisons
 
