@@ -33,7 +33,8 @@ from flight_pipeline.showcase.publish import stable_bytes
 
 # 1.1.0 adds the search tables (specs/007-route-search data-model.md); 1.2.0 the flight
 # records and hub pools (specs/008-coverage-fallbacks data-model.md); 1.3.0 the trips with two
-# stops (specs/010-multi-stop data-model.md).
+# stops (specs/010-multi-stop data-model.md); 1.4.0 the days that are not counted or not known
+# (specs/011-more-data contracts/api.md).
 SCHEMA_VERSION = "1.4.0"
 DATABASE_NAME = "api/travelcheck.duckdb"
 

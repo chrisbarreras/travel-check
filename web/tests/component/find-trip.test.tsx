@@ -278,6 +278,24 @@ describe("paste flight numbers (US2)", () => {
     expect(findTrip()).toHaveTextContent(/This trip was not scheduled to connect on Sun, Apr 27/);
   });
 
+  it.each([
+    ["DL8002@2025-04-27", "DL8002 2025-04-27", "Add the connecting flight to narrow it."],
+    ["DL1565", "DL1565", "Add the connecting flight or a date to narrow it."],
+  ])("says when the list is shortened, for %s (specs/011 round 8)", async (name, text, advice) => {
+    const value = { ...lookupFixture(name), total_matches: 131 };
+    const shown = value.matches.length;
+    open("/", search({ lookup: () => Promise.resolve({ ok: true, value }) }));
+    await paste(text);
+    expect(
+      await screen.findByText(
+        (_, e) =>
+          e?.tagName === "P" &&
+          e.textContent.endsWith(`Showing the ${String(shown)} most reliable. ${advice}`) &&
+          e.textContent.startsWith("131 itineraries use DL"),
+      ),
+    ).toBeInTheDocument();
+  });
+
   it("names the covered trip's order on a day without a connection (specs/011 round 6)", async () => {
     open("/");
     await paste("DL8002 DL8001 2025-04-27");

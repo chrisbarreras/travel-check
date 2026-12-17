@@ -356,6 +356,13 @@ function ServiceResults({
         {lookup.matches[0].dest}.
       </p>
     ) : null;
+  const shortened =
+    one && lookup.total_matches > lookup.matches.length ? (
+      <p>
+        {lookup.total_matches} itineraries use {names[0]}. Showing the {lookup.matches.length} most
+        reliable. Add the connecting flight{lookup.date ? "" : " or a date"} to narrow it.
+      </p>
+    ) : null;
   switch (lookup.outcome) {
     case "number_not_in_data":
       return (
@@ -439,6 +446,7 @@ function ServiceResults({
         <div className="lookup-message">
           {otherOrder}
           <p role="alert">{notOnDateText(lookup.date ?? "", names.length)}</p>
+          {shortened}
           {one ? records : null}
           {one && lookup.records[0]?.legs.length ? (
             <h3 className="results-heading">Covered itineraries that use {names[0]}</h3>
@@ -451,12 +459,7 @@ function ServiceResults({
       return (
         <div className="lookup-message">
           {otherOrder}
-          {lookup.flights.length === 1 && lookup.total_matches > lookup.matches.length ? (
-            <p>
-              {lookup.total_matches} itineraries use {names[0]}. Showing the {lookup.matches.length}{" "}
-              most reliable. Add the connecting flight or a date to narrow it.
-            </p>
-          ) : null}
+          {shortened}
           {one ? records : null}
           {one && lookup.records[0]?.legs.length ? (
             <h3 className="results-heading">Covered itineraries that use {names[0]}</h3>

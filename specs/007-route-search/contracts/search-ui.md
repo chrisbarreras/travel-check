@@ -36,7 +36,7 @@ These are unit-tested without a browser.
 | `not_on_date` | "No covered one-stop itinerary with these flight numbers was scheduled to connect on <date>. Whether the flights connected in another way is not known here. The result over the whole period:" then the result labelled with the period. With one number, without the second sentence. Never that "these flights" did not connect: a number can fly several legs a day (specs/011 review rounds 4 to 6) |
 | Date outside the period | "History for March 2025: worked on 82% of 22 days." (whole percent with the sample, as every rate on the site; aligned in review round 2) or "insufficient data (9 days)". Never "will" or "expected". The full-period result beside it is labelled |
 | Swapped | "These flights are covered in the other order; showing <origin> to <dest>." For every outcome with matches (specs/011 review round 6) |
-| One number, many matches | "<total> itineraries use DL988. Showing the 50 most reliable. Add the connecting flight or a date to narrow it." |
+| One number, many matches | "<total> itineraries use DL988. Showing the 50 most reliable. Add the connecting flight or a date to narrow it." Also for `not_on_date`. With a date given, without "or a date" |
 | Unreadable | "No flight number found. Use forms like DL 988, DL988 or Delta 988." |
 | Waking | "Waking the data service, this can take up to a minute." |
 | Unavailable | "Search is unavailable right now." with Retry. Showcase results follow, headed "Example routes (always available)" |

@@ -96,3 +96,13 @@ After three rounds with a further kind of dated search each, all kinds were comp
 - **Three numbers, any order** (8,857 trips flown that day): all found.
 
 The one difference led to a limit that is now stated in the methodology (D62): 6 trips whose first flight left at 23:59 on some days and after midnight on others.
+
+## Round 8 (2026-12-17): APPROVE
+
+3,466 one-stop and 1,500 two-stop trips recounted, 6,400 dated searches and 68,624 cards compared with the schedule: no difference.
+
+| Finding | Severity | Answer |
+|---|---|---|
+| For a day without a connection, a list cut to 50 did not say so | SHOULD-FIX | Fixed, with a component test |
+| The page advised adding a date when one was given | NIT | Fixed |
+| The database's version history stopped at 1.3.0 | NIT | Fixed |
