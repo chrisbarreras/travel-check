@@ -30,4 +30,4 @@
 - [x] T012 ADR-0020, methodology, roadmap, README; no old period left (SC-006)
 - [x] T013 Publish the database; lock file
 - [X] T014 `validation.md`; review rounds until APPROVE, recorded in `review.md`
-- [ ] T015 PR, merge when the checks pass, live check; phase summary for the owner
+- [X] T015 PR, merge when the checks pass, live check; phase summary for the owner
