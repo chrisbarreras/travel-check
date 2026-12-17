@@ -146,7 +146,9 @@ describe("the address (US2)", () => {
 
   it("says a malformed route is not covered, with a way back (FR-018)", async () => {
     open("?route=NOT-A-ROUTE");
-    expect(await screen.findByRole("alert")).toHaveTextContent("This route is not covered");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "No one-stop itinerary on this route is covered",
+    );
     expect(screen.getByRole("heading", { name: "Route not recognized" })).toBeInTheDocument();
   });
 

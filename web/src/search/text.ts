@@ -78,13 +78,14 @@ export const tripDayText = (date: string, state: TripDay): string => {
  * Only when the numbers were on a covered trip's flights that day (`numbersKnown`) does that
  * speak for the asked flights: otherwise they flew at other times, where they may well have
  * connected (specs/011 review round 4). One number only asks about covered itineraries.
+ * A covered two-stop trip may have used one or two of the numbers: say "one-stop" (round 5).
  */
 export function notOnDateText(date: string, flights: number, numbersKnown: boolean): string {
   const day = dayText(date);
-  const trip = flights > 2 ? "trip" : "itinerary";
+  const trip = flights > 2 ? "trip" : "one-stop itinerary";
   const said =
     flights === 1
-      ? `No covered itinerary that uses this flight was scheduled to connect on ${day}.`
+      ? `No covered one-stop itinerary that uses this flight was scheduled to connect on ${day}.`
       : numbersKnown
         ? `These flights were not scheduled to connect${flights > 2 ? " as a trip" : ""} on ${day}.`
         : `On ${day}, these flight numbers were not ${flights > 2 ? "all" : "both"} on the flights of a covered ${trip}, so whether they connected that day is not known here.`;

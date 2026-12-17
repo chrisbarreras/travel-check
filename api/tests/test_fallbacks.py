@@ -55,6 +55,19 @@ def test_no_covered_connections_there(client: TestClient) -> None:
     assert nc.layover_min == 60
 
 
+def test_the_reasons_speak_for_one_stop_trips_only(client: TestClient) -> None:
+    """specs/011 review round 5: both pairs are flown by a covered two-stop trip, so the page's
+    texts for these reasons may only deny one-stop trips."""
+    r = client.get("/v1/two-stop/lookup", params={"flights": "DL8201,DL8202,DL8203"})
+    assert r.json()["outcome"] == "found"
+    reasons = []
+    for flights in ("DL8201,DL8202", "DL8202,DL8203"):
+        nc = get(client, flights).not_covered
+        assert nc is not None
+        reasons.append((nc.reason, nc.hub))
+    assert reasons == [("not_sold_or_rare", "ATL"), ("no_covered_connections_there", "SEA")]
+
+
 def test_layover_outside_limits(client: TestClient) -> None:
     nc = get(client, "DL7021,DL7022").not_covered
     assert nc is not None

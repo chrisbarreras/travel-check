@@ -127,13 +127,13 @@ const REASONS: Readonly<Record<UncoveredPair["reason"], (nc: UncoveredPair) => s
   airlines_not_paired: (nc) =>
     `These flights meet at ${nc.hub ?? ""}, but they are sold by different airlines that are not analyzed as partners (${nc.first.flight_number.slice(0, 2)} and ${nc.second.flight_number.slice(0, 2)}), so connections between them are not covered.`,
   no_covered_connections_there: (nc) =>
-    `These flights meet at ${nc.hub ?? ""}, but no connection there is covered: none is both sold as one ticket often enough in the ticket sample and flown on enough days.`,
+    `These flights meet at ${nc.hub ?? ""}, but no one-stop itinerary that connects there is covered: none is both sold as one ticket often enough in the ticket sample and flown on enough days.`,
   leaves_before_arrival: (nc) =>
     `${nc.second.flight_number} leaves ${nc.hub ?? ""} at ${localTime(nc.second.dep_local_min).text}, ${duration(nc.leaves_early_min ?? 0)} before ${nc.first.flight_number} arrives at ${localTime(nc.first.arr_local_min).text} (usual times), so they do not connect.`,
   layover_outside_limits: (nc) =>
     `These flights meet at ${nc.hub ?? ""} with a usual layover of ${duration(nc.layover_min ?? 0)}, outside the analyzed limits of ${duration(nc.min_connection_min)} to ${duration(nc.max_layover_min)}.`,
   not_sold_or_rare: (nc) =>
-    `These flights meet at ${nc.hub ?? ""} with a usual layover of ${duration(nc.layover_min ?? 0)}, but they are not a covered itinerary: the connection is not sold as one ticket often enough in the ticket sample, or did not connect on enough days.`,
+    `These flights meet at ${nc.hub ?? ""} with a usual layover of ${duration(nc.layover_min ?? 0)}, but they are not a covered one-stop itinerary: that trip, from ${nc.first.origin} to ${nc.second.dest}, is not sold as one ticket often enough in the ticket sample, or the flights did not connect on enough days.`,
 };
 
 const legDays = (r: FlightRecord) =>

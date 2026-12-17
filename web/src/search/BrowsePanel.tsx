@@ -157,7 +157,7 @@ function NotCovered({
     <>
       <p>
         No one-stop itinerary from {airportText(from)} to {airportText(to)} is covered in {period}.
-        That happens when no connection between them is sold as one ticket often enough in the
+        That happens when no one-stop trip between them is sold as one ticket often enough in the
         ticket sample, or when the flights connected on too few days to count.
       </p>
       {facts?.reverse_covered ? (

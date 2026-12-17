@@ -31,15 +31,15 @@ Expected: all green.
    sha256sum data/derived/phase1/api/travelcheck.duckdb
    ```
 
-2. Add the search tables. This takes minutes, not the full 92-minute `serve`:
+2. Add the search tables. This takes minutes, not the hours of a full `serve`:
 
    ```sh
    cd pipeline && uv run flight-pipeline serve-search
    ```
 
-   Expected: the measurements report the table row counts:
-   - `flight_numbers` = 34,430;
-   - `search_itineraries` = 146,444;
+   Expected: the measurements report the table row counts, as `measurements` in `api/data.lock.json` gives them for the published data:
+   - `flight_numbers` = `search_flight_numbers`;
+   - `search_itineraries` = `search_itineraries`;
    - `flight_slots` ≈ 0.3 million or fewer;
    - the file grows by at most 60 MB.
 
@@ -67,7 +67,7 @@ Expected: all green.
    cd api && uv run python scripts/lookup_coverage.py ../data/derived/phase1/api/travelcheck.duckdb
    ```
 
-   Expected: for each of the 146,444 itineraries, the lookup of its most common inbound and outbound numbers finds it. Record the result.
+   Expected: for each itinerary, the lookup of its most common inbound and outbound numbers finds it. Record the result.
 
 ## 3. Publish and deploy
 

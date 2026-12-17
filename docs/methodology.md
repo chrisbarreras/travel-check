@@ -252,11 +252,13 @@ When a search finds no covered itinerary, the page says why and shows what the d
   The reasons follow the itinerary builder's own rules (the minimum connection time is the hub's own when the configuration sets one):
   1. they do not meet at an airport;
   2. the second flight returns to the first one's origin: a round trip, not a one-stop itinerary;
-  3. they meet at an airport where no connection is covered: none is both sold often enough and flown on enough days;
+  3. they meet at an airport where no one-stop itinerary connects that is covered: none is both sold often enough and flown on enough days;
   4. they are sold by different airlines that are not a listed partner pair, which the builder never connects;
   5. the second flight usually leaves before the first arrives. Clock times wrap at midnight, so a gap of more than 12 hours is read as leaving that much earlier when the second flight leaves earlier by the clock, or the first lands after midnight (its arrival clock time is more than 12 hours before its departure). Overnight flights from Hawaii step back less, so they are described as a long wait instead; both statements are true;
   6. the usual layover is outside the analyzed limits: the minimum connection time (30 minutes, or 45 for partner airlines) to 4 hours;
-  7. otherwise, the connection is not sold as one ticket often enough in the DB1B sample, or did not connect on enough days.
+  7. otherwise, the one-stop trip is not sold as one ticket often enough in the DB1B sample, or the flights did not connect on enough days.
+
+  These reasons are about one-stop trips. The same two flights can still be part of a covered trip with two stops, which a lookup of all three flights finds.
 - **Similar connections at a hub.** A pooled share of days over every covered itinerary at the same hub, in the same layover band (under 45 minutes, 45–59, 60–89, 90–119, 2 hours or more) and with the inbound arrival in the same part of the day (morning before 12:00, afternoon, evening from 18:00). It is all their feasible days divided by all their paired days, and needs at least 3 itineraries and 30 paired days. Each itinerary's paired day is one scheduled connection, so the page gives the sample as scheduled connections, not days. It describes similar connections, not the flights asked about, and is never ranked against itineraries.
 - **Covered alternatives:** the covered itineraries between the first flight's origin and the second flight's destination, the most reliable first.
 - **Small samples.** From 5 observed days up to the 30-day minimum, the page gives counts, not a rate. For example: "worked on 8 of the 10 days we saw — too few days for a rate; roughly between 4 and 10 in 10 days".

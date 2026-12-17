@@ -50,6 +50,8 @@ LOOKUPS = [
     "DL7001,DL7002",
     "DL7011,DL7012",
     "DL7021,DL7022",
+    "DL8201,DL8202",  # specs/011 round 5: both pairs are part of a covered two-stop trip
+    "DL8202,DL8203",
     "DL7031,DL7032",
     "DL7041",
     "DL7051",

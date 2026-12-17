@@ -47,7 +47,10 @@ Full definitions: the site's "How the numbers work" page and [docs/methodology.m
 
 Requires [uv](https://docs.astral.sh/uv/) (it installs Python 3.13) and about 6 GB of disk space (each DB1B quarter is extracted to about 2 GB while it is processed, then deleted).
 
+The Phase 0 code and results are frozen at the tag `phase0-final`; the current code no longer reads its configuration.
+
 ```bash
+git checkout phase0-final                                # back to the current code: git checkout main
 cd pipeline
 uv sync
 uv run pytest                                            # unit and end-to-end tests, no network

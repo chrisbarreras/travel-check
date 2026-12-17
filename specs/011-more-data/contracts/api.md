@@ -23,7 +23,7 @@ These are the states of the two-stop lookup ([010's contract](../../010-multi-st
 
 | Before | Now |
 |---|---|
-| `reason`: `hub_not_analyzed` | `no_covered_connections_there`: the flights meet at an airport where no connection is covered |
+| `reason`: `hub_not_analyzed` | `no_covered_connections_there`: the flights meet at an airport where no covered one-stop itinerary connects. Covered two-stop trips may, so a client must not say that no connection there is covered |
 | `analyzed_hubs`: list | Removed |
 
 ## Database

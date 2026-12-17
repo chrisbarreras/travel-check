@@ -39,7 +39,7 @@ The API is read-only. Every response is JSON in UTF-8. The machine-readable cont
 | Covered | 200 | `ApiRoute` |
 | `route_id` not `AAA-BBB`, or origin = dest | 400 | `bad_request`, "Route ids look like LIT-LGA: two airport codes joined by a hyphen." |
 | Only `BBB-AAA` covered | 404 | `reverse_covered`, with `reverse_route_id` |
-| Neither direction | 404 | `not_covered`, "This route is not covered in the data period (July 2024 to June 2025)." The period comes from `meta` |
+| Neither direction | 404 | `not_covered`, "No one-stop itinerary on this route is covered in the data period (November 2025 to October 2026)." The period comes from `meta` |
 
 Ids are matched after upper-casing; the canonical id is upper-case.
 

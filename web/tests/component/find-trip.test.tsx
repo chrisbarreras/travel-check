@@ -1,6 +1,6 @@
 // "Find a trip" (specs/007-route-search US1 to US4, contracts/search-ui.md). The data service
 // is stood in for with responses the API itself wrote (tests/fixtures/api/).
-import { screen, waitFor, within } from "@testing-library/react";
+import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type {
@@ -137,7 +137,7 @@ describe("browse by airports (US1)", () => {
     expect(await screen.findByText(/No one-stop itinerary from Little Rock/)).toBeInTheDocument();
     expect(
       screen.getByText(
-        /when no connection between them is sold as one ticket often enough in the ticket sample, or when the flights connected on too few days to count\./,
+        /when no one-stop trip between them is sold as one ticket often enough in the ticket sample, or when the flights connected on too few days to count\./,
       ),
     ).toBeInTheDocument();
   });
@@ -278,7 +278,7 @@ describe("paste flight numbers (US2)", () => {
     open("/");
     await paste("DL8101 DL8102 2025-02-17");
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      /^On Mon, Feb 17, 2025, these flight numbers were not both on the flights of a covered itinerary, so whether they connected that day is not known here\. The result over the whole period:$/,
+      /^On Mon, Feb 17, 2025, these flight numbers were not both on the flights of a covered one-stop itinerary, so whether they connected that day is not known here\. The result over the whole period:$/,
     );
     expect(findTrip()).not.toHaveTextContent(/These flights were not scheduled to connect/);
     expect(findTrip()).toHaveTextContent(
@@ -359,7 +359,7 @@ describe("review round 1", () => {
     await paste("DL8002 2025-04-27");
     expect(
       await screen.findByText(
-        /^No covered itinerary that uses this flight was scheduled to connect on Sun, Apr 27, 2025\. The result over/,
+        /^No covered one-stop itinerary that uses this flight was scheduled to connect on Sun, Apr 27, 2025\. The result over/,
       ),
     ).toBeInTheDocument();
   });
@@ -465,9 +465,28 @@ describe("coverage fallbacks (specs/008)", () => {
     open("/");
     await paste("DL7011 DL7012");
     expect(
-      await screen.findByText(/meet at MEM, but no connection there is covered/),
+      await screen.findByText(
+        /meet at MEM, but no one-stop itinerary that connects there is covered/,
+      ),
     ).toBeInTheDocument();
     expect(screen.queryByText(/Similar connections/)).toBeNull();
+  });
+
+  it("claims nothing about two-stop trips that use both flights (specs/011 round 5)", async () => {
+    // Both pairs are part of LIT-ATL-SEA-ANC, which is covered.
+    const pages = [
+      ["DL8202 DL8203", /meet at SEA, but no one-stop itinerary that connects there is covered/],
+      [
+        "DL8201 DL8202",
+        /not a covered one-stop itinerary: that trip, from LIT to SEA, is not sold/,
+      ],
+    ] as const;
+    for (const [flights, text] of pages) {
+      open("/");
+      await paste(flights);
+      expect(await screen.findByText(text)).toBeInTheDocument();
+      cleanup();
+    }
   });
 
   it("gives the layover limits", async () => {
@@ -550,7 +569,7 @@ describe("coverage fallbacks, review round 1 (specs/008)", () => {
     const swapped = await screen.findByText(
       /The flights were in reverse order: DL7031 comes first/,
     );
-    const reason = screen.getByText(/not a covered itinerary/);
+    const reason = screen.getByText(/not a covered one-stop itinerary/);
     expect(swapped.compareDocumentPosition(reason) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 

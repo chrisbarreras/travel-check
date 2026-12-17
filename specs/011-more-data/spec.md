@@ -121,7 +121,7 @@ A visitor looks up a one-stop trip with a past date. The page says only what is 
 
 - **FR-009**: A dated one-stop answer MUST tell apart: scheduled to connect and counted; scheduled but not counted; not known, because part of the trip is outside the data; not scheduled to connect.
 - **FR-010**: No text may say or suggest that a connection worked on a given day.
-- **FR-011**: The reason "this airport is not analyzed" MUST be replaced by the true one: no connection there is sold often enough.
+- **FR-011**: The reason "this airport is not analyzed" MUST be replaced by the true one: no one-stop trip through it is both sold and flown often enough.
 - **FR-012**: A link with two equal flight numbers MUST be looked up as two flights.
 
 **Examples and page**

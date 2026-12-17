@@ -109,8 +109,8 @@ for (const width of [360, 1280]) {
     );
     await page.setViewportSize({ width, height: 900 });
     for (const [search, text] of [
-      ["./?route=LGA-LIT", "Only the other direction is covered"],
-      ["./?route=SEA-MIA", "This route is not covered"],
+      ["./?route=LGA-LIT", "Only the other direction has covered one-stop itineraries"],
+      ["./?route=SEA-MIA", "No one-stop itinerary on this route is covered"],
     ] as const) {
       await page.goto(search);
       await expect(page.getByRole("alert")).toContainText(text);

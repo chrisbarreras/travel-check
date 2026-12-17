@@ -10,7 +10,10 @@ How to run and verify this feature. Commands run from the repository root unless
 
 ## Setup
 
+This feature's code and results are frozen at the tag `phase0-final`; the current code no longer reads `config/phase0.toml`.
+
 ```bash
+git checkout phase0-final
 cd pipeline
 uv sync
 ```

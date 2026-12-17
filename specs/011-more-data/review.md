@@ -55,3 +55,13 @@ No wrong rate, count or stored day: 618 one-stop trips recounted, and the day of
 | The README said that the current build uses "the same data" as Phase 0, with a command that fails on a fresh copy. Two quickstarts had the old period or command | BLOCKING | Fixed in all three: the current periods, and `run` with its download |
 
 Checked against the flight records with 18,000 random lookups by date: 56 answers with the firm sentence, none contradicted; 3,009 answers "not known", of which 145 had really connected.
+
+## Round 5 (2026-12-17): CHANGES REQUIRED
+
+No wrong number: 2,504 one-stop and 1,200 two-stop trips recounted, and 1,390 dated answers with the firm sentence, none contradicted.
+
+| Finding | Severity | Answer |
+|---|---|---|
+| "No connection there is covered" was shown at airports where covered two-stop trips connect | BLOCKING | Fixed (D60): it speaks of one-stop itineraries. The same gap was in the "not sold" reason, two messages for a date, the browse text and the two route messages: all limited the same way. API and component tests with two pairs from a covered two-stop trip |
+| The quickstart of feature 007 expected the old row counts | NIT | Fixed, there and in 010: they point to `api/data.lock.json` |
+| The README's Phase 0 commands need the tag `phase0-final` | NIT | Fixed, there and in the 001 quickstart |
