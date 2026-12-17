@@ -13,11 +13,19 @@ Fixture facts (tests/fixtures/build_fixture.py):
 
 from __future__ import annotations
 
+import datetime as dt
+import shutil
+from pathlib import Path
 from typing import Any
 
+import duckdb
 import pytest
 from fastapi.testclient import TestClient
 from flight_pipeline.api_models import Lookup
+from flight_pipeline.serve_search import mask_offsets
+
+from travelcheck_api.lookup import lookup
+from travelcheck_api.store import Store
 
 REAL = "LIT-ATL-LGA:DL0530+DL0930"
 
@@ -244,3 +252,29 @@ def test_one_number_on_a_day_without_a_connection(client: TestClient, flights: s
     assert [m.on_date for m in got.matches] == ["not_connected"]
     before = get(client, flights=flights, date="2025-04-26")
     assert before.outcome == "found"
+
+
+def test_an_outbound_dated_the_day_before(fixture_db: Path, tmp_path: Path) -> None:
+    """specs/011 FR-009: from Guam, the second flight is dated the day before the first. The
+    overnight trip of the fixture is given that offset, and its second flight's days move."""
+    path = tmp_path / "guam.duckdb"
+    shutil.copy(fixture_db, path)
+    with duckdb.connect(str(path)) as con:
+        con.execute("UPDATE search_itineraries SET out_day_offset = -1 WHERE route_id = 'SJC-LGA'")
+        [(paired,)] = con.execute(
+            "SELECT paired_mask FROM search_itineraries WHERE route_id = 'SJC-LGA'"
+        ).fetchall()
+        first, last = mask_offsets(bytes(paired))[0], mask_offsets(bytes(paired))[-1]
+    start = dt.date(2024, 7, 1)
+    store = Store.open(path)
+    try:
+
+        def state(day: int) -> list[str | None]:
+            got = lookup(store, [("DL", 8102)], start + dt.timedelta(days=day))
+            return [m.on_date for m in got.matches]
+
+        assert state(first) == ["connected"]  # the trip that left a day later
+        assert state(last - 1) == ["connected"]
+        assert state(364) == ["outside_data"]  # its first flight is dated after the data
+    finally:
+        store.close()

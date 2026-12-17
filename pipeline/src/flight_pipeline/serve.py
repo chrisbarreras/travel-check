@@ -364,6 +364,7 @@ def search_problems(
     from flight_pipeline.serve_search import (
         SEARCH_COLUMNS,
         SEARCH_TABLES,
+        date_line_days,
         mask_count,
         other_days,
         period_days,
@@ -399,7 +400,10 @@ def search_problems(
                 out.append(f"{it.itinerary_id}: no search row")
                 continue
             other = others.get(it.itinerary_id, ([], []))
-            want = search_row(it, route_id, str(row[5]), str(row[6]), n_days, *other)
+            crossed = date_line_days(route_id[:3], it.hub, api.airports)
+            want = search_row(
+                it, route_id, str(row[5]), str(row[6]), n_days, *other, date_line=crossed
+            )
             got = dict(zip(SEARCH_COLUMNS, row, strict=True))
             got["paired_mask"] = bytes(got["paired_mask"])
             if got != want.__dict__:

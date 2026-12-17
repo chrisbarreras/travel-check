@@ -1,6 +1,6 @@
 {
   "built_at": "2026-12-17T10:44:46+00:00",
-  "content_sha256": "eff72515c65e0bfacbd437b2c4a3e3371ecea70069e2a50edd576f9bdfcf9171",
+  "content_sha256": "062b8b27d3146a133cecd09a4de09a2cb0608f9e02d0da85fc3fef79c95e9c05",
   "data_repository": "chrisbarreras/travel-check-data",
   "data_version": {
     "code_version": "0.1.0",
@@ -8,8 +8,8 @@
     "git_commit": "0647a33a51557afa1c1963413282d1523e32f371",
     "notes_sha256": "8648f738e53bce19c6b5b8f6df9af9936c4319d623a06b6413778b71a9bf4387"
   },
-  "database_bytes": 289681408,
-  "database_sha256": "891e04681d67bb0671317fc2a037eae1508509370ab755a95e98dfd6433c8549",
+  "database_bytes": 324808704,
+  "database_sha256": "698f2a54078b09f879ca3eb0ac3d739f44cdb520611334b8cb7d5f6dc391747a",
   "measurements": {
     "batch_origins": 8,
     "batches": 41,
@@ -21,6 +21,11 @@
     "paired_days": 57821565,
     "peak_batch_paired_days": 2801041,
     "routes": 28404,
+    "search_flight_numbers": 31542,
+    "search_flight_records": 228289,
+    "search_flight_slots": 73026,
+    "search_hub_pools": 637,
+    "search_itineraries": 195364,
     "showcase_routes": [
       "BOS-ATL",
       "BOS-LAX",
@@ -34,8 +39,10 @@
       "SAT-DCA",
       "SAT-LGA",
       "XNA-LGA"
-    ]
+    ],
+    "two_stop_slots": 24091,
+    "two_stop_trips": 7729
   },
-  "release_tag": "data-0.1.0-0647a33a5155-b5c05460528f-8648f738e53b-ceff72515c65e",
+  "release_tag": "data-0.1.0-0647a33a5155-b5c05460528f-8648f738e53b-c062b8b27d314",
   "schema_version": "1.4.0"
 }

@@ -357,7 +357,12 @@ function ServiceResults({
         <>
           <div className="lookup-message" role="alert">
             {lookup.flights
-              .filter((f) => !f.in_data)
+              .filter(
+                // A link can name one number twice (specs/011 FR-012): said once.
+                (f, i, all) =>
+                  !f.in_data &&
+                  all.findIndex((g) => g.airline === f.airline && g.number === f.number) === i,
+              )
               .map((f) => (
                 <p key={`${f.airline}${String(f.number)}`}>
                   {f.airline} {f.number} {notInData(period)}

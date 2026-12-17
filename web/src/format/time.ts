@@ -21,21 +21,27 @@ export function localTime(minutes: number): { text: string; dayOffset: number } 
   };
 }
 
+// The airports of the U.S. domestic data on the other side of the date line: Guam, Saipan,
+// Rota and Tinian, a calendar day ahead of all the others.
+const DAY_AHEAD: ReadonlySet<string> = new Set(["GUM", "SPN", "ROP", "TIQ"]);
+
 /**
  * Days between the departure day and the arrival day, both in local time. The schedule gives
  * clock times (0–1439) and the travel time, so the arrival clock minus the departure clock
  * plus travel time is the airports' clock difference, taken within half a day either way.
- * No time-zone data is needed or used.
+ * A flight across the date line differs by more, so its calendar day is added. No time-zone
+ * data is needed or used.
  */
-export function arrivalDayOffset(schedule: {
-  dep_local_min: number;
-  arr_local_min: number;
-  travel_min: number;
-}): number {
+export function arrivalDayOffset(
+  schedule: { dep_local_min: number; arr_local_min: number; travel_min: number },
+  from: string,
+  to: string,
+): number {
   const atOriginClock = schedule.dep_local_min + schedule.travel_min;
   const clockDifference =
     ((((schedule.arr_local_min - atOriginClock) % 1440) + 1440 + 720) % 1440) - 720;
-  return Math.floor((atOriginClock + clockDifference) / 1440);
+  const dateLine = Number(DAY_AHEAD.has(to)) - Number(DAY_AHEAD.has(from));
+  return Math.floor((atOriginClock + clockDifference) / 1440) + dateLine;
 }
 
 /** " +1 day" after an arrival's clock time, or nothing on the day of departure. */

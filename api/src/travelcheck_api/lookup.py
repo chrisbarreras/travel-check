@@ -200,9 +200,11 @@ def _month(row: dict[str, Any], key: str) -> MonthRate:
     )
 
 
-def _on_date(row: dict[str, Any], day: int) -> TripDay:
-    """What is known about the trip whose first flight is dated ``day`` (FR-009)."""
-    if day < 0 or day in row["outside"]:
+def _on_date(row: dict[str, Any], day: int, n_days: int) -> TripDay:
+    """What is known about the trip whose first flight is dated ``day`` (FR-009). That day can
+    be outside the period although the asked flight's is inside: the day before for an
+    overnight connection, the day after for one across the date line."""
+    if not 0 <= day < n_days or day in row["outside"]:
         return "outside_data"
     if mask_has(bytes(row["paired_mask"]), day):
         return "connected"
@@ -221,6 +223,10 @@ class Candidate:
     on_date: TripDay | None = None
 
 
+def _period_days(store: SearchStore) -> int:
+    return (store.meta.period.end - store.meta.period.start).days + 1
+
+
 def _code(airline: str, number: int) -> str:
     return f"{airline}{number}"
 
@@ -236,7 +242,7 @@ def _pair(
     outbound on its own day, ``out_day_offset`` later) and whether the itinerary connected."""
     ins = {s.slot_id: s for s in store.slots_for(*first)}
     outs = {s.slot_id: s for s in store.slots_for(*second)}
-    n_days = (store.meta.period.end - store.meta.period.start).days + 1
+    n_days = _period_days(store)
     ids = [
         k["itinerary_id"] for k in store.keys_on("slot_in", sorted(ins)) if k["slot_out"] in outs
     ]
@@ -258,7 +264,7 @@ def _pair(
             c.numbers_on_date = mask_has(s_in.day_mask, day) and (
                 not 0 <= out_day < n_days or mask_has(s_out.day_mask, out_day)
             )
-            c.on_date = _on_date(row, day)
+            c.on_date = _on_date(row, day, n_days)
         found.append(c)
     return found
 
@@ -286,6 +292,7 @@ def _single(
     """Itineraries that used ``flight`` in either role. With a day (that flight's own date),
     the connection it belongs to left that day for an inbound flight, or ``out_day_offset``
     days earlier for an outbound one. With ``rows``, only those itineraries."""
+    n_days = _period_days(store)
     slots = {s.slot_id: s for s in store.slots_for(*flight)}
     found: list[Candidate] = []
     seen: set[str] = set()
@@ -305,7 +312,7 @@ def _single(
             if day is not None:
                 c.numbers_on_date = mask_has(slot.day_mask, day)
                 start = day if role == "inbound" else day - int(row["out_day_offset"])
-                c.on_date = _on_date(row, start)
+                c.on_date = _on_date(row, start, n_days)
             found.append(c)
     return found
 

@@ -33,3 +33,14 @@ No wrong rate and no wrong lookup answer: 500 one-stop trips recounted. Eleven d
 After round 1 only the quoted sentences had been corrected. This time every document, comment and page text was searched for the old hub wording, periods and figures.
 
 **For the owner:** the LaGuardia disruption note's FAA page was checked only through a search engine's quotation, as `config/disruption_notes.toml` says. Open it once to confirm.
+
+## Round 3 (2026-12-17): CHANGES REQUIRED
+
+Every rate, count and day compared with the reviewer's own recount agreed (653 one-stop and 250 two-stop trips).
+
+| Finding | Severity | Answer |
+|---|---|---|
+| For the 3 trips from Guam, a lookup by date took the wrong day for the second flight, so a day could read "not scheduled" when it was | BLOCKING | Fixed (D58): the stored day is now −1. An independent check over all 195,364 trips found exactly these 3 before and none after. The reported lookups give the right state. The database was published again; only these 3 values changed. Unit and API tests |
+| A link with the same unknown number twice gave its message twice | NIT | Fixed, with a component test |
+
+Found while fixing it: the "+1 day" beside arrival times had the same fault on the site, for the 6 trips that touch Guam. Fixed, with unit tests.

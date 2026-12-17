@@ -25,7 +25,7 @@ import duckdb
 
 from flight_pipeline.api_models import ApiRoute, SearchParameters
 from flight_pipeline.fallbacks import PARAMETERS, pool_rows
-from flight_pipeline.showcase.models import DataPeriod, ShowcaseItinerary
+from flight_pipeline.showcase.models import AirportInfo, DataPeriod, ShowcaseItinerary
 
 SEARCH_TABLES = (
     "flight_numbers",
@@ -103,14 +103,24 @@ def flight_slot_row(
     )
 
 
-def outbound_day_offset(schedule: Any) -> int:
+def date_line_days(origin: str, hub: str, airports: Iterable[AirportInfo]) -> int:
+    """The calendar day gained or lost by crossing the date line on the first flight: -1 from
+    Guam or Saipan, 1 to them, else 0. They are the only airports of the U.S. domestic data
+    in the eastern hemisphere. A missing airport is an error."""
+    east = {a.code: a.lon > 0 for a in airports}
+    return int(east[hub]) - int(east[origin])
+
+
+def outbound_day_offset(schedule: Any, date_line: int = 0) -> int:
     """Days from the inbound flight's service date to the outbound flight's, from the usual
     schedule (review round 1): 0 for a same-day connection, 1 when the outbound leaves the
-    next day. Local clock times are at each airport, so the origin-to-hub clock difference
-    is recovered from the inbound flight's duration first."""
+    next day, -1 when it is dated the day before, across the date line. Local clock times are
+    at each airport, so the origin-to-hub clock difference is recovered from the inbound
+    flight's duration first. Clocks alone give it within half a day either way: Guam's 20
+    hours ahead of Honolulu look like 4 behind, so ``date_line`` adds the day."""
     dep, inbound = schedule.dep_local_min, schedule.inbound_min
     shift = ((dep + inbound - schedule.hub_arr_local_min + 720) % 1440) - 720
-    return (dep - shift + inbound + schedule.layover_min) // 1440
+    return (dep - shift + inbound + schedule.layover_min) // 1440 + date_line
 
 
 @dataclass(frozen=True)
@@ -161,6 +171,8 @@ def search_row(
     n_days: int,
     not_counted: Sequence[int] = (),
     outside: Sequence[int] = (),
+    *,
+    date_line: int = 0,
 ) -> SearchRow:
     origin, dest = route_id.split("-")
     return SearchRow(
@@ -177,7 +189,7 @@ def search_row(
         arr_local_min=it.schedule.arr_local_min,
         layover_min=it.schedule.layover_min,
         hub_arr_local_min=it.schedule.hub_arr_local_min,
-        out_day_offset=outbound_day_offset(it.schedule),
+        out_day_offset=outbound_day_offset(it.schedule, date_line),
         status=it.result.status,
         rate=it.result.rate,
         paired_days=it.result.paired_days,
@@ -393,7 +405,9 @@ def build(
                     raise ValueError(f"{it.itinerary_id}: not in the itineraries table")
                 s_in, s_out = slot_of[it.itinerary_id]
                 other = others.get(it.itinerary_id, ([], []))
-                search.append(astuple(search_row(it, route_id, s_in, s_out, n_days, *other)))
+                crossed = date_line_days(route_id[:3], it.hub, doc.airports)
+                row = search_row(it, route_id, s_in, s_out, n_days, *other, date_line=crossed)
+                search.append(astuple(row))
             if progress is not None and n % 2000 == 0:
                 progress(f"serve-search: {n}/{len(route_ids)} routes read")
         search.sort(key=lambda r: r[0])

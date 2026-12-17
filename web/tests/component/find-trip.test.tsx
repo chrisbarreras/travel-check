@@ -235,6 +235,19 @@ describe("paste flight numbers (US2)", () => {
     expect(findTrip()).not.toHaveTextContent(/worked on/);
   });
 
+  it("names an unknown number once when a link has it twice (specs/011 FR-012)", async () => {
+    const base = lookupFixture("AF3584,DL557");
+    const unknown = { airline: "AF", number: 3584, in_data: false };
+    open(
+      "/check/?flights=AF3584,AF3584",
+      search({
+        lookup: () =>
+          Promise.resolve({ ok: true, value: { ...base, flights: [unknown, unknown] } }),
+      }),
+    );
+    expect(await screen.findAllByText(/AF 3584 is not in the U.S. on-time data/)).toHaveLength(1);
+  });
+
   it("says two flights do not connect and lists those using either", async () => {
     open("/");
     await paste("DL4444 DL557");
