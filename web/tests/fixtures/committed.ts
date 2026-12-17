@@ -1,27 +1,28 @@
-// The committed showcase files, read from disk for tests that run in Node (no network).
+// The tests' own example data: a fixed copy of showcase files, so naming a trip or a figure in
+// a test does not tie it to the latest data refresh (specs/011 D53). What is published is
+// checked by published.ts, published-data.test.ts and published/published.spec.ts.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { RouteFile, ShowcaseIndex, ShowcaseManifest } from "@contract";
 
 // Vitest and Playwright run from web/.
-export const showcaseDir = join(process.cwd(), "..", "site-data", "showcase");
+export const showcaseDir = join(process.cwd(), "..", "shared", "test-cases", "showcase");
 
 function read(path: string): unknown {
   return JSON.parse(readFileSync(join(showcaseDir, path), "utf8"));
 }
 
-/** Every committed file, keyed by its path below data/showcase/. */
-export function committedFiles(): Record<string, unknown> {
-  const files: Record<string, unknown> = {
-    "index.json": read("index.json"),
-    "landing.json": read("landing.json"),
-    "manifest.json": read("manifest.json"),
-  };
-  for (const name of readdirSync(join(showcaseDir, "routes"))) {
-    files[`routes/${name}`] = read(`routes/${name}`);
-  }
-  return files;
+/** Every showcase file in `dir`, keyed by its path below data/showcase/. */
+export function filesIn(dir: string): Record<string, unknown> {
+  const names = ["index.json", "landing.json", "manifest.json"];
+  for (const name of readdirSync(join(dir, "routes"))) names.push(`routes/${name}`);
+  return Object.fromEntries(
+    names.map((name) => [name, JSON.parse(readFileSync(join(dir, name), "utf8")) as unknown]),
+  );
 }
+
+/** Every file of the fixed examples, keyed by its path below data/showcase/. */
+export const committedFiles = (): Record<string, unknown> => filesIn(showcaseDir);
 
 export const committedIndex = (): ShowcaseIndex => read("index.json") as ShowcaseIndex;
 export const committedLanding = (): RouteFile => read("landing.json") as RouteFile;

@@ -1,9 +1,9 @@
 """The API test database (specs/006 research R10).
 
 Built with the pipeline's own writer from public data only:
-- the 12 committed showcase routes. LIT-LGA's document lists one itinerary more than its
-  file, as real showcase routes do: a file shows at most 12 of a route's itineraries, the
-  API every one (FR-004's subset rule, review round 1);
+- the 12 showcase routes of the tests' fixed examples. LIT-LGA's document lists one
+  itinerary more than its file, as real showcase routes do: a file shows at most 12 of a
+  route's itineraries, the API every one (FR-004's subset rule, review round 1);
 - synthetic routes outside the showcase, so the transfer-time cross-check covers at least
   20 routes (SC-003). LIT-BOS has an itinerary with enough days and one with too few; the
   others vary the daily series: all cancelled, diverted days, one day only, every day
@@ -44,7 +44,8 @@ from flight_pipeline.showcase.models import (
 from tests.fixtures import two_stop
 
 REPO = Path(__file__).resolve().parents[3]
-SHOWCASE = REPO / "site-data" / "showcase"
+# The tests' fixed examples, not the published ones (specs/011 D53).
+SHOWCASE = REPO / "shared" / "test-cases" / "showcase"
 FIXTURE = REPO / "api" / "data" / "travelcheck.duckdb"
 SYNTHETIC_ROUTE = "LIT-BOS"
 THIN_ITINERARY = "LIT-ATL-BOS:SYNTHETIC-THIN"

@@ -17,7 +17,7 @@ from travelcheck_api.rates import transfer_rate
 
 REPO = Path(__file__).resolve().parents[2]
 TARGET = REPO / "shared" / "test-cases" / "transfer-expectations.json"
-SHOWCASE = REPO / "site-data" / "showcase"
+SHOWCASE = REPO / "shared" / "test-cases" / "showcase"
 TRANSFERS = (15, 30, 45, 60, 90)
 
 

@@ -1,4 +1,4 @@
-// What the landing page must show, worked out by hand from the committed data, never with
+// What the landing page must show, worked out by hand from the fixed examples, never with
 // the formatting code under test (FR-018). `RAW` repeats the data values these texts come
 // from; a test fails when the data changes, so the texts are rechecked deliberately.
 import type { RouteFile } from "@contract";

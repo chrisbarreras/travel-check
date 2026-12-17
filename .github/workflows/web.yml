@@ -71,10 +71,17 @@ jobs:
           node-version-file: web/.nvmrc
       - name: Install
         run: npm ci --no-audit --no-fund
-      - name: Build
+      # The tests' fixed examples first, then the published data (specs/011 D53).
+      - name: Build with the test data
         run: npm run build
+        env:
+          TEST_DATA: "1"
       - name: End-to-end, visual, accessibility and keyboard tests
         run: npm run test:browser
+      - name: Build with the published data
+        run: npm run build
+      - name: Published data in the browser
+        run: npx playwright test --project=published
       - name: Upload report and diffs
         if: failure()
         uses: actions/upload-artifact@v4
@@ -97,8 +104,10 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - name: Install
         run: npm ci --no-audit --no-fund
-      - name: Build
+      - name: Build with the test data
         run: npm run build
+        env:
+          TEST_DATA: "1"
       - name: Lighthouse (median of 3 mobile runs)
         run: npm run lighthouse
       - name: Upload Lighthouse reports
@@ -133,6 +142,23 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - name: Install
         run: npm ci --no-audit --no-fund
+      # The same build twice: with the tests' fixed examples for the end-to-end tests, then
+      # with the published data, the one that goes live (specs/011 D53).
+      - name: Build for GitHub Pages with the test data
+        run: npm run build
+        env:
+          TEST_DATA: "1"
+          GITHUB_PAGES: ${{ vars.SITE_DOMAIN == '' && '1' || '0' }}
+          ANDROID_CERT_SHA256: ${{ vars.ANDROID_CERT_SHA256 }}
+          OFFLINE_COPY: ${{ vars.OFFLINE_COPY }}
+          VITE_API_BASE: ${{ vars.API_BASE }}
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: End-to-end tests under the live site's address
+        run: npx playwright test --project=e2e
+        env:
+          PREVIEW_BASE: ${{ vars.SITE_DOMAIN == '' && '/travel-check/' || '/' }}
+          OFFLINE_COPY: ${{ vars.OFFLINE_COPY }}
       - name: Build for GitHub Pages
         run: npm run build
         env:
@@ -144,13 +170,10 @@ jobs:
           # The API's address (specs/006 research R9); empty until the owner sets it, and then
           # routes outside the showcase say only the example routes are available.
           VITE_API_BASE: ${{ vars.API_BASE }}
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
-      - name: End-to-end tests on the Pages build, before it goes live
-        run: npx playwright test --project=e2e
+      - name: Published data in the build that goes live
+        run: npx playwright test --project=published
         env:
           PREVIEW_BASE: ${{ vars.SITE_DOMAIN == '' && '/travel-check/' || '/' }}
-          OFFLINE_COPY: ${{ vars.OFFLINE_COPY }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: web/dist

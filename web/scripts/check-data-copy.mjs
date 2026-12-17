@@ -4,7 +4,9 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const source = fileURLToPath(new URL("../../site-data/showcase/", import.meta.url));
+// The published files, or the tests' fixed ones in a test build (vite.config.ts).
+const name = process.env.TEST_DATA === "1" ? "shared/test-cases/showcase/" : "site-data/showcase/";
+const source = fileURLToPath(new URL(`../../${name}`, import.meta.url));
 const built = fileURLToPath(new URL("../dist/data/showcase/", import.meta.url));
 
 function files(dir) {
@@ -27,7 +29,7 @@ for (const file of sourceFiles) {
 const extra = files(built)
   .map((p) => relative(built, p))
   .filter((f) => !sourceFiles.includes(f));
-for (const file of extra) problems.push(`${file}: not in site-data/showcase/`);
+for (const file of extra) problems.push(`${file}: not in ${name}`);
 
 // The /check address's shell is the app's own (specs/007-route-search research R7).
 const dist = fileURLToPath(new URL("../dist/", import.meta.url));
@@ -43,4 +45,4 @@ if (problems.length > 0) {
   console.error(`check-data-copy: ${problems.length} problem(s)\n  ${problems.join("\n  ")}`);
   process.exit(1);
 }
-console.log(`check-data-copy: ${sourceFiles.length} files identical to site-data/showcase/`);
+console.log(`check-data-copy: ${sourceFiles.length} files identical to ${name}`);

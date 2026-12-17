@@ -341,4 +341,12 @@ describe("How the numbers work (FR-010)", () => {
     ).toBeInTheDocument();
     for (const d of index.definitions) expect(screen.getByText(d.text)).toBeInTheDocument();
   });
+
+  it("gives the ticket sample's own period (specs/011 FR-004)", async () => {
+    open("?view=method");
+    await screen.findByRole("heading", { name: "How the numbers work" });
+    expect(document.body).toHaveTextContent(
+      "10% sample of airline tickets for Jul 2024 – Jun 2025",
+    );
+  });
 });

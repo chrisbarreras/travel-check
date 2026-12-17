@@ -72,6 +72,12 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"] },
     },
     {
+      // The published data; every other project needs a build with TEST_DATA=1 (D53).
+      name: "published",
+      testMatch: "published/**/*.spec.ts",
+      use: { ...devices["Desktop Chrome"] },
+    },
+    {
       name: "smoke",
       testMatch: "smoke/**/*.spec.ts",
       testIgnore: smokeUrl ? [] : ["**/*"],

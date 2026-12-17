@@ -9,6 +9,7 @@ import {
   localTime,
   percentOf,
   periodText,
+  quartersText,
   points,
   rateText,
   signed,
@@ -144,6 +145,18 @@ describe("duration", () => {
     [0, "0 min"],
   ])("%i minutes is %s", (minutes, text) => {
     expect(duration(minutes)).toBe(text);
+  });
+});
+
+describe("quartersText", () => {
+  it("names the first month of the first quarter and the last month of the last", () => {
+    expect(quartersText(["2024-3", "2024-4", "2025-1", "2025-2"])).toBe("Jul 2024 – Jun 2025");
+    expect(quartersText(["2025-4"])).toBe("Oct 2025 – Dec 2025");
+  });
+
+  it("refuses what is not a quarter", () => {
+    expect(() => quartersText([])).toThrow(RangeError);
+    expect(() => quartersText(["2024-5"])).toThrow(RangeError);
   });
 });
 

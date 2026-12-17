@@ -8,6 +8,7 @@ from pathlib import Path
 import duckdb
 import pytest
 
+from tests.fixtures.build_fixture import SHOWCASE
 from travelcheck_api.store import Store, StoreError
 
 
@@ -27,10 +28,7 @@ def test_store_reads_meta_routes_and_documents(fixture_db: Path) -> None:
         listed = store.covered_routes()
         assert [r.route_id for r in listed] == store.route_ids()
         assert {r.route_id for r in listed if r.showcase} == {
-            p.stem
-            for p in (Path(__file__).resolve().parents[2] / "site-data/showcase/routes").glob(
-                "*.json"
-            )
+            p.stem for p in (SHOWCASE / "routes").glob("*.json")
         }
     finally:
         store.close()

@@ -20,7 +20,7 @@ from flight_pipeline.api_models import (
 from flight_pipeline.showcase.models import AirportInfo, DataPeriod, RouteFile
 
 REPO = Path(__file__).resolve().parents[3]
-SHOWCASE = REPO / "site-data" / "showcase"
+SHOWCASE = REPO / "shared" / "test-cases" / "showcase"
 SHA = "a" * 64
 VERSION: dict[str, Any] = {
     "code_version": "0.1.0",
