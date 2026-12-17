@@ -6,7 +6,7 @@
 
 - [x] T001 Source periods in `pipeline/src/flight_pipeline/config.py` and `config/phase1.toml`: any 12 months, `sources.db1b.quarters`, `sources.t100.start/end`; `[search]` and `[two_stop]`; tests in `pipeline/tests/unit/test_config_phase1.py` (FR-001 to FR-004, FR-008)
 - [x] T002 Use them in `pipeline/src/flight_pipeline/cli.py`, `showcase/assemble.py`, `serve_stage.py`, `fallbacks.py`, `two_stop.py`
-- [ ] T003 Download and pin the source files (FR-006)
+- [x] T003 Download and pin the source files (FR-006)
 
 ## Phase 2: User Story 2, connections at any airport
 
@@ -21,7 +21,7 @@
 ## Phase 4: User Story 1, the rebuild
 
 - [x] T008 [US1] Disruption notes of the new period in `config/disruption_notes.toml` (FR-007)
-- [ ] T009 [US1] Full run: prepare to publish, then `serve` (FR-013, FR-014)
+- [x] T009 [US1] Full run: prepare to publish, then `serve` (FR-013, FR-014)
 - [ ] T010 [US1] Check SC-001 to SC-005 on the full data
 - [ ] T011 [US1] Example-based tests, screenshots and the offline copy
 
