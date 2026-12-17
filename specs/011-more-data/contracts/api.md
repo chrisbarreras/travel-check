@@ -23,6 +23,8 @@ These are the states of the two-stop lookup ([010's contract](../../010-multi-st
 2. a covered itinerary flew under the numbers that day;
 3. a covered itinerary used them on any day.
 
+The same ranking chooses the leg of a single number that has flown both flights of one itinerary, and the number named on an itinerary that uses either flight. Without a date, the larger share of days decides.
+
 `swapped` (for three numbers, `travel_order`) says when it is not the asked order.
 
 ## Why two flights are not covered

@@ -5,7 +5,7 @@ Run on 2026-12-17 on the full data (commit 0647a33 built it; database content `0
 | Check | Result |
 |---|---|
 | Pipeline tests | 724 unit and 36 integration tests passed; ruff and pyright clean |
-| API tests | 245 passed; pyright clean |
+| API tests | 247 passed; pyright clean |
 | Unit and component tests (web) | 1,490 passed |
 | Browser tests in the pinned container | 211 passed (210 in the last full run, whose one failure was the screenshot of the changed method page; it was looked at and updated) |
 | Published data in the browser | 13 passed: the landing comparison and the 12 example routes, each with its figures |

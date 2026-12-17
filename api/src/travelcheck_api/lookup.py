@@ -283,6 +283,20 @@ def _pair(
     return found
 
 
+def _keep_better(found: dict[str, Candidate], c: Candidate) -> None:
+    """Add ``c``, unless its itinerary is there already and answers at least as well. One number
+    can fly an itinerary's first flight in one season and its second in another: with a date,
+    the flight it flew that day counts; without one, or on a tie, the one it flew on the larger
+    share of days (specs/011 review round 7)."""
+
+    def key(x: Candidate) -> tuple[int, float]:
+        return day_rank([(x.numbers_on_date, x.on_date)]), -x.legs[0].share_of_days
+
+    known = found.get(c.row["itinerary_id"])
+    if known is None or key(c) < key(known):
+        found[c.row["itinerary_id"]] = c
+
+
 def _best_using(store: SearchStore, flights: Sequence[tuple[str, int]]) -> list[dict[str, Any]]:
     """The itineraries that used either flight in either role, the first
     ``MAX_LOOKUP_MATCHES`` in feasibility order: ranked by their keys alone, so a number on
@@ -308,8 +322,7 @@ def _single(
     days earlier for an outbound one. With ``rows``, only those itineraries."""
     n_days = _period_days(store)
     slots = {s.slot_id: s for s in store.slots_for(*flight)}
-    found: list[Candidate] = []
-    seen: set[str] = set()
+    found: dict[str, Candidate] = {}
     for role, column in (("inbound", "slot_in"), ("outbound", "slot_out")):
         of_role = (
             store.itineraries_on(column, sorted(slots))
@@ -317,9 +330,6 @@ def _single(
             else [r for r in rows if r[column] in slots]
         )
         for row in of_role:
-            if row["itinerary_id"] in seen:
-                continue
-            seen.add(row["itinerary_id"])
             slot = slots[row[column]]
             leg = MatchedLeg(role=role, flight_number=_code(*flight), share_of_days=slot.share)  # pyright: ignore[reportArgumentType]
             c = Candidate(row, [leg])
@@ -327,8 +337,8 @@ def _single(
                 c.numbers_on_date = mask_has(slot.day_mask, day)
                 start = day if role == "inbound" else day - int(row["out_day_offset"])
                 c.on_date = _on_date(row, start, n_days)
-            found.append(c)
-    return found
+            _keep_better(found, c)
+    return list(found.values())
 
 
 def _match(c: Candidate, day: Day | None, params: SearchParameters) -> LookupMatch:
@@ -540,7 +550,7 @@ def lookup(store: SearchStore, flights: list[tuple[str, int]], date: dt.date | N
                 rows = _best_using(store, flights)
                 for f in flights:
                     for c in _single(store, f, index, rows):
-                        either.setdefault(c.row["itinerary_id"], c)
+                        _keep_better(either, c)
                 using = _ordered(list(either.values()), day, params)
                 nc, swapped = _not_covered(raw, recorded[0], recorded[1], params)
                 alternatives, alternatives_total = _alternatives(raw, nc, day, params)

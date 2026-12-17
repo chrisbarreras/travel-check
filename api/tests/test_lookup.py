@@ -166,6 +166,69 @@ def test_with_a_date_the_order_flown_that_day_wins(fixture_db: Path, tmp_path: P
         store.close()
 
 
+def test_a_number_that_moves_to_the_other_flight_of_a_trip(
+    fixture_db: Path, tmp_path: Path
+) -> None:
+    """specs/011 review round 7: DL8001 flies MCO-BOS's first flight, but its second flight on
+    days 10 and 300 (no connection). It is judged by the flight it flew that day."""
+    path = tmp_path / "moved.duckdb"
+    shutil.copy(fixture_db, path)
+    n, moved = 365, (10, 300)
+    with duckdb.connect(str(path)) as con:
+        con.execute(
+            "UPDATE flight_slots SET day_mask = ?, share = 0.4 WHERE number = 8001",
+            [day_mask((d for d in range(n) if d not in moved), n)],
+        )
+        con.execute(
+            "INSERT INTO flight_slots (airline, number, slot_id, days, share, day_mask) "
+            "SELECT 'DL', 8001, slot_out, 2, 0.6, ? FROM search_itineraries "
+            "WHERE route_id = 'MCO-BOS'",
+            [day_mask(moved, n)],
+        )
+    store = Store.open(path)
+    start = dt.date(2024, 7, 1)
+
+    def state(flights: list[tuple[str, int]], day: int | None) -> tuple[str, list[object]]:
+        got = lookup(store, flights, None if day is None else start + dt.timedelta(days=day))
+        ms = [m for m in got.matches if m.route_id == "MCO-BOS"]
+        return got.outcome, [(m.legs[0].role, m.on_date, m.numbers_on_date) for m in ms]
+
+    one = [("DL", 8001)]
+    try:
+        assert state(one, 9) == ("found", [("inbound", "connected", True)])
+        assert state(one, 10) == ("found", [("outbound", "connected", True)])
+        assert state(one, 300) == ("not_on_date", [("outbound", "not_connected", True)])
+        assert state(one, None) == ("found", [("outbound", None, None)])  # the larger share
+    finally:
+        store.close()
+
+
+def test_either_flight_keeps_the_number_that_flew_that_day(
+    fixture_db: Path, tmp_path: Path
+) -> None:
+    """Review round 7: DL4444 flew MCO-BOS's first flight on day 20 only, DL7041 the days after;
+    the two never fly one itinerary together, and each card speaks for the one that flew."""
+    path = tmp_path / "either.duckdb"
+    shutil.copy(fixture_db, path)
+    with duckdb.connect(str(path)) as con:
+        for number, days in ((4444, [20]), (7041, [21, 22])):
+            con.execute(
+                "INSERT INTO flight_slots (airline, number, slot_id, days, share, day_mask) "
+                "SELECT 'DL', ?, slot_in, 1, 0.01, ? FROM search_itineraries "
+                "WHERE route_id = 'MCO-BOS'",
+                [number, day_mask(days, 365)],
+            )
+    store = Store.open(path)
+    try:
+        for flights in ([("DL", 4444), ("DL", 7041)], [("DL", 7041), ("DL", 4444)]):
+            for day, code in ((20, "DL4444"), (21, "DL7041")):
+                got = lookup(store, flights, dt.date(2024, 7, 1) + dt.timedelta(days=day))
+                [m] = [m for m in got.using_either if m.route_id == "MCO-BOS"]
+                assert (m.legs[0].flight_number, m.numbers_on_date) == (code, True)
+    finally:
+        store.close()
+
+
 def test_day_rank() -> None:
     flown: tuple[bool, TripDay] = (True, "connected")
     not_flown: tuple[bool, TripDay] = (False, "connected")

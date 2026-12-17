@@ -78,3 +78,21 @@ No wrong rate, count or stored day: 1,998 one-stop trips recounted.
 | An old period in a contract, and a comment without its type | NIT | Fixed |
 
 The round 4 check had asked only in the order flown, and so missed the reversed cases. The new check compares with the scheduled times of the flights, in both orders: 16,000 dated lookups on 8 days. All 9,357 with a covered connection under those numbers found it, and none of the 6,643 others claimed one.
+
+## Round 7 (2026-12-17): CHANGES REQUIRED
+
+No wrong rate or stored day: 903 one-stop trips recounted.
+
+| Finding | Severity | Answer |
+|---|---|---|
+| A search for one number judged a trip by its first flight only, also on days on which the number flew the second. Trips were left out, and some were denied | BLOCKING | Fixed: the flight it flew that day counts; without a date, the one it flew more often. The five reported searches give the right trips. API test with a number that moves |
+| "Itineraries that use either flight" had the same fault between the two numbers | SHOULD-FIX | Fixed with the same rule. API test in both orders |
+
+After three rounds with a further kind of dated search each, all kinds were compared with the scheduled flights by separate code, on 8 days:
+
+- **One number** (12,000 searches): the trips, their count and the outcome always agree. One state differed, and there the service was right.
+- **Either flight** (262,934 cards): none wrong.
+- **Two numbers, both orders** (16,000): none wrong.
+- **Three numbers, any order** (8,857 trips flown that day): all found.
+
+The one difference led to a limit that is now stated in the methodology (D62): 6 trips whose first flight left at 23:59 on some days and after midnight on others.
