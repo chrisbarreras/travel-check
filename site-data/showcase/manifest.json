@@ -1,23 +1,23 @@
 {
   "code_version": "0.1.0",
-  "config_sha256": "d16a5fb9d76b506f17372b21a53c8414526a2210b1e4ff9e6de65b8949e900a6",
-  "git_commit": "c3ce1fce22d2a03a26ccc8b1c6f6177f0bdfd901",
-  "notes_sha256": "6f71211762688725b6a44a423dcd2c79b7f215c2e75317cdf2e2007e122ece6a",
+  "config_sha256": "b5c05460528f4618a08873043ae405016d96b71bbb53e40f6f4b5a422520cb33",
+  "git_commit": "0647a33a51557afa1c1963413282d1523e32f371",
+  "notes_sha256": "8648f738e53bce19c6b5b8f6df9af9936c4319d623a06b6413778b71a9bf4387",
   "outputs": {
-    "index.json": "70691edb113c7994668b4b8fdfe8e406e0699fdbb2766cf4471b8c1f72f70158",
-    "landing.json": "127b8aba346b4b5193ca7aca7413b2d39ee08840f296fae1ea85aa53cb2c3ff8",
-    "routes/COS-LGA.json": "e987da4d606566c67f11a0dce5d3ce3a088cf069b12f11a8769b379f2367b1e5",
-    "routes/HNL-BOS.json": "765507fd95b7247984ede41556f503cb7bbe0fc2a9c278357b1033039b2dff37",
-    "routes/IAH-LGA.json": "2b4798a7fb5479ace5830c47a2f5136d1bb08777bed7eb219af937e8152d7b7d",
-    "routes/IAH-SFO.json": "0f22188bc26befeac04513483f3c686aa3e2a7b77affe5b7b0439716131fbb34",
-    "routes/LAX-DCA.json": "b3264ca09776fec2f61db58d541dd3d4e864a309d50d8fd80f0077c451ddf66b",
-    "routes/LGA-LAX.json": "561288fc6d4512f69e11cb044f6cff4b566d7e10d48cf1ac7aa3f285fde38e2d",
-    "routes/LIT-LGA.json": "bebf7971cff6c76eef13d1fc3e8fe7ce61a7e593c3be74ec4f5ea9a4e3404f32",
-    "routes/MCO-LAS.json": "e0d515c493a938a4a6d0f223cb10a77bd741636e05f4b5bc4e63c643fc3981cb",
-    "routes/MCO-LAX.json": "7bd4f561209fddde6a05c7a758b6c198b90d31a834302ce986a06bc2b5a98f96",
-    "routes/SAT-LGA.json": "e111141db5d2c3c4a35292fdcd38658281fd2cd01ce863f001af94f99048d5f0",
-    "routes/SJC-ATL.json": "56587a96f3f3731b76ba0a8535748227d5cf5ac33ac0af8d499af96dbe601f27",
-    "routes/SMF-DFW.json": "4c99f122f52c5da129eaaa8d6bb4b1207256180345e048c486d1715c7c37f9c1"
+    "index.json": "27d266b9daab4a3063c49dd98ed2b68c459ca607dbc2d9080519ea9194c5c47e",
+    "landing.json": "11e661ffb8039e6b2f55370093186492c4e009ea2dfbd70437359c055a042caa",
+    "routes/BOS-ATL.json": "2bbdf9533382bf8b120c0d0b8e8670e72e0e4e6c4640ef2d63a22dbde49f3bdb",
+    "routes/BOS-LAX.json": "01fb4a08a47ae6c3853f4a5396eed26131ebdded52f3609cc6d903b5fda6e3de",
+    "routes/COS-LGA.json": "1307b0e8ef3f4e9403fe4a1de10a0a90de005d6930d1d2ddd407af87729811e4",
+    "routes/EWR-SFO.json": "4209629c4083f36e771b6aec7e0a78cc6cab11619f2f76bfe96216dc96754e28",
+    "routes/IND-BOS.json": "e4fedb59b503d098ccda5484870c6651c0a2a9a1d475e24a6e4e975b44e94f24",
+    "routes/LAX-DCA.json": "d8f43e97448a7d88e20dcb47c1ec785c7e586193ffa2f7117bffd78d1d4cb6b7",
+    "routes/LAX-MCO.json": "b95ab0703a0da397c02cdd043f36c50d8e3155d85544b829182223bff6cd129f",
+    "routes/LGA-LAX.json": "7cfe74f0c4c23bca3085ff78297f7251fa52fc480464b77d3834181637374f12",
+    "routes/OKC-LGA.json": "29d42edb4d6c0b0851c740203321f3f28269ad5bc562ba87ee273f02e584677d",
+    "routes/SAT-DCA.json": "cd15bf7a63286fead1e338b18516c7030c8d18eadf3b7a8cda13626f545e4b5d",
+    "routes/SAT-LGA.json": "35903eb0ff36a9ad395f17b4dd000e0f059b042cfbaace68ccb9c4c33bd7e2fa",
+    "routes/XNA-LGA.json": "7f9ce835580adcbc47cfc745abc8ddfc94f5e252801eb7a94c61b8425e0348b6"
   },
   "packages": {
     "airportsdata": "20261123",
@@ -35,11 +35,11 @@
       "ram_gb": 15.4,
       "thread_limit": null
     },
-    "run_at": "2026-11-28T22:05:45+00:00",
-    "runtime_exceeded": null,
+    "run_at": "2026-12-17T04:56:36+00:00",
+    "runtime_exceeded": true,
     "runtime_limit_min": 30.0,
-    "runtime_measured_at": null,
-    "runtime_min": null
+    "runtime_measured_at": "2026-12-17T04:56:36+00:00",
+    "runtime_min": 56.14
   },
   "sources": [
     {
@@ -63,69 +63,69 @@
       "sha256": "e137271888e48ff2b6eb404d0f2ea532b3266aba64362249b42d05858ad87db2"
     },
     {
-      "name": "ontime/2024-07",
+      "name": "ontime/2025-11",
       "pinned": true,
-      "sha256": "b1b2dac29ad2d1e3bc52d5151ca43b1ee0d3e0e1c2a941b974f68bef3dd186ad"
+      "sha256": "858ba018a0f4bea73b140a4052586b492c3790300f5726851593ab3161d26eba"
     },
     {
-      "name": "ontime/2024-08",
+      "name": "ontime/2025-12",
       "pinned": true,
-      "sha256": "1ca5f66b20a55ab993e10f51ce8c652abd4f56336dc77e8c6b6e86e7c33c6b8e"
+      "sha256": "5597d2d99bc2c2ca92bad7837effe853cac07126e9447498db7bbfb25b834522"
     },
     {
-      "name": "ontime/2024-09",
+      "name": "ontime/2026-01",
       "pinned": true,
-      "sha256": "c88adb575631d9a64def7b353916203cf4ca621ab08a5c72595320c9b2959558"
+      "sha256": "120ee1cdf2f0958db9a59adb7c275d7ad15aa0910e4daeaf2f2ed70972d3673c"
     },
     {
-      "name": "ontime/2024-10",
+      "name": "ontime/2026-02",
       "pinned": true,
-      "sha256": "163f6d93d0c4d2e7f6b5d78dfa35e68f462125de16dcb4fc34a80b897c7bf62b"
+      "sha256": "b4675446c9a7b4073299a9c893c64af0d364a44cb0e1483909457ceac70c582e"
     },
     {
-      "name": "ontime/2024-11",
+      "name": "ontime/2026-03",
       "pinned": true,
-      "sha256": "e4fc261ea95a7e32d9d6bff8dc22eec53dca752f786f4edc13b5c27f48e88105"
+      "sha256": "d606ae6cb912eed1757f13e5540a41a8efe753df68285d685c92eb1b6d804b78"
     },
     {
-      "name": "ontime/2024-12",
+      "name": "ontime/2026-04",
       "pinned": true,
-      "sha256": "86b6fccb118ac9c8df435b9aeb674f1053873d48cf958248457d03557c263a3f"
+      "sha256": "b1562f00f7eec5bcb3bdd5061eae10b0622c8a895ac3f03fdb832bcf258a28c0"
     },
     {
-      "name": "ontime/2025-01",
+      "name": "ontime/2026-05",
       "pinned": true,
-      "sha256": "0feaabdbc9e4bd851ef717f342678cdcc5ea0822dd706359aab030bb1a5d1c24"
+      "sha256": "8937678dc8cd5140102a626825e64911833ce80bc3b44d81a83c805779d6d44e"
     },
     {
-      "name": "ontime/2025-02",
+      "name": "ontime/2026-06",
       "pinned": true,
-      "sha256": "080ad48e2826a6b4c3f39690f75a08dea9ad4e0831ff82958656cdb61693dd15"
+      "sha256": "8344497b06cc052f0122c90d012a2e78d4308a7b3eec3cc105ce9199f02c8960"
     },
     {
-      "name": "ontime/2025-03",
+      "name": "ontime/2026-07",
       "pinned": true,
-      "sha256": "ad3f46a598bd529588bfcc004731b893b27999a681804a07a3841b2904d66d48"
+      "sha256": "aecb70ee3235499a9c3965a99aa8c15b92d1b93045474c5ac21415ee198555c0"
     },
     {
-      "name": "ontime/2025-04",
+      "name": "ontime/2026-08",
       "pinned": true,
-      "sha256": "88b88ae1a9b49a03cb82c835481ac8dcf86ff2d378614655638889866767608f"
+      "sha256": "d58c747bec1014eb70e0ad3236e1fb3a66c0697d5f1ba8a3007f6f8d8cbeeba4"
     },
     {
-      "name": "ontime/2025-05",
+      "name": "ontime/2026-09",
       "pinned": true,
-      "sha256": "261fb75b956abedca34a27db3ae7221437e1a2ce349b5ee9a49ec267d7555b29"
+      "sha256": "50c9121a8334e4bd83d8470418fc9c0f621471ff15385d3e86e028a00eae3d2f"
     },
     {
-      "name": "ontime/2025-06",
+      "name": "ontime/2026-10",
       "pinned": true,
-      "sha256": "0cb4038a49962ab92cba33f9840a8eec9671ef19a5afeedfa27998984476b609"
+      "sha256": "d517456a856e7fa7851cca0bed8ff91e4a9d8fb7fdc750dbc498c60b1f128f98"
     },
     {
       "name": "t100",
       "pinned": true,
-      "sha256": "35fc4d07c70740e6c7369602a6f5668118fa2605e3df9ec9f1d6928b55e4af1f"
+      "sha256": "b86a1737b575db079523bfa433454ab0529bca5078991d33b1b727a10b0c2710"
     }
   ]
 }

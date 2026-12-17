@@ -1,29 +1,29 @@
 {
-  "config_sha256": "d16a5fb9d76b506f17372b21a53c8414526a2210b1e4ff9e6de65b8949e900a6",
+  "config_sha256": "b5c05460528f4618a08873043ae405016d96b71bbb53e40f6f4b5a422520cb33",
   "outputs": {
-    "airports.parquet": "acc6052914103af35586f0db1540568206bdf6f93afbde5b8bcde7777340b798",
-    "comparable_pairs.parquet": "40094bdeea2fa76e07020fb2afb989a82b3aec1c73216a400e50552e7830cffe",
-    "daily_outcomes.parquet": "a6b15789ca447f485759155ab6dfc832213f01acfb752cdfbc42261f1525dc91",
-    "flights.parquet": "0b528b68b4726e280c6c35dba349b7e571a91e8174f644b390a0b50881d625ab",
-    "hub_candidates.parquet": "4d172852dc0b643c12ed31be11db031065743c722fe62e8849a201834aaa36d1",
-    "hub_selection.parquet": "c5f30273a8a114e55ab0a598462af37a24cdf5e064a5d36046b80b34cbfc5125",
-    "itineraries.parquet": "19d734e012e46ab2516e901f395ae31e883352e36a00ea143e7e13aee04e18b7",
-    "itinerary_days.parquet": "439924be0cd084664fde1a2f5b0f5e60072773181964ae21572ea9f98063688b",
-    "itinerary_results.parquet": "2e87b5517e240fd8a40d65da6fbd21b833fae5bcc042fa5a8616211a49068119",
-    "nonstop.parquet": "55868ada1d47a92de7670f6c5ff6ca195541556a31096f5e145c7d8f1d0fe84c",
-    "od_exclusions.parquet": "08d2eb7a812452ef06cc53049fe6c3e54899535da515eda838cb586a85cc9f47",
-    "od_selection.parquet": "8d9c5ef970ab37be9af9a9187b44c9e3a3c62b357f105598990818f15708d288",
-    "passengers.parquet": "f90cf37047dd411e52ade6aba29af7b041840992350eab9299326e3be6618893",
-    "quality.json": "62d6d36449e9834ff8d497e957129e598522365103d4d2d4c916cfe1575369be",
+    "airports.parquet": "c44c250ac96d80d3b55c536c063c80fb219c43efe6a463f02735e3605f8402c5",
+    "comparable_pairs.parquet": "284d5087d13a04e10bf5535be21dc17addaa2f52cea763c99f01006b110fac40",
+    "daily_outcomes.parquet": "0bc6e1da8609d6b85434e94e74adbc64daa626d4b949760bcd735c13deb86db6",
+    "flights.parquet": "ff5a73e7b4bebbbe147692f3dc0ea0cb7e3387fed70e303ce61c486deeaf7c0f",
+    "hub_candidates.parquet": "e40084d23f77979299ea3cfa0df3549c2392d6a6d8f02275ef4251fcf5d40289",
+    "hub_selection.parquet": "85d023a8eb842ab2aefb9b3731d3eea8bc760b9d237f526b513d6063f4496b46",
+    "itineraries.parquet": "92ea56f7d238c3042a3e8699626b957a257ce304245aeb324ef86a7c0bfaf80d",
+    "itinerary_days.parquet": "9021e03592fbe3f14bacc28114f8293bc40f068a9e71e8fedc221bdb438b78e9",
+    "itinerary_results.parquet": "b80142a244a4e5ad739cf845ee02b07ec8d8ca397604a80f0ba9088a7f3c7532",
+    "nonstop.parquet": "6668a5faa02a61c8084480d4b61173b98580bd6aa0d12967e62b2d9728bcf7df",
+    "od_exclusions.parquet": "ea1c35a0929429129a3885410d11e5375f99c6f5e91120e7ab371288086a8692",
+    "od_selection.parquet": "363d775f7b0f17d749179b6be2aa2041cfac877ac2169fdf963871b3b58c01aa",
+    "passengers.parquet": "26ca7956fb6705c257a6a447f012d44e3ec12184d0a3d6b3262fb68b86d6ab92",
+    "quality.json": "7a701dfeff84a579a20b72c6761439cac54bfaf4fe11e55de6a066ac0705cc71",
     "sensitivity_scenarios.parquet": "0ea7d52a79f7633adfdf3ea48caaa2dbdb8041e31f209b080c324377499feb9d",
-    "showcase_comparisons.parquet": "26dde6280e6d02f5392285575c4c0f458c3b723be292471c97fec995bb6feacf",
-    "showcase_routes.parquet": "431ed767a928754d2e9a496d5513ed8182d913b161ceb2f54ed29b3a5d960ba3",
-    "slots.parquet": "ed3b3a58aed3d5f6044ab037dcb5a4a874c32231b1fe5d2a3b3aaedc478559ea",
-    "slots_changes.parquet": "7636be4c4fdcf049306bf159698545e58685e98d775adfbcc2308ddc926a95ef",
-    "slots_days.parquet": "c4470006d210cf90aae2786f706e2772611f7b65184e59e169301d86e5b88f16",
+    "showcase_comparisons.parquet": "6adeb0465017dfdbeefcfd97b35f4f97258e4e409eb896e44ae33dedf1385b85",
+    "showcase_routes.parquet": "377cb26d1c438c60a2a1187ef3e870a7e22d4db5ba0bdbf0a0e529eefac8b079",
+    "slots.parquet": "49589169d4a88b81a8ef73d5f965d5401a38449ce9c104f1292d165d5af79ed0",
+    "slots_changes.parquet": "1e831edefc90c9b82ab77678b078b69adba7a726bfa4db7b452a5cb8bf7c995c",
+    "slots_days.parquet": "1a4b50e65708cc055761b4ae4d587f52336d436804c89b009d24e311e6d2e09d",
     "sold_routings.parquet": "8621225cfc3101935f2ab915fa5d1cc6a87d1e07e9fa81edd5278be0dccbcbab",
-    "summary.json": "0a373e3b309575a354a3bf7e2288b06d69a754d2e3af93bf9fbb46fac8fd43e0",
-    "summary.md": "5fefaff86b47d7c37705ed22e076b5d5151fecbb39a331b5fd8474674e9e5768"
+    "summary.json": "b3bf377092e9bef4b16829658c7ba8ad01f63261c22dd8885247580563344b64",
+    "summary.md": "f47b981d9d2ac90a63788d108304a705f2f438a73ee7f48a4ec341a9f84e18d7"
   },
   "packages": {
     "airportsdata": "20261123",
@@ -41,11 +41,11 @@
       "ram_gb": 15.4,
       "thread_limit": null
     },
-    "run_at": "2026-11-29T02:01:56+00:00",
-    "runtime_exceeded": null,
+    "run_at": "2026-12-17T12:10:14+00:00",
+    "runtime_exceeded": true,
     "runtime_limit_min": 30.0,
-    "runtime_measured_at": null,
-    "runtime_min": null
+    "runtime_measured_at": "2026-12-17T04:56:36+00:00",
+    "runtime_min": 56.14
   },
   "sources": [
     {
@@ -69,69 +69,69 @@
       "sha256": "e137271888e48ff2b6eb404d0f2ea532b3266aba64362249b42d05858ad87db2"
     },
     {
-      "name": "ontime/2024-07",
+      "name": "ontime/2025-11",
       "pinned": true,
-      "sha256": "b1b2dac29ad2d1e3bc52d5151ca43b1ee0d3e0e1c2a941b974f68bef3dd186ad"
+      "sha256": "858ba018a0f4bea73b140a4052586b492c3790300f5726851593ab3161d26eba"
     },
     {
-      "name": "ontime/2024-08",
+      "name": "ontime/2025-12",
       "pinned": true,
-      "sha256": "1ca5f66b20a55ab993e10f51ce8c652abd4f56336dc77e8c6b6e86e7c33c6b8e"
+      "sha256": "5597d2d99bc2c2ca92bad7837effe853cac07126e9447498db7bbfb25b834522"
     },
     {
-      "name": "ontime/2024-09",
+      "name": "ontime/2026-01",
       "pinned": true,
-      "sha256": "c88adb575631d9a64def7b353916203cf4ca621ab08a5c72595320c9b2959558"
+      "sha256": "120ee1cdf2f0958db9a59adb7c275d7ad15aa0910e4daeaf2f2ed70972d3673c"
     },
     {
-      "name": "ontime/2024-10",
+      "name": "ontime/2026-02",
       "pinned": true,
-      "sha256": "163f6d93d0c4d2e7f6b5d78dfa35e68f462125de16dcb4fc34a80b897c7bf62b"
+      "sha256": "b4675446c9a7b4073299a9c893c64af0d364a44cb0e1483909457ceac70c582e"
     },
     {
-      "name": "ontime/2024-11",
+      "name": "ontime/2026-03",
       "pinned": true,
-      "sha256": "e4fc261ea95a7e32d9d6bff8dc22eec53dca752f786f4edc13b5c27f48e88105"
+      "sha256": "d606ae6cb912eed1757f13e5540a41a8efe753df68285d685c92eb1b6d804b78"
     },
     {
-      "name": "ontime/2024-12",
+      "name": "ontime/2026-04",
       "pinned": true,
-      "sha256": "86b6fccb118ac9c8df435b9aeb674f1053873d48cf958248457d03557c263a3f"
+      "sha256": "b1562f00f7eec5bcb3bdd5061eae10b0622c8a895ac3f03fdb832bcf258a28c0"
     },
     {
-      "name": "ontime/2025-01",
+      "name": "ontime/2026-05",
       "pinned": true,
-      "sha256": "0feaabdbc9e4bd851ef717f342678cdcc5ea0822dd706359aab030bb1a5d1c24"
+      "sha256": "8937678dc8cd5140102a626825e64911833ce80bc3b44d81a83c805779d6d44e"
     },
     {
-      "name": "ontime/2025-02",
+      "name": "ontime/2026-06",
       "pinned": true,
-      "sha256": "080ad48e2826a6b4c3f39690f75a08dea9ad4e0831ff82958656cdb61693dd15"
+      "sha256": "8344497b06cc052f0122c90d012a2e78d4308a7b3eec3cc105ce9199f02c8960"
     },
     {
-      "name": "ontime/2025-03",
+      "name": "ontime/2026-07",
       "pinned": true,
-      "sha256": "ad3f46a598bd529588bfcc004731b893b27999a681804a07a3841b2904d66d48"
+      "sha256": "aecb70ee3235499a9c3965a99aa8c15b92d1b93045474c5ac21415ee198555c0"
     },
     {
-      "name": "ontime/2025-04",
+      "name": "ontime/2026-08",
       "pinned": true,
-      "sha256": "88b88ae1a9b49a03cb82c835481ac8dcf86ff2d378614655638889866767608f"
+      "sha256": "d58c747bec1014eb70e0ad3236e1fb3a66c0697d5f1ba8a3007f6f8d8cbeeba4"
     },
     {
-      "name": "ontime/2025-05",
+      "name": "ontime/2026-09",
       "pinned": true,
-      "sha256": "261fb75b956abedca34a27db3ae7221437e1a2ce349b5ee9a49ec267d7555b29"
+      "sha256": "50c9121a8334e4bd83d8470418fc9c0f621471ff15385d3e86e028a00eae3d2f"
     },
     {
-      "name": "ontime/2025-06",
+      "name": "ontime/2026-10",
       "pinned": true,
-      "sha256": "0cb4038a49962ab92cba33f9840a8eec9671ef19a5afeedfa27998984476b609"
+      "sha256": "d517456a856e7fa7851cca0bed8ff91e4a9d8fb7fdc750dbc498c60b1f128f98"
     },
     {
       "name": "t100",
       "pinned": true,
-      "sha256": "35fc4d07c70740e6c7369602a6f5668118fa2605e3df9ec9f1d6928b55e4af1f"
+      "sha256": "b86a1737b575db079523bfa433454ab0529bca5078991d33b1b727a10b0c2710"
     }
   ]
 }

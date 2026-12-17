@@ -1,6 +1,6 @@
 # Phase 1 rerun: connection feasibility with schedule-slot itineraries
 
-Data period: 2024-07-01 to 2025-06-30 for every source: on-time flights, T-100 passengers and DB1B sold routings (DB1B quarters 2024-3 to 2025-2).
+Data period: 2025-11-01 to 2026-10-31 for on-time flights, which every result counts. The other sources are published later and choose only what is analyzed: T-100 passengers 2025-09-01 to 2026-08-31, DB1B sold routings (DB1B quarters 2024-3 to 2025-2).
 
 Sold routings come from DB1B, a 10% sample of airline tickets. 2.3% of the sampled one-connection passengers had a leg with no recorded selling airline and were not counted. 0.3% of the sampled one-connection passengers were on routings sold by an airline that is neither a marketing airline in the on-time data nor mapped in configuration (LF 12,009, KG 7,451, SY 7,137, 9K 4,916, 9X 3,281, 3M 2,578, MX 2,541, VC 286, 4B 115, 7H 76, X4 31, KE 3, AM 2, AN 2, ET 2, NZ 2, QF 2, RJ 2, AC 1, BA 1, FJ 1, KL 1, QR 1, VS 1); those routings can never match an itinerary. DB1B fares are not used.
 
@@ -10,94 +10,103 @@ Sold routings come from DB1B, a 10% sample of airline tickets. 2.3% of the sampl
 
 | Criterion | Observed | Result |
 |---|---|---|
-| At least 3 showcase examples | 449 | met |
-| Examples across at least 2 hubs | 7 | met |
+| At least 3 showcase examples | 1182 | met |
+| Examples across at least 2 hubs | 32 | met |
 
 ## Hub selection
 
-Candidates are the airports with the most scheduled departures. Score = equally weighted airline count, scheduled departures and passengers boarded, each scaled to 0-1 across the candidates. Eligible = at least the configured number of qualifying itineraries from origins outside the candidate pool (number in brackets). Weather share = share of scheduled departures with weather-attributed delay or a weather cancellation; the pool median is 1.8%.
+Candidates are the airports with the most scheduled departures. Score = equally weighted airline count, scheduled departures and passengers boarded, each scaled to 0-1 across the candidates. Eligible = at least the configured number of qualifying itineraries from origins outside the candidate pool (number in brackets). Weather share = share of scheduled departures with weather-attributed delay or a weather cancellation; the pool median is 2.1%.
 
 | Rank | Airport | Score | Eligible (itineraries) | Departures | Airlines (>= share) | Passengers | Weather share | Weather by season (W / Sp / Su / Au) | Weather peak | Selection |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | ATL | 2.167 | yes (33264) | 347,178 | DL, WN | 44,754,615 | 2.4% | 3.1% / 1.9% / 3.5% / 1.0% | summer | selected (score) |
-| 2 | DEN | 2.014 | yes (16262) | 314,491 | F9, UA, WN | 37,573,203 | 1.6% | 1.8% / 1.8% / 1.5% / 1.2% | spring | selected (score) |
-| 3 | ORD | 1.780 | yes (14382) | 334,448 | AA, UA | 32,483,360 | 2.3% | 3.6% / 2.4% / 2.6% / 0.7% | winter | selected (score) |
-| 4 | LAX | 1.756 | yes (645) | 197,826 | AA, AS, DL, NK, UA, WN | 25,708,171 | 0.8% | 1.3% / 0.6% / 0.7% / 0.5% | winter | selected (score) |
-| 5 | LAS | 1.744 | yes (40) | 192,765 | AA, DL, F9, NK, UA, WN | 25,958,236 | 1.0% | 1.0% / 0.7% / 1.8% / 0.5% | summer | selected (score) |
-| 6 | MCO | 1.710 | no (0) | 156,572 | AA, B6, DL, F9, NK, UA, WN | 23,537,224 | 3.2% | 1.5% / 2.8% / 5.6% / 3.1% | summer |  |
-| 7 | DFW | 1.656 | yes (29778) | 319,707 | AA | 35,982,293 | 4.7% | 6.5% / 7.7% / 3.1% / 1.8% | spring | selected (score) |
-| 8 | PHX | 1.383 | yes (2249) | 199,986 | AA, DL, UA, WN | 24,007,106 | 0.6% | 0.8% / 0.6% / 0.9% / 0.3% | summer | selected (score) |
-| 9 | SFO | 1.196 | yes (1450) | 145,712 | AA, AS, DL, UA, WN | 18,431,583 | 0.8% | 1.4% / 0.5% / 0.6% / 0.7% | winter |  |
-| 10 | SEA | 1.117 | yes (3809) | 185,450 | AS, DL, UA | 22,332,495 | 1.2% | 2.6% / 0.6% / 0.9% / 0.7% | winter |  |
-| 11 | CLT | 1.105 | yes (24584) | 252,782 | AA | 24,997,396 | 4.5% | 3.9% / 2.6% / 9.0% / 2.3% | summer |  |
-| 12 | TPA | 1.079 | no (0) | 78,529 | AA, B6, DL, F9, NK, UA, WN | 11,139,765 | 3.3% | 1.4% / 1.7% / 4.9% / 5.5% | autumn |  |
-| 13 | LGA | 1.021 | yes (845) | 164,171 | AA, DL, UA, WN | 15,687,494 | 1.7% | 2.4% / 1.0% / 2.9% / 0.5% | summer |  |
-| 14 | DCA | 1.019 | yes (2050) | 145,401 | AA, B6, DL, UA, WN | 12,105,640 | 3.3% | 5.5% / 2.3% / 4.5% / 0.8% | winter |  |
-| 15 | FLL | 1.000 | no (4) | 87,938 | AA, B6, DL, NK, UA, WN | 13,045,416 | 2.2% | 1.2% / 1.8% / 4.0% / 1.8% | summer |  |
-| 16 | BOS | 0.990 | no (3) | 146,971 | AA, B6, DL, UA | 16,877,119 | 1.4% | 3.4% / 0.6% / 1.4% / 0.5% | winter |  |
-| 17 | EWR | 0.929 | yes (385) | 135,548 | AA, DL, NK, UA | 16,182,995 | 2.1% | 2.1% / 1.9% / 4.4% / 0.3% | summer |  |
-| 18 | IAH | 0.921 | yes (8534) | 169,612 | AA, NK, UA | 17,366,973 | 3.2% | 3.9% / 3.1% / 5.3% / 0.7% | summer |  |
-| 19 | MSP | 0.902 | yes (3366) | 129,155 | AA, DL, UA, WN | 16,056,936 | 1.7% | 2.2% / 1.8% / 2.1% / 0.7% | winter |  |
-| 20 | SAN | 0.846 | yes (72) | 97,507 | AA, AS, DL, UA, WN | 12,229,614 | 1.7% | 3.4% / 1.3% / 1.1% / 1.1% | winter |  |
-| 21 | SLC | 0.759 | yes (3337) | 114,860 | AA, DL, UA, WN | 12,790,508 | 1.0% | 1.8% / 0.6% / 1.1% / 0.6% | winter |  |
-| 22 | DTW | 0.720 | yes (3554) | 137,392 | AA, DL, NK | 14,399,427 | 1.7% | 2.6% / 1.4% / 1.8% / 0.9% | winter |  |
-| 23 | BNA | 0.693 | yes (16) | 103,686 | AA, DL, UA, WN | 11,903,493 | 1.9% | 2.6% / 2.4% / 2.0% / 0.7% | winter |  |
-| 24 | JFK | 0.660 | yes (400) | 124,207 | AA, B6, DL | 13,979,649 | 1.2% | 2.2% / 0.6% / 1.8% / 0.4% | winter |  |
-| 25 | PHL | 0.642 | yes (2354) | 125,602 | AA, DL, F9 | 13,165,326 | 2.6% | 3.1% / 2.0% / 4.6% / 0.6% | summer |  |
-| 26 | MIA | 0.632 | yes (439) | 110,704 | AA, DL, UA | 14,762,732 | 2.8% | 1.2% / 2.2% / 5.8% / 2.1% | summer |  |
-| 27 | AUS | 0.575 | yes (32) | 85,643 | AA, DL, UA, WN | 10,038,184 | 2.0% | 1.8% / 2.8% / 2.5% / 0.7% | spring |  |
-| 28 | BWI | 0.510 | yes (171) | 97,383 | DL, NK, WN | 12,127,215 | 1.7% | 2.3% / 1.2% / 2.4% / 0.7% | summer |  |
-| 29 | IAD | 0.221 | yes (2933) | 90,580 | DL, UA | 8,613,218 | 2.5% | 3.5% / 1.7% / 4.2% / 0.4% | summer |  |
-| 30 | MDW | 0.023 | no (10) | 75,953 | WN | 9,452,045 | 1.2% | 1.6% / 1.1% / 1.4% / 0.7% | winter |  |
+| 1 | ATL | 2.001 | yes (35989) | 350,561 | DL, F9 | 43,904,428 | 2.1% | 2.9% / 1.5% / 2.8% / 1.1% | winter | selected (score) |
+| 2 | ORD | 1.893 | yes (14212) | 395,905 | AA, UA | 35,082,991 | 5.0% | 7.6% / 5.2% / 4.8% / 3.0% | winter | selected (score) |
+| 3 | DEN | 1.879 | yes (15661) | 320,699 | F9, UA, WN | 37,862,909 | 1.4% | 1.5% / 1.2% / 2.1% / 0.7% | summer | selected (score) |
+| 4 | MCO | 1.555 | no (9) | 159,871 | AA, B6, DL, F9, NK, UA, WN | 24,031,098 | 2.7% | 2.8% / 2.2% / 4.7% / 1.0% | summer |  |
+| 5 | DFW | 1.487 | yes (17503) | 315,114 | AA | 34,711,609 | 4.1% | 5.2% / 4.8% / 4.3% / 2.4% | winter | selected (score) |
+| 6 | LAS | 1.445 | yes (117) | 172,710 | AA, AS, DL, F9, UA, WN | 23,759,413 | 0.8% | 1.2% / 0.6% / 1.0% / 0.6% | winter | selected (score) |
+| 7 | LAX | 1.394 | yes (534) | 194,323 | AA, AS, DL, UA, WN | 24,626,995 | 0.8% | 1.5% / 0.6% / 0.6% / 0.6% | winter | selected (score) |
+| 8 | PHX | 1.252 | yes (1681) | 200,553 | AA, DL, UA, WN | 23,965,537 | 0.9% | 1.3% / 0.5% / 1.1% / 0.8% | winter |  |
+| 9 | FLL | 1.170 | no (11) | 91,984 | AA, B6, DL, F9, G4, NK, UA, WN | 12,888,692 | 3.0% | 3.1% / 2.7% / 3.6% / 2.5% | summer |  |
+| 10 | SFO | 1.108 | yes (1404) | 153,723 | AA, AS, DL, UA, WN | 19,020,016 | 0.9% | 1.8% / 0.7% / 0.8% / 0.6% | winter |  |
+| 11 | BOS | 1.009 | no (2) | 145,998 | AA, B6, DL, UA, WN | 16,364,890 | 2.1% | 6.3% / 0.7% / 1.6% / 0.4% | winter |  |
+| 12 | SEA | 0.997 | yes (2800) | 184,042 | AS, DL, UA | 21,837,136 | 1.2% | 1.8% / 1.5% / 1.0% / 0.8% | winter |  |
+| 13 | LGA | 0.892 | yes (1033) | 165,598 | AA, DL, UA, WN | 15,110,272 | 3.0% | 6.2% / 1.6% / 3.7% / 0.6% | winter |  |
+| 14 | CLT | 0.879 | yes (5681) | 234,105 | AA | 22,204,885 | 3.8% | 6.8% / 2.3% / 5.3% / 0.9% | winter |  |
+| 15 | SAN | 0.802 | yes (70) | 110,538 | AA, AS, DL, UA, WN | 12,963,993 | 1.3% | 2.5% / 0.7% / 0.9% / 1.4% | winter |  |
+| 16 | TPA | 0.785 | no (0) | 76,233 | AA, B6, DL, F9, UA, WN | 11,130,234 | 2.1% | 2.4% / 2.0% / 2.9% / 1.1% | summer |  |
+| 17 | DCA | 0.739 | yes (1035) | 147,387 | AA, DL, UA, WN | 11,716,503 | 4.2% | 6.6% / 2.6% / 6.5% / 1.3% | winter |  |
+| 18 | IAH | 0.684 | yes (7872) | 170,943 | AA, UA | 17,279,150 | 1.8% | 1.7% / 2.3% / 2.2% / 1.0% | spring |  |
+| 19 | SLC | 0.680 | yes (3345) | 118,773 | AA, DL, UA, WN | 12,816,499 | 1.2% | 1.7% / 0.8% / 1.3% / 0.8% | winter |  |
+| 20 | EWR | 0.676 | yes (333) | 134,326 | AA, DL, UA | 15,981,306 | 3.2% | 6.4% / 1.3% / 5.0% / 0.5% | winter |  |
+| 21 | BNA | 0.667 | yes (107) | 114,256 | AA, DL, UA, WN | 12,861,149 | 1.8% | 3.4% / 1.1% / 2.2% / 0.6% | winter |  |
+| 22 | DTW | 0.648 | yes (4776) | 141,357 | AA, DL, UA | 14,231,023 | 2.7% | 5.0% / 2.5% / 2.2% / 1.4% | winter |  |
+| 23 | MSP | 0.648 | yes (3303) | 130,188 | AA, DL, UA | 15,448,450 | 2.4% | 4.1% / 2.9% / 1.7% / 1.0% | winter |  |
+| 24 | PDX | 0.583 | yes (528) | 77,617 | AA, AS, DL, UA, WN | 8,899,493 | 0.7% | 1.3% / 0.5% / 0.7% / 0.5% | winter |  |
+| 25 | JFK | 0.578 | yes (429) | 123,994 | AA, B6, DL | 13,672,062 | 2.6% | 6.7% / 0.7% / 2.8% / 0.4% | winter |  |
+| 26 | PHL | 0.572 | yes (634) | 130,112 | AA, DL, F9 | 12,799,999 | 3.7% | 6.6% / 1.6% / 5.9% / 1.0% | winter |  |
+| 27 | MIA | 0.565 | yes (319) | 111,537 | AA, DL, UA | 14,588,532 | 3.1% | 2.8% / 2.0% / 5.5% / 2.2% | summer | selected (summer weather peak) |
+| 28 | AUS | 0.532 | yes (24) | 91,960 | AA, DL, UA, WN | 10,542,368 | 1.6% | 2.2% / 1.6% / 1.7% / 0.9% | winter |  |
+| 29 | BWI | 0.418 | yes (517) | 93,310 | AA, DL, WN | 11,428,418 | 2.0% | 3.6% / 1.1% / 2.8% / 0.6% | winter |  |
+| 30 | IAD | 0.190 | yes (2780) | 91,237 | DL, UA | 8,630,411 | 2.3% | 3.7% / 1.3% / 3.7% / 0.5% | winter |  |
 
 **Unmet constraints:** none
 
 ## Airlines covered
 
-Itineraries through the selected hubs by marketing airline (inbound flight), next to the sampled DB1B passengers on sold routings through the same hubs with one airline on both legs.
+Itineraries through any connecting airport by marketing airline (inbound flight), next to the sampled DB1B passengers on sold routings through the same hubs with one airline on both legs.
 
 | Airline | Itineraries | Sold passengers, same-airline routings |
 |---|---|---|
-| AA | 51,740 | 2,353,441 |
-| DL | 51,265 | 2,049,811 |
-| UA | 43,277 | 1,572,645 |
-| WN | 117 | 1,081,376 |
-| F9 | 17 | 285,880 |
-| NK | 0 | 113,675 |
-| AS | 28 | 27,345 |
-| HA | 0 | 1,222 |
-| B6 | 0 | 204 |
+| AA | 45,039 | 4,224,594 |
+| DL | 78,605 | 3,438,146 |
+| WN | 1,452 | 2,969,790 |
+| UA | 65,732 | 2,375,888 |
+| AS | 4,392 | 508,097 |
+| F9 | 58 | 386,548 |
+| NK | 0 | 221,703 |
+| HA | 0 | 87,244 |
+| B6 | 86 | 81,543 |
+| SY | 0 | 7,075 |
+| MX | 0 | 2,392 |
+| 3M | 0 | 639 |
+| KG | 0 | 31 |
 | NZ | 0 | 2 |
+| RJ | 0 | 2 |
+| 9K | 0 | 1 |
+| 9X | 0 | 1 |
 | AC | 0 | 1 |
 | AM | 0 | 1 |
+| BA | 0 | 1 |
+| QR | 0 | 1 |
 
-**No itineraries:** NK, HA, B6, NZ, AC, AM. An itinerary pairs two schedule slots (an airline's flights on a route at about the same time of day, whatever their flight numbers), each scheduled on at least 60% of days, so an airline whose departure times vary by day of week or season (Southwest's do) has fewer itineraries than its sold passengers suggest.
+**No itineraries:** NK, HA, SY, MX, 3M, KG, NZ, RJ, 9K, 9X, AC, AM, BA, QR. An itinerary pairs two schedule slots (an airline's flights on a route at about the same time of day, whatever their flight numbers), each scheduled on at least 60% of days, so an airline whose departure times vary by day of week or season (Southwest's do) has fewer itineraries than its sold passengers suggest.
 
 ## Origin/destination pairs
 
-Pairs are chosen from the data: candidates have at least two qualifying itineraries through the selected hubs and are ranked by their number of comparable itinerary pairs (same origin and destination, scheduled travel time and departure time close together).
+Pairs are chosen from the data: candidates have at least two qualifying itineraries through any connecting airport and are ranked by their number of comparable itinerary pairs (same origin and destination, scheduled travel time and departure time close together).
 
 | Rank | Pair | Regional origin | Main hub | Comparable pairs | Itineraries |
 |---|---|---|---|---|---|
-| 1 | LGA-LAX | no | ORD | 461 | 63 |
-| 2 | LAX-LGA | no | ORD | 385 | 63 |
-| 3 | IAH-LGA | no | ORD | 362 | 56 |
-| 4 | MCO-LAX | no | ATL | 359 | 57 |
-| 9 | LAX-DCA | no | ATL | 264 | 54 |
-| 10 | MCO-LAS | no | ATL | 254 | 49 |
-| 15 | IAH-SFO | no | DFW | 244 | 52 |
-| 21 | SAT-LGA | yes | DFW | 221 | 44 |
-| 55 | LIT-LGA | yes | DFW | 149 | 36 |
-| 122 | COS-LGA | yes | DEN | 103 | 30 |
-| 431 | COS-ORD | yes | DEN | 48 | 23 |
-| 439 | OKC-EWR | yes | DEN | 48 | 20 |
-| 1021 | HNL-BOS | yes | LAX | 27 | 15 |
-| 1126 | SJC-ATL | yes | LAX | 25 | 16 |
-| 1256 | SMF-DFW | yes | PHX | 23 | 15 |
+| 1 | LAX-LGA | no | ORD | 1111 | 111 |
+| 2 | EWR-SFO | no | ORD | 853 | 91 |
+| 3 | LGA-LAX | no | ORD | 802 | 88 |
+| 7 | LAX-DCA | no | ATL | 742 | 90 |
+| 8 | BOS-LAX | no | ATL | 694 | 80 |
+| 14 | LAX-MCO | no | ATL | 570 | 81 |
+| 20 | BOS-ATL | no | LGA | 527 | 70 |
+| 24 | SAT-LGA | yes | DFW | 486 | 65 |
+| 89 | XNA-LGA | yes | DFW | 264 | 48 |
+| 121 | SAT-DCA | yes | DFW | 214 | 47 |
+| 130 | OKC-LGA | yes | IAH | 208 | 40 |
+| 181 | IND-BOS | yes | LGA | 173 | 43 |
+| 253 | LIH-OGG | yes | HNL | 138 | 40 |
+| 295 | COS-LGA | yes | DEN | 127 | 33 |
+| 305 | RDU-SFO | yes | IAD | 124 | 36 |
 
 8 of 15 selected pairs have a regional origin.
 
-**Not selected:** 21580 other candidate pairs.
+**Not selected:** 24095 other candidate pairs.
 
 **Selection shortfalls:** none
 
@@ -109,75 +118,75 @@ For each selected pair, candidates are pairs of regular schedules (an airline's 
 
 | Pair | Candidates | Times can never connect | Routing not sold | Never connect within the layover limits | Connect on too few days | Qualifying |
 |---|---|---|---|---|---|---|
-| COS-LGA | 149 | 98 | 0 | 12 | 9 | 30 |
-| COS-ORD | 148 | 101 | 2 | 13 | 9 | 23 |
-| HNL-BOS | 58 | 31 | 1 | 5 | 6 | 15 |
-| IAH-LGA | 429 | 305 | 20 | 28 | 20 | 56 |
-| IAH-SFO | 509 | 356 | 46 | 34 | 21 | 52 |
-| LAX-DCA | 390 | 284 | 4 | 23 | 25 | 54 |
-| LAX-LGA | 550 | 415 | 4 | 30 | 38 | 63 |
-| LGA-LAX | 513 | 364 | 0 | 38 | 48 | 63 |
-| LIT-LGA | 248 | 167 | 5 | 23 | 17 | 36 |
-| MCO-LAS | 309 | 199 | 1 | 35 | 25 | 49 |
-| MCO-LAX | 373 | 251 | 0 | 38 | 27 | 57 |
-| OKC-EWR | 138 | 83 | 4 | 18 | 13 | 20 |
-| SAT-LGA | 310 | 215 | 8 | 24 | 19 | 44 |
-| SJC-ATL | 107 | 75 | 2 | 8 | 6 | 16 |
-| SMF-DFW | 164 | 117 | 11 | 7 | 14 | 15 |
+| BOS-ATL | 1377 | 976 | 251 | 42 | 38 | 70 |
+| BOS-LAX | 852 | 581 | 52 | 68 | 71 | 80 |
+| COS-LGA | 178 | 113 | 8 | 13 | 11 | 33 |
+| EWR-SFO | 794 | 573 | 17 | 76 | 37 | 91 |
+| IND-BOS | 481 | 308 | 76 | 27 | 27 | 43 |
+| LAX-DCA | 881 | 620 | 73 | 48 | 50 | 90 |
+| LAX-LGA | 949 | 686 | 48 | 46 | 58 | 111 |
+| LAX-MCO | 890 | 640 | 75 | 42 | 52 | 81 |
+| LGA-LAX | 973 | 688 | 75 | 66 | 56 | 88 |
+| LIH-OGG | 294 | 208 | 7 | 24 | 15 | 40 |
+| OKC-LGA | 302 | 201 | 11 | 22 | 28 | 40 |
+| RDU-SFO | 397 | 265 | 49 | 23 | 24 | 36 |
+| SAT-DCA | 393 | 265 | 19 | 28 | 34 | 47 |
+| SAT-LGA | 514 | 359 | 10 | 43 | 37 | 65 |
+| XNA-LGA | 420 | 291 | 20 | 30 | 31 | 48 |
 
 ## Showcase examples
 
 Pairs of comparable itineraries, both with sufficient data and not assumption-sensitive, whose connection feasibility differs by at least the showcase threshold with a 95% confidence interval that excludes zero.
 
-449 showcase examples in 15 origin/destination pairs, across 7 hubs. The strongest example per pair is shown; every example is listed in summary.json.
+1182 showcase examples in 15 origin/destination pairs, across 32 hubs. The strongest example per pair is shown; every example is listed in summary.json.
 
-340 of 449 examples were compared at all 9 settings of minimum connection time and boarding cutoff (fewest: 6); at the remaining settings an itinerary did not qualify or had insufficient data, so the order could not be checked there. Connection feasibility depends only on these two settings; the recurrence threshold changes which itineraries qualify. Of the others: 109 not at minimum connection 45 min.
+798 of 1182 examples were compared at all 9 settings of minimum connection time and boarding cutoff (fewest: 6); at the remaining settings an itinerary did not qualify or had insufficient data, so the order could not be checked there. Connection feasibility depends only on these two settings; the recurrence threshold changes which itineraries qualify. Of the others: 384 not at minimum connection 45 min.
 
-In 260 of 449 examples the lower itinerary's scheduled layover is shorter than its feasibility threshold (minimum connection time plus boarding cutoff): its connection is feasible only on days when the inbound flight arrives early or the outbound leaves late.
+In 737 of 1182 examples the lower itinerary's scheduled layover is shorter than its feasibility threshold (minimum connection time plus boarding cutoff): its connection is feasible only on days when the inbound flight arrives early or the outbound leaves late.
 
 | Pair | Itinerary A | Connection feasibility A | Itinerary B | Connection feasibility B | Difference | Scheduled layover A / B (min) | Sold passengers on routing A / B (DB1B sample; shared by its itineraries) | Settings compared | Shared dates | Comparability |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IAH-LGA | IAH-ATL-LGA:DL0600+DL1030 (ATL) | 94% (337 of 360 days) | IAH-DFW-LGA:AA0743+AA0941 (DFW) | 39% (94 of 244 days) | +55 points (95% CI +48 to +61) | 90 / 39 (tighter than threshold) | 75 on 13 itineraries / 235 on 18 itineraries | 6 of 9 (not at minimum connection 45 min) | 240 | travel time within 21 min, departure within 103 min |
-| LIT-LGA | LIT-ATL-LGA:DL0937+DL1330 (ATL) | 96% (299 of 310 days) | LIT-ORD-LGA:UA1120+UA1400 (ORD) | 50% (139 of 278 days) | +46 points (95% CI +40 to +53) | 82 / 45 (tighter than threshold) | 283 on 10 itineraries / 70 on 10 itineraries | 6 of 9 (not at minimum connection 45 min) | 246 | travel time within 18 min, departure within 103 min |
-| COS-LGA | COS-ATL-LGA:DL0600+DL1230 (ATL) | 94% (305 of 323 days) | COS-ATL-LGA:DL0600+DL1130 (ATL) | 53% (141 of 266 days) | +41 points (95% CI +35 to +47) | 96 / 36 (tighter than threshold) | 117 on 3 itineraries / 117 on 3 itineraries | 6 of 9 (not at minimum connection 45 min) | 259 | travel time within 59 min, departure within 0 min |
-| MCO-LAS | MCO-ATL-LAS:DL0530+DL0830 (ATL) | 95% (319 of 336 days) | MCO-ATL-LAS:DL0615+DL0830 (ATL) | 60% (204 of 341 days) | +35 points (95% CI +30 to +41) | 87 / 42 (tighter than threshold) | 1234 on 21 itineraries / 1234 on 21 itineraries | 6 of 9 (not at minimum connection 45 min) | 312 | travel time within 45 min, departure within 45 min |
-| LGA-LAX | LGA-DEN-LAX:UA1655+UA2120 (DEN) | 89% (240 of 271 days) | LGA-ORD-LAX:UA1715+UA1940 (ORD) | 55% (166 of 304 days) | +34 points (95% CI +28 to +40) | 111 / 45 (tighter than threshold) | 215 on 7 itineraries / 535 on 20 itineraries | 6 of 9 (not at minimum connection 45 min) | 233 | travel time within 55 min, departure within 20 min |
-| LAX-DCA | LAX-ATL-DCA:DL1056+DL1955 (ATL) | 92% (232 of 252 days) | LAX-ORD-DCA:UA1240+UA1940 (ORD) | 63% (224 of 353 days) | +29 points (95% CI +23 to +35) | 102 / 45 (tighter than threshold) | 298 on 18 itineraries / 662 on 10 itineraries | 9 of 9 | 250 | travel time within 35 min, departure within 104 min |
-| HNL-BOS | HNL-ORD-BOS:UA1715+UA0730 (ORD) | 92% (325 of 352 days) | HNL-ATL-BOS:DL1522+DL0705 (ATL) | 64% (168 of 262 days) | +28 points (95% CI +22 to +35) | 74 / 69 (tighter than threshold) | 168 on 2 itineraries / 30 on 3 itineraries | 6 of 9 (not at minimum connection 45 min) | 255 | travel time within 43 min, departure within 113 min |
-| IAH-SFO | IAH-DEN-SFO:UA0825+UA1133 (DEN) | 96% (349 of 364 days) | IAH-LAS-SFO:UA0940+UA1151 (LAS) | 68% (173 of 255 days) | +28 points (95% CI +22 to +34) | 89 / 53 (tighter than threshold) | 31 on 16 itineraries / 38 on 5 itineraries | 6 of 9 (not at minimum connection 45 min) | 254 | travel time within 49 min, departure within 75 min |
-| SJC-ATL | SJC-DEN-ATL:UA0830+UA1336 (DEN) | 98% (232 of 236 days) | SJC-DFW-ATL:AA0610+AA1228 (DFW) | 72% (245 of 338 days) | +26 points (95% CI +21 to +31) | 93 / 33 (tighter than threshold) | 52 on 2 itineraries / 71 on 5 itineraries | 6 of 9 (not at minimum connection 45 min) | 233 | travel time within 36 min, departure within 140 min |
-| MCO-LAX | MCO-DEN-LAX:UA1545+UA1935 (DEN) | 90% (327 of 362 days) | MCO-ATL-LAX:DL1545+DL1836 (ATL) | 65% (212 of 325 days) | +25 points (95% CI +19 to +31) | 96 / 58 (tighter than threshold) | 182 on 9 itineraries / 186 on 24 itineraries | 9 of 9 | 323 | travel time within 48 min, departure within 0 min |
-| SAT-LGA | SAT-ATL-LGA:DL1210+DL1700 (ATL) | 91% (208 of 228 days) | SAT-DFW-LGA:AA1430+AA1645 (DFW) | 70% (159 of 226 days) | +21 points (95% CI +14 to +28) | 78 / 56 (tighter than threshold) | 410 on 14 itineraries / 784 on 22 itineraries | 9 of 9 | 100 | travel time within 40 min, departure within 140 min |
-| COS-ORD | COS-DEN-ORD:UA0820+UA1120 (DEN) | 95% (308 of 325 days) | COS-DEN-ORD:UA0920+UA1120 (DEN) | 74% (269 of 364 days) | +21 points (95% CI +16 to +26) | 115 / 55 (tighter than threshold) | 220 on 17 itineraries / 220 on 17 itineraries | 9 of 9 | 324 | travel time within 59 min, departure within 60 min |
-| LAX-LGA | LAX-ORD-LGA:UA2359+UA0800 (ORD) | 96% (262 of 273 days) | LAX-ATL-LGA:DL2359+DL0830 (ATL) | 75% (180 of 239 days) | +21 points (95% CI +15 to +27) | 123 / 78 | 623 on 17 itineraries / 358 on 17 itineraries | 9 of 9 | 199 | travel time within 28 min, departure within 0 min |
-| SMF-DFW | SMF-LAX-DFW:DL1459+DL1830 (LAX) | 93% (307 of 329 days) | SMF-PHX-DFW:AA1623+AA2000 (PHX) | 73% (167 of 229 days) | +20 points (95% CI +14 to +27) | 111 / 106 (tighter than threshold) | 93 on 2 itineraries / 134 on 6 itineraries | 6 of 9 (not at minimum connection 45 min) | 214 | travel time within 32 min, departure within 84 min |
-| OKC-EWR | OKC-ORD-EWR:UA0730+UA1151 (ORD) | 95% (314 of 330 days) | OKC-DEN-EWR:UA0605+UA0746 (DEN) | 79% (287 of 363 days) | +16 points (95% CI +12 to +21) | 127 / 54 (tighter than threshold) | 213 on 4 itineraries / 39 on 6 itineraries | 9 of 9 | 328 | travel time within 11 min, departure within 85 min |
+| BOS-LAX | BOS-DEN-LAX:UA1650+UA2117 (DEN) | 89% (271 of 304 days) | BOS-SLC-LAX:DL1845+DL2245 (SLC) | 27% (75 of 277 days) | +62 points (95% CI +56 to +68) | 95 / 34 (tighter than threshold) | 140 on 9 itineraries / 65 on 4 itineraries | 6 of 9 (not at minimum connection 45 min) | 249 | travel time within 50 min, departure within 115 min |
+| XNA-LGA | XNA-CLT-LGA:AA0851+AA1311 (CLT) | 91% (218 of 240 days) | XNA-ATL-LGA:DL0600+DL0930 (ATL) | 35% (109 of 309 days) | +56 points (95% CI +49 to +62) | 61 / 32 (tighter than threshold) | 106 on 3 itineraries / 113 on 15 itineraries | 6 of 9 (not at minimum connection 45 min) | 210 | travel time within 29 min, departure within 171 min |
+| BOS-ATL | BOS-DCA-ATL:DL1230+DL1600 (DCA) | 93% (228 of 246 days) | BOS-LGA-ATL:DL1300+DL1500 (LGA) | 44% (124 of 279 days) | +48 points (95% CI +42 to +54) | 99 / 33 (tighter than threshold) | 39 on 14 itineraries / 61 on 38 itineraries | 6 of 9 (not at minimum connection 45 min) | 213 | travel time within 56 min, departure within 30 min |
+| EWR-SFO | EWR-DEN-SFO:UA0600+UA0943 (DEN) | 97% (219 of 225 days) | EWR-DTW-SFO:DL0600+DL0830 (DTW) | 50% (120 of 240 days) | +47 points (95% CI +41 to +54) | 79 / 35 (tighter than threshold) | 170 on 13 itineraries / 142 on 4 itineraries | 6 of 9 (not at minimum connection 45 min) | 136 | travel time within 58 min, departure within 0 min |
+| LAX-MCO | LAX-IAH-MCO:UA0550+UA1225 (IAH) | 96% (326 of 340 days) | LAX-ATL-MCO:DL0600+DL1358 (ATL) | 50% (121 of 243 days) | +46 points (95% CI +39 to +53) | 73 / 38 (tighter than threshold) | 296 on 9 itineraries / 174 on 24 itineraries | 6 of 9 (not at minimum connection 45 min) | 231 | travel time within 46 min, departure within 10 min |
+| LAX-DCA | LAX-ATL-DCA:DL2355+DL0940 (ATL) | 96% (274 of 284 days) | LAX-EWR-DCA:UA2315+UA0800 (EWR) | 56% (168 of 300 days) | +40 points (95% CI +34 to +46) | 144 / 52 (tighter than threshold) | 298 on 20 itineraries / 39 on 9 itineraries | 9 of 9 | 234 | travel time within 59 min, departure within 40 min |
+| LGA-LAX | LGA-DEN-LAX:UA1658+UA2117 (DEN) | 88% (274 of 310 days) | LGA-DCA-LAX:AA1447+AA1716 (DCA) | 51% (140 of 274 days) | +37 points (95% CI +31 to +44) | 105 / 60 (tighter than threshold) | 215 on 9 itineraries / 48 on 3 itineraries | 9 of 9 | 245 | travel time within 36 min, departure within 131 min |
+| LAX-LGA | LAX-DEN-LGA:UA0847+UA1400 (DEN) | 96% (347 of 362 days) | LAX-IAD-LGA:UA0825+UA1710 (IAD) | 64% (235 of 365 days) | +31 points (95% CI +26 to +37) | 106 / 48 (tighter than threshold) | 184 on 9 itineraries / 123 on 4 itineraries | 9 of 9 | 362 | travel time within 48 min, departure within 22 min |
+| SAT-LGA | SAT-IAH-LGA:UA1143+UA1435 (IAH) | 93% (306 of 330 days) | SAT-IAD-LGA:UA1210+UA1710 (IAD) | 62% (213 of 341 days) | +30 points (95% CI +25 to +36) | 103 / 45 (tighter than threshold) | 446 on 12 itineraries / 101 on 2 itineraries | 9 of 9 | 309 | travel time within 52 min, departure within 27 min |
+| IND-BOS | IND-IAD-BOS:UA0545+UA0835 (IAD) | 94% (275 of 293 days) | IND-LGA-BOS:DL0805+DL1100 (LGA) | 65% (203 of 311 days) | +29 points (95% CI +23 to +34) | 76 / 46 | 63 on 4 itineraries / 68 on 13 itineraries | 9 of 9 | 245 | travel time within 29 min, departure within 140 min |
+| SAT-DCA | SAT-IAH-DCA:UA1143+UA1440 (IAH) | 95% (282 of 298 days) | SAT-DFW-DCA:AA1241+AA1456 (DFW) | 69% (159 of 230 days) | +26 points (95% CI +19 to +32) | 110 / 52 (tighter than threshold) | 638 on 12 itineraries / 1123 on 14 itineraries | 6 of 9 (not at minimum connection 45 min) | 183 | travel time within 42 min, departure within 58 min |
+| LIH-OGG | LIH-HNL-OGG:AS1157+AS1424 (HNL) | 93% (244 of 262 days) | LIH-HNL-OGG:AS1255+AS1424 (HNL) | 70% (190 of 272 days) | +23 points (95% CI +18 to +29) | 107 / 50 (tighter than threshold) | 32 on 32 itineraries / 32 on 32 itineraries | 9 of 9 | 261 | travel time within 57 min, departure within 58 min |
+| OKC-LGA | OKC-DFW-LGA:AA0838+AA1140 (DFW) | 93% (224 of 240 days) | OKC-ORD-LGA:UA0943+UA1300 (ORD) | 79% (183 of 233 days) | +15 points (95% CI +9 to +21) | 108 / 70 (tighter than threshold) | 132 on 10 itineraries / 51 on 6 itineraries | 6 of 9 (not at minimum connection 45 min) | 181 | travel time within 30 min, departure within 65 min |
+| COS-LGA | COS-DEN-LGA:UA0700+UA0953 (DEN) | 94% (324 of 345 days) | COS-DEN-LGA:UA0923+UA1133 (DEN) | 81% (239 of 295 days) | +13 points (95% CI +8 to +18) | 105 / 58 | 291 on 15 itineraries / 291 on 15 itineraries | 9 of 9 | 288 | travel time within 45 min, departure within 143 min |
+| RDU-SFO | RDU-DEN-SFO:UA0803+UA1121 (DEN) | 97% (354 of 364 days) | RDU-IAD-SFO:UA1035+UA1235 (IAD) | 86% (315 of 365 days) | +11 points (95% CI +7 to +15) | 75 / 55 (tighter than threshold) | 112 on 4 itineraries / 63 on 6 itineraries | 9 of 9 | 364 | travel time within 18 min, departure within 152 min |
 
 ## Breakdown of the showcase examples
 
 | Pair | Showcase examples |
 |---|---|
-| LGA-LAX | 76 |
-| IAH-LGA | 57 |
-| IAH-SFO | 40 |
-| LAX-LGA | 39 |
-| LAX-DCA | 38 |
-| LIT-LGA | 37 |
-| MCO-LAX | 37 |
-| MCO-LAS | 34 |
-| COS-LGA | 28 |
-| SAT-LGA | 20 |
-| COS-ORD | 12 |
-| OKC-EWR | 12 |
-| SJC-ATL | 11 |
-| HNL-BOS | 5 |
-| SMF-DFW | 3 |
+| LAX-LGA | 184 |
+| LAX-DCA | 163 |
+| EWR-SFO | 142 |
+| LGA-LAX | 139 |
+| BOS-LAX | 135 |
+| BOS-ATL | 122 |
+| LAX-MCO | 92 |
+| SAT-LGA | 66 |
+| XNA-LGA | 38 |
+| IND-BOS | 36 |
+| SAT-DCA | 29 |
+| OKC-LGA | 18 |
+| LIH-OGG | 14 |
+| COS-LGA | 3 |
+| RDU-SFO | 1 |
 
-346 of 449 examples compare itineraries through different hubs; the rest compare flights through the same hub.
+1043 of 1182 examples compare itineraries through different hubs; the rest compare flights through the same hub.
 
-Without the examples whose lower itinerary is scheduled tighter than its feasibility threshold, 189 examples, in 14 pairs and across 7 hubs (ATL, DEN, DFW, LAS, LAX, ORD, PHX), remain.
+Without the examples whose lower itinerary is scheduled tighter than its feasibility threshold, 445 examples, in 14 pairs and across 28 hubs (ATL, BNA, CLT, CVG, DCA, DEN, DFW, DTW, EWR, FLL, HNL, IAD, IAH, JFK, LAS, LAX, LGA, MCO, MIA, MSP, ORD, PHL, PHX, RDU, SEA, SFO, SLC, SNA), remain.
 
-In 203 of 449 examples the slower itinerary takes more than 1.5 times the median scheduled nonstop time on the same pair (at most 2.5 times). These routings are sold, so they stay in. 175 examples have no nonstop to compare with.
+In 524 of 1182 examples the slower itinerary takes more than 1.5 times the median scheduled nonstop time on the same pair (at most 4.0 times). These routings are sold, so they stay in. 392 examples have no nonstop to compare with.
 
 ## Showcase curation
 
@@ -185,36 +194,52 @@ In 203 of 449 examples the slower itinerary takes more than 1.5 times the median
 
 | Route | Comparisons | Share |
 |---|---|---|
-| IAH-LGA | 15 | 12% |
-| LIT-LGA | 14 | 11% |
-| COS-LGA | 14 | 11% |
-| LGA-LAX | 12 | 10% |
-| MCO-LAS | 13 | 11% |
-| LAX-DCA | 15 | 12% |
-| HNL-BOS | 4 | 3% |
-| IAH-SFO | 13 | 11% |
-| SJC-ATL | 6 | 5% |
-| MCO-LAX | 10 | 8% |
-| SAT-LGA | 5 | 4% |
-| SMF-DFW | 1 | 1% |
+| BOS-LAX | 11 | 9% |
+| XNA-LGA | 12 | 10% |
+| BOS-ATL | 11 | 9% |
+| EWR-SFO | 11 | 9% |
+| LAX-MCO | 12 | 10% |
+| LAX-DCA | 12 | 10% |
+| LGA-LAX | 15 | 12% |
+| SAT-LGA | 12 | 10% |
+| IND-BOS | 9 | 7% |
+| SAT-DCA | 11 | 9% |
+| OKC-LGA | 9 | 7% |
+| COS-LGA | 1 | 1% |
 
 | Airline | Share |
 |---|---|
 | AA | 50% |
 | DL | 50% |
 | UA | 50% |
+| WN | 3% |
 
 | Hub | Share |
 |---|---|
-| ATL | 48% |
-| DEN | 26% |
-| DFW | 45% |
-| LAS | 5% |
-| LAX | 8% |
-| ORD | 34% |
-| PHX | 8% |
+| ATL | 23% |
+| BWI | 1% |
+| CLT | 13% |
+| DCA | 21% |
+| DEN | 10% |
+| DFW | 24% |
+| DTW | 13% |
+| EWR | 5% |
+| IAD | 10% |
+| IAH | 14% |
+| JFK | 2% |
+| LAS | 2% |
+| LAX | 2% |
+| LGA | 12% |
+| MDW | 1% |
+| MIA | 1% |
+| MSP | 2% |
+| ORD | 29% |
+| PHL | 2% |
+| PHX | 2% |
+| SLC | 7% |
+| SNA | 1% |
 
-Cross-hub comparisons: 75%. Curation shortfalls: none.
+Cross-hub comparisons: 95%. Curation shortfalls: none.
 
 ## Sensitivity to assumptions
 
@@ -222,37 +247,37 @@ Every analyzed itinerary is re-evaluated under each combination of minimum conne
 
 | Scenario | Min. connection (min) | Boarding cutoff (min) | Recurrence | Itineraries | Sufficient data | Median connection feasibility | Comparable pairs reversed |
 |---|---|---|---|---|---|---|---|
-| mct20_cut10_rec50 | 20 | 10 | 50% | 725 | 725 | 93% | 239 |
-| mct20_cut10_rec60 | 20 | 10 | 60% | 608 | 608 | 94% | 239 |
-| mct20_cut10_rec75 | 20 | 10 | 75% | 417 | 417 | 94% | 125 |
-| mct20_cut15_rec50 | 20 | 15 | 50% | 725 | 725 | 93% | 184 |
-| mct20_cut15_rec60 | 20 | 15 | 60% | 608 | 608 | 93% | 184 |
-| mct20_cut15_rec75 | 20 | 15 | 75% | 417 | 417 | 94% | 101 |
-| mct20_cut20_rec50 | 20 | 20 | 50% | 725 | 725 | 93% | 122 |
-| mct20_cut20_rec60 | 20 | 20 | 60% | 608 | 608 | 93% | 122 |
-| mct20_cut20_rec75 | 20 | 20 | 75% | 417 | 417 | 93% | 60 |
-| mct30_cut10_rec50 | 30 | 10 | 50% | 697 | 697 | 93% | 114 |
-| mct30_cut10_rec60 | 30 | 10 | 60% | 593 | 593 | 93% | 114 |
-| mct30_cut10_rec75 | 30 | 10 | 75% | 404 | 404 | 93% | 61 |
-| mct30_cut15_rec50 | 30 | 15 | 50% | 697 | 697 | 92% | 0 |
-| mct30_cut15_rec60 (default) | 30 | 15 | 60% | 593 | 593 | 93% | 0 |
-| mct30_cut15_rec75 | 30 | 15 | 75% | 404 | 404 | 93% | 0 |
-| mct30_cut20_rec50 | 30 | 20 | 50% | 697 | 697 | 92% | 92 |
-| mct30_cut20_rec60 | 30 | 20 | 60% | 593 | 593 | 92% | 92 |
-| mct30_cut20_rec75 | 30 | 20 | 75% | 404 | 404 | 92% | 43 |
-| mct45_cut10_rec50 | 45 | 10 | 50% | 656 | 656 | 92% | 154 |
-| mct45_cut10_rec60 | 45 | 10 | 60% | 557 | 557 | 93% | 145 |
-| mct45_cut10_rec75 | 45 | 10 | 75% | 363 | 363 | 93% | 55 |
-| mct45_cut15_rec50 | 45 | 15 | 50% | 656 | 656 | 92% | 216 |
-| mct45_cut15_rec60 | 45 | 15 | 60% | 557 | 557 | 92% | 209 |
-| mct45_cut15_rec75 | 45 | 15 | 75% | 363 | 363 | 93% | 78 |
-| mct45_cut20_rec50 | 45 | 20 | 50% | 656 | 656 | 91% | 261 |
-| mct45_cut20_rec60 | 45 | 20 | 60% | 557 | 557 | 91% | 252 |
-| mct45_cut20_rec75 | 45 | 20 | 75% | 363 | 363 | 92% | 98 |
+| mct20_cut10_rec50 | 20 | 10 | 50% | 1274 | 1274 | 92% | 581 |
+| mct20_cut10_rec60 | 20 | 10 | 60% | 1006 | 1006 | 92% | 581 |
+| mct20_cut10_rec75 | 20 | 10 | 75% | 673 | 673 | 92% | 302 |
+| mct20_cut15_rec50 | 20 | 15 | 50% | 1274 | 1274 | 92% | 427 |
+| mct20_cut15_rec60 | 20 | 15 | 60% | 1006 | 1006 | 92% | 427 |
+| mct20_cut15_rec75 | 20 | 15 | 75% | 673 | 673 | 92% | 221 |
+| mct20_cut20_rec50 | 20 | 20 | 50% | 1274 | 1274 | 91% | 243 |
+| mct20_cut20_rec60 | 20 | 20 | 60% | 1006 | 1006 | 91% | 243 |
+| mct20_cut20_rec75 | 20 | 20 | 75% | 673 | 673 | 92% | 121 |
+| mct30_cut10_rec50 | 30 | 10 | 50% | 1226 | 1226 | 91% | 216 |
+| mct30_cut10_rec60 | 30 | 10 | 60% | 963 | 963 | 92% | 216 |
+| mct30_cut10_rec75 | 30 | 10 | 75% | 649 | 649 | 92% | 98 |
+| mct30_cut15_rec50 | 30 | 15 | 50% | 1226 | 1226 | 91% | 0 |
+| mct30_cut15_rec60 (default) | 30 | 15 | 60% | 963 | 963 | 91% | 0 |
+| mct30_cut15_rec75 | 30 | 15 | 75% | 649 | 649 | 91% | 0 |
+| mct30_cut20_rec50 | 30 | 20 | 50% | 1226 | 1226 | 91% | 220 |
+| mct30_cut20_rec60 | 30 | 20 | 60% | 963 | 963 | 91% | 220 |
+| mct30_cut20_rec75 | 30 | 20 | 75% | 649 | 649 | 91% | 105 |
+| mct45_cut10_rec50 | 45 | 10 | 50% | 1121 | 1121 | 91% | 410 |
+| mct45_cut10_rec60 | 45 | 10 | 60% | 887 | 887 | 91% | 383 |
+| mct45_cut10_rec75 | 45 | 10 | 75% | 572 | 572 | 92% | 148 |
+| mct45_cut15_rec50 | 45 | 15 | 50% | 1121 | 1121 | 90% | 534 |
+| mct45_cut15_rec60 | 45 | 15 | 60% | 887 | 887 | 91% | 505 |
+| mct45_cut15_rec75 | 45 | 15 | 75% | 572 | 572 | 91% | 204 |
+| mct45_cut20_rec50 | 45 | 20 | 50% | 1121 | 1121 | 90% | 650 |
+| mct45_cut20_rec60 | 45 | 20 | 60% | 887 | 887 | 90% | 623 |
+| mct45_cut20_rec75 | 45 | 20 | 75% | 572 | 572 | 91% | 269 |
 
-**Assumption-sensitive pairs:** COS-DEN-LGA:UA0820+UA1142 vs COS-ATL-LGA:DL0600+DL1230, COS-DEN-LGA:UA0820+UA1142 vs COS-DEN-LGA:UA0730+UA1142, COS-DEN-LGA:UA1335+UA1551 vs COS-DEN-LGA:UA1140+UA1405, COS-DEN-LGA:UA1335+UA1740 vs COS-ORD-LGA:UA1255+UA1830, COS-DEN-ORD:UA0730+UA0940 vs COS-DEN-ORD:UA0530+UA0750, COS-DEN-ORD:UA0730+UA1120 vs COS-DEN-ORD:UA0820+UA1120, COS-DEN-ORD:UA0920+UA1325 vs COS-DEN-ORD:UA1140+UA1510, COS-DEN-ORD:UA1140+UA1510 vs COS-DEN-ORD:UA1335+UA1745, COS-DEN-ORD:UA1335+UA1622 vs COS-DFW-ORD:AA1043+AA1538, COS-DFW-LGA:AA0600+AA0941 vs COS-ATL-LGA:DL0600+DL1130, COS-DFW-LGA:AA0600+AA1028 vs COS-DEN-LGA:UA0730+UA0958, COS-DFW-LGA:AA0815+AA1243 vs COS-DFW-LGA:AA1043+AA1541, COS-DFW-LGA:AA1043+AA1440 vs COS-DEN-LGA:UA0820+UA0958, COS-DFW-ORD:AA1043+AA1538 vs COS-DEN-ORD:UA1000+UA1325, HNL-LAX-BOS:DL2135+DL0700 vs HNL-DEN-BOS:UA2010+UA0805, HNL-LAX-BOS:DL2135+DL0700 vs HNL-DFW-BOS:AA1855+AA0845, HNL-ORD-BOS:UA1715+UA0730 vs HNL-DEN-BOS:UA2010+UA0805, HNL-ORD-BOS:UA1715+UA0920 vs HNL-DEN-BOS:UA2010+UA0945, HNL-PHX-BOS:AA2225+AA0855 vs HNL-LAX-BOS:UA2140+UA0835, IAH-ATL-LGA:DL0600+DL1030 vs IAH-ATL-LGA:DL0705+DL1130, IAH-ATL-LGA:DL0600+DL1130 vs IAH-ORD-LGA:UA0720+UA1200, IAH-ATL-LGA:DL0705+DL1130 vs IAH-ORD-LGA:UA0949+UA1400, IAH-ATL-LGA:DL0705+DL1230 vs IAH-ATL-LGA:DL0600+DL1130, IAH-ATL-LGA:DL0705+DL1230 vs IAH-ORD-LGA:UA0949+UA1500, IAH-ATL-LGA:DL0705+DL1330 vs IAH-ATL-LGA:DL0936+DL1530, IAH-ATL-LGA:DL0936+DL1330 vs IAH-DFW-LGA:AA0908+AA1143, IAH-ATL-LGA:DL0936+DL1330 vs IAH-ORD-LGA:UA0720+UA1100, IAH-ATL-LGA:DL1205+DL1830 vs IAH-ORD-LGA:UA0949+UA1500, IAH-ATL-LGA:DL1205+DL1830 vs IAH-ORD-LGA:UA1420+UA2000, IAH-ATL-LGA:DL1505+DL2030 vs IAH-ATL-LGA:DL1205+DL1700, IAH-ATL-LGA:DL1505+DL2130 vs IAH-ATL-LGA:DL1505+DL2030, IAH-DEN-SFO:UA0515+UA0745 vs IAH-DEN-SFO:UA0720+UA1005, IAH-DEN-SFO:UA0515+UA0745 vs IAH-DFW-SFO:AA0743+AA1115, IAH-DEN-SFO:UA0515+UA1005 vs IAH-DEN-SFO:UA0720+UA1133, IAH-DEN-SFO:UA0720+UA1005 vs IAH-DFW-SFO:AA1019+AA1309, IAH-DEN-SFO:UA0720+UA1133 vs IAH-DEN-SFO:UA0940+UA1336, IAH-DEN-SFO:UA0720+UA1133 vs IAH-LAS-SFO:UA0940+UA1340, IAH-DEN-SFO:UA0825+UA1133 vs IAH-DFW-SFO:AA0908+AA1309, IAH-DEN-SFO:UA0825+UA1133 vs IAH-LAS-SFO:UA0730+UA1010, IAH-DEN-SFO:UA0825+UA1133 vs IAH-LAX-SFO:DL0610+DL1020, IAH-DEN-SFO:UA0825+UA1133 vs IAH-LAX-SFO:UA0720+UA1030, IAH-DEN-SFO:UA0940+UA1336 vs IAH-DEN-SFO:UA0825+UA1133, IAH-DEN-SFO:UA0940+UA1336 vs IAH-LAX-SFO:UA0720+UA1030, IAH-DEN-SFO:UA0940+UA1336 vs IAH-LAX-SFO:UA1225+UA1610, IAH-DEN-SFO:UA1058+UA1336 vs IAH-DFW-SFO:AA0908+AA1115, IAH-DEN-SFO:UA1446+UA1738 vs IAH-DFW-SFO:AA1424+AA1714, IAH-DEN-SFO:UA1625+UA1902 vs IAH-DFW-SFO:AA1625+AA1857, IAH-DEN-SFO:UA1625+UA1902 vs IAH-DFW-SFO:AA1826+AA2054, IAH-DEN-SFO:UA1625+UA1902 vs IAH-LAX-SFO:UA1623+UA1906, IAH-DFW-LGA:AA0500+AA0707 vs IAH-ORD-LGA:UA0720+UA1100, IAH-DFW-LGA:AA0600+AA0823 vs IAH-ORD-LGA:UA0630+UA1000, IAH-DFW-LGA:AA0600+AA0823 vs IAH-ORD-LGA:UA0835+UA1200, IAH-DFW-LGA:AA0600+AA0941 vs IAH-DFW-LGA:AA0500+AA0823, IAH-DFW-LGA:AA0743+AA1028 vs IAH-DFW-LGA:AA0500+AA0707, IAH-DFW-LGA:AA0743+AA1028 vs IAH-ORD-LGA:UA0720+UA1100, IAH-DFW-LGA:AA0743+AA1143 vs IAH-DFW-LGA:AA0743+AA1243, IAH-DFW-LGA:AA0743+AA1143 vs IAH-ORD-LGA:AA0620+AA1220, IAH-DFW-LGA:AA0908+AA1143 vs IAH-ORD-LGA:UA0630+UA1000, IAH-DFW-LGA:AA0908+AA1143 vs IAH-ORD-LGA:UA0720+UA1100, IAH-DFW-LGA:AA0908+AA1143 vs IAH-ORD-LGA:UA0835+UA1200, IAH-DFW-LGA:AA0908+AA1243 vs IAH-DFW-LGA:AA0743+AA1143, IAH-DFW-LGA:AA0908+AA1243 vs IAH-ORD-LGA:AA0620+AA1012, IAH-DFW-LGA:AA0908+AA1243 vs IAH-ORD-LGA:AA0620+AA1220, IAH-DFW-SFO:AA0600+AA0904 vs IAH-DFW-SFO:AA0500+AA0720, IAH-DFW-SFO:AA0743+AA1115 vs IAH-DEN-SFO:UA0720+UA1005, IAH-DFW-SFO:AA0743+AA1115 vs IAH-DFW-SFO:AA0600+AA0904, IAH-DFW-SFO:AA0908+AA1115 vs IAH-LAS-SFO:UA0940+UA1151, IAH-DFW-SFO:AA0908+AA1115 vs IAH-PHX-SFO:AA0825+AA1032, IAH-DFW-SFO:AA1019+AA1309 vs IAH-DFW-SFO:AA1212+AA1548, IAH-DFW-SFO:AA1424+AA1714 vs IAH-LAX-SFO:UA1623+UA1906, IAH-DFW-SFO:AA1625+AA1857 vs IAH-LAX-SFO:UA1623+UA1906, IAH-DFW-SFO:AA1625+AA2054 vs IAH-DFW-SFO:AA1424+AA1857, IAH-DFW-SFO:UA1441+UA1950 vs IAH-DEN-SFO:UA1250+UA1738, IAH-DFW-SFO:UA1441+UA1950 vs IAH-LAX-SFO:UA1425+UA1906, IAH-DFW-SFO:UA1715+UA1950 vs IAH-DEN-SFO:UA1625+UA1902, IAH-DFW-SFO:UA1715+UA1950 vs IAH-LAX-SFO:UA1623+UA1906, IAH-LAS-SFO:UA0730+UA1010 vs IAH-DEN-SFO:UA0515+UA0745, IAH-LAS-SFO:UA0730+UA1010 vs IAH-DFW-SFO:AA0743+AA1115, IAH-LAS-SFO:UA0730+UA1010 vs IAH-DFW-SFO:AA1019+AA1309, IAH-LAS-SFO:UA0730+UA1010 vs IAH-LAX-SFO:UA0515+UA0815, IAH-LAS-SFO:UA0730+UA1010 vs IAH-LAX-SFO:UA1009+UA1345, IAH-LAS-SFO:UA0940+UA1340 vs IAH-DEN-SFO:UA0825+UA1133, IAH-LAS-SFO:UA0940+UA1340 vs IAH-DEN-SFO:UA0940+UA1336, IAH-LAX-SFO:UA0515+UA0815 vs IAH-DEN-SFO:UA0515+UA0745, IAH-LAX-SFO:UA0515+UA0815 vs IAH-DFW-SFO:AA0743+AA1115, IAH-LAX-SFO:UA0720+UA1030 vs IAH-LAS-SFO:UA0730+UA1010, IAH-LAX-SFO:UA0720+UA1030 vs IAH-LAX-SFO:UA0515+UA0815, IAH-LAX-SFO:UA0720+UA1030 vs IAH-LAX-SFO:UA1009+UA1345, IAH-LAX-SFO:UA1009+UA1345 vs IAH-DFW-SFO:AA0908+AA1309, IAH-LAX-SFO:UA1225+UA1610 vs IAH-DEN-SFO:UA1446+UA1902, IAH-LAX-SFO:UA1425+UA1906 vs IAH-DEN-SFO:UA1250+UA1738, IAH-LAX-SFO:UA1425+UA1906 vs IAH-DEN-SFO:UA1446+UA1902, IAH-LAX-SFO:UA1623+UA1906 vs IAH-DFW-SFO:AA1826+AA2054, IAH-LAX-SFO:UA1820+UA2130 vs IAH-DEN-SFO:UA1805+UA2105, IAH-LAX-SFO:UA1950+UA2235 vs IAH-DFW-SFO:AA1826+AA2054, IAH-ORD-LGA:AA0620+AA1012 vs IAH-ORD-LGA:UA0720+UA1100, IAH-ORD-LGA:AA0620+AA1220 vs IAH-DFW-LGA:AA0743+AA1243, IAH-ORD-LGA:AA1326+AA1710 vs IAH-DFW-LGA:AA1212+AA1440, IAH-ORD-LGA:AA1326+AA1710 vs IAH-DFW-LGA:AA1625+AA1902, IAH-ORD-LGA:UA0630+UA1300 vs IAH-ORD-LGA:UA0720+UA1400, IAH-ORD-LGA:UA0720+UA1100 vs IAH-DFW-LGA:AA0600+AA0823, IAH-ORD-LGA:UA0720+UA1300 vs IAH-DFW-LGA:AA0500+AA0941, IAH-ORD-LGA:UA0835+UA1200 vs IAH-ORD-LGA:UA0630+UA1000, IAH-ORD-LGA:UA0835+UA1300 vs IAH-ORD-LGA:UA0949+UA1400, IAH-ORD-LGA:UA0835+UA1400 vs IAH-ATL-LGA:DL0600+DL1230, IAH-ORD-LGA:UA0949+UA1400 vs IAH-DFW-LGA:AA0743+AA1143, IAH-ORD-LGA:UA0949+UA1400 vs IAH-DFW-LGA:AA0908+AA1243, IAH-ORD-LGA:UA0949+UA1500 vs IAH-ORD-LGA:UA0720+UA1200, IAH-ORD-LGA:UA1200+UA1600 vs IAH-DFW-LGA:AA0908+AA1243, IAH-ORD-LGA:UA1200+UA1600 vs IAH-DFW-LGA:AA1212+AA1541, IAH-ORD-LGA:UA1200+UA1600 vs IAH-DFW-LGA:AA1424+AA1755, IAH-ORD-LGA:UA1200+UA1600 vs IAH-ORD-LGA:UA1420+UA1830, IAH-ORD-LGA:UA1200+UA1700 vs IAH-ATL-LGA:DL0936+DL1530, IAH-ORD-LGA:UA1200+UA1830 vs IAH-ORD-LGA:UA1200+UA1800, IAH-ORD-LGA:UA1420+UA1800 vs IAH-ATL-LGA:DL1505+DL1930, IAH-ORD-LGA:UA1420+UA1800 vs IAH-DFW-LGA:AA1212+AA1440, IAH-ORD-LGA:UA1420+UA1800 vs IAH-DFW-LGA:AA1625+AA1902, IAH-ORD-LGA:UA1420+UA1800 vs IAH-ORD-LGA:AA1326+AA1710, IAH-ORD-LGA:UA1420+UA1830 vs IAH-DFW-LGA:AA1212+AA1541, IAH-ORD-LGA:UA1420+UA1830 vs IAH-DFW-LGA:AA1424+AA1755, LAX-ATL-DCA:DL0600+DL1537 vs LAX-ORD-DCA:UA0820+UA1600, LAX-ATL-DCA:DL0715+DL1537 vs LAX-ORD-DCA:UA0700+UA1400, LAX-ATL-DCA:DL0825+DL1745 vs LAX-ATL-DCA:DL0715+DL1537, LAX-ATL-DCA:DL0825+DL1745 vs LAX-ORD-DCA:UA1035+UA1800, LAX-ATL-DCA:DL0825+DL1855 vs LAX-DFW-DCA:AA0700+AA1505, LAX-ATL-DCA:DL1056+DL1955 vs LAX-ATL-DCA:DL0825+DL1745, LAX-ATL-DCA:DL1056+DL1955 vs LAX-ATL-DCA:DL1215+DL2159, LAX-ATL-DCA:DL1056+DL1955 vs LAX-ORD-DCA:UA1035+UA1800, LAX-ATL-DCA:DL1056+DL1955 vs LAX-PHX-DCA:AA0950+AA1309, LAX-ATL-DCA:DL1056+DL2055 vs LAX-ORD-DCA:UA1035+UA1940, LAX-ATL-DCA:DL1215+DL2055 vs LAX-DFW-DCA:AA1228+AA1902, LAX-ATL-DCA:DL1215+DL2055 vs LAX-ORD-DCA:UA1035+UA1800, LAX-ATL-DCA:DL1215+DL2159 vs LAX-ORD-DCA:UA1035+UA1800, LAX-ATL-DCA:DL2359+DL0919 vs LAX-ORD-DCA:AA2359+AA0805, LAX-ATL-LGA:DL0600+DL1530 vs LAX-ORD-LGA:AA0600+AA1450, LAX-ATL-LGA:DL0600+DL1700 vs LAX-ATL-LGA:DL0825+DL1830, LAX-ATL-LGA:DL0715+DL1700 vs LAX-DEN-LGA:UA0852+UA1405, LAX-ATL-LGA:DL0715+DL1700 vs LAX-ORD-LGA:UA0820+UA1700, LAX-ATL-LGA:DL0825+DL1700 vs LAX-DFW-LGA:AA0915+AA1541, LAX-ATL-LGA:DL0825+DL1830 vs LAX-ORD-LGA:AA0600+AA1450, LAX-ATL-LGA:DL0825+DL1830 vs LAX-ORD-LGA:UA0700+UA1500, LAX-ATL-LGA:DL1056+DL1930 vs LAX-ATL-LGA:DL0825+DL1700, LAX-ATL-LGA:DL1056+DL1930 vs LAX-ORD-LGA:AA0949+AA1710, LAX-ATL-LGA:DL1056+DL1930 vs LAX-ORD-LGA:UA1240+UA2000, LAX-ATL-LGA:DL1215+DL2130 vs LAX-ATL-LGA:DL1056+DL1930, LAX-ATL-LGA:DL2145+DL0730 vs LAX-ATL-LGA:DL2359+DL1030, LAX-ATL-LGA:DL2250+DL0830 vs LAX-DFW-LGA:AA0055+AA0707, LAX-ATL-LGA:DL2250+DL0830 vs LAX-ORD-LGA:AA2259+AA0819, LAX-ATL-LGA:DL2250+DL0830 vs LAX-ORD-LGA:UA2359+UA0800, LAX-ATL-LGA:DL2250+DL0930 vs LAX-DFW-LGA:AA0055+AA0941, LAX-ATL-LGA:DL2359+DL1030 vs LAX-ATL-LGA:DL2145+DL0830, LAX-DEN-DCA:UA0500+UA0940 vs LAX-ORD-DCA:AA0600+AA1330, LAX-DEN-LGA:UA0500+UA0958 vs LAX-ORD-LGA:UA0600+UA1400, LAX-DEN-LGA:UA0700+UA1405 vs LAX-ORD-LGA:UA0820+UA1800, LAX-DEN-LGA:UA0700+UA1405 vs LAX-ORD-LGA:UA0820+UA1830, LAX-DEN-LGA:UA0852+UA1405 vs LAX-ORD-LGA:AA0600+AA1450, LAX-DEN-LGA:UA0852+UA1405 vs LAX-ORD-LGA:UA0600+UA1400, LAX-DEN-LGA:UA0852+UA1405 vs LAX-ORD-LGA:UA0700+UA1500, LAX-DEN-LGA:UA0852+UA1405 vs LAX-ORD-LGA:UA0820+UA1700, LAX-DEN-LGA:UA0852+UA1551 vs LAX-ORD-LGA:UA1035+UA2000, LAX-DEN-LGA:UA1100+UA1551 vs LAX-ATL-LGA:DL1056+DL1930, LAX-DEN-LGA:UA1100+UA1740 vs LAX-ORD-LGA:UA0820+UA1700, LAX-DEN-LGA:UA1245+UA1740 vs LAX-ATL-LGA:DL1056+DL1930, LAX-DFW-DCA:AA0600+AA1224 vs LAX-ATL-DCA:DL0715+DL1537, LAX-DFW-DCA:AA0600+AA1224 vs LAX-ORD-DCA:UA0700+UA1400, LAX-DFW-DCA:AA0700+AA1505 vs LAX-ATL-DCA:DL0825+DL1745, LAX-DFW-DCA:AA1228+AA2050 vs LAX-ORD-DCA:AA1116+AA2028, LAX-DFW-DCA:AA1340+AA2050 vs LAX-ATL-DCA:DL1215+DL2055, LAX-DFW-DCA:AA1340+AA2050 vs LAX-DFW-DCA:AA1130+AA1902, LAX-DFW-DCA:AA1440+AA2050 vs LAX-ATL-DCA:DL1325+DL2159, LAX-DFW-DCA:AA2359+AA0701 vs LAX-ATL-DCA:DL2359+DL0919, LAX-DFW-DCA:AA2359+AA0701 vs LAX-DFW-DCA:AA0055+AA0701, LAX-DFW-DCA:AA2359+AA0701 vs LAX-ORD-DCA:AA2259+AA0805, LAX-DFW-LGA:AA0055+AA0823 vs LAX-DFW-LGA:AA0055+AA0707, LAX-DFW-LGA:AA0600+AA1243 vs LAX-DEN-LGA:UA0700+UA1142, LAX-DFW-LGA:AA0600+AA1243 vs LAX-DFW-LGA:AA0700+AA1440, LAX-DFW-LGA:AA0600+AA1243 vs LAX-ORD-LGA:UA0700+UA1400, LAX-DFW-LGA:AA0915+AA1541 vs LAX-ATL-LGA:DL0715+DL1530, LAX-DFW-LGA:AA2359+AA0707 vs LAX-DFW-LGA:AA0055+AA0707, LAX-ORD-DCA:AA0600+AA1330 vs LAX-ATL-DCA:DL0825+DL1745, LAX-ORD-DCA:AA1116+AA1917 vs LAX-DFW-DCA:AA0915+AA1702, LAX-ORD-DCA:AA1116+AA1917 vs LAX-DFW-DCA:AA1228+AA1902, LAX-ORD-DCA:AA1116+AA2028 vs LAX-ATL-DCA:DL0825+DL1745, LAX-ORD-DCA:AA1327+AA2028 vs LAX-ORD-DCA:UA1240+UA1940, LAX-ORD-DCA:AA2259+AA0805 vs LAX-ATL-DCA:DL2359+DL0919, LAX-ORD-DCA:AA2259+AA0805 vs LAX-ORD-DCA:AA2359+AA0805, LAX-ORD-DCA:AA2359+AA0805 vs LAX-DFW-DCA:AA0055+AA0701, LAX-ORD-DCA:UA0700+UA1400 vs LAX-ATL-DCA:DL0825+DL1640, LAX-ORD-DCA:UA0700+UA1600 vs LAX-ATL-DCA:DL0600+DL1640, LAX-ORD-DCA:UA0820+UA1600 vs LAX-ATL-DCA:DL0715+DL1537, LAX-ORD-DCA:UA0820+UA1600 vs LAX-ORD-DCA:AA0600+AA1330, LAX-ORD-DCA:UA1035+UA1800 vs LAX-DFW-DCA:AA1228+AA1902, LAX-ORD-DCA:UA1035+UA1800 vs LAX-ORD-DCA:AA1116+AA1917, LAX-ORD-LGA:AA0949+AA1710 vs LAX-ATL-LGA:DL0825+DL1700, LAX-ORD-LGA:AA0949+AA1710 vs LAX-DFW-LGA:AA0915+AA1541, LAX-ORD-LGA:AA0949+AA1710 vs LAX-DFW-LGA:AA1228+AA1902, LAX-ORD-LGA:AA2259+AA0601 vs LAX-ATL-LGA:DL2359+DL0830, LAX-ORD-LGA:AA2259+AA0601 vs LAX-DFW-LGA:AA2359+AA0610, LAX-ORD-LGA:AA2259+AA0719 vs LAX-DFW-LGA:AA0055+AA0707, LAX-ORD-LGA:AA2259+AA0719 vs LAX-DFW-LGA:AA2359+AA0707, LAX-ORD-LGA:UA0600+UA1400 vs LAX-ATL-LGA:DL0825+DL1830, LAX-ORD-LGA:UA0600+UA1500 vs LAX-ATL-LGA:DL0825+DL1930, LAX-ORD-LGA:UA0600+UA1500 vs LAX-ORD-LGA:UA0820+UA1700, LAX-ORD-LGA:UA0700+UA1400 vs LAX-ATL-LGA:DL0825+DL1700, LAX-ORD-LGA:UA0700+UA1400 vs LAX-DFW-LGA:AA0915+AA1541, LAX-ORD-LGA:UA0700+UA1400 vs LAX-ORD-LGA:AA0949+AA1710, LAX-ORD-LGA:UA0700+UA1500 vs LAX-ORD-LGA:AA0600+AA1450, LAX-ORD-LGA:UA0700+UA1600 vs LAX-ATL-LGA:DL0825+DL1830, LAX-ORD-LGA:UA0700+UA1700 vs LAX-ORD-LGA:UA0700+UA1600, LAX-ORD-LGA:UA0820+UA1600 vs LAX-ATL-LGA:DL1056+DL1930, LAX-ORD-LGA:UA0820+UA1800 vs LAX-ORD-LGA:UA0820+UA1830, LAX-ORD-LGA:UA1035+UA1800 vs LAX-ATL-LGA:DL1056+DL1930, LAX-ORD-LGA:UA1035+UA1800 vs LAX-DEN-LGA:UA1100+UA1551, LAX-ORD-LGA:UA1035+UA1830 vs LAX-ATL-LGA:DL1056+DL1930, LAX-ORD-LGA:UA1035+UA1830 vs LAX-ATL-LGA:DL1215+DL2130, LAX-ORD-LGA:UA1240+UA2000 vs LAX-DFW-LGA:AA1228+AA1902, LAX-ORD-LGA:UA2359+UA0700 vs LAX-ATL-LGA:DL2359+DL0830, LAX-ORD-LGA:UA2359+UA0700 vs LAX-DFW-LGA:AA2359+AA0610, LAX-ORD-LGA:UA2359+UA0800 vs LAX-DFW-LGA:AA0055+AA0707, LAX-PHX-DCA:AA0601+AA0849 vs LAX-ATL-DCA:DL0715+DL1537, LAX-PHX-DCA:AA0601+AA0849 vs LAX-DFW-DCA:AA0600+AA1224, LAX-PHX-DCA:AA0950+AA1309 vs LAX-ATL-DCA:DL0715+DL1537, LAX-PHX-DCA:AA0950+AA1309 vs LAX-ATL-DCA:DL0825+DL1745, LAX-PHX-DCA:AA0950+AA1309 vs LAX-ORD-DCA:UA0700+UA1400, LAX-PHX-DCA:AA0950+AA1309 vs LAX-ORD-DCA:UA1035+UA1800, LGA-ATL-LAX:DL0600+DL1125 vs LGA-ORD-LAX:UA0725+UA1255, LGA-ATL-LAX:DL0659+DL1252 vs LGA-ORD-LAX:UA0825+UA1255, LGA-ATL-LAX:DL0759+DL1125 vs LGA-DEN-LAX:UA1000+UA1328, LGA-ATL-LAX:DL0759+DL1125 vs LGA-ORD-LAX:UA1025+UA1255, LGA-ATL-LAX:DL0759+DL1252 vs LGA-ORD-LAX:UA0725+UA1045, LGA-ATL-LAX:DL0900+DL1252 vs LGA-ATL-LAX:DL1059+DL1500, LGA-ATL-LAX:DL0900+DL1252 vs LGA-DFW-LAX:AA0830+AA1311, LGA-ATL-LAX:DL0900+DL1252 vs LGA-DFW-LAX:DL1130+DL1600, LGA-ATL-LAX:DL0900+DL1252 vs LGA-ORD-LAX:AA1200+AA1515, LGA-ATL-LAX:DL0900+DL1252 vs LGA-ORD-LAX:UA0625+UA0900, LGA-ATL-LAX:DL0900+DL1252 vs LGA-ORD-LAX:UA1125+UA1400, LGA-ATL-LAX:DL0900+DL1400 vs LGA-ORD-LAX:AA0600+AA0951, LGA-ATL-LAX:DL0900+DL1400 vs LGA-ORD-LAX:UA0920+UA1255, LGA-ATL-LAX:DL0900+DL1400 vs LGA-ORD-LAX:UA0920+UA1400, LGA-ATL-LAX:DL0900+DL1400 vs LGA-ORD-LAX:UA1025+UA1400, LGA-ATL-LAX:DL0959+DL1500 vs LGA-ATL-LAX:DL0759+DL1252, LGA-ATL-LAX:DL0959+DL1500 vs LGA-ATL-LAX:DL0900+DL1500, LGA-ATL-LAX:DL1059+DL1500 vs LGA-DEN-LAX:UA1000+UA1328, LGA-ATL-LAX:DL1059+DL1500 vs LGA-ORD-LAX:UA1125+UA1400, LGA-ATL-LAX:DL1059+DL1650 vs LGA-ATL-LAX:DL1200+DL1650, LGA-ATL-LAX:DL1200+DL1650 vs LGA-ATL-LAX:DL1259+DL1836, LGA-ATL-LAX:DL1200+DL1650 vs LGA-DEN-LAX:UA1225+UA1740, LGA-ATL-LAX:DL1259+DL1650 vs LGA-ATL-LAX:DL1059+DL1500, LGA-ATL-LAX:DL1259+DL1650 vs LGA-DEN-LAX:UA1518+UA1935, LGA-ATL-LAX:DL1259+DL1650 vs LGA-DFW-LAX:DL1130+DL1600, LGA-ATL-LAX:DL1259+DL1650 vs LGA-ORD-LAX:UA1125+UA1400, LGA-ATL-LAX:DL1359+DL1959 vs LGA-DEN-LAX:UA1518+UA2120, LGA-ATL-LAX:DL1500+DL1836 vs LGA-DFW-LAX:AA1700+AA2121, LGA-ATL-LAX:DL1500+DL1836 vs LGA-ORD-LAX:AA1605+AA1904, LGA-ATL-LAX:DL1500+DL1836 vs LGA-ORD-LAX:UA1315+UA1540, LGA-ATL-LAX:DL1600+DL1959 vs LGA-DFW-LAX:AA1354+AA1830, LGA-ATL-LAX:DL1600+DL1959 vs LGA-ORD-LAX:UA1315+UA1540, LGA-DEN-LAX:UA0715+UA1126 vs LGA-ATL-LAX:DL0759+DL1252, LGA-DEN-LAX:UA0715+UA1126 vs LGA-ATL-LAX:DL0959+DL1500, LGA-DEN-LAX:UA0715+UA1126 vs LGA-ORD-LAX:AA0600+AA0951, LGA-DEN-LAX:UA1000+UA1328 vs LGA-DFW-LAX:DL1130+DL1600, LGA-DEN-LAX:UA1225+UA1600 vs LGA-ATL-LAX:DL1059+DL1500, LGA-DEN-LAX:UA1225+UA1600 vs LGA-DEN-LAX:UA1000+UA1328, LGA-DEN-LAX:UA1225+UA1600 vs LGA-DEN-LAX:UA1518+UA1935, LGA-DEN-LAX:UA1225+UA1600 vs LGA-DFW-LAX:AA1354+AA1830, LGA-DEN-LAX:UA1225+UA1600 vs LGA-DFW-LAX:DL1130+DL1600, LGA-DEN-LAX:UA1225+UA1600 vs LGA-ORD-LAX:AA1200+AA1515, LGA-DEN-LAX:UA1225+UA1600 vs LGA-ORD-LAX:UA1025+UA1255, LGA-DEN-LAX:UA1225+UA1600 vs LGA-ORD-LAX:UA1125+UA1400, LGA-DEN-LAX:UA1225+UA1740 vs LGA-ATL-LAX:DL1259+DL1836, LGA-DEN-LAX:UA1655+UA2120 vs LGA-DFW-LAX:AA1600+AA2121, LGA-DFW-LAX:AA0730+AA1311 vs LGA-ATL-LAX:DL0900+DL1500, LGA-DFW-LAX:AA0730+AA1311 vs LGA-ORD-LAX:UA0725+UA1045, LGA-DFW-LAX:AA0830+AA1311 vs LGA-ATL-LAX:DL1059+DL1500, LGA-DFW-LAX:AA0830+AA1311 vs LGA-DEN-LAX:UA1000+UA1328, LGA-DFW-LAX:AA0830+AA1311 vs LGA-ORD-LAX:UA0625+UA0900, LGA-DFW-LAX:AA0830+AA1311 vs LGA-ORD-LAX:UA1125+UA1400, LGA-DFW-LAX:AA0830+AA1400 vs LGA-ORD-LAX:AA0600+AA0951, LGA-DFW-LAX:AA1354+AA1830 vs LGA-ATL-LAX:DL1500+DL1836, LGA-DFW-LAX:AA1354+AA1830 vs LGA-DFW-LAX:DL1130+DL1600, LGA-DFW-LAX:AA1354+AA1830 vs LGA-ORD-LAX:UA1315+UA1540, LGA-DFW-LAX:AA1700+AA2121 vs LGA-ORD-LAX:UA1525+UA1800, LGA-DFW-LAX:AA1700+AA2233 vs LGA-DFW-LAX:AA1600+AA2121, LGA-DFW-LAX:DL1130+DL1600 vs LGA-ORD-LAX:UA1315+UA1540, LGA-ORD-LAX:AA0725+AA0951 vs LGA-ORD-LAX:AA0600+AA0825, LGA-ORD-LAX:AA1200+AA1515 vs LGA-DEN-LAX:UA1000+UA1328, LGA-ORD-LAX:AA1200+AA1515 vs LGA-DFW-LAX:DL1130+DL1600, LGA-ORD-LAX:AA1200+AA1515 vs LGA-ORD-LAX:UA1125+UA1400, LGA-ORD-LAX:AA1605+AA1904 vs LGA-ORD-LAX:UA1315+UA1540, LGA-ORD-LAX:AA1605+AA1904 vs LGA-ORD-LAX:UA1525+UA1800, LGA-ORD-LAX:AA1605+AA2025 vs LGA-DEN-LAX:UA1518+UA1935, LGA-ORD-LAX:UA0625+UA0900 vs LGA-ATL-LAX:DL0759+DL1125, LGA-ORD-LAX:UA0725+UA1045 vs LGA-ATL-LAX:DL0900+DL1400, LGA-ORD-LAX:UA0725+UA1045 vs LGA-DFW-LAX:AA0830+AA1400, LGA-ORD-LAX:UA0725+UA1045 vs LGA-ORD-LAX:AA0600+AA0951, LGA-ORD-LAX:UA0725+UA1045 vs LGA-ORD-LAX:UA0920+UA1255, LGA-ORD-LAX:UA0725+UA1045 vs LGA-ORD-LAX:UA1025+UA1400, LGA-ORD-LAX:UA0725+UA1255 vs LGA-ORD-LAX:UA1025+UA1540, LGA-ORD-LAX:UA0920+UA1255 vs LGA-DFW-LAX:AA0830+AA1400, LGA-ORD-LAX:UA0920+UA1255 vs LGA-ORD-LAX:UA0625+UA0900, LGA-ORD-LAX:UA0920+UA1255 vs LGA-ORD-LAX:UA1125+UA1400, LGA-ORD-LAX:UA1025+UA1255 vs LGA-DEN-LAX:UA1000+UA1328, LGA-ORD-LAX:UA1025+UA1255 vs LGA-DFW-LAX:DL1130+DL1600, LGA-ORD-LAX:UA1025+UA1255 vs LGA-ORD-LAX:AA1200+AA1515, LGA-ORD-LAX:UA1025+UA1255 vs LGA-ORD-LAX:UA1125+UA1400, LGA-ORD-LAX:UA1025+UA1400 vs LGA-DFW-LAX:AA0830+AA1400, LGA-ORD-LAX:UA1025+UA1540 vs LGA-ATL-LAX:DL1259+DL1836, LGA-ORD-LAX:UA1025+UA1540 vs LGA-DEN-LAX:UA1225+UA1740, LGA-ORD-LAX:UA1025+UA1540 vs LGA-ORD-LAX:UA0825+UA1255, LGA-ORD-LAX:UA1125+UA1400 vs LGA-DEN-LAX:UA1000+UA1328, LGA-ORD-LAX:UA1125+UA1400 vs LGA-DFW-LAX:AA1354+AA1830, LGA-ORD-LAX:UA1125+UA1400 vs LGA-DFW-LAX:DL1130+DL1600, LGA-ORD-LAX:UA1315+UA1540 vs LGA-ORD-LAX:UA1525+UA1800, LGA-ORD-LAX:UA1315+UA1800 vs LGA-ATL-LAX:DL1359+DL1959, LGA-ORD-LAX:UA1315+UA1800 vs LGA-DEN-LAX:UA1518+UA2120, LGA-ORD-LAX:UA1425+UA1800 vs LGA-ATL-LAX:DL1500+DL1959, LGA-ORD-LAX:UA1425+UA1940 vs LGA-ATL-LAX:DL1359+DL1959, LGA-ORD-LAX:UA1425+UA1940 vs LGA-DEN-LAX:UA1518+UA2120, LGA-ORD-LAX:UA1425+UA1940 vs LGA-ORD-LAX:UA1315+UA1800, LGA-ORD-LAX:UA1525+UA1940 vs LGA-ATL-LAX:DL1259+DL1650, LGA-ORD-LAX:UA1625+UA1940 vs LGA-DFW-LAX:AA1354+AA1830, LIT-ATL-LGA:DL0725+DL1130 vs LIT-ATL-LGA:DL0530+DL1030, LIT-DFW-LGA:AA0500+AA0941 vs LIT-DFW-LGA:AA0600+AA1028, LIT-DFW-LGA:AA0500+AA0941 vs LIT-DFW-LGA:AA0737+AA1143, LIT-DFW-LGA:AA0600+AA0823 vs LIT-DFW-LGA:AA0500+AA0707, LIT-DFW-LGA:AA0737+AA1243 vs LIT-DFW-LGA:AA0500+AA0941, LIT-DFW-LGA:AA1215+AA1541 vs LIT-ORD-LGA:UA1515+UA2000, LIT-ORD-LGA:UA0745+UA1100 vs LIT-ORD-LGA:AA0700+AA1012, LIT-ORD-LGA:UA0745+UA1300 vs LIT-DFW-LGA:AA0906+AA1243, LIT-ORD-LGA:UA1515+UA1830 vs LIT-DFW-LGA:AA1215+AA1440, MCO-ATL-LAS:DL0530+DL0830 vs MCO-ATL-LAS:DL0700+DL0959, MCO-ATL-LAS:DL0530+DL0830 vs MCO-DEN-LAS:UA0801+UA1124, MCO-ATL-LAS:DL0530+DL0830 vs MCO-PHX-LAS:AA0715+AA1116, MCO-ATL-LAS:DL0530+DL0959 vs MCO-LAX-LAS:DL0650+DL1137, MCO-ATL-LAS:DL0615+DL0959 vs MCO-ATL-LAS:DL0530+DL0959, MCO-ATL-LAS:DL0615+DL1058 vs MCO-ATL-LAS:DL0800+DL1215, MCO-ATL-LAS:DL0700+DL0959 vs MCO-ATL-LAS:DL0900+DL1215, MCO-ATL-LAS:DL0700+DL0959 vs MCO-DEN-LAS:UA0801+UA1124, MCO-ATL-LAS:DL0800+DL1058 vs MCO-DFW-LAS:AA0515+AA0840, MCO-ATL-LAS:DL0800+DL1058 vs MCO-DFW-LAS:AA0930+AA1257, MCO-ATL-LAS:DL0800+DL1215 vs MCO-ATL-LAS:DL0700+DL1058, MCO-ATL-LAS:DL0800+DL1215 vs MCO-ATL-LAS:DL0700+DL1215, MCO-ATL-LAS:DL0800+DL1215 vs MCO-ATL-LAS:DL1000+DL1456, MCO-ATL-LAS:DL0900+DL1215 vs MCO-DEN-LAS:UA0801+UA1124, MCO-ATL-LAS:DL1100+DL1456 vs MCO-DEN-LAS:UA0801+UA1124, MCO-ATL-LAS:DL1100+DL1456 vs MCO-DFW-LAS:AA0810+AA1257, MCO-ATL-LAS:DL1200+DL1659 vs MCO-LAX-LAS:DL1000+DL1525, MCO-ATL-LAS:DL1400+DL1659 vs MCO-DFW-LAS:AA1150+AA1450, MCO-ATL-LAX:DL0530+DL0855 vs MCO-ATL-LAX:DL0800+DL1125, MCO-ATL-LAX:DL0615+DL0855 vs MCO-DEN-LAX:UA0801+UA1126, MCO-ATL-LAX:DL0615+DL0855 vs MCO-DFW-LAX:AA0653+AA1030, MCO-ATL-LAX:DL0615+DL1020 vs MCO-DFW-LAX:AA0810+AA1311, MCO-ATL-LAX:DL0700+DL1020 vs MCO-ATL-LAX:DL0530+DL0855, MCO-ATL-LAX:DL0700+DL1020 vs MCO-ATL-LAX:DL0800+DL1125, MCO-ATL-LAX:DL0700+DL1020 vs MCO-ATL-LAX:DL1000+DL1400, MCO-ATL-LAX:DL0700+DL1125 vs MCO-ATL-LAX:DL0800+DL1125, MCO-ATL-LAX:DL0800+DL1020 vs MCO-ATL-LAX:DL0900+DL1125, MCO-ATL-LAX:DL0800+DL1125 vs MCO-ATL-LAX:DL1000+DL1400, MCO-ATL-LAX:DL0900+DL1252 vs MCO-ATL-LAX:DL1100+DL1500, MCO-ATL-LAX:DL0900+DL1252 vs MCO-DEN-LAX:UA0801+UA1126, MCO-ATL-LAX:DL0900+DL1252 vs MCO-ORD-LAX:UA0729+UA1045, MCO-ATL-LAX:DL0900+DL1252 vs MCO-ORD-LAX:UA0930+UA1255, MCO-ATL-LAX:DL0900+DL1400 vs MCO-ORD-LAX:UA0729+UA1045, MCO-ATL-LAX:DL0900+DL1400 vs MCO-ORD-LAX:UA0930+UA1255, MCO-ATL-LAX:DL1000+DL1252 vs MCO-ATL-LAX:DL1100+DL1400, MCO-ATL-LAX:DL1000+DL1252 vs MCO-DEN-LAX:UA1000+UA1328, MCO-ATL-LAX:DL1000+DL1252 vs MCO-DEN-LAX:UA1241+UA1600, MCO-ATL-LAX:DL1000+DL1252 vs MCO-ORD-LAX:UA1230+UA1540, MCO-ATL-LAX:DL1000+DL1400 vs MCO-ORD-LAX:UA0729+UA1045, MCO-ATL-LAX:DL1000+DL1500 vs MCO-ORD-LAX:UA0729+UA1045, MCO-ATL-LAX:DL1000+DL1500 vs MCO-ORD-LAX:UA0930+UA1255, MCO-ATL-LAX:DL1100+DL1400 vs MCO-DEN-LAX:UA1241+UA1600, MCO-ATL-LAX:DL1100+DL1400 vs MCO-DFW-LAX:AA1333+AA1730, MCO-ATL-LAX:DL1100+DL1400 vs MCO-ORD-LAX:UA1230+UA1540, MCO-ATL-LAX:DL1100+DL1500 vs MCO-ATL-LAX:DL1300+DL1650, MCO-ATL-LAX:DL1100+DL1500 vs MCO-DEN-LAX:UA0801+UA1126, MCO-ATL-LAX:DL1100+DL1500 vs MCO-DFW-LAX:AA1333+AA1830, MCO-ATL-LAX:DL1200+DL1500 vs MCO-ATL-LAX:DL0900+DL1125, MCO-ATL-LAX:DL1300+DL1650 vs MCO-DEN-LAX:UA1000+UA1328, MCO-ATL-LAX:DL1400+DL1650 vs MCO-DEN-LAX:UA1241+UA1600, MCO-ATL-LAX:DL1400+DL1650 vs MCO-DFW-LAX:AA1150+AA1500, MCO-ATL-LAX:DL1400+DL1836 vs MCO-ATL-LAX:DL1300+DL1650, MCO-ATL-LAX:DL1400+DL1836 vs MCO-DFW-LAX:AA1150+AA1730, MCO-ATL-LAX:DL1545+DL1959 vs MCO-DEN-LAX:UA1545+UA1935, MCO-DEN-LAS:UA0801+UA1124 vs MCO-DEN-LAS:UA1000+UA1355, MCO-DEN-LAS:UA0801+UA1124 vs MCO-DFW-LAS:AA0515+AA0840, MCO-DEN-LAS:UA0801+UA1124 vs MCO-DFW-LAS:AA0930+AA1257, MCO-DEN-LAS:UA1000+UA1355 vs MCO-ATL-LAS:DL1300+DL1659, MCO-DEN-LAS:UA1000+UA1355 vs MCO-DFW-LAS:AA1150+AA1643, MCO-DEN-LAS:UA1241+UA1610 vs MCO-ATL-LAS:DL1300+DL1659, MCO-DEN-LAS:UA1241+UA1610 vs MCO-DEN-LAS:UA1000+UA1355, MCO-DEN-LAS:UA1241+UA1610 vs MCO-DFW-LAS:AA1333+AA1749, MCO-DEN-LAS:UA1545+UA1925 vs MCO-ATL-LAS:DL1545+DL1959, MCO-DEN-LAS:UA1545+UA1925 vs MCO-DFW-LAS:AA1333+AA1749, MCO-DEN-LAX:UA0801+UA1126 vs MCO-ATL-LAX:DL1000+DL1252, MCO-DEN-LAX:UA0801+UA1126 vs MCO-ATL-LAX:DL1100+DL1400, MCO-DEN-LAX:UA0801+UA1126 vs MCO-DEN-LAX:UA1000+UA1328, MCO-DEN-LAX:UA0801+UA1126 vs MCO-DFW-LAX:AA0930+AA1311, MCO-DEN-LAX:UA1000+UA1600 vs MCO-ATL-LAX:DL1200+DL1650, MCO-DEN-LAX:UA1000+UA1600 vs MCO-DEN-LAX:UA1241+UA1740, MCO-DEN-LAX:UA1000+UA1600 vs MCO-ORD-LAX:UA0930+UA1400, MCO-DEN-LAX:UA1241+UA1740 vs MCO-ATL-LAX:DL1200+DL1650, MCO-DEN-LAX:UA1545+UA1935 vs MCO-DFW-LAX:AA1333+AA1730, MCO-DFW-LAS:AA0653+AA1104 vs MCO-ATL-LAS:DL0700+DL0959, MCO-DFW-LAS:AA0653+AA1104 vs MCO-DEN-LAS:UA0801+UA1124, MCO-DFW-LAS:AA0653+AA1104 vs MCO-DFW-LAS:AA0810+AA1257, MCO-DFW-LAS:AA0810+AA1104 vs MCO-ATL-LAS:DL0615+DL0830, MCO-DFW-LAS:AA0930+AA1450 vs MCO-DFW-LAS:AA1150+AA1643, MCO-DFW-LAS:AA1150+AA1450 vs MCO-ATL-LAS:DL1000+DL1215, MCO-DFW-LAS:AA1150+AA1643 vs MCO-ATL-LAS:DL1300+DL1659, MCO-DFW-LAS:AA1333+AA1643 vs MCO-DFW-LAS:AA1150+AA1450, MCO-DFW-LAS:AA1333+AA1749 vs MCO-ATL-LAS:DL1200+DL1456, MCO-DFW-LAS:AA1603+AA2057 vs MCO-ATL-LAS:DL1545+DL1959, MCO-DFW-LAX:AA0515+AA0817 vs MCO-ORD-LAX:AA0656+AA0951, MCO-DFW-LAX:AA0653+AA1030 vs MCO-DEN-LAX:UA0801+UA1126, MCO-DFW-LAX:AA0653+AA1030 vs MCO-DFW-LAX:AA0930+AA1311, MCO-DFW-LAX:AA0653+AA1030 vs MCO-DFW-LAX:AA0930+AA1400, MCO-DFW-LAX:AA0653+AA1030 vs MCO-ORD-LAX:UA0729+UA1045, MCO-DFW-LAX:AA0810+AA1311 vs MCO-ATL-LAX:DL0530+DL1020, MCO-DFW-LAX:AA0930+AA1311 vs MCO-DEN-LAX:UA1000+UA1328, MCO-DFW-LAX:AA0930+AA1400 vs MCO-DEN-LAX:UA1000+UA1328, MCO-DFW-LAX:AA0930+AA1500 vs MCO-ORD-LAX:UA0729+UA1045, MCO-DFW-LAX:AA1150+AA1500 vs MCO-DEN-LAX:UA1241+UA1600, MCO-DFW-LAX:AA1150+AA1635 vs MCO-ATL-LAX:DL1300+DL1650, MCO-DFW-LAX:AA1150+AA1635 vs MCO-ATL-LAX:DL1400+DL1836, MCO-DFW-LAX:AA1150+AA1635 vs MCO-DFW-LAX:AA0930+AA1500, MCO-DFW-LAX:AA1150+AA1635 vs MCO-DFW-LAX:AA1333+AA1830, MCO-DFW-LAX:AA1333+AA1730 vs MCO-DEN-LAX:UA1241+UA1600, MCO-DFW-LAX:AA1333+AA1730 vs MCO-DFW-LAX:AA1150+AA1500, MCO-DFW-LAX:AA1333+AA1730 vs MCO-ORD-LAX:UA1230+UA1540, MCO-DFW-LAX:AA1333+AA1830 vs MCO-ATL-LAX:DL1300+DL1650, MCO-DFW-LAX:AA1333+AA1830 vs MCO-ATL-LAX:DL1400+DL1836, MCO-DFW-LAX:AA1333+AA1830 vs MCO-DFW-LAX:AA1150+AA1730, MCO-DFW-LAX:AA1742+AA2121 vs MCO-ORD-LAX:UA1615+UA1940, MCO-DFW-LAX:AA1742+AA2233 vs MCO-DEN-LAX:UA1545+UA1935, MCO-LAX-LAS:UA0720+UA1308 vs MCO-ATL-LAS:DL0700+DL1215, MCO-LAX-LAS:UA1918+UA2242 vs MCO-DFW-LAS:AA1742+AA2057, MCO-ORD-LAS:UA0729+UA1052 vs MCO-DEN-LAS:UA1000+UA1355, MCO-ORD-LAS:UA0729+UA1052 vs MCO-DFW-LAS:AA0653+AA1104, MCO-ORD-LAS:UA0729+UA1052 vs MCO-DFW-LAS:AA0810+AA1257, MCO-ORD-LAS:UA0729+UA1052 vs MCO-DFW-LAS:AA0930+AA1450, MCO-ORD-LAS:UA0729+UA1052 vs MCO-PHX-LAS:AA0715+AA1116, MCO-ORD-LAX:UA0729+UA1045 vs MCO-DEN-LAX:UA0801+UA1126, MCO-ORD-LAX:UA0729+UA1045 vs MCO-DFW-LAX:AA0515+AA1030, MCO-ORD-LAX:UA0729+UA1045 vs MCO-DFW-LAX:AA0930+AA1400, MCO-ORD-LAX:UA0930+UA1255 vs MCO-ATL-LAX:DL1100+DL1500, MCO-ORD-LAX:UA0930+UA1255 vs MCO-DEN-LAX:UA0801+UA1126, MCO-ORD-LAX:UA0930+UA1255 vs MCO-DFW-LAX:AA0930+AA1311, MCO-ORD-LAX:UA0930+UA1255 vs MCO-DFW-LAX:AA0930+AA1400, MCO-ORD-LAX:UA0930+UA1255 vs MCO-DFW-LAX:AA1150+AA1635, MCO-ORD-LAX:UA0930+UA1255 vs MCO-ORD-LAX:UA0729+UA1045, MCO-ORD-LAX:UA0930+UA1400 vs MCO-ATL-LAX:DL1200+DL1650, MCO-ORD-LAX:UA1230+UA1540 vs MCO-ATL-LAX:DL1400+DL1650, MCO-ORD-LAX:UA1230+UA1540 vs MCO-DEN-LAX:UA1241+UA1600, MCO-PHX-LAS:AA0715+AA1116 vs MCO-ATL-LAS:DL0700+DL0959, MCO-PHX-LAS:AA0715+AA1116 vs MCO-ATL-LAS:DL0800+DL1058, MCO-PHX-LAS:AA0715+AA1116 vs MCO-ATL-LAS:DL0900+DL1215, MCO-PHX-LAS:AA0715+AA1116 vs MCO-DEN-LAS:UA0801+UA1124, MCO-PHX-LAS:AA0715+AA1116 vs MCO-DEN-LAS:UA1000+UA1355, MCO-PHX-LAS:AA0715+AA1116 vs MCO-DFW-LAS:AA0515+AA0840, MCO-PHX-LAS:AA0715+AA1116 vs MCO-DFW-LAS:AA0653+AA1104, MCO-PHX-LAS:AA0715+AA1116 vs MCO-DFW-LAS:AA0810+AA1257, MCO-PHX-LAS:AA0715+AA1116 vs MCO-DFW-LAS:AA0930+AA1257, OKC-ATL-EWR:DL0800+DL1259 vs OKC-ATL-EWR:DL0535+DL1007, OKC-DFW-EWR:AA0500+AA0704 vs OKC-DEN-EWR:UA0605+UA0746, OKC-DFW-EWR:AA0847+AA1128 vs OKC-DFW-EWR:AA0754+AA1128, OKC-ORD-EWR:UA1020+UA1425 vs OKC-DFW-EWR:AA0847+AA1128, SAT-ATL-LGA:DL0700+DL1130 vs SAT-DFW-LGA:AA0700+AA0941, SAT-ATL-LGA:DL0700+DL1130 vs SAT-ORD-LGA:AA0601+AA1012, SAT-ATL-LGA:DL0700+DL1230 vs SAT-ATL-LGA:DL0525+DL1130, SAT-ATL-LGA:DL1210+DL1700 vs SAT-ATL-LGA:DL1055+DL1530, SAT-ATL-LGA:DL1210+DL1700 vs SAT-DFW-LGA:AA1226+AA1541, SAT-ATL-LGA:DL1210+DL1700 vs SAT-DFW-LGA:AA1430+AA1755, SAT-ATL-LGA:DL1210+DL1700 vs SAT-ORD-LGA:UA1408+UA1830, SAT-ATL-LGA:DL1405+DL1830 vs SAT-DFW-LGA:AA1634+AA1902, SAT-DFW-LGA:AA0500+AA0707 vs SAT-DFW-LGA:AA0800+AA1028, SAT-DFW-LGA:AA0500+AA0823 vs SAT-ORD-LGA:UA0700+UA1100, SAT-DFW-LGA:AA0600+AA0823 vs SAT-ATL-LGA:DL0525+DL0930, SAT-DFW-LGA:AA0600+AA0823 vs SAT-DFW-LGA:AA0500+AA0707, SAT-DFW-LGA:AA0600+AA0823 vs SAT-DFW-LGA:AA0800+AA1028, SAT-DFW-LGA:AA0600+AA0941 vs SAT-ORD-LGA:UA0700+UA1100, SAT-DFW-LGA:AA0700+AA1028 vs SAT-DFW-LGA:AA0600+AA0941, SAT-DFW-LGA:AA0700+AA1143 vs SAT-DFW-LGA:AA0600+AA1028, SAT-DFW-LGA:AA0911+AA1143 vs SAT-DFW-LGA:AA0800+AA1028, SAT-DFW-LGA:AA0911+AA1243 vs SAT-ORD-LGA:UA0700+UA1100, SAT-DFW-LGA:AA1226+AA1440 vs SAT-DFW-LGA:AA1430+AA1645, SAT-DFW-LGA:AA1226+AA1541 vs SAT-ATL-LGA:DL1055+DL1530, SAT-DFW-LGA:AA1430+AA1755 vs SAT-DFW-LGA:AA1226+AA1541, SAT-DFW-LGA:AA1430+AA1755 vs SAT-DFW-LGA:AA1226+AA1645, SAT-ORD-LGA:AA0601+AA1012 vs SAT-DFW-LGA:AA0500+AA0823, SAT-ORD-LGA:AA0601+AA1012 vs SAT-DFW-LGA:AA0600+AA0941, SAT-ORD-LGA:AA0601+AA1012 vs SAT-DFW-LGA:AA0700+AA1028, SAT-ORD-LGA:UA0700+UA1100 vs SAT-DFW-LGA:AA0700+AA0941, SAT-ORD-LGA:UA0700+UA1200 vs SAT-DFW-LGA:AA0800+AA1143, SAT-ORD-LGA:UA1408+UA1800 vs SAT-ATL-LGA:DL1405+DL1830, SAT-ORD-LGA:UA1408+UA1830 vs SAT-DFW-LGA:AA1226+AA1645, SAT-ORD-LGA:UA1408+UA1830 vs SAT-DFW-LGA:AA1430+AA1755, SJC-PHX-ATL:AA1248+AA1538 vs SJC-DFW-ATL:AA1419+AA2048, SMF-DEN-DFW:UA0517+UA0945 vs SMF-LAX-DFW:AA0600+AA0915, SMF-DEN-DFW:UA0845+UA1328 vs SMF-LAX-DFW:DL0600+DL0835, SMF-DEN-DFW:UA0845+UA1328 vs SMF-PHX-DFW:AA0600+AA0952, SMF-DEN-DFW:UA1300+UA1750 vs SMF-PHX-DFW:AA1257+AA1725, SMF-LAX-DFW:AA0600+AA0915 vs SMF-LAX-DFW:DL0600+DL0835, SMF-LAX-DFW:AA0600+AA0915 vs SMF-PHX-DFW:AA0600+AA0952, SMF-LAX-DFW:AA1146+AA1440 vs SMF-PHX-DFW:AA1257+AA1635
+**Assumption-sensitive pairs:** BOS-ATL-LAX:DL0535+DL1025 vs BOS-IAD-LAX:UA0545+UA0825, BOS-ATL-LAX:DL0535+DL1025 vs BOS-PHX-LAX:AA0619+AA1041, BOS-ATL-LAX:DL0535+DL1125 vs BOS-DFW-LAX:AA0600+AA1311, BOS-ATL-LAX:DL0650+DL1025 vs BOS-JFK-LAX:DL0600+DL0800, BOS-ATL-LAX:DL0650+DL1235 vs BOS-ATL-LAX:DL0535+DL1125, BOS-ATL-LAX:DL0650+DL1235 vs BOS-ATL-LAX:DL0905+DL1427, BOS-ATL-LAX:DL0650+DL1235 vs BOS-EWR-LAX:UA0730+UA1200, BOS-ATL-LAX:DL0650+DL1235 vs BOS-JFK-LAX:DL0600+DL0920, BOS-ATL-LAX:DL0905+DL1427 vs BOS-LAS-LAX:DL0750+DL1330, BOS-ATL-LAX:DL1015+DL1427 vs BOS-DEN-LAX:UA1144+UA1555, BOS-ATL-LAX:DL1015+DL1427 vs BOS-JFK-LAX:AA1155+AA1530, BOS-ATL-LAX:DL1220+DL1758 vs BOS-DEN-LAX:UA1510+UA2117, BOS-ATL-LAX:DL1355+DL1758 vs BOS-PHL-LAX:AA1104+AA1402, BOS-ATL-LAX:DL1355+DL1758 vs BOS-SFO-LAX:UA1352+UA1850, BOS-ATL-LAX:DL1355+DL1850 vs BOS-DEN-LAX:UA1144+UA1555, BOS-BNA-ATL:DL0820+DL1059 vs BOS-DCA-ATL:AA0600+AA0820, BOS-BNA-ATL:DL0820+DL1059 vs BOS-LGA-ATL:DL0900+DL1100, BOS-BNA-ATL:DL0820+DL1059 vs BOS-LGA-ATL:DL1000+DL1200, BOS-BNA-ATL:DL0820+DL1059 vs BOS-LGA-ATL:DL1100+DL1300, BOS-BNA-ATL:DL0820+DL1244 vs BOS-LGA-ATL:DL0800+DL1200, BOS-BWI-ATL:WN0535+WN0815 vs BOS-EWR-ATL:UA0600+UA0845, BOS-BWI-ATL:WN0535+WN0815 vs BOS-LGA-ATL:DL0600+DL0900, BOS-BWI-ATL:WN0535+WN0815 vs BOS-LGA-ATL:DL0700+DL1000, BOS-BWI-ATL:WN0535+WN0815 vs BOS-LGA-ATL:DL0800+DL1100, BOS-BWI-ATL:WN0535+WN0815 vs BOS-RDU-ATL:DL0630+DL0959, BOS-CLT-LAX:AA0800+AA1156 vs BOS-DTW-LAX:DL0530+DL0831, BOS-CLT-LAX:AA0800+AA1156 vs BOS-ORD-LAX:UA0600+UA0850, BOS-CLT-LAX:AA0800+AA1156 vs BOS-PHL-LAX:AA0800+AA1100, BOS-CLT-LAX:AA0800+AA1156 vs BOS-SLC-LAX:DL1040+DL1535, BOS-DCA-ATL:AA0600+AA0820 vs BOS-LGA-ATL:DL0900+DL1100, BOS-DCA-ATL:AA0910+AA1354 vs BOS-DCA-ATL:AA1005+AA1354, BOS-DCA-ATL:DL0605+DL0900 vs BOS-LGA-ATL:DL0600+DL0900, BOS-DCA-ATL:DL0605+DL0900 vs BOS-LGA-ATL:DL0900+DL1200, BOS-DCA-ATL:DL0605+DL0900 vs BOS-RDU-ATL:DL0630+DL0959, BOS-DCA-ATL:DL0730+DL1015 vs BOS-LGA-ATL:DL0700+DL0900, BOS-DCA-ATL:DL0925+DL1226 vs BOS-SAV-ATL:DL1140+DL1531, BOS-DCA-ATL:DL1025+DL1342 vs BOS-DCA-ATL:AA1005+AA1354, BOS-DCA-ATL:DL1025+DL1342 vs BOS-LGA-ATL:DL0800+DL1100, BOS-DCA-ATL:DL1230+DL1600 vs BOS-DCA-ATL:DL1025+DL1342, BOS-DCA-ATL:DL1230+DL1600 vs BOS-DCA-ATL:DL1410+DL1825, BOS-DCA-ATL:DL1230+DL1600 vs BOS-LGA-ATL:DL1000+DL1300, BOS-DCA-ATL:DL1230+DL1600 vs BOS-LGA-ATL:DL1100+DL1359, BOS-DCA-ATL:DL1555+DL1937 vs BOS-CLT-ATL:AA1852+AA2239, BOS-DCA-ATL:DL1750+DL2045 vs BOS-LGA-ATL:DL1500+DL1700, BOS-DCA-ATL:DL1750+DL2045 vs BOS-LGA-ATL:DL1800+DL2030, BOS-DCA-LAX:AA0600+AA0835 vs BOS-MSP-LAX:DL0810+DL1123, BOS-DCA-LAX:AA0600+AA0835 vs BOS-SFO-LAX:UA0600+UA1025, BOS-DEN-LAX:UA0725+UA1131 vs BOS-ATL-LAX:DL0535+DL1025, BOS-DEN-LAX:UA0725+UA1131 vs BOS-ATL-LAX:DL1015+DL1427, BOS-DEN-LAX:UA0725+UA1131 vs BOS-JFK-LAX:AA0600+AA0920, BOS-DEN-LAX:UA0725+UA1131 vs BOS-ORD-LAX:UA0930+UA1300, BOS-DEN-LAX:UA0725+UA1131 vs BOS-SLC-LAX:DL0610+DL1120, BOS-DEN-LAX:UA0930+UA1330 vs BOS-DEN-LAX:UA0725+UA1131, BOS-DEN-LAX:UA0930+UA1330 vs BOS-IAD-LAX:UA0930+UA1240, BOS-DEN-LAX:UA0930+UA1330 vs BOS-ORD-LAX:UA1038+UA1435, BOS-DEN-LAX:UA1144+UA1555 vs BOS-IAD-LAX:UA1420+UA1755, BOS-DEN-LAX:UA1144+UA1555 vs BOS-ORD-LAX:UA1230+UA1548, BOS-DEN-LAX:UA1510+UA1937 vs BOS-ATL-LAX:DL1355+DL1850, BOS-DEN-LAX:UA1650+UA2117 vs BOS-ATL-LAX:DL1355+DL1758, BOS-DFW-LAX:AA0600+AA1050 vs BOS-DEN-LAX:UA0725+UA1131, BOS-DFW-LAX:AA0700+AA1311 vs BOS-ATL-LAX:DL0535+DL1025, BOS-DFW-LAX:AA0700+AA1311 vs BOS-JFK-LAX:DL0905+DL1330, BOS-DFW-LAX:AA0805+AA1311 vs BOS-CLT-LAX:AA0800+AA1156, BOS-DFW-LAX:AA0805+AA1311 vs BOS-DTW-LAX:DL0905+DL1232, BOS-DFW-LAX:AA0805+AA1311 vs BOS-MSP-LAX:DL0550+DL0915, BOS-DFW-LAX:AA0805+AA1311 vs BOS-ORD-LAX:UA0600+UA0850, BOS-DFW-LAX:AA0805+AA1311 vs BOS-PHL-LAX:AA0800+AA1100, BOS-DFW-LAX:AA0805+AA1311 vs BOS-PHL-LAX:AA1104+AA1402, BOS-DFW-LAX:AA0805+AA1311 vs BOS-SLC-LAX:DL1040+DL1535, BOS-DTW-LAX:DL0530+DL0831 vs BOS-ORD-LAX:UA0600+UA0850, BOS-DTW-LAX:DL0905+DL1232 vs BOS-PHL-LAX:AA0800+AA1100, BOS-DTW-LAX:DL0905+DL1232 vs BOS-PHL-LAX:AA1104+AA1402, BOS-DTW-LAX:DL0905+DL1232 vs BOS-SLC-LAX:DL1040+DL1535, BOS-EWR-ATL:UA0600+UA0845 vs BOS-LGA-ATL:DL0900+DL1300, BOS-EWR-LAX:UA0600+UA0900 vs BOS-JFK-LAX:DL0600+DL0920, BOS-EWR-LAX:UA0600+UA1000 vs BOS-CLT-LAX:AA0547+AA1156, BOS-EWR-LAX:UA0730+UA1200 vs BOS-JFK-LAX:DL0600+DL0920, BOS-IAD-ATL:UA0545+UA0819 vs BOS-BWI-ATL:WN0535+WN0815, BOS-IAD-ATL:UA0545+UA0819 vs BOS-DCA-ATL:DL0605+DL0900, BOS-IAD-ATL:UA0545+UA0819 vs BOS-EWR-ATL:UA0600+UA0845, BOS-IAD-ATL:UA0545+UA0819 vs BOS-LGA-ATL:DL0600+DL0900, BOS-IAD-ATL:UA0545+UA0819 vs BOS-LGA-ATL:DL0700+DL1000, BOS-IAD-ATL:UA0545+UA0819 vs BOS-LGA-ATL:DL0800+DL1100, BOS-IAD-ATL:UA0545+UA0819 vs BOS-RDU-ATL:DL0630+DL0959, BOS-IAD-ATL:UA0930+UA1240 vs BOS-DCA-ATL:DL1025+DL1342, BOS-IAD-ATL:UA1420+UA1731 vs BOS-LGA-ATL:DL1200+DL1500, BOS-IAD-ATL:UA1420+UA1731 vs BOS-LGA-ATL:DL1300+DL1600, BOS-IAD-ATL:UA1420+UA1731 vs BOS-LGA-ATL:DL1400+DL1700, BOS-IAD-ATL:UA1420+UA1731 vs BOS-LGA-ATL:DL1500+DL1800, BOS-IAD-LAX:UA0545+UA0825 vs BOS-CLT-LAX:AA0800+AA1156, BOS-IAD-LAX:UA0545+UA0825 vs BOS-DFW-LAX:AA0805+AA1311, BOS-IAD-LAX:UA0545+UA0825 vs BOS-JFK-LAX:AA0600+AA0920, BOS-IAD-LAX:UA0545+UA0825 vs BOS-PHL-LAX:AA0800+AA1100, BOS-IAD-LAX:UA0545+UA0825 vs BOS-PHX-LAX:AA0619+AA1041, BOS-IAD-LAX:UA0930+UA1240 vs BOS-DEN-LAX:UA0725+UA1131, BOS-IAD-LAX:UA0930+UA1240 vs BOS-ORD-LAX:UA1038+UA1435, BOS-IAD-LAX:UA1420+UA1755 vs BOS-ATL-LAX:DL1355+DL1758, BOS-IAD-LAX:UA1420+UA1755 vs BOS-DEN-LAX:UA1650+UA2117, BOS-IAH-LAX:UA0725+UA1233 vs BOS-EWR-LAX:UA0600+UA1000, BOS-IAH-LAX:UA0725+UA1233 vs BOS-MSP-LAX:DL0550+DL1123, BOS-IAH-LAX:UA1332+UA1838 vs BOS-DTW-LAX:DL1305+DL1830, BOS-JFK-LAX:AA0600+AA0920 vs BOS-ORD-LAX:UA0600+UA0850, BOS-JFK-LAX:AA0600+AA0920 vs BOS-PHL-LAX:AA0800+AA1100, BOS-JFK-LAX:AA0600+AA0920 vs BOS-PHX-LAX:AA0619+AA1041, BOS-JFK-LAX:AA1155+AA1530 vs BOS-ORD-LAX:UA1230+UA1548, BOS-JFK-LAX:B60515+B60825 vs BOS-DEN-LAX:UA0725+UA1131, BOS-JFK-LAX:B60515+B60825 vs BOS-EWR-LAX:UA0600+UA0900, BOS-JFK-LAX:B60515+B60825 vs BOS-JFK-LAX:DL0600+DL0920, BOS-JFK-LAX:DL0600+DL0920 vs BOS-DEN-LAX:UA0725+UA1131, BOS-JFK-LAX:DL0600+DL1100 vs BOS-LAS-LAX:DL0750+DL1330, BOS-JFK-LAX:DL0905+DL1330 vs BOS-JFK-LAX:AA1155+AA1630, BOS-LAS-LAX:DL0750+DL1330 vs BOS-DFW-LAX:AA0600+AA1050, BOS-LAS-LAX:DL0750+DL1330 vs BOS-ORD-LAX:UA1038+UA1435, BOS-LAS-LAX:DL0750+DL1330 vs BOS-SLC-LAX:DL1040+DL1714, BOS-LGA-ATL:DL0600+DL1000 vs BOS-DCA-ATL:DL0605+DL1015, BOS-LGA-ATL:DL0700+DL0900 vs BOS-BNA-ATL:DL0820+DL1059, BOS-LGA-ATL:DL0700+DL1000 vs BOS-DCA-ATL:DL0605+DL0900, BOS-LGA-ATL:DL0700+DL1000 vs BOS-LGA-ATL:DL0800+DL1100, BOS-LGA-ATL:DL0700+DL1100 vs BOS-LGA-ATL:DL0700+DL1200, BOS-LGA-ATL:DL0700+DL1200 vs BOS-LGA-ATL:DL0800+DL1200, BOS-LGA-ATL:DL0800+DL1100 vs BOS-DCA-ATL:DL0605+DL0900, BOS-LGA-ATL:DL0800+DL1200 vs BOS-DCA-ATL:AA0910+AA1354, BOS-LGA-ATL:DL0800+DL1200 vs BOS-DCA-ATL:AA1005+AA1354, BOS-LGA-ATL:DL0800+DL1200 vs BOS-LGA-ATL:DL0800+DL1100, BOS-LGA-ATL:DL0900+DL1200 vs BOS-DCA-ATL:DL0925+DL1226, BOS-LGA-ATL:DL0900+DL1200 vs BOS-SAV-ATL:DL1140+DL1531, BOS-LGA-ATL:DL0900+DL1300 vs BOS-DCA-ATL:AA1005+AA1354, BOS-LGA-ATL:DL0900+DL1300 vs BOS-LGA-ATL:DL0800+DL1100, BOS-LGA-ATL:DL0900+DL1300 vs BOS-LGA-ATL:DL0800+DL1200, BOS-LGA-ATL:DL0900+DL1300 vs BOS-LGA-ATL:DL1200+DL1600, BOS-LGA-ATL:DL0900+DL1300 vs BOS-PHL-ATL:AA1104+AA1530, BOS-LGA-ATL:DL1000+DL1300 vs BOS-DCA-ATL:DL1025+DL1342, BOS-LGA-ATL:DL1000+DL1300 vs BOS-LGA-ATL:DL0700+DL1000, BOS-LGA-ATL:DL1000+DL1300 vs BOS-LGA-ATL:DL0900+DL1300, BOS-LGA-ATL:DL1000+DL1359 vs BOS-DCA-ATL:DL0925+DL1342, BOS-LGA-ATL:DL1100+DL1300 vs BOS-LGA-ATL:DL1400+DL1600, BOS-LGA-ATL:DL1100+DL1359 vs BOS-BNA-ATL:DL0820+DL1244, BOS-LGA-ATL:DL1100+DL1359 vs BOS-DCA-ATL:DL1025+DL1342, BOS-LGA-ATL:DL1100+DL1359 vs BOS-LGA-ATL:DL0800+DL1200, BOS-LGA-ATL:DL1100+DL1359 vs BOS-LGA-ATL:DL0900+DL1300, BOS-LGA-ATL:DL1100+DL1359 vs BOS-LGA-ATL:DL1000+DL1300, BOS-LGA-ATL:DL1200+DL1359 vs BOS-LGA-ATL:DL0900+DL1100, BOS-LGA-ATL:DL1200+DL1500 vs BOS-DCA-ATL:DL0925+DL1226, BOS-LGA-ATL:DL1200+DL1500 vs BOS-LGA-ATL:DL0900+DL1200, BOS-LGA-ATL:DL1200+DL1500 vs BOS-LGA-ATL:DL1300+DL1600, BOS-LGA-ATL:DL1200+DL1500 vs BOS-LGA-ATL:DL1400+DL1700, BOS-LGA-ATL:DL1200+DL1500 vs BOS-LGA-ATL:DL1500+DL1800, BOS-LGA-ATL:DL1200+DL1500 vs BOS-SAV-ATL:DL1140+DL1531, BOS-LGA-ATL:DL1200+DL1600 vs BOS-DCA-ATL:AA1005+AA1354, BOS-LGA-ATL:DL1200+DL1600 vs BOS-PHL-ATL:AA1104+AA1530, BOS-LGA-ATL:DL1300+DL1600 vs BOS-LGA-ATL:DL1400+DL1700, BOS-LGA-ATL:DL1300+DL1600 vs BOS-LGA-ATL:DL1500+DL1800, BOS-LGA-ATL:DL1300+DL1600 vs BOS-PHL-ATL:AA1520+AA1913, BOS-LGA-ATL:DL1300+DL1600 vs BOS-SAV-ATL:DL1140+DL1531, BOS-LGA-ATL:DL1300+DL1700 vs BOS-DCA-ATL:DL1410+DL1825, BOS-LGA-ATL:DL1300+DL1700 vs BOS-DCA-ATL:DL1410+DL1937, BOS-LGA-ATL:DL1400+DL1600 vs BOS-LGA-ATL:DL1200+DL1359, BOS-LGA-ATL:DL1400+DL1600 vs BOS-LGA-ATL:DL1500+DL1700, BOS-LGA-ATL:DL1400+DL1700 vs BOS-LGA-ATL:DL1500+DL1800, BOS-LGA-ATL:DL1400+DL1700 vs BOS-SAV-ATL:DL1140+DL1531, BOS-LGA-ATL:DL1500+DL1700 vs BOS-LGA-ATL:DL1200+DL1359, BOS-LGA-ATL:DL1600+DL2030 vs BOS-DCA-ATL:DL1555+DL2045, BOS-LGA-ATL:DL1800+DL2030 vs BOS-LGA-ATL:DL1500+DL1700, BOS-MSP-LAX:DL0550+DL0915 vs BOS-CLT-LAX:AA0800+AA1156, BOS-MSP-LAX:DL0550+DL0915 vs BOS-DTW-LAX:DL0530+DL0831, BOS-MSP-LAX:DL0550+DL0915 vs BOS-ORD-LAX:UA0600+UA0850, BOS-MSP-LAX:DL0550+DL0915 vs BOS-PHL-LAX:AA0800+AA1100, BOS-MSP-LAX:DL0810+DL1123 vs BOS-SFO-LAX:UA0600+UA1025, BOS-MSP-LAX:DL1505+DL1858 vs BOS-ATL-LAX:DL1355+DL1758, BOS-MSP-LAX:DL1505+DL1858 vs BOS-IAD-LAX:UA1420+UA1755, BOS-ORD-LAX:UA0600+UA0850 vs BOS-DCA-LAX:AA0600+AA0835, BOS-ORD-LAX:UA0600+UA0850 vs BOS-MSP-LAX:DL0810+DL1123, BOS-ORD-LAX:UA0600+UA0850 vs BOS-SFO-LAX:UA0600+UA1025, BOS-ORD-LAX:UA0805+UA1300 vs BOS-EWR-LAX:UA0730+UA1200, BOS-ORD-LAX:UA0930+UA1300 vs BOS-ATL-LAX:DL1015+DL1427, BOS-ORD-LAX:UA1038+UA1435 vs BOS-ORD-LAX:UA0930+UA1300, BOS-ORD-LAX:UA1038+UA1548 vs BOS-ATL-LAX:DL1220+DL1758, BOS-ORD-LAX:UA1038+UA1548 vs BOS-ORD-LAX:UA1230+UA1810, BOS-ORD-LAX:UA1230+UA1548 vs BOS-IAD-LAX:UA1420+UA1755, BOS-ORD-LAX:UA1230+UA1810 vs BOS-ORD-LAX:UA0930+UA1435, BOS-PHL-ATL:AA1520+AA1913 vs BOS-DCA-ATL:DL1555+DL1937, BOS-PHL-ATL:AA1520+AA1913 vs BOS-LGA-ATL:DL1400+DL1700, BOS-PHL-ATL:AA1520+AA1913 vs BOS-LGA-ATL:DL1500+DL1800, BOS-PHL-ATL:AA1520+AA1913 vs BOS-LGA-ATL:DL1700+DL2030, BOS-PHL-LAX:AA0800+AA1100 vs BOS-ORD-LAX:UA0600+UA0850, BOS-PHL-LAX:AA0800+AA1100 vs BOS-SLC-LAX:DL1040+DL1535, BOS-PHL-LAX:AA0930+AA1402 vs BOS-EWR-LAX:UA0730+UA1200, BOS-PHL-LAX:AA1104+AA1402 vs BOS-SLC-LAX:DL1040+DL1535, BOS-PHX-LAX:AA0619+AA1041 vs BOS-CLT-LAX:AA0800+AA1156, BOS-PHX-LAX:AA0619+AA1041 vs BOS-DFW-LAX:AA0805+AA1311, BOS-PHX-LAX:AA0619+AA1041 vs BOS-DTW-LAX:DL0905+DL1232, BOS-PHX-LAX:AA0619+AA1041 vs BOS-PHL-LAX:AA0800+AA1100, BOS-PHX-LAX:AA1241+AA1713 vs BOS-DEN-LAX:UA1144+UA1555, BOS-PHX-LAX:AA1241+AA1713 vs BOS-IAD-LAX:UA1420+UA1755, BOS-PHX-LAX:AA1241+AA1713 vs BOS-MSP-LAX:DL1505+DL1858, BOS-PHX-LAX:AA1241+AA1713 vs BOS-ORD-LAX:UA1230+UA1548, BOS-RDU-ATL:DL0630+DL0959 vs BOS-DCA-ATL:DL0925+DL1226, BOS-RDU-ATL:DL0630+DL0959 vs BOS-LGA-ATL:DL0900+DL1200, BOS-RDU-ATL:DL0630+DL1115 vs BOS-DCA-ATL:DL0605+DL1015, BOS-RDU-ATL:DL0630+DL1115 vs BOS-LGA-ATL:DL0600+DL1000, BOS-SFO-LAX:UA0745+UA1350 vs BOS-CLT-LAX:AA0547+AA1156, BOS-SFO-LAX:UA0745+UA1350 vs BOS-EWR-LAX:UA0600+UA1000, BOS-SFO-LAX:UA0745+UA1350 vs BOS-MSP-LAX:DL0550+DL1123, BOS-SFO-LAX:UA0745+UA1350 vs BOS-ORD-LAX:UA1038+UA1548, BOS-SFO-LAX:UA1352+UA1850 vs BOS-PHL-LAX:AA1104+AA1402, BOS-SLC-LAX:DL0610+DL1120 vs BOS-ATL-LAX:DL0535+DL1025, BOS-SLC-LAX:DL0610+DL1120 vs BOS-IAD-LAX:UA0545+UA0825, COS-ATL-LGA:DL0600+DL1330 vs COS-DEN-LGA:UA0700+UA0953, COS-ATL-LGA:DL0600+DL1430 vs COS-DEN-LGA:UA0600+UA0953, COS-ATL-LGA:DL1328+DL2130 vs COS-ATL-LGA:DL1328+DL2030, COS-DEN-LGA:UA0745+UA0953 vs COS-DEN-LGA:UA0600+UA0807, COS-DEN-LGA:UA0745+UA0953 vs COS-DFW-LGA:AA1021+AA1444, COS-DEN-LGA:UA0745+UA1133 vs COS-DEN-LGA:UA0700+UA0953, COS-DEN-LGA:UA0745+UA1133 vs COS-DEN-LGA:UA0700+UA1133, COS-DEN-LGA:UA0840+UA1133 vs COS-DEN-LGA:UA0745+UA0953, COS-DEN-LGA:UA0840+UA1133 vs COS-DFW-LGA:AA0541+AA1037, COS-DEN-LGA:UA0840+UA1133 vs COS-DFW-LGA:AA1021+AA1544, COS-DEN-LGA:UA0923+UA1400 vs COS-DEN-LGA:UA0700+UA1133, COS-DEN-LGA:UA0923+UA1400 vs COS-DEN-LGA:UA0745+UA1133, COS-DEN-LGA:UA1133+UA1400 vs COS-ATL-LGA:DL1328+DL1930, COS-DEN-LGA:UA1333+UA1554 vs COS-ATL-LGA:DL1328+DL1930, COS-DEN-LGA:UA1333+UA1554 vs COS-ORD-LGA:UA1155+UA1700, COS-DEN-LGA:UA1333+UA1735 vs COS-ATL-LGA:DL1328+DL2130, COS-DFW-LGA:AA0801+AA1336 vs COS-DFW-LGA:AA0541+AA1037, COS-DFW-LGA:AA1021+AA1444 vs COS-DEN-LGA:UA1133+UA1400, COS-DFW-LGA:AA1021+AA1444 vs COS-DFW-LGA:AA0801+AA1233, COS-DFW-LGA:AA1021+AA1544 vs COS-DFW-LGA:AA1021+AA1444, COS-DFW-LGA:AA1021+AA1544 vs COS-ORD-LGA:UA1155+UA1830, COS-ORD-LGA:UA1155+UA1700 vs COS-DEN-LGA:UA0923+UA1133, COS-ORD-LGA:UA1155+UA1800 vs COS-DFW-LGA:AA1021+AA1544, COS-ORD-LGA:UA1155+UA1800 vs COS-ORD-LGA:UA1155+UA1830, EWR-ATL-SFO:DL1032+DL1525 vs EWR-ATL-SFO:DL1326+DL1810, EWR-ATL-SFO:DL1032+DL1525 vs EWR-IAH-SFO:UA1030+UA1523, EWR-ATL-SFO:DL1032+DL1525 vs EWR-IAH-SFO:UA1220+UA1625, EWR-ATL-SFO:DL1032+DL1525 vs EWR-LAX-SFO:UA1200+UA1720, EWR-ATL-SFO:DL1032+DL1525 vs EWR-ORD-SFO:UA1300+UA1630, EWR-ATL-SFO:DL1200+DL1525 vs EWR-ORD-SFO:UA1019+UA1245, EWR-ATL-SFO:DL1200+DL1525 vs EWR-SAN-SFO:UA0934+UA1324, EWR-ATL-SFO:DL1326+DL1810 vs EWR-IAH-SFO:UA1030+UA1523, EWR-ATL-SFO:DL1326+DL1810 vs EWR-IAH-SFO:UA1220+UA1625, EWR-ATL-SFO:DL1326+DL1810 vs EWR-IAH-SFO:UA1411+UA1805, EWR-ATL-SFO:DL1326+DL1810 vs EWR-LAX-SFO:UA1200+UA1720, EWR-ATL-SFO:DL1326+DL1810 vs EWR-ORD-SFO:UA1130+UA1432, EWR-ATL-SFO:DL1326+DL1810 vs EWR-ORD-SFO:UA1300+UA1630, EWR-ATL-SFO:DL1528+DL2053 vs EWR-IAD-SFO:UA1507+UA1840, EWR-ATL-SFO:DL1528+DL2053 vs EWR-LAX-SFO:UA1420+UA2010, EWR-ATL-SFO:DL1528+DL2053 vs EWR-ORD-SFO:UA1300+UA1820, EWR-CLT-SFO:AA0600+AA0935 vs EWR-DEN-SFO:UA0751+UA1121, EWR-CLT-SFO:AA0600+AA0935 vs EWR-MSP-SFO:DL0615+DL1112, EWR-CLT-SFO:AA0600+AA0935 vs EWR-PHX-SFO:AA0638+AA1050, EWR-CLT-SFO:AA0600+AA0935 vs EWR-SEA-SFO:AS0725+AS1142, EWR-CLT-SFO:AA1330+AA1730 vs EWR-DEN-SFO:UA1538+UA2105, EWR-CLT-SFO:AA1330+AA1730 vs EWR-ORD-SFO:UA1130+UA1432, EWR-DEN-SFO:UA0751+UA1121 vs EWR-LAX-SFO:UA0600+UA1027, EWR-DEN-SFO:UA0940+UA1550 vs EWR-DEN-SFO:UA0751+UA1329, EWR-DEN-SFO:UA1155+UA1550 vs EWR-DEN-SFO:UA0940+UA1329, EWR-DEN-SFO:UA1155+UA1754 vs EWR-SAN-SFO:UA0934+UA1601, EWR-DEN-SFO:UA1418+UA1754 vs EWR-LAX-SFO:UA1420+UA1845, EWR-DEN-SFO:UA1418+UA1925 vs EWR-ATL-SFO:DL1528+DL2053, EWR-DEN-SFO:UA1418+UA1925 vs EWR-IAD-SFO:UA1507+UA1840, EWR-DEN-SFO:UA1418+UA1925 vs EWR-LAX-SFO:UA1420+UA2010, EWR-DEN-SFO:UA1538+UA1925 vs EWR-DTW-SFO:DL1659+DL2025, EWR-DEN-SFO:UA1538+UA1925 vs EWR-LAX-SFO:UA1420+UA1845, EWR-DEN-SFO:UA1700+UA2105 vs EWR-ORD-SFO:UA1445+UA1820, EWR-DFW-SFO:AA0600+AA1126 vs EWR-SEA-SFO:UA0759+UA1321, EWR-DFW-SFO:AA0800+AA1315 vs EWR-CLT-SFO:AA0600+AA0935, EWR-DFW-SFO:AA0800+AA1315 vs EWR-SEA-SFO:UA0759+UA1321, EWR-DFW-SFO:AA1228+AA1730 vs EWR-SNA-SFO:UA1415+UA1945, EWR-DTW-SFO:DL1659+DL2025 vs EWR-DEN-SFO:UA1418+UA1754, EWR-DTW-SFO:DL1659+DL2025 vs EWR-LAX-SFO:UA1420+UA1845, EWR-IAD-SFO:UA0600+UA0830 vs EWR-CLT-SFO:AA0600+AA0935, EWR-IAD-SFO:UA0600+UA0830 vs EWR-DEN-SFO:UA0751+UA1121, EWR-IAD-SFO:UA0600+UA0830 vs EWR-LAX-SFO:UA0600+UA1027, EWR-IAD-SFO:UA1005+UA1235 vs EWR-ATL-SFO:DL1200+DL1525, EWR-IAD-SFO:UA1005+UA1235 vs EWR-ORD-SFO:UA1019+UA1245, EWR-IAD-SFO:UA1005+UA1235 vs EWR-SAN-SFO:UA0934+UA1324, EWR-IAD-SFO:UA1005+UA1447 vs EWR-IAH-SFO:UA1220+UA1805, EWR-IAD-SFO:UA1507+UA1755 vs EWR-DEN-SFO:UA1700+UA2105, EWR-IAD-SFO:UA1507+UA1755 vs EWR-IAH-SFO:UA1220+UA1625, EWR-IAD-SFO:UA1507+UA1755 vs EWR-IAH-SFO:UA1411+UA1805, EWR-IAD-SFO:UA1507+UA1755 vs EWR-ORD-SFO:UA1445+UA1820, EWR-IAD-SFO:UA1507+UA1840 vs EWR-LAX-SFO:UA1420+UA2010, EWR-IAD-SFO:UA1942+UA2210 vs EWR-LAX-SFO:UA1730+UA2130, EWR-IAH-SFO:UA0759+UA1231 vs EWR-DFW-SFO:AA0600+AA1126, EWR-IAH-SFO:UA0759+UA1231 vs EWR-IAD-SFO:UA1005+UA1447, EWR-IAH-SFO:UA0759+UA1231 vs EWR-ORD-SFO:UA0600+UA1035, EWR-IAH-SFO:UA0759+UA1231 vs EWR-ORD-SFO:UA0910+UA1245, EWR-IAH-SFO:UA0759+UA1231 vs EWR-ORD-SFO:UA1019+UA1432, EWR-IAH-SFO:UA1030+UA1523 vs EWR-LAX-SFO:UA1200+UA1720, EWR-IAH-SFO:UA1030+UA1625 vs EWR-DEN-SFO:UA1155+UA1754, EWR-IAH-SFO:UA1030+UA1625 vs EWR-SAN-SFO:UA0934+UA1601, EWR-IAH-SFO:UA1220+UA1625 vs EWR-DCA-SFO:UA1400+UA1759, EWR-IAH-SFO:UA1220+UA1625 vs EWR-LAX-SFO:UA1420+UA1845, EWR-IAH-SFO:UA1220+UA1625 vs EWR-ORD-SFO:UA1445+UA1820, EWR-IAH-SFO:UA1411+UA1805 vs EWR-DCA-SFO:UA1400+UA1759, EWR-IAH-SFO:UA1411+UA1805 vs EWR-DEN-SFO:UA1538+UA1925, EWR-IAH-SFO:UA1411+UA1805 vs EWR-DEN-SFO:UA1700+UA2105, EWR-IAH-SFO:UA1411+UA1805 vs EWR-DTW-SFO:DL1659+DL2025, EWR-IAH-SFO:UA1411+UA1805 vs EWR-IAH-SFO:UA1220+UA1625, EWR-IAH-SFO:UA1411+UA1805 vs EWR-LAX-SFO:UA1420+UA1845, EWR-IAH-SFO:UA1411+UA1805 vs EWR-ORD-SFO:UA1445+UA1820, EWR-IAH-SFO:UA1742+UA2152 vs EWR-LAX-SFO:UA1600+UA2010, EWR-IAH-SFO:UA1742+UA2152 vs EWR-ORD-SFO:AA1727+AA2104, EWR-IAH-SFO:UA1742+UA2152 vs EWR-SLC-SFO:DL1830+DL2250, EWR-LAS-SFO:UA1430+UA1820 vs EWR-DEN-SFO:UA1155+UA1550, EWR-LAS-SFO:UA1430+UA1820 vs EWR-DEN-SFO:UA1700+UA2105, EWR-LAS-SFO:UA1430+UA1820 vs EWR-DTW-SFO:DL1300+DL1619, EWR-LAS-SFO:UA1430+UA1820 vs EWR-DTW-SFO:DL1659+DL2025, EWR-LAS-SFO:UA1430+UA1820 vs EWR-IAD-SFO:UA1507+UA1755, EWR-LAS-SFO:UA1430+UA1820 vs EWR-LAX-SFO:UA1420+UA1845, EWR-LAS-SFO:UA1430+UA1820 vs EWR-ORD-SFO:UA1130+UA1432, EWR-LAS-SFO:UA1430+UA1820 vs EWR-ORD-SFO:UA1300+UA1630, EWR-LAS-SFO:UA1430+UA1820 vs EWR-SNA-SFO:UA1415+UA1825, EWR-LAS-SFO:UA1430+UA1950 vs EWR-ATL-SFO:DL1528+DL2053, EWR-LAS-SFO:UA1430+UA1950 vs EWR-DEN-SFO:UA1418+UA1925, EWR-LAS-SFO:UA1430+UA1950 vs EWR-IAD-SFO:UA1507+UA1840, EWR-LAS-SFO:UA1430+UA1950 vs EWR-LAX-SFO:UA1420+UA2010, EWR-LAX-SFO:UA0600+UA1027 vs EWR-LAX-SFO:UA0900+UA1325, EWR-LAX-SFO:UA0600+UA1027 vs EWR-PHX-SFO:AA0638+AA1050, EWR-LAX-SFO:UA0900+UA1325 vs EWR-PHX-SFO:AA0638+AA1050, EWR-LAX-SFO:UA1000+UA1610 vs EWR-DEN-SFO:UA1155+UA1754, EWR-LAX-SFO:UA1000+UA1610 vs EWR-LAS-SFO:UA0837+UA1342, EWR-LAX-SFO:UA1000+UA1610 vs EWR-LAX-SFO:UA0700+UA1325, EWR-LAX-SFO:UA1000+UA1610 vs EWR-ORD-SFO:UA0759+UA1245, EWR-LAX-SFO:UA1000+UA1610 vs EWR-ORD-SFO:UA0910+UA1432, EWR-LAX-SFO:UA1000+UA1610 vs EWR-ORD-SFO:UA1130+UA1557, EWR-LAX-SFO:UA1000+UA1610 vs EWR-ORD-SFO:UA1130+UA1630, EWR-LAX-SFO:UA1000+UA1610 vs EWR-SAN-SFO:UA0934+UA1601, EWR-LAX-SFO:UA1200+UA1610 vs EWR-DEN-SFO:UA1418+UA1754, EWR-LAX-SFO:UA1200+UA1610 vs EWR-LAX-SFO:UA1420+UA1845, EWR-LAX-SFO:UA1200+UA1610 vs EWR-SAN-SFO:UA0934+UA1324, EWR-LAX-SFO:UA1200+UA1720 vs EWR-IAH-SFO:UA1411+UA1805, EWR-LAX-SFO:UA1200+UA1720 vs EWR-ORD-SFO:UA1130+UA1432, EWR-LAX-SFO:UA1200+UA1720 vs EWR-ORD-SFO:UA1300+UA1630, EWR-LAX-SFO:UA1600+UA2010 vs EWR-ORD-SFO:AA1727+AA2104, EWR-LAX-SFO:UA1600+UA2010 vs EWR-SLC-SFO:DL1830+DL2250, EWR-LAX-SFO:UA1600+UA2130 vs EWR-IAH-SFO:UA1411+UA1805, EWR-LAX-SFO:UA1600+UA2130 vs EWR-ORD-SFO:UA1300+UA1630, EWR-MSP-SFO:DL0615+DL0905 vs EWR-SLC-SFO:DL0704+DL1110, EWR-MSP-SFO:DL0615+DL1112 vs EWR-SEA-SFO:AS0725+AS1142, EWR-ORD-SFO:UA0600+UA0850 vs EWR-LAX-SFO:UA0600+UA1027, EWR-ORD-SFO:UA0600+UA0850 vs EWR-LAX-SFO:UA0900+UA1325, EWR-ORD-SFO:UA0600+UA0850 vs EWR-PHX-SFO:AA0638+AA1050, EWR-ORD-SFO:UA0600+UA0850 vs EWR-SEA-SFO:AS0725+AS1142, EWR-ORD-SFO:UA0759+UA1035 vs EWR-MSP-SFO:DL0615+DL0905, EWR-ORD-SFO:UA0759+UA1035 vs EWR-PHX-SFO:AA0638+AA1050, EWR-ORD-SFO:UA0759+UA1245 vs EWR-IAH-SFO:UA1030+UA1625, EWR-ORD-SFO:UA0759+UA1245 vs EWR-LAX-SFO:UA0700+UA1325, EWR-ORD-SFO:UA0910+UA1245 vs EWR-DEN-SFO:UA1155+UA1550, EWR-ORD-SFO:UA0910+UA1432 vs EWR-IAH-SFO:UA1030+UA1625, EWR-ORD-SFO:UA0910+UA1432 vs EWR-LAX-SFO:UA0700+UA1325, EWR-ORD-SFO:UA0910+UA1432 vs EWR-ORD-SFO:UA0759+UA1245, EWR-ORD-SFO:UA0910+UA1432 vs EWR-SAN-SFO:UA0650+UA1157, EWR-ORD-SFO:UA1019+UA1432 vs EWR-ORD-SFO:UA0910+UA1245, EWR-ORD-SFO:UA1130+UA1557 vs EWR-ORD-SFO:UA1130+UA1630, EWR-ORD-SFO:UA1300+UA1557 vs EWR-IAH-SFO:UA1030+UA1435, EWR-ORD-SFO:UA1300+UA1557 vs EWR-LAX-SFO:UA1420+UA1845, EWR-ORD-SFO:UA1300+UA1630 vs EWR-IAH-SFO:UA1220+UA1625, EWR-ORD-SFO:UA1300+UA1630 vs EWR-IAH-SFO:UA1411+UA1805, EWR-ORD-SFO:UA1300+UA1630 vs EWR-ORD-SFO:UA1130+UA1432, EWR-ORD-SFO:UA1445+UA1820 vs EWR-ORD-SFO:UA1300+UA1557, EWR-ORD-SFO:UA1645+UA2140 vs EWR-DCA-SFO:UA1400+UA1759, EWR-SAN-SFO:UA0650+UA1157 vs EWR-LAS-SFO:UA0614+UA1111, EWR-SAN-SFO:UA0650+UA1157 vs EWR-LAS-SFO:UA0837+UA1342, EWR-SAN-SFO:UA0650+UA1157 vs EWR-LAX-SFO:UA0700+UA1325, EWR-SAN-SFO:UA0650+UA1157 vs EWR-ORD-SFO:UA0759+UA1245, EWR-SAN-SFO:UA0934+UA1324 vs EWR-ORD-SFO:UA1019+UA1245, EWR-SAN-SFO:UA0934+UA1601 vs EWR-IAD-SFO:UA1005+UA1447, EWR-SEA-SFO:AS0725+AS1142 vs EWR-LAX-SFO:UA0600+UA1027, EWR-SEA-SFO:AS0725+AS1142 vs EWR-LAX-SFO:UA0900+UA1325, EWR-SEA-SFO:AS0725+AS1142 vs EWR-PHX-SFO:AA0638+AA1050, EWR-SEA-SFO:AS0725+AS1332 vs EWR-IAD-SFO:UA1005+UA1447, EWR-SEA-SFO:UA0759+UA1321 vs EWR-ATL-SFO:DL1032+DL1525, EWR-SNA-SFO:UA1415+UA1825 vs EWR-CLT-SFO:AA1330+AA1730, EWR-SNA-SFO:UA1415+UA1825 vs EWR-DEN-SFO:UA1155+UA1550, EWR-SNA-SFO:UA1415+UA1825 vs EWR-DEN-SFO:UA1418+UA1925, EWR-SNA-SFO:UA1415+UA1825 vs EWR-DEN-SFO:UA1538+UA1925, EWR-SNA-SFO:UA1415+UA1825 vs EWR-DEN-SFO:UA1700+UA2105, EWR-SNA-SFO:UA1415+UA1825 vs EWR-DTW-SFO:DL1300+DL1619, EWR-SNA-SFO:UA1415+UA1825 vs EWR-DTW-SFO:DL1659+DL2025, EWR-SNA-SFO:UA1415+UA1825 vs EWR-IAD-SFO:UA1507+UA1755, EWR-SNA-SFO:UA1415+UA1825 vs EWR-IAD-SFO:UA1507+UA1840, EWR-SNA-SFO:UA1415+UA1825 vs EWR-IAH-SFO:UA1220+UA1625, EWR-SNA-SFO:UA1415+UA1825 vs EWR-IAH-SFO:UA1411+UA1805, EWR-SNA-SFO:UA1415+UA1825 vs EWR-LAX-SFO:UA1420+UA1845, EWR-SNA-SFO:UA1415+UA1825 vs EWR-ORD-SFO:UA1130+UA1432, EWR-SNA-SFO:UA1415+UA1825 vs EWR-ORD-SFO:UA1300+UA1630, EWR-SNA-SFO:UA1415+UA1825 vs EWR-ORD-SFO:UA1445+UA1820, IND-DCA-BOS:AA0955+AA1248 vs IND-DTW-BOS:DL0800+DL1005, IND-DCA-BOS:AA0955+AA1248 vs IND-LGA-BOS:AA1202+AA1530, IND-DCA-BOS:AA0955+AA1248 vs IND-ORD-BOS:UA1238+UA1355, IND-DTW-BOS:DL0630+DL1005 vs IND-EWR-BOS:UA0624+UA0959, IND-DTW-BOS:DL1029+DL1402 vs IND-ORD-BOS:UA1125+UA1355, IND-DTW-BOS:DL1745+DL2156 vs IND-ORD-BOS:AA1548+AA1915, IND-EWR-BOS:UA0624+UA0959 vs IND-LGA-BOS:DL0805+DL1200, IND-IAD-BOS:UA0545+UA0835 vs IND-DTW-BOS:DL0630+DL1005, IND-IAD-BOS:UA0545+UA0835 vs IND-LGA-BOS:DL0609+DL1000, IND-IAD-BOS:UA0545+UA0835 vs IND-LGA-BOS:DL0805+DL1200, IND-IAD-BOS:UA0545+UA0835 vs IND-ORD-BOS:UA0709+UA0915, IND-IAD-BOS:UA1000+UA1255 vs IND-DCA-BOS:AA0955+AA1248, IND-IAD-BOS:UA1000+UA1255 vs IND-LGA-BOS:DL0805+DL1200, IND-IAD-BOS:UA1000+UA1255 vs IND-LGA-BOS:DL1111+DL1500, IND-IAD-BOS:UA1440+UA1720 vs IND-JFK-BOS:DL1721+DL2105, IND-IAD-BOS:UA1440+UA1720 vs IND-LGA-BOS:DL1453+DL1800, IND-IAD-BOS:UA1440+UA1720 vs IND-ORD-BOS:UA1238+UA1355, IND-JFK-BOS:DL1257+DL1730 vs IND-LGA-BOS:DL1453+DL2000, IND-JFK-BOS:DL1721+DL2105 vs IND-IAD-BOS:UA1942+UA2215, IND-LGA-BOS:AA1202+AA1530 vs IND-IAD-BOS:UA1440+UA1720, IND-LGA-BOS:AA1202+AA1530 vs IND-ORD-BOS:UA1238+UA1355, IND-LGA-BOS:DL0609+DL0900 vs IND-DTW-BOS:DL0800+DL1005, IND-LGA-BOS:DL0609+DL1000 vs IND-ORD-BOS:UA0600+UA0730, IND-LGA-BOS:DL0609+DL1100 vs IND-DCA-BOS:AA0739+AA1248, IND-LGA-BOS:DL0609+DL1100 vs IND-ORD-BOS:UA0709+UA1048, IND-LGA-BOS:DL1453+DL1800 vs IND-DTW-BOS:DL1211+DL1402, IND-LGA-BOS:DL1453+DL1900 vs IND-LGA-BOS:AA1202+AA1530, IND-LGA-BOS:DL1453+DL1900 vs IND-ORD-BOS:UA1238+UA1355, IND-ORD-BOS:AA1038+AA1354 vs IND-ORD-BOS:UA1125+UA1355, IND-ORD-BOS:UA0600+UA0730 vs IND-DTW-BOS:DL0630+DL1005, IND-ORD-BOS:UA0600+UA0730 vs IND-LGA-BOS:DL0805+DL1200, IND-ORD-BOS:UA0709+UA0915 vs IND-EWR-BOS:UA0624+UA0959, IND-ORD-BOS:UA0709+UA0915 vs IND-LGA-BOS:DL0609+DL1000, IND-ORD-BOS:UA0709+UA0915 vs IND-ORD-BOS:UA0600+UA0730, IND-ORD-BOS:UA1238+UA1355 vs IND-LGA-BOS:DL1453+DL1800, IND-ORD-BOS:UA1350+UA1555 vs IND-EWR-BOS:UA1550+UA2030, IND-ORD-BOS:UA1350+UA1555 vs IND-LGA-BOS:DL1111+DL1500, IND-ORD-BOS:UA1350+UA1555 vs IND-LGA-BOS:DL1111+DL1600, IND-ORD-BOS:UA1350+UA1555 vs IND-PHL-BOS:AA1100+AA1520, IND-ORD-BOS:UA1625+UA1820 vs IND-LGA-BOS:DL1453+DL1900, IND-PHL-BOS:AA1100+AA1520 vs IND-LGA-BOS:DL1111+DL1600, LAX-ATL-DCA:DL0600+DL1530 vs LAX-ATL-DCA:DL0710+DL1640, LAX-ATL-DCA:DL0600+DL1530 vs LAX-DFW-DCA:AA0700+AA1456, LAX-ATL-DCA:DL0600+DL1530 vs LAX-DTW-DCA:DL0600+DL1459, LAX-ATL-DCA:DL0600+DL1530 vs LAX-IAH-DCA:UA0815+UA1440, LAX-ATL-DCA:DL0600+DL1640 vs LAX-DFW-DCA:AA0600+AA1456, LAX-ATL-DCA:DL0710+DL1530 vs LAX-ATL-DCA:DL0820+DL1640, LAX-ATL-DCA:DL0710+DL1530 vs LAX-CLT-DCA:AA0920+AA1822, LAX-ATL-DCA:DL0710+DL1530 vs LAX-DFW-DCA:AA0600+AA1224, LAX-ATL-DCA:DL0710+DL1530 vs LAX-EWR-DCA:UA0830+UA1800, LAX-ATL-DCA:DL0710+DL1640 vs LAX-DTW-DCA:DL0600+DL1459, LAX-ATL-DCA:DL0710+DL1640 vs LAX-IAH-DCA:UA0815+UA1440, LAX-ATL-DCA:DL0710+DL1755 vs LAX-DFW-DCA:AA0700+AA1456, LAX-ATL-DCA:DL0820+DL1640 vs LAX-DFW-DCA:AA0600+AA1224, LAX-ATL-DCA:DL0820+DL1640 vs LAX-DFW-DCA:AA1037+AA1715, LAX-ATL-DCA:DL0820+DL1640 vs LAX-EWR-DCA:UA0830+UA1800, LAX-ATL-DCA:DL0820+DL1755 vs LAX-ATL-DCA:DL0820+DL1855, LAX-ATL-DCA:DL0820+DL1755 vs LAX-DEN-DCA:F90630+F91133, LAX-ATL-DCA:DL0820+DL1755 vs LAX-IAH-DCA:UA0815+UA1440, LAX-ATL-DCA:DL0820+DL1755 vs LAX-ORD-DCA:UA1045+UA1945, LAX-ATL-DCA:DL0820+DL1855 vs LAX-DFW-DCA:AA1037+AA1858, LAX-ATL-DCA:DL1105+DL1955 vs LAX-IAH-DCA:UA0815+UA1440, LAX-ATL-DCA:DL1212+DL2055 vs LAX-ATL-DCA:DL1105+DL1955, LAX-ATL-DCA:DL1212+DL2055 vs LAX-CLT-DCA:AA1106+AA2039, LAX-ATL-DCA:DL1212+DL2055 vs LAX-DTW-DCA:DL1155+DL2128, LAX-ATL-DCA:DL1212+DL2159 vs LAX-ATL-DCA:DL1105+DL1955, LAX-ATL-DCA:DL1212+DL2159 vs LAX-PHX-DCA:AA1002+AA1316, LAX-ATL-DCA:DL2150+DL0725 vs LAX-MSP-DCA:DL2359+DL0735, LAX-ATL-DCA:DL2150+DL0725 vs LAX-ORD-DCA:UA2330+UA0700, LAX-ATL-DCA:DL2255+DL0725 vs LAX-CVG-DCA:DL2246+DL0705, LAX-ATL-DCA:DL2355+DL0940 vs LAX-IAH-DCA:UA0055+UA0735, LAX-ATL-DCA:DL2355+DL1100 vs LAX-ORD-DCA:UA0025+UA1000, LAX-ATL-LGA:DL0600+DL1430 vs LAX-IAH-LGA:UA0550+UA1200, LAX-ATL-LGA:DL0600+DL1430 vs LAX-IAH-LGA:UA0815+UA1435, LAX-ATL-LGA:DL0600+DL1430 vs LAX-ORD-LGA:AA0800+AA1644, LAX-ATL-LGA:DL0600+DL1430 vs LAX-ORD-LGA:UA0700+UA1500, LAX-ATL-LGA:DL0600+DL1430 vs LAX-ORD-LGA:UA0815+UA1600, LAX-ATL-LGA:DL0600+DL1530 vs LAX-CLT-LGA:AA0600+AA1626, LAX-ATL-LGA:DL0600+DL1530 vs LAX-DFW-LGA:AA0600+AA1336, LAX-ATL-LGA:DL0710+DL1530 vs LAX-ATL-LGA:DL0820+DL1700, LAX-ATL-LGA:DL0710+DL1530 vs LAX-DCA-LGA:AA0805+AA1731, LAX-ATL-LGA:DL0710+DL1530 vs LAX-DFW-LGA:AA0805+AA1444, LAX-ATL-LGA:DL0710+DL1530 vs LAX-IAH-LGA:UA0815+UA1435, LAX-ATL-LGA:DL0710+DL1530 vs LAX-ORD-LGA:AA0800+AA1644, LAX-ATL-LGA:DL0710+DL1530 vs LAX-ORD-LGA:UA0815+UA1600, LAX-ATL-LGA:DL0710+DL1700 vs LAX-ATL-LGA:DL0930+DL1930, LAX-ATL-LGA:DL0710+DL1700 vs LAX-IAH-LGA:UA0815+UA1435, LAX-ATL-LGA:DL0710+DL1700 vs LAX-ORD-LGA:UA0815+UA1700, LAX-ATL-LGA:DL0820+DL1700 vs LAX-ATL-LGA:DL1105+DL1930, LAX-ATL-LGA:DL0820+DL1700 vs LAX-DTW-LGA:DL0600+DL1405, LAX-ATL-LGA:DL0820+DL1700 vs LAX-IAH-LGA:UA1015+UA1620, LAX-ATL-LGA:DL0820+DL1800 vs LAX-IAD-LGA:UA1039+UA2210, LAX-ATL-LGA:DL0820+DL1800 vs LAX-ORD-LGA:AA0601+AA1459, LAX-ATL-LGA:DL0930+DL1930 vs LAX-ATL-LGA:DL1212+DL2130, LAX-ATL-LGA:DL0930+DL1930 vs LAX-CLT-LGA:AA1106+AA2140, LAX-ATL-LGA:DL0930+DL1930 vs LAX-DFW-LGA:AA0700+AA1336, LAX-ATL-LGA:DL0930+DL1930 vs LAX-IAH-LGA:UA0815+UA1435, LAX-ATL-LGA:DL0930+DL1930 vs LAX-ORD-LGA:UA0700+UA1500, LAX-ATL-LGA:DL0930+DL1930 vs LAX-ORD-LGA:UA0700+UA1600, LAX-ATL-LGA:DL0930+DL1930 vs LAX-ORD-LGA:UA0815+UA1700, LAX-ATL-LGA:DL0930+DL1930 vs LAX-ORD-LGA:UA1045+UA2000, LAX-ATL-LGA:DL1105+DL1930 vs LAX-DCA-LGA:AA1244+AA2210, LAX-ATL-LGA:DL1105+DL1930 vs LAX-IAH-LGA:UA1015+UA1620, LAX-ATL-LGA:DL1105+DL1930 vs LAX-ORD-LGA:UA1045+UA1800, LAX-ATL-LGA:DL1105+DL2030 vs LAX-ATL-LGA:DL0820+DL1800, LAX-ATL-LGA:DL1105+DL2030 vs LAX-IAH-LGA:UA1154+UA1835, LAX-ATL-LGA:DL1212+DL2030 vs LAX-ATL-LGA:DL1105+DL1930, LAX-ATL-LGA:DL1212+DL2030 vs LAX-DCA-LGA:AA1244+AA2210, LAX-ATL-LGA:DL1212+DL2030 vs LAX-IAD-LGA:UA1249+UA2210, LAX-ATL-LGA:DL2150+DL0600 vs LAX-ATL-LGA:DL2355+DL0830, LAX-ATL-LGA:DL2150+DL0600 vs LAX-DTW-LGA:DL2220+DL0700, LAX-ATL-LGA:DL2150+DL0730 vs LAX-DFW-LGA:AA2355+AA0814, LAX-ATL-LGA:DL2150+DL0830 vs LAX-MIA-LGA:AA2253+AA0859, LAX-ATL-LGA:DL2255+DL0730 vs LAX-BNA-LGA:WN2315+WN0630, LAX-ATL-LGA:DL2255+DL0730 vs LAX-IAH-LGA:UA0055+UA0700, LAX-ATL-LGA:DL2255+DL0830 vs LAX-CVG-LGA:DL2246+DL0800, LAX-ATL-LGA:DL2355+DL0830 vs LAX-DFW-LGA:AA2355+AA0601, LAX-ATL-LGA:DL2355+DL0830 vs LAX-IAH-LGA:UA0055+UA0700, LAX-ATL-LGA:DL2355+DL0930 vs LAX-IAH-LGA:UA0055+UA0805, LAX-ATL-LGA:DL2355+DL0930 vs LAX-ORD-LGA:UA2330+UA0700, LAX-ATL-MCO:DL0600+DL1458 vs LAX-ATL-MCO:DL0710+DL1600, LAX-ATL-MCO:DL0600+DL1458 vs LAX-IAH-MCO:UA0815+UA1429, LAX-ATL-MCO:DL0600+DL1600 vs LAX-CLT-MCO:AA0600+AA1601, LAX-ATL-MCO:DL0600+DL1600 vs LAX-DFW-MCO:AA0600+AA1331, LAX-ATL-MCO:DL0710+DL1600 vs LAX-IAH-MCO:UA0815+UA1429, LAX-ATL-MCO:DL0710+DL1700 vs LAX-DEN-MCO:UA0847+UA1355, LAX-ATL-MCO:DL0710+DL1700 vs LAX-SLC-MCO:DL0545+DL1123, LAX-ATL-MCO:DL0820+DL1700 vs LAX-DFW-MCO:AA0805+AA1455, LAX-ATL-MCO:DL0820+DL1700 vs LAX-DFW-MCO:AA1037+AA1733, LAX-ATL-MCO:DL0820+DL1700 vs LAX-IAH-MCO:UA0815+UA1429, LAX-ATL-MCO:DL0820+DL1700 vs LAX-IAH-MCO:UA1015+UA1650, LAX-ATL-MCO:DL0820+DL1700 vs LAX-SLC-MCO:DL0545+DL0935, LAX-ATL-MCO:DL0820+DL1805 vs LAX-ATL-MCO:DL0930+DL1915, LAX-ATL-MCO:DL0820+DL1805 vs LAX-MSP-MCO:DL0822+DL1544, LAX-ATL-MCO:DL0930+DL1915 vs LAX-ATL-MCO:DL0710+DL1600, LAX-ATL-MCO:DL0930+DL1915 vs LAX-ATL-MCO:DL1212+DL2135, LAX-ATL-MCO:DL0930+DL1915 vs LAX-DFW-MCO:AA1037+AA1840, LAX-ATL-MCO:DL0930+DL1915 vs LAX-MSP-MCO:DL0822+DL1544, LAX-ATL-MCO:DL1105+DL2135 vs LAX-IAD-MCO:UA1249+UA2231, LAX-ATL-MCO:DL1212+DL2135 vs LAX-MSP-MCO:DL1240+DL1953, LAX-ATL-MCO:DL1212+DL2235 vs LAX-ATL-MCO:DL0930+DL1915, LAX-ATL-MCO:DL2150+DL0725 vs LAX-ATL-MCO:DL2255+DL0825, LAX-ATL-MCO:DL2150+DL0725 vs LAX-DFW-MCO:AA2355+AA0705, LAX-ATL-MCO:DL2150+DL0725 vs LAX-ORD-MCO:UA2330+UA0720, LAX-ATL-MCO:DL2150+DL0825 vs LAX-ATL-MCO:DL2355+DL1025, LAX-ATL-MCO:DL2150+DL0825 vs LAX-ORD-MCO:UA0025+UA0912, LAX-ATL-MCO:DL2255+DL0725 vs LAX-ATL-MCO:DL2355+DL0825, LAX-ATL-MCO:DL2255+DL0725 vs LAX-MIA-MCO:AA2141+AA0651, LAX-ATL-MCO:DL2255+DL0825 vs LAX-ORD-MCO:UA2330+UA0720, LAX-ATL-MCO:DL2255+DL0925 vs LAX-ATL-MCO:DL2150+DL0825, LAX-ATL-MCO:DL2255+DL0925 vs LAX-ORD-MCO:UA0025+UA0912, LAX-ATL-MCO:DL2355+DL0925 vs LAX-MIA-MCO:AA2253+AA0900, LAX-ATL-MCO:DL2355+DL1025 vs LAX-ORD-MCO:UA0025+UA0912, LAX-BNA-LGA:WN2315+WN0630 vs LAX-ATL-LGA:DL2355+DL0830, LAX-BNA-LGA:WN2315+WN0630 vs LAX-DTW-LGA:DL2220+DL0700, LAX-BNA-LGA:WN2315+WN0630 vs LAX-ORD-LGA:AA0056+AA0840, LAX-BNA-MCO:WN2315+WN0705 vs LAX-ATL-MCO:DL2355+DL0925, LAX-CLT-DCA:AA0920+AA1822 vs LAX-IAH-DCA:UA1154+UA1805, LAX-CLT-DCA:AA0920+AA1822 vs LAX-ORD-DCA:UA0700+UA1400, LAX-CLT-DCA:AA0920+AA2039 vs LAX-ATL-DCA:DL1105+DL2159, LAX-CLT-DCA:AA1106+AA2039 vs LAX-IAH-DCA:UA0815+UA1440, LAX-CLT-DCA:AA1106+AA2039 vs LAX-IAH-DCA:UA1154+UA1805, LAX-CLT-DCA:AA1106+AA2229 vs LAX-ATL-DCA:DL0820+DL1855, LAX-CLT-DCA:AA1106+AA2229 vs LAX-ORD-DCA:UA0815+UA1800, LAX-CLT-DCA:AA1106+AA2229 vs LAX-ORD-DCA:UA1045+UA1945, LAX-CLT-DCA:AA2141+AA0757 vs LAX-ATL-DCA:DL2355+DL0940, LAX-CLT-DCA:AA2251+AA0757 vs LAX-EWR-DCA:UA2100+UA0700, LAX-CLT-DCA:AA2251+AA0757 vs LAX-EWR-DCA:UA2315+UA0900, LAX-CLT-DCA:AA2251+AA0757 vs LAX-ORD-DCA:AA2349+AA0800, LAX-CLT-DCA:AA2251+AA0757 vs LAX-ORD-DCA:UA2330+UA0700, LAX-CLT-LGA:AA0600+AA1626 vs LAX-DFW-LGA:AA0600+AA1444, LAX-CLT-LGA:AA0920+AA1759 vs LAX-IAD-LGA:UA0825+UA1710, LAX-CLT-LGA:AA1106+AA2140 vs LAX-ORD-LGA:UA0815+UA1700, LAX-CLT-LGA:AA2141+AA0726 vs LAX-CLT-LGA:AA2251+AA0920, LAX-CLT-LGA:AA2141+AA0726 vs LAX-DFW-LGA:AA2355+AA0711, LAX-CLT-LGA:AA2141+AA0726 vs LAX-ORD-LGA:AA2349+AA0840, LAX-CLT-LGA:AA2141+AA0726 vs LAX-ORD-LGA:UA2330+UA0700, LAX-CLT-LGA:AA2251+AA0920 vs LAX-DFW-LGA:AA2355+AA0711, LAX-CLT-MCO:AA0600+AA1457 vs LAX-ATL-MCO:DL0820+DL1700, LAX-CLT-MCO:AA0600+AA1457 vs LAX-DFW-MCO:AA0700+AA1331, LAX-CLT-MCO:AA0600+AA1457 vs LAX-DFW-MCO:AA0805+AA1455, LAX-CLT-MCO:AA0600+AA1457 vs LAX-IAH-MCO:UA0815+UA1429, LAX-CLT-MCO:AA0600+AA1457 vs LAX-MIA-MCO:AA0800+AA1744, LAX-CLT-MCO:AA0600+AA1457 vs LAX-SLC-MCO:DL0545+DL0935, LAX-CLT-MCO:AA0600+AA1601 vs LAX-DFW-MCO:AA0600+AA1331, LAX-CLT-MCO:AA0600+AA1601 vs LAX-MSP-MCO:DL0822+DL1544, LAX-CLT-MCO:AA0920+AA1909 vs LAX-MIA-MCO:AA0800+AA1744, LAX-CLT-MCO:AA0920+AA1909 vs LAX-ORD-MCO:UA0700+UA1415, LAX-CLT-MCO:AA0920+AA2015 vs LAX-ATL-MCO:DL0710+DL1805, LAX-CLT-MCO:AA0920+AA2015 vs LAX-ATL-MCO:DL1105+DL2135, LAX-CVG-LGA:DL2246+DL0800 vs LAX-ORD-LGA:UA2330+UA0700, LAX-DCA-LGA:AA0805+AA1731 vs LAX-ATL-LGA:DL0820+DL1700, LAX-DCA-LGA:AA0805+AA1731 vs LAX-DTW-LGA:DL0600+DL1405, LAX-DCA-LGA:AA0805+AA1731 vs LAX-IAH-LGA:UA1015+UA1620, LAX-DCA-LGA:AA0805+AA1731 vs LAX-MCO-LGA:DL1055+DL1958, LAX-DCA-LGA:AA1244+AA2210 vs LAX-IAH-LGA:UA1015+UA1620, LAX-DCA-LGA:AA1244+AA2210 vs LAX-ORD-LGA:UA1243+UA2000, LAX-DEN-DCA:F90630+F91133 vs LAX-IAH-DCA:UA0550+UA1200, LAX-DEN-DCA:F90630+F91133 vs LAX-IAH-DCA:UA0815+UA1440, LAX-DEN-LGA:UA0700+UA1133 vs LAX-ATL-LGA:DL0600+DL1430, LAX-DEN-LGA:UA0700+UA1133 vs LAX-DFW-LGA:AA0700+AA1336, LAX-DEN-LGA:UA0700+UA1133 vs LAX-DFW-LGA:AA0805+AA1444, LAX-DEN-LGA:UA0700+UA1133 vs LAX-MSP-LGA:DL0822+DL1520, LAX-DEN-LGA:UA0700+UA1133 vs LAX-ORD-LGA:UA0700+UA1500, LAX-DEN-LGA:UA0700+UA1133 vs LAX-ORD-LGA:UA0815+UA1600, LAX-DEN-LGA:UA1055+UA1554 vs LAX-IAH-LGA:UA1015+UA1716, LAX-DEN-LGA:UA1255+UA1735 vs LAX-MSP-LGA:DL1240+DL2000, LAX-DEN-LGA:UA1255+UA1735 vs LAX-ORD-LGA:UA1045+UA1830, LAX-DEN-MCO:UA0847+UA1355 vs LAX-ATL-MCO:DL0600+DL1600, LAX-DEN-MCO:UA0847+UA1355 vs LAX-CLT-MCO:AA0600+AA1601, LAX-DEN-MCO:UA1255+UA1749 vs LAX-ATL-MCO:DL1212+DL2135, LAX-DEN-MCO:UA1255+UA1749 vs LAX-MSP-MCO:DL1240+DL1953, LAX-DFW-DCA:AA0600+AA1224 vs LAX-EWR-DCA:UA0830+UA1800, LAX-DFW-DCA:AA0700+AA1456 vs LAX-DTW-DCA:DL0600+DL1459, LAX-DFW-DCA:AA0805+AA1456 vs LAX-DFW-DCA:AA0600+AA1224, LAX-DFW-DCA:AA0805+AA1456 vs LAX-IAH-DCA:UA0550+UA1200, LAX-DFW-DCA:AA0805+AA1456 vs LAX-IAH-DCA:UA0815+UA1440, LAX-DFW-DCA:AA0805+AA1456 vs LAX-ORD-DCA:UA0815+UA1600, LAX-DFW-DCA:AA1037+AA1715 vs LAX-CLT-DCA:AA0920+AA1822, LAX-DFW-DCA:AA1037+AA1715 vs LAX-IAH-DCA:UA1154+UA1805, LAX-DFW-DCA:AA2355+AA0700 vs LAX-ATL-DCA:DL2150+DL0725, LAX-DFW-DCA:AA2355+AA0700 vs LAX-ORD-DCA:UA0025+UA0900, LAX-DFW-LGA:AA0600+AA1233 vs LAX-ATL-LGA:DL0710+DL1700, LAX-DFW-LGA:AA0600+AA1233 vs LAX-ATL-LGA:DL0820+DL1800, LAX-DFW-LGA:AA0600+AA1233 vs LAX-DFW-LGA:AA0700+AA1444, LAX-DFW-LGA:AA0700+AA1336 vs LAX-IAH-LGA:UA0550+UA1200, LAX-DFW-LGA:AA0700+AA1336 vs LAX-IAH-LGA:UA0815+UA1435, LAX-DFW-LGA:AA0700+AA1336 vs LAX-MSP-LGA:DL0822+DL1520, LAX-DFW-LGA:AA0700+AA1336 vs LAX-ORD-LGA:UA0700+UA1500, LAX-DFW-LGA:AA0700+AA1444 vs LAX-ATL-LGA:DL0820+DL1800, LAX-DFW-LGA:AA0700+AA1444 vs LAX-ATL-LGA:DL0930+DL1930, LAX-DFW-LGA:AA0700+AA1444 vs LAX-IAH-LGA:UA0815+UA1435, LAX-DFW-LGA:AA0805+AA1444 vs LAX-DCA-LGA:AA0805+AA1731, LAX-DFW-LGA:AA0805+AA1444 vs LAX-DTW-LGA:DL0600+DL1405, LAX-DFW-LGA:AA0805+AA1444 vs LAX-IAH-LGA:UA0815+UA1435, LAX-DFW-LGA:AA0805+AA1444 vs LAX-ORD-LGA:AA0800+AA1644, LAX-DFW-LGA:AA0805+AA1444 vs LAX-ORD-LGA:UA0815+UA1600, LAX-DFW-LGA:AA0805+AA1544 vs LAX-DFW-LGA:AA0805+AA1444, LAX-DFW-LGA:AA0805+AA1544 vs LAX-IAH-LGA:UA0815+UA1435, LAX-DFW-LGA:AA2355+AA0711 vs LAX-ORD-LGA:UA2330+UA0700, LAX-DFW-MCO:AA0600+AA1220 vs LAX-ATL-MCO:DL0820+DL1700, LAX-DFW-MCO:AA0600+AA1220 vs LAX-DFW-MCO:AA0700+AA1331, LAX-DFW-MCO:AA0600+AA1220 vs LAX-DFW-MCO:AA0805+AA1455, LAX-DFW-MCO:AA0600+AA1220 vs LAX-IAH-MCO:UA0815+UA1429, LAX-DFW-MCO:AA0600+AA1220 vs LAX-MIA-MCO:AA0800+AA1744, LAX-DFW-MCO:AA0600+AA1220 vs LAX-SLC-MCO:DL0545+DL0935, LAX-DFW-MCO:AA0600+AA1331 vs LAX-ATL-MCO:DL0820+DL1805, LAX-DFW-MCO:AA0700+AA1331 vs LAX-ATL-MCO:DL0820+DL1700, LAX-DFW-MCO:AA0700+AA1331 vs LAX-IAH-MCO:UA0815+UA1429, LAX-DFW-MCO:AA0700+AA1331 vs LAX-ORD-MCO:UA0700+UA1415, LAX-DFW-MCO:AA0700+AA1331 vs LAX-SLC-MCO:DL0545+DL0935, LAX-DFW-MCO:AA0805+AA1455 vs LAX-DFW-MCO:AA1037+AA1733, LAX-DFW-MCO:AA0805+AA1455 vs LAX-IAH-MCO:UA0815+UA1429, LAX-DFW-MCO:AA0805+AA1455 vs LAX-IAH-MCO:UA1015+UA1650, LAX-DFW-MCO:AA0805+AA1455 vs LAX-ORD-MCO:UA0700+UA1415, LAX-DFW-MCO:AA0805+AA1455 vs LAX-SLC-MCO:DL0545+DL0935, LAX-DFW-MCO:AA0805+AA1455 vs LAX-SLC-MCO:DL0715+DL1123, LAX-DFW-MCO:AA0805+AA1626 vs LAX-ATL-MCO:DL0600+DL1600, LAX-DFW-MCO:AA0805+AA1626 vs LAX-ATL-MCO:DL0820+DL1805, LAX-DFW-MCO:AA0805+AA1626 vs LAX-CLT-MCO:AA0600+AA1601, LAX-DFW-MCO:AA0805+AA1626 vs LAX-CLT-MCO:AA0600+AA1709, LAX-DFW-MCO:AA0805+AA1626 vs LAX-DFW-MCO:AA0600+AA1331, LAX-DFW-MCO:AA1037+AA1733 vs LAX-IAH-MCO:UA0815+UA1429, LAX-DFW-MCO:AA1037+AA1733 vs LAX-IAH-MCO:UA1015+UA1650, LAX-DFW-MCO:AA1037+AA1733 vs LAX-MSP-MCO:DL1240+DL1953, LAX-DFW-MCO:AA1037+AA1840 vs LAX-ATL-MCO:DL1212+DL2135, LAX-DFW-MCO:AA1037+AA1840 vs LAX-MSP-MCO:DL1240+DL1953, LAX-DFW-MCO:AA2355+AA0705 vs LAX-ATL-MCO:DL2255+DL0825, LAX-DFW-MCO:AA2355+AA0705 vs LAX-ORD-MCO:UA2330+UA0720, LAX-DTW-DCA:DL1155+DL2128 vs LAX-IAH-DCA:UA1154+UA1805, LAX-DTW-DCA:DL2220+DL0705 vs LAX-CVG-DCA:DL2246+DL0705, LAX-DTW-LGA:DL2220+DL0700 vs LAX-DFW-LGA:AA2355+AA0601, LAX-DTW-LGA:DL2220+DL0700 vs LAX-IAD-LGA:UA2330+UA0819, LAX-EWR-DCA:UA0830+UA1800 vs LAX-CLT-DCA:AA0920+AA1822, LAX-EWR-DCA:UA1020+UA2020 vs LAX-CLT-DCA:AA0920+AA1822, LAX-EWR-DCA:UA1020+UA2020 vs LAX-JFK-DCA:AA1015+AA2042, LAX-EWR-DCA:UA2100+UA0700 vs LAX-EWR-DCA:UA2315+UA0900, LAX-EWR-DCA:UA2100+UA0700 vs LAX-ORD-DCA:UA2330+UA0700, LAX-EWR-DCA:UA2315+UA0900 vs LAX-ORD-DCA:UA2330+UA0700, LAX-FLL-DCA:B61042+B62010 vs LAX-CLT-DCA:AA1106+AA2039, LAX-FLL-DCA:B61042+B62010 vs LAX-DFW-DCA:AA0805+AA1456, LAX-FLL-DCA:B61042+B62010 vs LAX-DTW-DCA:DL1155+DL2128, LAX-FLL-DCA:B61042+B62010 vs LAX-ORD-DCA:AA1135+AA2058, LAX-FLL-DCA:B61042+B62010 vs LAX-ORD-DCA:UA0815+UA1600, LAX-FLL-DCA:B61042+B62010 vs LAX-RDU-DCA:AA0905+AA2006, LAX-IAD-LGA:UA1039+UA2210 vs LAX-ATL-LGA:DL0930+DL1930, LAX-IAD-LGA:UA1039+UA2210 vs LAX-CLT-LGA:AA1106+AA2140, LAX-IAD-LGA:UA2330+UA0819 vs LAX-DFW-LGA:AA2355+AA0601, LAX-IAD-MCO:UA0825+UA1730 vs LAX-ORD-MCO:UA1045+UA1759, LAX-IAD-MCO:UA1249+UA2231 vs LAX-ATL-MCO:DL1212+DL2235, LAX-IAD-MCO:UA1249+UA2231 vs LAX-DFW-MCO:AA1037+AA1840, LAX-IAH-DCA:UA0055+UA0735 vs LAX-ORD-DCA:UA0025+UA0900, LAX-IAH-DCA:UA0550+UA1200 vs LAX-ATL-DCA:DL0710+DL1530, LAX-IAH-DCA:UA0550+UA1200 vs LAX-ATL-DCA:DL0820+DL1640, LAX-IAH-DCA:UA0550+UA1200 vs LAX-DFW-DCA:AA0600+AA1224, LAX-IAH-DCA:UA0550+UA1200 vs LAX-EWR-DCA:UA0830+UA1800, LAX-IAH-DCA:UA0550+UA1200 vs LAX-IAH-DCA:UA0815+UA1440, LAX-IAH-DCA:UA0815+UA1440 vs LAX-ATL-DCA:DL0710+DL1530, LAX-IAH-DCA:UA0815+UA1440 vs LAX-ATL-DCA:DL0820+DL1640, LAX-IAH-DCA:UA0815+UA1440 vs LAX-DFW-DCA:AA1037+AA1715, LAX-IAH-DCA:UA1015+UA1655 vs LAX-ATL-DCA:DL0820+DL1755, LAX-IAH-DCA:UA1015+UA1655 vs LAX-ATL-DCA:DL1105+DL1955, LAX-IAH-DCA:UA1015+UA1655 vs LAX-ATL-DCA:DL1212+DL2055, LAX-IAH-DCA:UA1015+UA1655 vs LAX-ATL-DCA:DL1212+DL2159, LAX-IAH-DCA:UA1015+UA1655 vs LAX-CLT-DCA:AA1106+AA2039, LAX-IAH-DCA:UA1015+UA1655 vs LAX-DTW-DCA:DL1155+DL2128, LAX-IAH-DCA:UA1015+UA1655 vs LAX-MSP-DCA:DL1130+DL1835, LAX-IAH-DCA:UA1015+UA1655 vs LAX-MSP-DCA:DL1240+DL2009, LAX-IAH-DCA:UA1015+UA1655 vs LAX-PHX-DCA:AA1002+AA1316, LAX-IAH-DCA:UA1015+UA1805 vs LAX-IAH-DCA:UA0815+UA1655, LAX-IAH-DCA:UA1154+UA1805 vs LAX-ATL-DCA:DL0930+DL1755, LAX-IAH-DCA:UA1154+UA1805 vs LAX-CLT-DCA:AA1310+AA2229, LAX-IAH-DCA:UA1313+UA1950 vs LAX-DFW-DCA:AA1037+AA1715, LAX-IAH-DCA:UA1313+UA1950 vs LAX-EWR-DCA:UA1020+UA2020, LAX-IAH-DCA:UA1313+UA1950 vs LAX-IAH-DCA:UA1154+UA1805, LAX-IAH-LGA:UA0055+UA0700 vs LAX-DFW-LGA:AA2355+AA0601, LAX-IAH-LGA:UA0055+UA0700 vs LAX-DTW-LGA:DL2220+DL0700, LAX-IAH-LGA:UA0055+UA0700 vs LAX-IAD-LGA:UA2330+UA0819, LAX-IAH-LGA:UA0055+UA0700 vs LAX-ORD-LGA:AA0056+AA0840, LAX-IAH-LGA:UA0550+UA1200 vs LAX-ATL-LGA:DL0710+DL1530, LAX-IAH-LGA:UA0550+UA1200 vs LAX-ATL-LGA:DL0820+DL1700, LAX-IAH-LGA:UA0550+UA1200 vs LAX-DCA-LGA:AA0805+AA1731, LAX-IAH-LGA:UA0550+UA1200 vs LAX-DFW-LGA:AA0805+AA1444, LAX-IAH-LGA:UA0550+UA1200 vs LAX-DTW-LGA:DL0600+DL1405, LAX-IAH-LGA:UA0550+UA1200 vs LAX-IAH-LGA:UA0815+UA1435, LAX-IAH-LGA:UA0550+UA1200 vs LAX-ORD-LGA:AA0800+AA1644, LAX-IAH-LGA:UA0550+UA1200 vs LAX-ORD-LGA:UA0815+UA1600, LAX-IAH-LGA:UA0815+UA1435 vs LAX-DCA-LGA:AA0805+AA1731, LAX-IAH-LGA:UA0815+UA1435 vs LAX-ORD-LGA:AA0800+AA1644, LAX-IAH-LGA:UA0815+UA1435 vs LAX-ORD-LGA:UA0815+UA1600, LAX-IAH-LGA:UA1015+UA1620 vs LAX-CLT-LGA:AA0920+AA1759, LAX-IAH-LGA:UA1015+UA1620 vs LAX-ORD-LGA:AA0931+AA1644, LAX-IAH-LGA:UA1015+UA1620 vs LAX-ORD-LGA:UA1243+UA2000, LAX-IAH-LGA:UA1154+UA1835 vs LAX-ATL-LGA:DL0930+DL1930, LAX-IAH-LGA:UA1154+UA1835 vs LAX-ATL-LGA:DL1212+DL2130, LAX-IAH-LGA:UA1154+UA1835 vs LAX-DTW-LGA:DL1155+DL2150, LAX-IAH-MCO:UA0550+UA1225 vs LAX-ATL-MCO:DL0600+DL1458, LAX-IAH-MCO:UA0550+UA1225 vs LAX-ATL-MCO:DL0710+DL1600, LAX-IAH-MCO:UA0815+UA1429 vs LAX-IAH-MCO:UA1015+UA1650, LAX-IAH-MCO:UA0815+UA1429 vs LAX-SLC-MCO:DL0545+DL0935, LAX-IAH-MCO:UA0815+UA1429 vs LAX-SLC-MCO:DL0715+DL1123, LAX-IAH-MCO:UA1154+UA1835 vs LAX-ATL-MCO:DL0930+DL1915, LAX-IAH-MCO:UA1154+UA1835 vs LAX-ATL-MCO:DL1212+DL2135, LAX-IAH-MCO:UA1154+UA1835 vs LAX-DEN-MCO:UA1255+UA1749, LAX-IAH-MCO:UA1154+UA1835 vs LAX-DFW-MCO:AA1037+AA1733, LAX-JFK-DCA:AA1015+AA2042 vs LAX-EWR-DCA:UA0830+UA1800, LAX-MCO-LGA:DL1055+DL1958 vs LAX-DCA-LGA:AA1244+AA2210, LAX-MCO-LGA:DL1055+DL1958 vs LAX-IAH-LGA:UA1015+UA1620, LAX-MIA-LGA:AA0800+AA1757 vs LAX-ORD-LGA:UA1045+UA2000, LAX-MIA-LGA:AA2253+AA0859 vs LAX-CLT-LGA:AA2251+AA0920, LAX-MIA-LGA:AA2253+AA0859 vs LAX-DFW-LGA:AA2355+AA0814, LAX-MIA-LGA:AA2253+AA0859 vs LAX-ORD-LGA:AA2349+AA0840, LAX-MIA-LGA:AA2341+AA0859 vs LAX-MIA-LGA:AA2141+AA0700, LAX-MIA-MCO:AA0800+AA1744 vs LAX-ATL-MCO:DL0820+DL1700, LAX-MIA-MCO:AA0800+AA1744 vs LAX-DFW-MCO:AA0700+AA1331, LAX-MIA-MCO:AA0800+AA1744 vs LAX-IAH-MCO:UA1015+UA1650, LAX-MIA-MCO:AA0800+AA1744 vs LAX-ORD-MCO:UA0700+UA1415, LAX-MIA-MCO:AA0800+AA1744 vs LAX-SLC-MCO:DL0545+DL0935, LAX-MIA-MCO:AA2141+AA0651 vs LAX-ATL-MCO:DL2355+DL0825, LAX-MIA-MCO:AA2253+AA0900 vs LAX-ATL-MCO:DL2150+DL0725, LAX-MIA-MCO:AA2253+AA0900 vs LAX-ATL-MCO:DL2255+DL0825, LAX-MIA-MCO:AA2253+AA0900 vs LAX-DFW-MCO:AA2355+AA0705, LAX-MSP-DCA:DL0822+DL1437 vs LAX-PHX-DCA:AA0610+AA0833, LAX-MSP-DCA:DL1130+DL1835 vs LAX-ATL-DCA:DL1105+DL1955, LAX-MSP-DCA:DL1130+DL1835 vs LAX-ATL-DCA:DL1212+DL2055, LAX-MSP-DCA:DL1130+DL1835 vs LAX-DTW-DCA:DL1155+DL2128, LAX-MSP-DCA:DL1130+DL2009 vs LAX-ATL-DCA:DL1105+DL2055, LAX-MSP-DCA:DL1240+DL2009 vs LAX-IAH-DCA:UA1154+UA1805, LAX-MSP-DCA:DL1240+DL2009 vs LAX-IAH-DCA:UA1313+UA1950, LAX-MSP-DCA:DL2359+DL0735 vs LAX-ORD-DCA:UA2330+UA0700, LAX-MSP-LGA:DL0604+DL1300 vs LAX-DFW-LGA:AA0600+AA1233, LAX-MSP-LGA:DL0604+DL1300 vs LAX-DFW-LGA:AA0700+AA1336, LAX-MSP-LGA:DL0604+DL1300 vs LAX-MSP-LGA:DL0822+DL1520, LAX-MSP-LGA:DL0604+DL1300 vs LAX-ORD-LGA:UA0700+UA1500, LAX-MSP-LGA:DL0604+DL1520 vs LAX-DEN-LGA:UA0700+UA1400, LAX-MSP-LGA:DL0822+DL1520 vs LAX-IAH-LGA:UA0550+UA1200, LAX-MSP-LGA:DL0822+DL1520 vs LAX-IAH-LGA:UA0815+UA1435, LAX-MSP-LGA:DL0822+DL1520 vs LAX-ORD-LGA:UA0700+UA1500, LAX-MSP-LGA:DL1240+DL2000 vs LAX-DTW-LGA:DL1155+DL2150, LAX-MSP-LGA:DL2359+DL0700 vs LAX-ATL-LGA:DL2255+DL0730, LAX-MSP-LGA:DL2359+DL0700 vs LAX-BNA-LGA:WN2315+WN0630, LAX-MSP-LGA:DL2359+DL0700 vs LAX-IAH-LGA:UA0055+UA0700, LAX-MSP-LGA:DL2359+DL0700 vs LAX-ORD-LGA:UA2330+UA0700, LAX-MSP-MCO:DL0604+DL1245 vs LAX-ATL-MCO:DL0820+DL1700, LAX-MSP-MCO:DL0604+DL1245 vs LAX-DFW-MCO:AA0700+AA1331, LAX-MSP-MCO:DL0604+DL1245 vs LAX-DFW-MCO:AA0805+AA1455, LAX-MSP-MCO:DL0604+DL1245 vs LAX-MIA-MCO:AA0800+AA1744, LAX-MSP-MCO:DL0604+DL1245 vs LAX-SLC-MCO:DL0545+DL0935, LAX-ORD-DCA:AA0601+AA1315 vs LAX-ATL-DCA:DL0710+DL1530, LAX-ORD-DCA:AA0601+AA1315 vs LAX-ATL-DCA:DL0820+DL1640, LAX-ORD-DCA:AA0601+AA1315 vs LAX-DFW-DCA:AA0600+AA1224, LAX-ORD-DCA:AA0601+AA1315 vs LAX-EWR-DCA:UA0830+UA1800, LAX-ORD-DCA:AA0601+AA1315 vs LAX-IAH-DCA:UA0550+UA1200, LAX-ORD-DCA:AA0601+AA1315 vs LAX-IAH-DCA:UA0815+UA1440, LAX-ORD-DCA:AA0601+AA1315 vs LAX-ORD-DCA:UA0700+UA1400, LAX-ORD-DCA:AA0601+AA1315 vs LAX-PHX-DCA:AA0610+AA0833, LAX-ORD-DCA:AA2349+AA0800 vs LAX-EWR-DCA:UA2100+UA0700, LAX-ORD-DCA:AA2349+AA0800 vs LAX-EWR-DCA:UA2315+UA0900, LAX-ORD-DCA:AA2349+AA0800 vs LAX-ORD-DCA:UA2330+UA0700, LAX-ORD-DCA:UA0025+UA0800 vs LAX-CLT-DCA:AA2251+AA0757, LAX-ORD-DCA:UA0025+UA0800 vs LAX-ORD-DCA:AA2349+AA0800, LAX-ORD-DCA:UA0025+UA0800 vs LAX-ORD-DCA:UA2330+UA0700, LAX-ORD-DCA:UA0700+UA1400 vs LAX-ATL-DCA:DL0930+DL1755, LAX-ORD-DCA:UA0700+UA1400 vs LAX-MSP-DCA:DL0822+DL1437, LAX-ORD-DCA:UA0700+UA1400 vs LAX-PHX-DCA:AA0610+AA0833, LAX-ORD-DCA:UA0815+UA1600 vs LAX-ATL-DCA:DL0710+DL1530, LAX-ORD-DCA:UA0815+UA1600 vs LAX-ATL-DCA:DL0820+DL1640, LAX-ORD-DCA:UA0815+UA1600 vs LAX-DFW-DCA:AA0600+AA1224, LAX-ORD-DCA:UA0815+UA1600 vs LAX-IAH-DCA:UA0550+UA1200, LAX-ORD-DCA:UA0815+UA1600 vs LAX-IAH-DCA:UA0815+UA1440, LAX-ORD-DCA:UA1045+UA1800 vs LAX-ATL-DCA:DL0820+DL1640, LAX-ORD-DCA:UA1045+UA1800 vs LAX-CLT-DCA:AA0920+AA1822, LAX-ORD-DCA:UA1045+UA1800 vs LAX-DFW-DCA:AA1037+AA1715, LAX-ORD-DCA:UA1045+UA1800 vs LAX-EWR-DCA:UA0830+UA1800, LAX-ORD-DCA:UA1045+UA1800 vs LAX-IAH-DCA:UA1154+UA1805, LAX-ORD-DCA:UA1045+UA1945 vs LAX-ATL-DCA:DL0820+DL1855, LAX-ORD-DCA:UA2330+UA0700 vs LAX-ATL-DCA:DL2255+DL0725, LAX-ORD-LGA:AA0056+AA0840 vs LAX-DFW-LGA:AA2355+AA0601, LAX-ORD-LGA:AA0056+AA0840 vs LAX-DTW-LGA:DL2220+DL0700, LAX-ORD-LGA:AA0056+AA0840 vs LAX-IAD-LGA:UA2330+UA0819, LAX-ORD-LGA:AA0800+AA1644 vs LAX-ATL-LGA:DL0820+DL1700, LAX-ORD-LGA:AA0800+AA1644 vs LAX-DCA-LGA:AA0805+AA1731, LAX-ORD-LGA:AA0800+AA1644 vs LAX-MCO-LGA:DL1055+DL1958, LAX-ORD-LGA:AA0931+AA1644 vs LAX-ORD-LGA:UA0700+UA1400, LAX-ORD-LGA:AA1135+AA2025 vs LAX-MCO-LGA:DL1055+DL1958, LAX-ORD-LGA:UA0025+UA0800 vs LAX-ATL-LGA:DL2255+DL0730, LAX-ORD-LGA:UA0025+UA0800 vs LAX-BNA-LGA:WN2315+WN0630, LAX-ORD-LGA:UA0025+UA0800 vs LAX-IAH-LGA:UA0055+UA0700, LAX-ORD-LGA:UA0025+UA0800 vs LAX-MSP-LGA:DL2359+DL0700, LAX-ORD-LGA:UA0025+UA0800 vs LAX-ORD-LGA:UA2330+UA0700, LAX-ORD-LGA:UA0025+UA0855 vs LAX-ATL-LGA:DL2150+DL0830, LAX-ORD-LGA:UA0025+UA0855 vs LAX-ATL-LGA:DL2355+DL1030, LAX-ORD-LGA:UA0700+UA1400 vs LAX-CLT-LGA:AA0920+AA1759, LAX-ORD-LGA:UA0700+UA1400 vs LAX-IAD-LGA:UA0825+UA1710, LAX-ORD-LGA:UA0700+UA1500 vs LAX-ATL-LGA:DL0710+DL1530, LAX-ORD-LGA:UA0700+UA1500 vs LAX-IAH-LGA:UA0550+UA1200, LAX-ORD-LGA:UA0700+UA1500 vs LAX-IAH-LGA:UA0815+UA1435, LAX-ORD-LGA:UA0700+UA1500 vs LAX-ORD-LGA:UA0700+UA1600, LAX-ORD-LGA:UA0815+UA1600 vs LAX-ATL-LGA:DL0820+DL1700, LAX-ORD-LGA:UA0815+UA1600 vs LAX-IAH-LGA:UA1015+UA1620, LAX-ORD-LGA:UA0815+UA1600 vs LAX-MCO-LGA:DL1055+DL1958, LAX-ORD-LGA:UA0815+UA1600 vs LAX-ORD-LGA:AA0800+AA1644, LAX-ORD-LGA:UA1045+UA1800 vs LAX-DCA-LGA:AA1244+AA2210, LAX-ORD-LGA:UA1045+UA1800 vs LAX-IAH-LGA:UA1015+UA1620, LAX-ORD-LGA:UA1045+UA1830 vs LAX-ATL-LGA:DL1212+DL2030, LAX-ORD-LGA:UA1045+UA1830 vs LAX-DFW-LGA:AA0805+AA1444, LAX-ORD-LGA:UA1045+UA1830 vs LAX-IAD-LGA:UA1249+UA2210, LAX-ORD-LGA:UA1045+UA1830 vs LAX-IAH-LGA:UA0815+UA1435, LAX-ORD-LGA:UA1045+UA1830 vs LAX-IAH-LGA:UA1015+UA1620, LAX-ORD-LGA:UA1045+UA1830 vs LAX-ORD-LGA:AA0800+AA1644, LAX-ORD-LGA:UA1045+UA1830 vs LAX-ORD-LGA:AA1135+AA2025, LAX-ORD-LGA:UA1045+UA1830 vs LAX-ORD-LGA:UA0815+UA1600, LAX-ORD-LGA:UA1045+UA2000 vs LAX-DTW-LGA:DL1155+DL2150, LAX-ORD-LGA:UA2330+UA0700 vs LAX-ATL-LGA:DL2255+DL0730, LAX-ORD-MCO:AA1025+AA1900 vs LAX-MSP-MCO:DL1240+DL1953, LAX-ORD-MCO:UA0700+UA1415 vs LAX-IAD-MCO:UA0825+UA1730, LAX-PHL-DCA:AA0620+AA1535 vs LAX-DFW-DCA:AA0600+AA1224, LAX-PHL-DCA:AA0620+AA1535 vs LAX-DFW-DCA:AA0805+AA1456, LAX-PHL-DCA:AA0620+AA1535 vs LAX-IAH-DCA:UA0550+UA1200, LAX-PHL-DCA:AA0620+AA1535 vs LAX-IAH-DCA:UA0815+UA1440, LAX-PHL-DCA:AA0620+AA1535 vs LAX-ORD-DCA:UA0815+UA1600, LAX-PHX-DCA:AA1002+AA1316 vs LAX-ATL-DCA:DL1105+DL1955, LAX-PHX-DCA:AA1002+AA1316 vs LAX-ATL-DCA:DL1212+DL2055, LAX-PHX-DCA:AA1002+AA1316 vs LAX-CLT-DCA:AA1106+AA2039, LAX-PHX-DCA:AA1002+AA1316 vs LAX-DTW-DCA:DL1155+DL2128, LAX-PHX-DCA:AA1002+AA1316 vs LAX-IAH-DCA:UA0815+UA1440, LAX-SLC-MCO:DL0715+DL1123 vs LAX-IAH-MCO:UA1015+UA1650, LAX-SLC-MCO:DL0715+DL1123 vs LAX-ORD-MCO:UA0700+UA1415, LAX-SLC-MCO:DL0715+DL1123 vs LAX-SLC-MCO:DL0545+DL0935, LAX-SLC-MCO:DL1325+DL1730 vs LAX-DFW-MCO:AA1037+AA1733, LAX-SLC-MCO:DL1325+DL1730 vs LAX-MSP-MCO:DL1240+DL1953, LGA-ATL-LAX:DL0600+DL1025 vs LGA-MSP-LAX:DL0600+DL0915, LGA-ATL-LAX:DL0659+DL1025 vs LGA-IAH-LAX:UA0600+UA0950, LGA-ATL-LAX:DL0659+DL1025 vs LGA-ORD-LAX:UA0610+UA0850, LGA-ATL-LAX:DL0900+DL1235 vs LGA-ORD-LAX:AA1200+AA1520, LGA-ATL-LAX:DL0900+DL1427 vs LGA-ATL-LAX:DL1200+DL1758, LGA-ATL-LAX:DL0900+DL1427 vs LGA-CLT-LAX:AA0600+AA1156, LGA-ATL-LAX:DL0900+DL1427 vs LGA-CLT-LAX:AA1000+AA1433, LGA-ATL-LAX:DL1000+DL1427 vs LGA-ORD-LAX:UA1120+UA1548, LGA-ATL-LAX:DL1000+DL1540 vs LGA-ATL-LAX:DL0900+DL1427, LGA-ATL-LAX:DL1000+DL1540 vs LGA-ATL-LAX:DL1200+DL1758, LGA-ATL-LAX:DL1000+DL1540 vs LGA-CLT-LAX:AA1000+AA1433, LGA-ATL-LAX:DL1000+DL1540 vs LGA-IAH-LAX:UA1000+UA1630, LGA-ATL-LAX:DL1000+DL1540 vs LGA-ORD-LAX:UA0805+UA1300, LGA-ATL-LAX:DL1000+DL1540 vs LGA-ORD-LAX:UA1015+UA1435, LGA-ATL-LAX:DL1100+DL1427 vs LGA-IAH-LAX:UA1229+UA1630, LGA-ATL-LAX:DL1200+DL1540 vs LGA-ATL-LAX:DL0900+DL1235, LGA-ATL-LAX:DL1200+DL1540 vs LGA-IAH-LAX:UA1229+UA1630, LGA-ATL-LAX:DL1200+DL1540 vs LGA-ORD-LAX:AA1200+AA1520, LGA-ATL-LAX:DL1200+DL1758 vs LGA-CLT-LAX:AA1000+AA1433, LGA-ATL-LAX:DL1200+DL1758 vs LGA-ORD-LAX:AA1029+AA1520, LGA-ATL-LAX:DL1359+DL1850 vs LGA-ATL-LAX:DL1200+DL1758, LGA-ATL-LAX:DL1500+DL1850 vs LGA-ORD-LAX:UA1625+UA2007, LGA-ATL-LAX:DL1800+DL2250 vs LGA-DFW-LAX:AA1500+AA2100, LGA-ATL-LAX:DL1800+DL2250 vs LGA-ORD-LAX:UA1520+UA2007, LGA-ATL-LAX:F90620+F91035 vs LGA-DFW-LAX:AA0815+AA1311, LGA-CLT-LAX:AA0751+AA1156 vs LGA-IAH-LAX:UA0600+UA0950, LGA-CLT-LAX:AA0751+AA1156 vs LGA-IAH-LAX:UA1000+UA1453, LGA-CLT-LAX:AA0751+AA1156 vs LGA-ORD-LAX:UA0910+UA1300, LGA-DCA-LAX:AA1210+AA1716 vs LGA-ORD-LAX:UA1315+UA1810, LGA-DEN-LAX:UA0721+UA1131 vs LGA-ATL-LAX:DL0600+DL1025, LGA-DEN-LAX:UA0721+UA1131 vs LGA-ATL-LAX:DL1000+DL1427, LGA-DEN-LAX:UA0721+UA1131 vs LGA-CLT-LAX:AA1000+AA1433, LGA-DEN-LAX:UA0721+UA1131 vs LGA-ORD-LAX:UA0910+UA1300, LGA-DEN-LAX:UA1000+UA1330 vs LGA-ATL-LAX:DL1100+DL1427, LGA-DEN-LAX:UA1000+UA1330 vs LGA-ATL-LAX:DL1200+DL1540, LGA-DEN-LAX:UA1000+UA1330 vs LGA-DEN-LAX:UA1225+UA1555, LGA-DEN-LAX:UA1000+UA1330 vs LGA-DTW-LAX:DL0925+DL1232, LGA-DEN-LAX:UA1000+UA1330 vs LGA-IAH-LAX:UA1229+UA1630, LGA-DEN-LAX:UA1000+UA1330 vs LGA-MSP-LAX:DL0755+DL1123, LGA-DEN-LAX:UA1000+UA1330 vs LGA-ORD-LAX:AA1200+AA1520, LGA-DEN-LAX:UA1000+UA1330 vs LGA-ORD-LAX:UA1120+UA1435, LGA-DEN-LAX:UA1000+UA1555 vs LGA-IAH-LAX:UA1229+UA1838, LGA-DEN-LAX:UA1225+UA1555 vs LGA-ATL-LAX:DL1100+DL1427, LGA-DEN-LAX:UA1225+UA1555 vs LGA-ATL-LAX:DL1200+DL1540, LGA-DEN-LAX:UA1225+UA1555 vs LGA-DEN-LAX:UA1520+UA1937, LGA-DEN-LAX:UA1225+UA1555 vs LGA-DFW-LAX:AA1325+AA1735, LGA-DEN-LAX:UA1225+UA1555 vs LGA-DTW-LAX:DL0925+DL1232, LGA-DEN-LAX:UA1225+UA1555 vs LGA-DTW-LAX:DL1446+DL1830, LGA-DEN-LAX:UA1225+UA1555 vs LGA-MSP-LAX:DL1459+DL1858, LGA-DEN-LAX:UA1225+UA1555 vs LGA-ORD-LAX:AA1200+AA1520, LGA-DEN-LAX:UA1225+UA1555 vs LGA-ORD-LAX:UA1120+UA1435, LGA-DEN-LAX:UA1520+UA1937 vs LGA-ATL-LAX:DL1800+DL2250, LGA-DEN-LAX:UA1520+UA1937 vs LGA-DFW-LAX:AA1325+AA1735, LGA-DEN-LAX:UA1520+UA1937 vs LGA-DTW-LAX:DL1446+DL1830, LGA-DEN-LAX:UA1520+UA1937 vs LGA-IAH-LAX:UA1229+UA1630, LGA-DEN-LAX:UA1520+UA1937 vs LGA-MSP-LAX:DL1459+DL1858, LGA-DEN-LAX:UA1520+UA1937 vs LGA-ORD-LAX:UA1420+UA1810, LGA-DEN-LAX:UA1520+UA2117 vs LGA-DTW-LAX:DL1255+DL1830, LGA-DEN-LAX:UA1658+UA2117 vs LGA-ATL-LAX:DL1800+DL2250, LGA-DEN-LAX:UA1658+UA2117 vs LGA-DEN-LAX:UA1520+UA1937, LGA-DEN-LAX:UA1658+UA2117 vs LGA-DTW-LAX:DL1446+DL1830, LGA-DEN-LAX:UA1658+UA2117 vs LGA-ORD-LAX:UA1420+UA1810, LGA-DFW-LAX:AA0815+AA1311 vs LGA-IAD-LAX:UA0600+UA0825, LGA-DFW-LAX:AA0815+AA1311 vs LGA-ORD-LAX:UA1015+UA1300, LGA-DFW-LAX:AA1325+AA1735 vs LGA-ATL-LAX:DL1100+DL1427, LGA-DFW-LAX:AA1325+AA1735 vs LGA-DTW-LAX:DL1446+DL1830, LGA-DFW-LAX:AA1325+AA1735 vs LGA-IAH-LAX:UA1229+UA1630, LGA-DFW-LAX:AA1325+AA1735 vs LGA-MSP-LAX:DL1459+DL1858, LGA-DFW-LAX:AA1325+AA1735 vs LGA-ORD-LAX:UA1420+UA1810, LGA-DFW-LAX:AA1500+AA2100 vs LGA-ORD-LAX:AA1415+AA1900, LGA-DFW-LAX:AA1605+AA2100 vs LGA-ATL-LAX:DL1500+DL1850, LGA-DTW-LAX:DL0600+DL0831 vs LGA-DCA-LAX:AA0605+AA0835, LGA-DTW-LAX:DL0925+DL1232 vs LGA-ATL-LAX:DL0659+DL1025, LGA-DTW-LAX:DL0925+DL1232 vs LGA-ATL-LAX:DL1100+DL1427, LGA-DTW-LAX:DL0925+DL1232 vs LGA-ORD-LAX:AA1200+AA1520, LGA-DTW-LAX:DL1255+DL1600 vs LGA-ORD-LAX:UA1015+UA1300, LGA-DTW-LAX:DL1255+DL1830 vs LGA-ATL-LAX:DL1359+DL1850, LGA-DTW-LAX:DL1255+DL1830 vs LGA-CLT-LAX:AA1000+AA1433, LGA-DTW-LAX:DL1446+DL1830 vs LGA-IAH-LAX:UA1229+UA1630, LGA-DTW-LAX:DL1446+DL1830 vs LGA-MSP-LAX:DL1459+DL1858, LGA-DTW-LAX:DL1446+DL1830 vs LGA-ORD-LAX:UA1420+UA1810, LGA-DTW-LAX:DL1700+DL2034 vs LGA-ATL-LAX:DL1500+DL1850, LGA-DTW-LAX:DL1700+DL2034 vs LGA-DFW-LAX:AA1605+AA2100, LGA-IAD-LAX:UA1026+UA1523 vs LGA-DFW-LAX:AA1045+AA1735, LGA-IAD-LAX:UA1026+UA1523 vs LGA-ORD-LAX:UA1120+UA1548, LGA-IAD-LAX:UA1455+UA1755 vs LGA-ORD-LAX:UA1315+UA1548, LGA-IAH-LAX:UA0600+UA0950 vs LGA-ATL-LAX:DL0900+DL1235, LGA-IAH-LAX:UA0600+UA0950 vs LGA-ATL-LAX:F90620+F91035, LGA-IAH-LAX:UA0600+UA0950 vs LGA-DFW-LAX:AA0815+AA1311, LGA-IAH-LAX:UA0600+UA0950 vs LGA-ORD-LAX:UA0610+UA0850, LGA-IAH-LAX:UA0745+UA1233 vs LGA-ORD-LAX:UA0805+UA1300, LGA-IAH-LAX:UA1000+UA1453 vs LGA-MSP-LAX:DL0755+DL1123, LGA-IAH-LAX:UA1229+UA1630 vs LGA-ATL-LAX:DL1500+DL1850, LGA-IAH-LAX:UA1229+UA1630 vs LGA-DTW-LAX:DL1255+DL1600, LGA-IAH-LAX:UA1229+UA1630 vs LGA-ORD-LAX:AA1200+AA1520, LGA-IAH-LAX:UA1400+UA1838 vs LGA-DEN-LAX:UA1520+UA1937, LGA-IAH-LAX:UA1400+UA1838 vs LGA-DEN-LAX:UA1658+UA2117, LGA-IAH-LAX:UA1400+UA1838 vs LGA-DFW-LAX:AA1325+AA1735, LGA-IAH-LAX:UA1400+UA1838 vs LGA-DTW-LAX:DL1446+DL1830, LGA-IAH-LAX:UA1400+UA1838 vs LGA-IAH-LAX:UA1229+UA1630, LGA-IAH-LAX:UA1400+UA1838 vs LGA-ORD-LAX:AA1415+AA1900, LGA-IAH-LAX:UA1400+UA1838 vs LGA-ORD-LAX:UA1120+UA1435, LGA-IAH-LAX:UA1400+UA1838 vs LGA-ORD-LAX:UA1420+UA1810, LGA-IAH-LAX:UA1400+UA1950 vs LGA-ATL-LAX:DL1700+DL2250, LGA-IAH-LAX:UA1400+UA1950 vs LGA-DCA-LAX:AA1210+AA1716, LGA-IAH-LAX:UA1400+UA1950 vs LGA-IAH-LAX:UA1400+UA2010, LGA-IAH-LAX:UA1400+UA1950 vs LGA-ORD-LAX:UA1120+UA1548, LGA-IAH-LAX:UA1400+UA2010 vs LGA-ATL-LAX:DL1700+DL2250, LGA-IAH-LAX:UA1400+UA2010 vs LGA-DCA-LAX:AA1210+AA1716, LGA-IAH-LAX:UA1400+UA2010 vs LGA-ORD-LAX:UA1120+UA1548, LGA-MSP-LAX:DL0600+DL0915 vs LGA-ATL-LAX:DL0659+DL1025, LGA-MSP-LAX:DL0600+DL1123 vs LGA-IAH-LAX:UA0745+UA1233, LGA-MSP-LAX:DL0755+DL1123 vs LGA-ATL-LAX:DL0659+DL1025, LGA-MSP-LAX:DL0755+DL1123 vs LGA-IAH-LAX:UA0600+UA0950, LGA-MSP-LAX:DL0755+DL1123 vs LGA-MSP-LAX:DL0600+DL0915, LGA-MSP-LAX:DL0755+DL1123 vs LGA-ORD-LAX:UA0610+UA0850, LGA-MSP-LAX:DL1459+DL1858 vs LGA-IAH-LAX:UA1229+UA1630, LGA-ORD-LAX:AA1029+AA1520 vs LGA-DFW-LAX:AA1045+AA1735, LGA-ORD-LAX:AA1029+AA1520 vs LGA-ORD-LAX:UA0910+UA1435, LGA-ORD-LAX:AA1200+AA1520 vs LGA-ATL-LAX:DL1500+DL1850, LGA-ORD-LAX:AA1200+AA1520 vs LGA-DTW-LAX:DL1255+DL1600, LGA-ORD-LAX:AA1200+AA1520 vs LGA-ORD-LAX:UA1015+UA1300, LGA-ORD-LAX:AA1200+AA1700 vs LGA-DFW-LAX:AA1045+AA1642, LGA-ORD-LAX:UA0610+UA0850 vs LGA-ATL-LAX:DL0900+DL1235, LGA-ORD-LAX:UA0610+UA0850 vs LGA-DCA-LAX:AA0605+AA0835, LGA-ORD-LAX:UA0610+UA0850 vs LGA-IAD-LAX:UA0600+UA0825, LGA-ORD-LAX:UA0805+UA1300 vs LGA-CLT-LAX:AA1000+AA1433, LGA-ORD-LAX:UA0805+UA1300 vs LGA-IAH-LAX:UA1000+UA1630, LGA-ORD-LAX:UA0910+UA1300 vs LGA-IAH-LAX:UA1000+UA1453, LGA-ORD-LAX:UA0910+UA1300 vs LGA-MSP-LAX:DL0755+DL1123, LGA-ORD-LAX:UA0910+UA1300 vs LGA-ORD-LAX:AA1200+AA1700, LGA-ORD-LAX:UA1015+UA1435 vs LGA-ATL-LAX:DL0900+DL1427, LGA-ORD-LAX:UA1015+UA1435 vs LGA-CLT-LAX:AA1000+AA1433, LGA-ORD-LAX:UA1015+UA1435 vs LGA-ORD-LAX:UA0805+UA1300, LGA-ORD-LAX:UA1120+UA1435 vs LGA-ATL-LAX:DL1100+DL1427, LGA-ORD-LAX:UA1120+UA1435 vs LGA-DFW-LAX:AA1325+AA1735, LGA-ORD-LAX:UA1120+UA1435 vs LGA-DTW-LAX:DL0925+DL1232, LGA-ORD-LAX:UA1120+UA1435 vs LGA-IAH-LAX:UA1229+UA1630, LGA-ORD-LAX:UA1120+UA1435 vs LGA-ORD-LAX:UA1420+UA1810, LGA-ORD-LAX:UA1315+UA1548 vs LGA-IAD-LAX:UA1026+UA1240, LGA-ORD-LAX:UA1315+UA1548 vs LGA-ORD-LAX:UA1520+UA1810, LGA-ORD-LAX:UA1420+UA1810 vs LGA-ATL-LAX:DL1200+DL1540, LGA-ORD-LAX:UA1420+UA1810 vs LGA-IAH-LAX:UA1229+UA1630, LGA-ORD-LAX:UA1420+UA1810 vs LGA-MSP-LAX:DL1459+DL1858, LGA-ORD-LAX:UA1520+UA2007 vs LGA-DFW-LAX:AA1500+AA2100, LGA-ORD-LAX:UA1520+UA2007 vs LGA-ORD-LAX:AA1415+AA1900, LGA-ORD-LAX:UA1715+UA2007 vs LGA-DCA-LAX:AA1447+AA1716, LIH-HNL-OGG:AS0600+AS0803 vs LIH-HNL-OGG:AS0710+AS0853, LIH-HNL-OGG:AS0600+AS0803 vs LIH-HNL-OGG:WN0820+WN1000, LIH-HNL-OGG:AS0600+AS0853 vs LIH-HNL-OGG:AS0822+AS1128, LIH-HNL-OGG:AS0710+AS0853 vs LIH-HNL-OGG:WN0820+WN1000, LIH-HNL-OGG:AS0822+AS1029 vs LIH-HNL-OGG:AS0600+AS0803, LIH-HNL-OGG:AS0822+AS1029 vs LIH-HNL-OGG:AS0710+AS0853, LIH-HNL-OGG:AS0822+AS1029 vs LIH-HNL-OGG:WN0820+WN1000, LIH-HNL-OGG:AS0822+AS1103 vs LIH-HNL-OGG:AS0945+AS1301, LIH-HNL-OGG:AS0822+AS1103 vs LIH-HNL-OGG:WN0820+WN1000, LIH-HNL-OGG:AS0945+AS1231 vs LIH-HNL-OGG:AS0822+AS1029, LIH-HNL-OGG:AS0945+AS1231 vs LIH-HNL-OGG:WN0820+WN1000, LIH-HNL-OGG:AS0945+AS1231 vs LIH-HNL-OGG:WN1150+WN1400, LIH-HNL-OGG:AS1157+AS1424 vs LIH-HNL-OGG:AS0945+AS1128, LIH-HNL-OGG:AS1157+AS1424 vs LIH-HNL-OGG:WN1150+WN1400, LIH-HNL-OGG:AS1343+AS1622 vs LIH-HNL-OGG:AS1612+AS1932, LIH-HNL-OGG:AS1343+AS1622 vs LIH-HNL-OGG:WN1150+WN1400, LIH-HNL-OGG:AS1343+AS1622 vs LIH-HNL-OGG:WN1545+WN1725, LIH-HNL-OGG:AS1343+AS1650 vs LIH-HNL-OGG:WN1150+WN1400, LIH-HNL-OGG:AS1545+AS1755 vs LIH-HNL-OGG:AS1255+AS1545, LIH-HNL-OGG:AS1612+AS1755 vs LIH-HNL-OGG:WN1910+WN2030, LIH-HNL-OGG:AS1652+AS1932 vs LIH-HNL-OGG:AS1545+AS1755, LIH-HNL-OGG:AS1652+AS1932 vs LIH-HNL-OGG:AS1734+AS2102, LIH-HNL-OGG:AS1652+AS1932 vs LIH-HNL-OGG:WN1545+WN1725, LIH-HNL-OGG:AS1734+AS1932 vs LIH-HNL-OGG:AS1612+AS1755, LIH-HNL-OGG:AS1734+AS1932 vs LIH-HNL-OGG:WN1910+WN2030, LIH-HNL-OGG:AS1824+AS2102 vs LIH-HNL-OGG:AS1545+AS1755, LIH-HNL-OGG:WN0615+WN0805 vs LIH-HNL-OGG:AS0600+AS0803, LIH-HNL-OGG:WN0615+WN0805 vs LIH-HNL-OGG:AS0600+AS0853, LIH-HNL-OGG:WN0615+WN0805 vs LIH-HNL-OGG:AS0822+AS1029, LIH-HNL-OGG:WN0615+WN0805 vs LIH-HNL-OGG:AS0822+AS1103, LIH-HNL-OGG:WN0615+WN0805 vs LIH-HNL-OGG:WN0820+WN1000, LIH-HNL-OGG:WN0820+WN1000 vs LIH-HNL-OGG:AS0945+AS1128, LIH-HNL-OGG:WN1150+WN1400 vs LIH-HNL-OGG:AS1255+AS1545, LIH-HNL-OGG:WN1545+WN1725 vs LIH-HNL-OGG:AS1343+AS1545, LIH-HNL-OGG:WN1545+WN1725 vs LIH-HNL-OGG:AS1545+AS1755, LIH-HNL-OGG:WN1545+WN1725 vs LIH-HNL-OGG:AS1734+AS1932, OKC-ATL-LGA:DL0530+DL1030 vs OKC-ORD-LGA:UA0720+UA1200, OKC-ATL-LGA:DL0530+DL1130 vs OKC-CLT-LGA:AA0618+AA1311, OKC-ATL-LGA:DL0530+DL1130 vs OKC-IAH-LGA:UA0500+UA0805, OKC-ATL-LGA:DL0530+DL1130 vs OKC-ORD-LGA:UA0720+UA1300, OKC-ATL-LGA:DL0530+DL1230 vs OKC-ATL-LGA:DL0711+DL1330, OKC-ATL-LGA:DL0711+DL1230 vs OKC-IAH-LGA:UA0700+UA0952, OKC-ATL-LGA:DL0711+DL1330 vs OKC-ORD-LGA:UA0720+UA1200, OKC-ATL-LGA:DL1123+DL1700 vs OKC-IAH-LGA:UA1345+UA1620, OKC-CLT-LGA:AA0618+AA1140 vs OKC-DFW-LGA:AA0600+AA0930, OKC-CLT-LGA:AA0618+AA1140 vs OKC-ORD-LGA:AA0714+AA1140, OKC-DFW-LGA:AA0600+AA0814 vs OKC-ATL-LGA:DL0530+DL0930, OKC-DFW-LGA:AA0600+AA0930 vs OKC-ORD-LGA:AA0714+AA1140, OKC-DFW-LGA:AA0838+AA1140 vs OKC-ATL-LGA:DL0711+DL1330, OKC-DFW-LGA:AA0838+AA1140 vs OKC-ORD-LGA:UA0720+UA1200, OKC-DFW-LGA:AA1111+AA1336 vs OKC-IAH-LGA:UA0935+UA1200, OKC-DFW-LGA:AA1111+AA1336 vs OKC-IAH-LGA:UA1200+UA1435, OKC-IAH-LGA:UA0500+UA0805 vs OKC-ATL-LGA:DL0530+DL1030, OKC-IAH-LGA:UA0500+UA0805 vs OKC-ATL-LGA:DL0711+DL1330, OKC-IAH-LGA:UA0500+UA0805 vs OKC-DFW-LGA:AA0500+AA0814, OKC-IAH-LGA:UA0500+UA0805 vs OKC-ORD-LGA:UA0720+UA1200, OKC-IAH-LGA:UA0700+UA0952 vs OKC-CLT-LGA:AA0618+AA1140, OKC-IAH-LGA:UA0700+UA0952 vs OKC-DFW-LGA:AA0600+AA0930, OKC-IAH-LGA:UA0700+UA0952 vs OKC-ORD-LGA:AA0714+AA1140, OKC-IAH-LGA:UA0700+UA0952 vs OKC-ORD-LGA:UA0720+UA1100, OKC-IAH-LGA:UA0700+UA0952 vs OKC-ORD-LGA:UA0943+UA1400, OKC-IAH-LGA:UA1200+UA1435 vs OKC-IAH-LGA:UA0935+UA1200, OKC-IAH-LGA:UA1200+UA1620 vs OKC-IAH-LGA:UA1200+UA1716, OKC-IAH-LGA:UA1345+UA1620 vs OKC-DFW-LGA:AA1111+AA1336, OKC-IAH-LGA:UA1345+UA1620 vs OKC-DFW-LGA:AA1631+AA1916, OKC-IAH-LGA:UA1345+UA1620 vs OKC-IAH-LGA:UA1200+UA1435, OKC-IAH-LGA:UA1345+UA1716 vs OKC-ATL-LGA:DL1123+DL1800, OKC-ORD-LGA:AA0714+AA1140 vs OKC-IAH-LGA:UA0935+UA1200, OKC-ORD-LGA:AA0714+AA1140 vs OKC-ORD-LGA:UA0943+UA1300, OKC-ORD-LGA:UA0720+UA1100 vs OKC-DFW-LGA:AA0500+AA0711, OKC-ORD-LGA:UA0720+UA1100 vs OKC-DFW-LGA:AA0600+AA0930, OKC-ORD-LGA:UA0720+UA1100 vs OKC-ORD-LGA:AA0714+AA1140, OKC-ORD-LGA:UA0720+UA1100 vs OKC-ORD-LGA:UA0943+UA1400, OKC-ORD-LGA:UA0720+UA1300 vs OKC-CLT-LGA:AA0618+AA1311, OKC-ORD-LGA:UA0943+UA1400 vs OKC-IAH-LGA:UA0935+UA1200, OKC-ORD-LGA:UA0943+UA1400 vs OKC-ORD-LGA:AA0714+AA1140, RDU-ATL-SFO:DL0515+DL0820 vs RDU-PHX-SFO:AA0702+AA1050, RDU-ATL-SFO:DL1245+DL1525 vs RDU-DTW-SFO:DL1300+DL1619, RDU-ATL-SFO:DL1245+DL1525 vs RDU-IAD-SFO:UA1035+UA1235, RDU-ATL-SFO:DL1245+DL1525 vs RDU-ORD-SFO:UA1315+UA1557, RDU-ATL-SFO:DL1353+DL1810 vs RDU-DEN-SFO:UA1618+UA2105, RDU-CLT-SFO:AA0700+AA0935 vs RDU-ATL-SFO:DL0515+DL0820, RDU-CLT-SFO:AA0700+AA0935 vs RDU-IAH-SFO:UA0630+UA0950, RDU-CLT-SFO:AA0700+AA0935 vs RDU-ORD-SFO:UA1000+UA1245, RDU-DEN-SFO:UA0803+UA1121 vs RDU-ATL-SFO:DL0515+DL0820, RDU-DEN-SFO:UA0803+UA1121 vs RDU-IAH-SFO:UA0630+UA0950, RDU-DFW-SFO:AA0808+AA1126 vs RDU-IAD-SFO:UA1035+UA1235, RDU-DTW-SFO:DL0533+DL0830 vs RDU-DFW-SFO:AA0808+AA1126, RDU-DTW-SFO:DL0533+DL0830 vs RDU-PHX-SFO:AA0702+AA1050, RDU-DTW-SFO:DL1300+DL1619 vs RDU-IAD-SFO:UA1035+UA1235, RDU-IAD-SFO:UA0600+UA0830 vs RDU-ATL-SFO:DL0515+DL0820, RDU-IAD-SFO:UA0600+UA0830 vs RDU-DFW-SFO:AA0808+AA1126, RDU-IAD-SFO:UA0600+UA0830 vs RDU-DTW-SFO:DL0533+DL0830, RDU-IAD-SFO:UA0600+UA0830 vs RDU-SLC-SFO:DL0710+DL1110, RDU-IAD-SFO:UA1502+UA1755 vs RDU-ATL-SFO:DL1245+DL1525, RDU-IAD-SFO:UA1502+UA1755 vs RDU-DTW-SFO:DL1300+DL1619, RDU-IAD-SFO:UA1502+UA1840 vs RDU-ATL-SFO:DL1353+DL1810, RDU-IAD-SFO:UA1502+UA1840 vs RDU-DEN-SFO:UA1618+UA2105, RDU-IAH-SFO:UA0630+UA0950 vs RDU-ATL-SFO:DL0515+DL0820, RDU-IAH-SFO:UA0630+UA0950 vs RDU-DFW-SFO:AA0640+AA1126, RDU-MSP-SFO:DL0600+DL0905 vs RDU-DFW-SFO:AA0808+AA1126, RDU-MSP-SFO:DL0600+DL0905 vs RDU-PHX-SFO:AA0702+AA1050, RDU-ORD-SFO:UA1000+UA1245 vs RDU-PHX-SFO:AA0702+AA1050, RDU-ORD-SFO:UA1315+UA1557 vs RDU-DTW-SFO:DL1300+DL1619, RDU-ORD-SFO:UA1315+UA1557 vs RDU-IAD-SFO:UA1035+UA1235, RDU-ORD-SFO:UA1315+UA1630 vs RDU-IAD-SFO:UA1502+UA1755, RDU-PHX-SFO:AA0702+AA1050 vs RDU-DFW-SFO:AA0808+AA1126, RDU-SLC-SFO:DL0710+DL1110 vs RDU-DFW-SFO:AA0808+AA1126, RDU-SLC-SFO:DL0710+DL1110 vs RDU-MSP-SFO:DL0600+DL0905, RDU-SLC-SFO:DL0710+DL1110 vs RDU-PHX-SFO:AA0702+AA1050, SAT-ATL-DCA:DL0520+DL0940 vs SAT-DFW-DCA:AA0500+AA0700, SAT-ATL-DCA:DL0520+DL0940 vs SAT-DFW-DCA:AA0600+AA0840, SAT-ATL-DCA:DL0520+DL0940 vs SAT-DTW-DCA:DL0515+DL1003, SAT-ATL-DCA:DL0520+DL0940 vs SAT-IAH-DCA:UA0740+UA0947, SAT-ATL-DCA:DL0630+DL1100 vs SAT-ATL-DCA:DL0520+DL0940, SAT-ATL-DCA:DL0630+DL1100 vs SAT-DFW-DCA:AA0600+AA0840, SAT-ATL-DCA:DL0630+DL1100 vs SAT-DFW-DCA:AA0927+AA1224, SAT-ATL-DCA:DL1050+DL1530 vs SAT-DFW-DCA:AA0927+AA1224, SAT-ATL-DCA:DL1630+DL2159 vs SAT-DTW-DCA:DL1600+DL2128, SAT-ATL-LGA:DL0520+DL1030 vs SAT-ATL-LGA:DL0800+DL1230, SAT-ATL-LGA:DL0520+DL1030 vs SAT-CLT-LGA:AA0610+AA1140, SAT-ATL-LGA:DL0520+DL1030 vs SAT-DFW-LGA:AA0700+AA1037, SAT-ATL-LGA:DL0520+DL1130 vs SAT-ORD-LGA:UA0640+UA1200, SAT-ATL-LGA:DL0630+DL1130 vs SAT-ATL-LGA:DL0800+DL1230, SAT-ATL-LGA:DL0630+DL1130 vs SAT-IAH-LGA:UA0530+UA0805, SAT-ATL-LGA:DL0630+DL1230 vs SAT-CLT-LGA:AA0610+AA1140, SAT-ATL-LGA:DL0630+DL1230 vs SAT-DFW-LGA:AA0700+AA1140, SAT-ATL-LGA:DL0800+DL1230 vs SAT-DFW-LGA:AA0500+AA0814, SAT-ATL-LGA:DL0800+DL1430 vs SAT-ATL-LGA:DL0630+DL1330, SAT-ATL-LGA:DL0800+DL1430 vs SAT-IAH-LGA:UA0945+UA1435, SAT-ATL-LGA:DL1050+DL1700 vs SAT-DFW-LGA:AA0927+AA1233, SAT-ATL-LGA:DL1337+DL1930 vs SAT-ATL-LGA:DL1630+DL2130, SAT-CLT-DCA:AA1747+AA2229 vs SAT-IAH-DCA:UA1759+UA1950, SAT-CLT-LGA:AA0610+AA1140 vs SAT-DFW-LGA:AA0600+AA0930, SAT-CLT-LGA:AA0610+AA1140 vs SAT-ORD-LGA:UA0640+UA1100, SAT-DCA-LGA:AA0620+AA1359 vs SAT-IAH-LGA:UA0740+UA1200, SAT-DFW-DCA:AA0500+AA0700 vs SAT-DTW-DCA:DL0515+DL1003, SAT-DFW-DCA:AA0500+AA0840 vs SAT-MSP-DCA:DL0625+DL1025, SAT-DFW-DCA:AA0600+AA0840 vs SAT-DTW-DCA:DL0515+DL1003, SAT-DFW-DCA:AA0600+AA0840 vs SAT-IAH-DCA:UA0740+UA0947, SAT-DFW-DCA:AA0700+AA0957 vs SAT-ATL-DCA:DL0630+DL1100, SAT-DFW-DCA:AA0700+AA0957 vs SAT-DFW-DCA:AA0500+AA0840, SAT-DFW-DCA:AA0700+AA0957 vs SAT-DTW-DCA:DL0515+DL1003, SAT-DFW-DCA:AA0700+AA0957 vs SAT-IAH-DCA:UA0945+UA1200, SAT-DFW-DCA:AA0700+AA0957 vs SAT-MSP-DCA:DL0625+DL1025, SAT-DFW-DCA:AA0927+AA1224 vs SAT-IAH-DCA:UA0740+UA0947, SAT-DFW-DCA:AA1343+AA1715 vs SAT-ATL-DCA:DL1630+DL2159, SAT-DFW-DCA:AA1500+AA1715 vs SAT-IAH-DCA:UA1614+UA1805, SAT-DFW-DCA:AA1500+AA1715 vs SAT-IAH-DCA:UA1759+UA1950, SAT-DFW-DCA:AA1500+AA1858 vs SAT-ATL-DCA:DL1630+DL2159, SAT-DFW-DCA:AA1500+AA1858 vs SAT-DFW-DCA:AA1343+AA1715, SAT-DFW-DCA:AA1628+AA1858 vs SAT-CLT-DCA:AA1747+AA2229, SAT-DFW-DCA:AA1628+AA1858 vs SAT-DFW-DCA:AA1500+AA1715, SAT-DFW-DCA:AA1628+AA1858 vs SAT-IAH-DCA:UA1614+UA1805, SAT-DFW-DCA:AA1628+AA1858 vs SAT-IAH-DCA:UA1759+UA1950, SAT-DFW-LGA:AA0500+AA0711 vs SAT-ATL-LGA:DL0520+DL0930, SAT-DFW-LGA:AA0500+AA0711 vs SAT-DFW-LGA:AA0600+AA0814, SAT-DFW-LGA:AA0500+AA0711 vs SAT-DFW-LGA:AA0700+AA0930, SAT-DFW-LGA:AA0500+AA0711 vs SAT-DTW-LGA:DL0515+DL1005, SAT-DFW-LGA:AA0500+AA0814 vs SAT-CLT-LGA:AA0610+AA1140, SAT-DFW-LGA:AA0500+AA0814 vs SAT-DTW-LGA:DL0515+DL1005, SAT-DFW-LGA:AA0500+AA0814 vs SAT-IAH-LGA:UA0740+UA0952, SAT-DFW-LGA:AA0600+AA0930 vs SAT-DFW-LGA:AA0500+AA0930, SAT-DFW-LGA:AA0600+AA0930 vs SAT-ORD-LGA:UA0640+UA1100, SAT-DFW-LGA:AA0600+AA1037 vs SAT-DFW-LGA:AA0700+AA1140, SAT-DFW-LGA:AA0700+AA0930 vs SAT-ATL-LGA:DL0520+DL0930, SAT-DFW-LGA:AA0700+AA0930 vs SAT-DFW-LGA:AA0600+AA0814, SAT-DFW-LGA:AA0700+AA0930 vs SAT-DTW-LGA:DL0515+DL1005, SAT-DFW-LGA:AA0700+AA1037 vs SAT-CLT-LGA:AA0610+AA1140, SAT-DFW-LGA:AA0700+AA1037 vs SAT-DFW-LGA:AA0805+AA1140, SAT-DFW-LGA:AA0805+AA1037 vs SAT-ATL-LGA:DL1050+DL1530, SAT-DFW-LGA:AA0805+AA1037 vs SAT-DTW-LGA:DL0515+DL1005, SAT-DFW-LGA:AA0805+AA1140 vs SAT-CLT-LGA:AA0610+AA1140, SAT-DFW-LGA:AA0805+AA1233 vs SAT-ATL-LGA:DL0630+DL1230, SAT-DFW-LGA:AA0805+AA1233 vs SAT-DFW-LGA:AA0600+AA1037, SAT-DFW-LGA:AA0805+AA1233 vs SAT-DFW-LGA:AA0700+AA1140, SAT-DFW-LGA:AA0805+AA1233 vs SAT-ORD-LGA:UA0640+UA1300, SAT-DFW-LGA:AA0927+AA1233 vs SAT-IAH-LGA:UA0945+UA1200, SAT-DFW-LGA:AA0927+AA1336 vs SAT-DFW-LGA:AA1033+AA1544, SAT-DFW-LGA:AA1033+AA1336 vs SAT-ATL-LGA:DL1050+DL1700, SAT-DFW-LGA:AA1033+AA1336 vs SAT-IAH-LGA:UA0740+UA0952, SAT-DFW-LGA:AA1033+AA1336 vs SAT-IAH-LGA:UA0945+UA1200, SAT-DFW-LGA:AA1128+AA1544 vs SAT-IAH-LGA:UA1415+UA1716, SAT-DFW-LGA:AA1241+AA1544 vs SAT-ATL-LGA:DL1050+DL1530, SAT-DFW-LGA:AA1241+AA1544 vs SAT-IAH-LGA:UA1415+UA1620, SAT-DTW-DCA:DL1600+DL2128 vs SAT-MSP-DCA:DL1430+DL1835, SAT-DTW-LGA:DL0515+DL1005 vs SAT-DFW-LGA:AA0600+AA0814, SAT-DTW-LGA:DL1600+DL2150 vs SAT-IAH-LGA:UA1415+UA1620, SAT-IAD-LGA:UA0705+UA1240 vs SAT-ATL-LGA:DL0520+DL1030, SAT-IAD-LGA:UA0705+UA1240 vs SAT-ATL-LGA:DL0800+DL1230, SAT-IAD-LGA:UA0705+UA1240 vs SAT-DFW-LGA:AA0500+AA0814, SAT-IAD-LGA:UA0705+UA1240 vs SAT-DFW-LGA:AA0600+AA0930, SAT-IAD-LGA:UA0705+UA1240 vs SAT-DFW-LGA:AA0700+AA1037, SAT-IAD-LGA:UA0705+UA1240 vs SAT-DFW-LGA:AA0805+AA1140, SAT-IAD-LGA:UA0705+UA1240 vs SAT-DFW-LGA:AA0927+AA1233, SAT-IAH-DCA:UA0530+UA0735 vs SAT-DFW-DCA:AA0700+AA0957, SAT-IAH-DCA:UA0740+UA0947 vs SAT-DTW-DCA:DL0515+DL1003, SAT-IAH-DCA:UA0740+UA1200 vs SAT-ATL-DCA:DL0630+DL1310, SAT-IAH-DCA:UA0945+UA1200 vs SAT-ATL-DCA:DL1050+DL1530, SAT-IAH-DCA:UA0945+UA1200 vs SAT-DFW-DCA:AA0927+AA1224, SAT-IAH-DCA:UA1415+UA1655 vs SAT-ATL-DCA:DL1630+DL2159, SAT-IAH-LGA:UA0530+UA0805 vs SAT-ATL-LGA:DL0520+DL1030, SAT-IAH-LGA:UA0530+UA0805 vs SAT-ATL-LGA:DL0800+DL1230, SAT-IAH-LGA:UA0530+UA0805 vs SAT-DFW-LGA:AA0700+AA1037, SAT-IAH-LGA:UA0530+UA0805 vs SAT-DFW-LGA:AA0805+AA1140, SAT-IAH-LGA:UA0530+UA0805 vs SAT-IAD-LGA:UA0705+UA1240, SAT-IAH-LGA:UA0740+UA0952 vs SAT-DFW-LGA:AA0500+AA0711, SAT-IAH-LGA:UA0740+UA0952 vs SAT-DFW-LGA:AA0700+AA0930, SAT-IAH-LGA:UA0740+UA0952 vs SAT-DFW-LGA:AA0805+AA1037, SAT-IAH-LGA:UA0740+UA0952 vs SAT-DFW-LGA:AA0927+AA1233, SAT-IAH-LGA:UA0740+UA0952 vs SAT-DTW-LGA:DL0515+DL1005, SAT-IAH-LGA:UA0740+UA0952 vs SAT-IAH-LGA:UA0945+UA1200, SAT-IAH-LGA:UA0945+UA1200 vs SAT-ATL-LGA:DL1050+DL1530, SAT-IAH-LGA:UA0945+UA1200 vs SAT-DFW-LGA:AA0805+AA1037, SAT-IAH-LGA:UA0945+UA1200 vs SAT-DFW-LGA:AA1241+AA1544, SAT-IAH-LGA:UA1143+UA1435 vs SAT-ATL-LGA:DL1337+DL1930, SAT-IAH-LGA:UA1415+UA1620 vs SAT-DFW-LGA:AA1628+AA1916, SAT-IAH-LGA:UA1415+UA1620 vs SAT-ORD-LGA:UA1400+UA1800, SAT-IAH-LGA:UA1415+UA1716 vs SAT-ATL-LGA:DL1630+DL2130, SAT-IAH-LGA:UA1614+UA1835 vs SAT-DTW-LGA:DL1600+DL2150, SAT-IAH-LGA:UA1614+UA1835 vs SAT-IAH-LGA:UA1415+UA1620, SAT-IAH-LGA:UA1614+UA1835 vs SAT-ORD-LGA:UA1400+UA1830, SAT-MSP-DCA:DL0625+DL1025 vs SAT-DFW-DCA:AA0600+AA0840, SAT-ORD-DCA:UA0640+UA1115 vs SAT-DFW-DCA:AA0500+AA0840, SAT-ORD-DCA:UA0640+UA1115 vs SAT-DFW-DCA:AA0600+AA0957, SAT-ORD-LGA:UA0640+UA1100 vs SAT-DFW-LGA:AA0927+AA1233, SAT-ORD-LGA:UA0640+UA1100 vs SAT-DTW-LGA:DL0515+DL1005, SAT-ORD-LGA:UA0640+UA1100 vs SAT-IAH-LGA:UA0740+UA0952, SAT-ORD-LGA:UA0640+UA1200 vs SAT-ATL-LGA:DL0520+DL1230, SAT-ORD-LGA:UA1400+UA1830 vs SAT-DFW-LGA:AA1500+AA1916, SAT-ORD-LGA:UA1400+UA1830 vs SAT-DTW-LGA:DL1600+DL2150, XNA-ATL-LGA:DL0600+DL1030 vs XNA-ATL-LGA:DL0715+DL1130, XNA-ATL-LGA:DL0600+DL1030 vs XNA-ATL-LGA:DL0830+DL1330, XNA-ATL-LGA:DL0830+DL1330 vs XNA-ATL-LGA:DL0715+DL1130, XNA-ATL-LGA:DL0830+DL1330 vs XNA-DFW-LGA:AA0735+AA1037, XNA-ATL-LGA:DL0830+DL1330 vs XNA-DFW-LGA:AA0900+AA1233, XNA-ATL-LGA:DL0950+DL1430 vs XNA-CLT-LGA:AA0851+AA1311, XNA-ATL-LGA:DL0950+DL1430 vs XNA-DFW-LGA:AA1027+AA1336, XNA-ATL-LGA:DL0950+DL1530 vs XNA-DFW-LGA:AA1027+AA1444, XNA-ATL-LGA:DL1527+DL1930 vs XNA-DFW-LGA:AA1427+AA1649, XNA-ATL-LGA:DL1527+DL1930 vs XNA-ORD-LGA:UA1503+UA1830, XNA-CLT-LGA:AA0851+AA1311 vs XNA-ATL-LGA:DL0600+DL1030, XNA-CLT-LGA:AA0851+AA1311 vs XNA-ATL-LGA:DL0715+DL1130, XNA-CLT-LGA:AA0851+AA1311 vs XNA-CLT-LGA:AA1140+AA1626, XNA-CLT-LGA:AA1140+AA1626 vs XNA-ATL-LGA:DL1202+DL1700, XNA-DFW-LGA:AA0610+AA0930 vs XNA-DFW-LGA:AA0900+AA1140, XNA-DFW-LGA:AA0735+AA1037 vs XNA-DFW-LGA:AA0610+AA0930, XNA-DFW-LGA:AA0735+AA1037 vs XNA-DFW-LGA:AA0900+AA1233, XNA-DFW-LGA:AA0735+AA1037 vs XNA-ORD-LGA:UA0745+UA1100, XNA-DFW-LGA:AA0735+AA1140 vs XNA-ATL-LGA:DL0600+DL1230, XNA-DFW-LGA:AA0735+AA1140 vs XNA-DFW-LGA:AA0900+AA1336, XNA-DFW-LGA:AA0900+AA1140 vs XNA-ATL-LGA:DL0830+DL1230, XNA-DFW-LGA:AA0900+AA1140 vs XNA-ORD-LGA:UA1119+UA1500, XNA-DFW-LGA:AA0900+AA1140 vs XNA-ORD-LGA:UA1119+UA1600, XNA-DFW-LGA:AA1027+AA1336 vs XNA-DFW-LGA:AA0735+AA1140, XNA-DFW-LGA:AA1216+AA1444 vs XNA-ATL-LGA:DL0950+DL1330, XNA-DFW-LGA:AA1216+AA1444 vs XNA-ORD-LGA:UA1503+UA1830, XNA-DFW-LGA:AA1216+AA1649 vs XNA-DFW-LGA:AA1427+AA1916, XNA-ORD-LGA:AA0705+AA1140 vs XNA-ATL-LGA:DL0600+DL1030, XNA-ORD-LGA:AA0705+AA1140 vs XNA-ATL-LGA:DL0830+DL1330, XNA-ORD-LGA:UA0745+UA1200 vs XNA-ORD-LGA:UA0745+UA1300, XNA-ORD-LGA:UA0745+UA1300 vs XNA-DFW-LGA:AA0735+AA1233, XNA-ORD-LGA:UA0745+UA1300 vs XNA-DFW-LGA:AA1027+AA1336, XNA-ORD-LGA:UA1119+UA1500 vs XNA-DFW-LGA:AA1216+AA1444, XNA-ORD-LGA:UA1503+UA1830 vs XNA-DFW-LGA:AA1427+AA1649
 
-15012 pair-scenario combinations could not be compared because an itinerary did not qualify or had insufficient data in that scenario; they are not counted as reversals.
+38700 pair-scenario combinations could not be compared because an itinerary did not qualify or had insufficient data in that scenario; they are not counted as reversals.
 
 ## Confidence interval method
 
@@ -272,607 +297,977 @@ Paired day-level bootstrap: the service dates on which either itinerary has a pa
 
 ## Data quality
 
-Excluded from every sample: clock_time_mismatch: 114, conflicting_duplicate: 0, duplicate: 0, invalid_schedule: 2, missing_actual_times: 0. Kept and counted as failures: cancelled: 109,982, diverted: 19,155. Counts by month are in quality.json.
+Excluded from every sample: clock_time_mismatch: 374, conflicting_duplicate: 4, duplicate: 0, invalid_schedule: 19, missing_actual_times: 9. Kept and counted as failures: cancelled: 154,865, diverted: 23,422. Counts by month are in quality.json.
 
 ## Connection feasibility
 
-Data period: 2024-07-01 to 2025-06-30. Connection feasibility is the share of paired days on which the scheduled connection would have been possible: the outbound flight's actual gate departure was at least the boarding cutoff plus the minimum connection time after the inbound flight's actual gate arrival. It is a historical frequency, not a prediction, and it does not describe what happened to any traveler. Cancellations and diversions are counted as failures and shown separately. Itineraries with fewer than 30 paired days show "insufficient data" instead of a rate.
+Data period: 2025-11-01 to 2026-10-31. Connection feasibility is the share of paired days on which the scheduled connection would have been possible: the outbound flight's actual gate departure was at least the boarding cutoff plus the minimum connection time after the inbound flight's actual gate arrival. It is a historical frequency, not a prediction, and it does not describe what happened to any traveler. Cancellations and diversions are counted as failures and shown separately. Itineraries with fewer than 30 paired days show "insufficient data" instead of a rate.
 
 | Itinerary | Hub | Connection feasibility | Insufficient time | Cancelled | Diverted | Slack min / p10 / p50 / p90 (minutes) | Excluded days: not connecting / data quality |
 |---|---|---|---|---|---|---|---|
-| COS-ATL-LGA:DL0600+DL1130 | ATL | 53% (141 of 266 days) | 122 | 3 | 0 | -939 / 16 / 47 / 74 | 65 / 0 |
-| COS-ATL-LGA:DL0600+DL1230 | ATL | 94% (305 of 323 days) | 12 | 4 | 2 | -868 / 79 / 106 / 142 | 8 / 0 |
-| COS-ATL-LGA:DL0600+DL1330 | ATL | 96% (279 of 290 days) | 6 | 3 | 2 | -817 / 144 / 169 / 202 | 41 / 0 |
-| COS-DEN-LGA:UA0530+UA0810 | DEN | 92% (329 of 357 days) | 22 | 4 | 2 | -316 / 60 / 87 / 120 | 7 / 0 |
-| COS-DEN-LGA:UA0530+UA0958 | DEN | 97% (320 of 331 days) | 6 | 1 | 4 | -242 / 167 / 211 / 244 | 33 / 0 |
-| COS-DEN-LGA:UA0730+UA0958 | DEN | 89% (293 of 329 days) | 22 | 10 | 4 | -185 / 60 / 107 / 134 | 33 / 0 |
-| COS-DEN-LGA:UA0730+UA1142 | DEN | 94% (280 of 297 days) | 3 | 11 | 3 | -81 / 169 / 210 / 250 | 65 / 0 |
-| COS-DEN-LGA:UA0820+UA0958 | DEN | 74% (168 of 228 days) | 55 | 1 | 4 | -292 / 23 / 57 / 81 | 97 / 0 |
-| COS-DEN-LGA:UA0820+UA1142 | DEN | 95% (254 of 268 days) | 6 | 4 | 4 | -190 / 115 / 155 / 204 | 57 / 0 |
-| COS-DEN-LGA:UA0920+UA1142 | DEN | 84% (253 of 300 days) | 39 | 4 | 4 | -337 / 28 / 79 / 126 | 64 / 0 |
-| COS-DEN-LGA:UA0920+UA1405 | DEN | 96% (262 of 274 days) | 4 | 4 | 4 | -264 / 177 / 222 / 307 | 90 / 0 |
-| COS-DEN-LGA:UA1000+UA1405 | DEN | 92% (317 of 345 days) | 17 | 5 | 6 | -378 / 98 / 190 / 264 | 0 / 0 |
-| COS-DEN-LGA:UA1140+UA1405 | DEN | 90% (329 of 365 days) | 26 | 4 | 6 | -407 / 57 / 97 / 179 | 0 / 0 |
-| COS-DEN-LGA:UA1140+UA1551 | DEN | 96% (299 of 313 days) | 4 | 5 | 5 | -253 / 168 / 204 / 266 | 52 / 0 |
-| COS-DEN-LGA:UA1335+UA1551 | DEN | 91% (237 of 261 days) | 16 | 3 | 5 | -908 / 54 / 98 / 157 | 102 / 0 |
-| COS-DEN-LGA:UA1335+UA1740 | DEN | 95% (290 of 305 days) | 10 | 2 | 3 | -228 / 125 / 202 / 238 | 58 / 0 |
-| COS-DEN-LGA:UA1531+UA1740 | DEN | 71% (199 of 282 days) | 76 | 5 | 2 | -291 / -14 / 75 / 110 | 78 / 0 |
-| COS-DEN-ORD:UA0530+UA0750 | DEN | 84% (307 of 364 days) | 54 | 3 | 0 | -360 / 38 / 78 / 110 | 0 / 0 |
-| COS-DEN-ORD:UA0530+UA0940 | DEN | 97% (352 of 364 days) | 8 | 3 | 1 | -252 / 153 / 193 / 221 | 0 / 0 |
-| COS-DEN-ORD:UA0730+UA0940 | DEN | 86% (313 of 362 days) | 36 | 12 | 1 | -476 / 44 / 90 / 122 | 0 / 0 |
-| COS-DEN-ORD:UA0730+UA1120 | DEN | 95% (344 of 362 days) | 8 | 10 | 0 | -374 / 148 / 188 / 217 | 0 / 0 |
-| COS-DEN-ORD:UA0820+UA1120 | DEN | 95% (308 of 325 days) | 15 | 2 | 0 | -198 / 89 / 131 / 155 | 0 / 0 |
-| COS-DEN-ORD:UA0920+UA1120 | DEN | 74% (269 of 364 days) | 93 | 2 | 0 | -484 / 14 / 58 / 95 | 0 / 0 |
-| COS-DEN-ORD:UA0920+UA1325 | DEN | 96% (349 of 364 days) | 9 | 6 | 0 | -355 / 135 / 183 / 230 | 0 / 0 |
-| COS-DEN-ORD:UA1000+UA1325 | DEN | 89% (307 of 345 days) | 32 | 5 | 1 | -453 / 49 / 151 / 178 | 0 / 0 |
-| COS-DEN-ORD:UA1140+UA1325 | DEN | 72% (263 of 365 days) | 95 | 6 | 1 | -448 / 13 / 57 / 87 | 0 / 0 |
-| COS-DEN-ORD:UA1140+UA1510 | DEN | 96% (275 of 287 days) | 8 | 2 | 2 | -326 / 107 / 161 / 199 | 78 / 0 |
-| COS-DEN-ORD:UA1140+UA1622 | DEN | 97% (352 of 363 days) | 5 | 5 | 1 | -270 / 185 / 230 / 283 | 2 / 0 |
-| COS-DEN-ORD:UA1335+UA1622 | DEN | 90% (324 of 362 days) | 32 | 5 | 1 | -991 / 48 / 111 / 169 | 1 / 0 |
-| COS-DEN-ORD:UA1335+UA1745 | DEN | 96% (347 of 363 days) | 14 | 2 | 0 | -863 / 130 / 209 / 295 | 0 / 0 |
-| COS-DEN-ORD:UA1531+UA1745 | DEN | 73% (241 of 329 days) | 82 | 6 | 0 | -304 / -19 / 81 / 155 | 31 / 0 |
-| COS-DEN-ORD:UA1531+UA1907 | DEN | 87% (234 of 268 days) | 29 | 5 | 0 | -222 / 38 / 154 / 226 | 92 / 0 |
-| COS-DEN-ORD:UA1715+UA2030 | DEN | 91% (324 of 355 days) | 24 | 6 | 1 | -140 / 64 / 137 / 188 | 9 / 0 |
-| COS-DEN-ORD:UA1832+UA2030 | DEN | 67% (238 of 353 days) | 97 | 17 | 1 | -844 / -8 / 65 / 121 | 9 / 0 |
-| COS-DFW-LGA:AA0600+AA0941 | DFW | 60% (164 of 274 days) | 96 | 11 | 3 | -477 / 15 / 51 / 81 | 90 / 0 |
-| COS-DFW-LGA:AA0600+AA1028 | DFW | 90% (259 of 288 days) | 17 | 8 | 4 | -463 / 61 / 98 / 131 | 76 / 0 |
-| COS-DFW-LGA:AA0600+AA1143 | DFW | 93% (297 of 319 days) | 7 | 11 | 4 | -303 / 131 / 177 / 219 | 45 / 0 |
-| COS-DFW-LGA:AA0600+AA1243 | DFW | 89% (207 of 233 days) | 6 | 13 | 7 | -399 / 186 / 237 / 278 | 131 / 0 |
-| COS-DFW-LGA:AA0815+AA1243 | DFW | 88% (287 of 325 days) | 22 | 10 | 6 | -532 / 55 / 133 / 191 | 40 / 0 |
-| COS-DFW-LGA:AA1043+AA1440 | DFW | 76% (184 of 242 days) | 37 | 17 | 4 | -1250 / 18 / 83 / 134 | 119 / 0 |
-| COS-DFW-LGA:AA1043+AA1541 | DFW | 87% (270 of 309 days) | 21 | 15 | 3 | -1190 / 69 / 137 / 184 | 52 / 0 |
-| COS-DFW-LGA:AA1043+AA1645 | DFW | 88% (202 of 229 days) | 11 | 14 | 2 | -1132 / 116 / 197 / 248 | 132 / 0 |
-| COS-DFW-LGA:AA1213+AA1645 | DFW | 75% (173 of 230 days) | 44 | 11 | 2 | -399 / 5 / 81 / 142 | 134 / 0 |
-| COS-DFW-LGA:AA1213+AA1755 | DFW | 92% (271 of 296 days) | 8 | 15 | 2 | -339 / 96 / 191 / 252 | 68 / 0 |
-| COS-DFW-ORD:AA0600+AA1030 | DFW | 84% (190 of 227 days) | 26 | 10 | 1 | -428 / 38 / 96 / 130 | 137 / 0 |
-| COS-DFW-ORD:AA1043+AA1538 | DFW | 89% (286 of 321 days) | 21 | 14 | 0 | -1194 / 64 / 140 / 197 | 40 / 0 |
-| COS-DFW-ORD:AA1043+AA1656 | DFW | 90% (232 of 257 days) | 9 | 16 | 0 | -1113 / 144 / 214 / 269 | 104 / 0 |
-| COS-DFW-ORD:AA1213+AA1656 | DFW | 85% (227 of 267 days) | 31 | 9 | 0 | -374 / 40 / 112 / 168 | 97 / 0 |
-| COS-DFW-ORD:AA1213+AA1845 | DFW | 93% (256 of 276 days) | 8 | 11 | 1 | -270 / 141 / 229 / 282 | 88 / 0 |
-| COS-DFW-ORD:AA1645+AA2115 | DFW | 83% (271 of 325 days) | 40 | 13 | 1 | -985 / 36 / 103 / 145 | 32 / 0 |
-| COS-ORD-LGA:UA1255+UA1800 | ORD | 93% (290 of 313 days) | 14 | 5 | 4 | -519 / 68 / 99 / 159 | 0 / 0 |
-| COS-ORD-LGA:UA1255+UA1830 | ORD | 95% (243 of 256 days) | 7 | 5 | 1 | -169 / 100 / 129 / 198 | 57 / 0 |
-| COS-ORD-LGA:UA1255+UA2000 | ORD | 97% (304 of 313 days) | 5 | 4 | 0 | -400 / 189 / 222 / 287 | 0 / 0 |
-| HNL-ATL-BOS:DL1522+DL0705 | ATL | 64% (168 of 262 days) | 88 | 4 | 2 | -654 / 17 / 61 / 97 | 102 / 0 |
-| HNL-ATL-BOS:DL1522+DL0815 | ATL | 93% (270 of 289 days) | 10 | 9 | 0 | -272 / 86 / 139 / 178 | 75 / 0 |
-| HNL-ATL-BOS:DL1522+DL0959 | ATL | 97% (303 of 313 days) | 2 | 8 | 0 | -182 / 186 / 227 / 268 | 51 / 0 |
-| HNL-DEN-BOS:UA2010+UA0805 | DEN | 92% (309 of 336 days) | 26 | 1 | 0 | -83 / 53 / 85 / 120 | 28 / 0 |
-| HNL-DEN-BOS:UA2010+UA0945 | DEN | 99% (332 of 337 days) | 1 | 3 | 1 | 28 / 163 / 197 / 238 | 27 / 0 |
-| HNL-DFW-BOS:AA1745+AA0704 | DFW | 89% (200 of 224 days) | 22 | 1 | 1 | -268 / 45 / 75 / 107 | 14 / 0 |
-| HNL-DFW-BOS:AA1745+AA0845 | DFW | 95% (222 of 233 days) | 8 | 3 | 0 | -198 / 131 / 177 / 223 | 5 / 0 |
-| HNL-DFW-BOS:AA1855+AA0845 | DFW | 94% (237 of 253 days) | 12 | 4 | 0 | -249 / 68 / 145 / 201 | 3 / 0 |
-| HNL-LAX-BOS:AA2238+AA0820 | LAX | 87% (264 of 303 days) | 36 | 1 | 2 | -1036 / 42 / 144 / 243 | 14 / 0 |
-| HNL-LAX-BOS:DL2135+DL0700 | LAX | 95% (313 of 330 days) | 11 | 5 | 1 | -125 / 62 / 96 / 170 | 16 / 0 |
-| HNL-LAX-BOS:UA1320+UA2255 | LAX | 88% (217 of 247 days) | 27 | 2 | 1 | -91 / 43 / 92 / 165 | 18 / 0 |
-| HNL-LAX-BOS:UA2140+UA0835 | LAX | 97% (227 of 234 days) | 2 | 3 | 2 | -7 / 122 / 167 / 207 | 3 / 0 |
-| HNL-ORD-BOS:UA1715+UA0730 | ORD | 92% (325 of 352 days) | 23 | 2 | 2 | -163 / 51 / 86 / 115 | 12 / 0 |
-| HNL-ORD-BOS:UA1715+UA0920 | ORD | 99% (309 of 313 days) | 2 | 1 | 1 | -62 / 165 / 192 / 222 | 51 / 0 |
-| HNL-PHX-BOS:AA2225+AA0855 | PHX | 98% (288 of 293 days) | 5 | 0 | 0 | -593 / 71 / 121 / 168 | 1 / 0 |
-| IAH-ATL-LGA:DL0600+DL1030 | ATL | 94% (337 of 360 days) | 8 | 14 | 1 | -899 / 80 / 98 / 129 | 5 / 0 |
-| IAH-ATL-LGA:DL0600+DL1130 | ATL | 95% (284 of 300 days) | 7 | 9 | 0 | -839 / 140 / 157 / 194 | 65 / 0 |
-| IAH-ATL-LGA:DL0600+DL1230 | ATL | 95% (322 of 339 days) | 3 | 12 | 2 | -748 / 201 / 219 / 256 | 26 / 0 |
-| IAH-ATL-LGA:DL0705+DL1130 | ATL | 93% (276 of 298 days) | 16 | 6 | 0 | -808 / 66 / 89 / 118 | 61 / 0 |
-| IAH-ATL-LGA:DL0705+DL1230 | ATL | 95% (316 of 333 days) | 8 | 7 | 2 | -737 / 121 / 149 / 186 | 26 / 0 |
-| IAH-ATL-LGA:DL0705+DL1330 | ATL | 96% (307 of 320 days) | 5 | 6 | 2 | -611 / 182 / 212 / 246 | 39 / 0 |
-| IAH-ATL-LGA:DL0936+DL1330 | ATL | 85% (209 of 245 days) | 30 | 4 | 2 | -721 / 39 / 72 / 114 | 46 / 1 |
-| IAH-ATL-LGA:DL0936+DL1530 | ATL | 96% (272 of 284 days) | 2 | 9 | 1 | 26 / 131 / 192 / 252 | 7 / 1 |
-| IAH-ATL-LGA:DL1205+DL1700 | ATL | 92% (272 of 297 days) | 12 | 9 | 4 | -403 / 66 / 104 / 193 | 18 / 0 |
-| IAH-ATL-LGA:DL1205+DL1830 | ATL | 95% (289 of 304 days) | 4 | 7 | 4 | -314 / 141 / 196 / 275 | 11 / 0 |
-| IAH-ATL-LGA:DL1505+DL1930 | ATL | 77% (238 of 308 days) | 60 | 9 | 1 | -284 / 19 / 74 / 148 | 50 / 0 |
-| IAH-ATL-LGA:DL1505+DL2030 | ATL | 92% (218 of 238 days) | 10 | 10 | 0 | -271 / 86 / 162 / 229 | 120 / 0 |
-| IAH-ATL-LGA:DL1505+DL2130 | ATL | 92% (268 of 290 days) | 13 | 7 | 2 | -194 / 116 / 194 / 255 | 68 / 0 |
-| IAH-DEN-SFO:UA0515+UA0745 | DEN | 90% (281 of 311 days) | 26 | 4 | 0 | -313 / 47 / 75 / 114 | 0 / 0 |
-| IAH-DEN-SFO:UA0515+UA1005 | DEN | 97% (228 of 236 days) | 4 | 4 | 0 | -141 / 184 / 220 / 247 | 75 / 0 |
-| IAH-DEN-SFO:UA0720+UA1005 | DEN | 89% (257 of 289 days) | 26 | 5 | 1 | -567 / 48 / 80 / 113 | 76 / 0 |
-| IAH-DEN-SFO:UA0720+UA1133 | DEN | 96% (351 of 365 days) | 8 | 5 | 1 | -567 / 135 / 167 / 205 | 0 / 0 |
-| IAH-DEN-SFO:UA0825+UA1133 | DEN | 96% (349 of 364 days) | 10 | 4 | 1 | -242 / 70 / 99 / 129 | 0 / 0 |
-| IAH-DEN-SFO:UA0825+UA1336 | DEN | 98% (356 of 363 days) | 2 | 4 | 1 | -122 / 195 / 222 / 251 | 1 / 0 |
-| IAH-DEN-SFO:UA0940+UA1336 | DEN | 96% (350 of 365 days) | 13 | 2 | 0 | -688 / 87 / 142 / 182 | 0 / 0 |
-| IAH-DEN-SFO:UA1058+UA1336 | DEN | 80% (211 of 265 days) | 51 | 3 | 0 | -540 / 28 / 68 / 100 | 2 / 0 |
-| IAH-DEN-SFO:UA1058+UA1558 | DEN | 98% (260 of 266 days) | 1 | 5 | 0 | -367 / 173 / 212 / 255 | 1 / 0 |
-| IAH-DEN-SFO:UA1250+UA1558 | DEN | 92% (336 of 364 days) | 19 | 7 | 2 | -264 / 68 / 108 / 153 | 1 / 0 |
-| IAH-DEN-SFO:UA1250+UA1738 | DEN | 96% (347 of 363 days) | 6 | 8 | 2 | -78 / 170 / 215 / 263 | 2 / 0 |
-| IAH-DEN-SFO:UA1446+UA1738 | DEN | 85% (308 of 364 days) | 45 | 7 | 4 | -501 / 24 / 89 / 134 | 0 / 0 |
-| IAH-DEN-SFO:UA1446+UA1902 | DEN | 95% (327 of 345 days) | 8 | 5 | 5 | -202 / 118 / 175 / 232 | 19 / 0 |
-| IAH-DEN-SFO:UA1625+UA1902 | DEN | 77% (267 of 345 days) | 70 | 4 | 4 | -213 / 14 / 65 / 108 | 19 / 0 |
-| IAH-DEN-SFO:UA1625+UA2105 | DEN | 97% (266 of 274 days) | 3 | 4 | 1 | 1 / 151 / 182 / 231 | 90 / 0 |
-| IAH-DEN-SFO:UA1805+UA2105 | DEN | 83% (227 of 274 days) | 43 | 4 | 0 | -113 / 26 / 79 / 118 | 91 / 0 |
-| IAH-DFW-LGA:AA0500+AA0707 | DFW | 85% (269 of 318 days) | 35 | 14 | 0 | -1866 / 42 / 68 / 104 | 1 / 0 |
-| IAH-DFW-LGA:AA0500+AA0823 | DFW | 92% (276 of 301 days) | 7 | 17 | 1 | -1854 / 114 / 141 / 163 | 18 / 0 |
-| IAH-DFW-LGA:AA0500+AA0941 | DFW | 93% (271 of 291 days) | 5 | 15 | 0 | -1776 / 187 / 215 / 250 | 28 / 0 |
-| IAH-DFW-LGA:AA0600+AA0823 | DFW | 82% (280 of 340 days) | 42 | 17 | 1 | -310 / 40 / 68 / 97 | 23 / 0 |
-| IAH-DFW-LGA:AA0600+AA0941 | DFW | 92% (303 of 329 days) | 11 | 15 | 0 | -232 / 105 / 142 / 183 | 34 / 0 |
-| IAH-DFW-LGA:AA0600+AA1028 | DFW | 94% (270 of 287 days) | 7 | 8 | 2 | -188 / 167 / 191 / 229 | 76 / 0 |
-| IAH-DFW-LGA:AA0743+AA0941 | DFW | 39% (94 of 244 days) | 141 | 9 | 0 | -758 / -1 / 38 / 80 | 121 / 0 |
-| IAH-DFW-LGA:AA0743+AA1028 | DFW | 88% (254 of 289 days) | 25 | 8 | 2 | -713 / 47 / 82 / 123 | 76 / 0 |
-| IAH-DFW-LGA:AA0743+AA1143 | DFW | 90% (287 of 320 days) | 14 | 16 | 3 | -626 / 123 / 161 / 207 | 45 / 0 |
-| IAH-DFW-LGA:AA0743+AA1243 | DFW | 89% (202 of 226 days) | 5 | 15 | 4 | -575 / 168 / 215 / 280 | 139 / 0 |
-| IAH-DFW-LGA:AA0908+AA1143 | DFW | 84% (268 of 319 days) | 30 | 19 | 2 | -2152 / 43 / 84 / 127 | 45 / 0 |
-| IAH-DFW-LGA:AA0908+AA1243 | DFW | 90% (293 of 324 days) | 9 | 17 | 5 | -2008 / 100 / 150 / 203 | 40 / 0 |
-| IAH-DFW-LGA:AA1212+AA1440 | DFW | 75% (181 of 242 days) | 41 | 15 | 5 | -1093 / 1 / 72 / 130 | 118 / 0 |
-| IAH-DFW-LGA:AA1212+AA1541 | DFW | 87% (266 of 307 days) | 22 | 15 | 4 | -1022 / 69 / 130 / 181 | 53 / 0 |
-| IAH-DFW-LGA:AA1212+AA1645 | DFW | 88% (200 of 228 days) | 11 | 13 | 4 | -873 / 117 / 192 / 231 | 132 / 0 |
-| IAH-DFW-LGA:AA1424+AA1755 | DFW | 85% (251 of 296 days) | 27 | 16 | 2 | -387 / 52 / 137 / 190 | 68 / 0 |
-| IAH-DFW-LGA:AA1424+AA1902 | DFW | 86% (309 of 358 days) | 17 | 31 | 1 | -291 / 137 / 206 / 258 | 6 / 0 |
-| IAH-DFW-LGA:AA1625+AA1902 | DFW | 73% (222 of 304 days) | 49 | 31 | 2 | -1010 / 22 / 84 / 133 | 3 / 0 |
-| IAH-DFW-SFO:AA0500+AA0720 | DFW | 84% (238 of 282 days) | 29 | 15 | 0 | -1940 / 42 / 72 / 100 | 37 / 0 |
-| IAH-DFW-SFO:AA0500+AA0904 | DFW | 92% (295 of 319 days) | 8 | 16 | 0 | -1846 / 128 / 180 / 241 | 0 / 0 |
-| IAH-DFW-SFO:AA0600+AA0904 | DFW | 89% (321 of 361 days) | 24 | 16 | 0 | -261 / 49 / 113 / 166 | 2 / 0 |
-| IAH-DFW-SFO:AA0743+AA1115 | DFW | 89% (320 of 358 days) | 19 | 18 | 1 | -630 / 78 / 134 / 188 | 7 / 0 |
-| IAH-DFW-SFO:AA0908+AA1115 | DFW | 76% (182 of 239 days) | 37 | 19 | 1 | -1341 / 24 / 78 / 123 | 125 / 0 |
-| IAH-DFW-SFO:AA0908+AA1309 | DFW | 92% (246 of 267 days) | 8 | 13 | 0 | -2057 / 117 / 175 / 238 | 97 / 0 |
-| IAH-DFW-SFO:AA1019+AA1309 | DFW | 88% (229 of 260 days) | 18 | 13 | 0 | -3203 / 61 / 99 / 154 | 8 / 0 |
-| IAH-DFW-SFO:AA1212+AA1548 | DFW | 87% (307 of 351 days) | 25 | 16 | 3 | -926 / 75 / 143 / 201 | 9 / 0 |
-| IAH-DFW-SFO:AA1212+AA1714 | DFW | 93% (329 of 352 days) | 7 | 15 | 1 | -900 / 162 / 228 / 275 | 8 / 0 |
-| IAH-DFW-SFO:AA1424+AA1714 | DFW | 83% (297 of 356 days) | 44 | 15 | 0 | -436 / 31 / 98 / 140 | 8 / 0 |
-| IAH-DFW-SFO:AA1424+AA1857 | DFW | 90% (310 of 345 days) | 19 | 16 | 0 | -320 / 120 / 203 / 265 | 19 / 0 |
-| IAH-DFW-SFO:AA1625+AA1857 | DFW | 76% (221 of 290 days) | 46 | 23 | 0 | -1036 / 24 / 79 / 140 | 17 / 0 |
-| IAH-DFW-SFO:AA1625+AA2054 | DFW | 90% (207 of 230 days) | 5 | 17 | 1 | -835 / 128 / 195 / 235 | 77 / 0 |
-| IAH-DFW-SFO:AA1826+AA2054 | DFW | 68% (175 of 258 days) | 68 | 13 | 2 | -265 / -32 / 66 / 119 | 72 / 0 |
-| IAH-DFW-SFO:AA1826+AA2240 | DFW | 88% (214 of 243 days) | 14 | 14 | 1 | -165 / 72 / 172 / 244 | 87 / 0 |
-| IAH-DFW-SFO:UA1441+UA1950 | DFW | 96% (347 of 361 days) | 6 | 7 | 1 | -17 / 161 / 227 / 273 | 4 / 0 |
-| IAH-DFW-SFO:UA1627+UA1950 | DFW | 93% (264 of 285 days) | 17 | 4 | 0 | -121 / 56 / 117 / 157 | 3 / 0 |
-| IAH-DFW-SFO:UA1715+UA1950 | DFW | 79% (209 of 266 days) | 51 | 6 | 0 | -222 / -2 / 76 / 119 | 0 / 0 |
-| IAH-LAS-SFO:UA0730+UA1010 | LAS | 95% (216 of 228 days) | 10 | 2 | 0 | -25 / 57 / 82 / 129 | 45 / 0 |
-| IAH-LAS-SFO:UA0730+UA1151 | LAS | 99% (240 of 242 days) | 0 | 2 | 0 | 73 / 146 / 183 / 206 | 31 / 0 |
-| IAH-LAS-SFO:UA0940+UA1151 | LAS | 68% (173 of 255 days) | 76 | 6 | 0 | -144 / 21 / 54 / 80 | 110 / 0 |
-| IAH-LAS-SFO:UA0940+UA1340 | LAS | 96% (245 of 255 days) | 5 | 5 | 0 | -18 / 130 / 170 / 218 | 110 / 0 |
-| IAH-LAS-SFO:UA1212+UA1555 | LAS | 94% (322 of 343 days) | 15 | 5 | 1 | -205 / 79 / 141 / 186 | 22 / 0 |
-| IAH-LAX-SFO:DL0610+DL1020 | LAX | 95% (345 of 362 days) | 10 | 7 | 0 | -901 / 110 / 177 / 237 | 3 / 0 |
-| IAH-LAX-SFO:UA0515+UA0815 | LAX | 91% (253 of 278 days) | 21 | 3 | 1 | -91 / 49 / 89 / 122 | 41 / 0 |
-| IAH-LAX-SFO:UA0515+UA1030 | LAX | 98% (289 of 295 days) | 1 | 4 | 1 | 13 / 184 / 226 / 254 | 24 / 0 |
-| IAH-LAX-SFO:UA0720+UA1030 | LAX | 96% (321 of 335 days) | 7 | 7 | 0 | -18 / 65 / 90 / 120 | 30 / 0 |
-| IAH-LAX-SFO:UA1009+UA1345 | LAX | 93% (227 of 244 days) | 7 | 7 | 3 | -239 / 93 / 129 / 165 | 3 / 0 |
-| IAH-LAX-SFO:UA1225+UA1610 | LAX | 96% (338 of 353 days) | 9 | 6 | 0 | -135 / 88 / 129 / 169 | 12 / 0 |
-| IAH-LAX-SFO:UA1425+UA1906 | LAX | 96% (293 of 306 days) | 10 | 2 | 1 | -117 / 129 / 182 / 228 | 59 / 0 |
-| IAH-LAX-SFO:UA1623+UA1906 | LAX | 74% (209 of 281 days) | 68 | 3 | 1 | -239 / 21 / 63 / 102 | 83 / 0 |
-| IAH-LAX-SFO:UA1623+UA2130 | LAX | 98% (220 of 225 days) | 2 | 3 | 0 | -112 / 148 / 193 / 229 | 139 / 0 |
-| IAH-LAX-SFO:UA1820+UA2130 | LAX | 88% (197 of 225 days) | 27 | 1 | 0 | -177 / 26 / 84 / 116 | 133 / 0 |
-| IAH-LAX-SFO:UA1820+UA2235 | LAX | 96% (304 of 318 days) | 8 | 6 | 0 | -541 / 115 / 160 / 205 | 39 / 0 |
-| IAH-LAX-SFO:UA1950+UA2235 | LAX | 73% (234 of 319 days) | 81 | 4 | 0 | -625 / 19 / 60 / 110 | 45 / 0 |
-| IAH-ORD-LGA:AA0620+AA1012 | ORD | 89% (248 of 279 days) | 16 | 15 | 0 | -409 / 60 / 93 / 149 | 80 / 0 |
-| IAH-ORD-LGA:AA0620+AA1220 | ORD | 90% (283 of 316 days) | 7 | 23 | 3 | -221 / 178 / 217 / 316 | 43 / 0 |
-| IAH-ORD-LGA:AA1326+AA1710 | ORD | 75% (207 of 276 days) | 55 | 11 | 3 | -1070 / 19 / 73 / 172 | 60 / 0 |
-| IAH-ORD-LGA:UA0630+UA1000 | ORD | 73% (246 of 335 days) | 80 | 8 | 1 | -153 / 33 / 55 / 81 | 30 / 0 |
-| IAH-ORD-LGA:UA0630+UA1100 | ORD | 96% (351 of 365 days) | 4 | 8 | 2 | -46 / 91 / 113 / 144 | 0 / 0 |
-| IAH-ORD-LGA:UA0630+UA1200 | ORD | 96% (332 of 345 days) | 2 | 9 | 2 | 24 / 156 / 176 / 203 | 20 / 0 |
-| IAH-ORD-LGA:UA0630+UA1300 | ORD | 95% (286 of 300 days) | 0 | 10 | 4 | 90 / 215 / 237 / 292 | 65 / 0 |
-| IAH-ORD-LGA:UA0720+UA1100 | ORD | 84% (256 of 306 days) | 41 | 7 | 2 | -145 / 40 / 64 / 98 | 0 / 0 |
-| IAH-ORD-LGA:UA0720+UA1200 | ORD | 94% (283 of 301 days) | 9 | 7 | 2 | -286 / 101 / 126 / 155 | 5 / 0 |
-| IAH-ORD-LGA:UA0720+UA1300 | ORD | 93% (243 of 260 days) | 5 | 8 | 4 | -27 / 160 / 188 / 235 | 46 / 0 |
-| IAH-ORD-LGA:UA0720+UA1400 | ORD | 95% (255 of 268 days) | 2 | 8 | 3 | -244 / 222 / 248 / 277 | 38 / 0 |
-| IAH-ORD-LGA:UA0835+UA1200 | ORD | 79% (227 of 287 days) | 49 | 9 | 2 | -147 / 37 / 60 / 98 | 72 / 0 |
-| IAH-ORD-LGA:UA0835+UA1300 | ORD | 93% (275 of 296 days) | 5 | 11 | 5 | -16 / 92 / 121 / 171 | 63 / 0 |
-| IAH-ORD-LGA:UA0835+UA1400 | ORD | 95% (341 of 359 days) | 2 | 12 | 4 | -19 / 157 / 183 / 227 | 0 / 0 |
-| IAH-ORD-LGA:UA0835+UA1500 | ORD | 97% (233 of 239 days) | 0 | 5 | 1 | 89 / 213 / 239 / 282 | 120 / 0 |
-| IAH-ORD-LGA:UA0949+UA1400 | ORD | 92% (337 of 365 days) | 16 | 8 | 4 | -244 / 68 / 103 / 144 | 0 / 0 |
-| IAH-ORD-LGA:UA0949+UA1500 | ORD | 94% (305 of 323 days) | 5 | 11 | 2 | -187 / 127 / 162 / 232 | 42 / 0 |
-| IAH-ORD-LGA:UA0949+UA1600 | ORD | 96% (309 of 322 days) | 2 | 8 | 3 | -113 / 190 / 225 / 306 | 43 / 0 |
-| IAH-ORD-LGA:UA1200+UA1600 | ORD | 91% (292 of 322 days) | 19 | 8 | 3 | -43 / 58 / 80 / 151 | 43 / 0 |
-| IAH-ORD-LGA:UA1200+UA1700 | ORD | 96% (302 of 314 days) | 2 | 9 | 1 | 33 / 117 / 142 / 207 | 51 / 0 |
-| IAH-ORD-LGA:UA1200+UA1800 | ORD | 96% (350 of 364 days) | 2 | 8 | 4 | -79 / 179 / 202 / 265 | 1 / 0 |
-| IAH-ORD-LGA:UA1200+UA1830 | ORD | 96% (286 of 297 days) | 0 | 10 | 1 | 88 / 205 / 230 / 301 | 68 / 0 |
-| IAH-ORD-LGA:UA1420+UA1800 | ORD | 78% (285 of 364 days) | 65 | 9 | 5 | -157 / 17 / 66 / 128 | 1 / 0 |
-| IAH-ORD-LGA:UA1420+UA1830 | ORD | 88% (260 of 297 days) | 24 | 11 | 2 | -154 / 53 / 95 / 165 | 68 / 0 |
-| IAH-ORD-LGA:UA1420+UA2000 | ORD | 95% (343 of 362 days) | 11 | 7 | 1 | -98 / 140 / 185 / 247 | 3 / 0 |
-| IAH-PHX-SFO:AA0825+AA1032 | PHX | 74% (223 of 303 days) | 71 | 9 | 0 | -414 / 26 / 60 / 94 | 35 / 0 |
-| LAX-ATL-DCA:DL0600+DL1537 | ATL | 94% (339 of 361 days) | 6 | 8 | 8 | -186 / 119 / 147 / 192 | 4 / 0 |
-| LAX-ATL-DCA:DL0600+DL1640 | ATL | 95% (343 of 360 days) | 3 | 11 | 3 | -117 / 184 / 210 / 253 | 5 / 0 |
-| LAX-ATL-DCA:DL0715+DL1537 | ATL | 90% (266 of 295 days) | 23 | 1 | 5 | -472 / 49 / 85 / 132 | 70 / 0 |
-| LAX-ATL-DCA:DL0715+DL1640 | ATL | 95% (343 of 360 days) | 8 | 7 | 2 | -401 / 100 / 143 / 186 | 5 / 0 |
-| LAX-ATL-DCA:DL0715+DL1745 | ATL | 96% (320 of 334 days) | 4 | 8 | 2 | -284 / 168 / 211 / 258 | 31 / 0 |
-| LAX-ATL-DCA:DL0825+DL1640 | ATL | 83% (242 of 290 days) | 43 | 4 | 1 | -227 / 32 / 77 / 116 | 74 / 0 |
-| LAX-ATL-DCA:DL0825+DL1745 | ATL | 92% (305 of 333 days) | 17 | 9 | 2 | -402 / 79 / 138 / 190 | 31 / 0 |
-| LAX-ATL-DCA:DL0825+DL1855 | ATL | 93% (331 of 357 days) | 7 | 14 | 5 | -360 / 151 / 203 / 252 | 7 / 0 |
-| LAX-ATL-DCA:DL1056+DL1955 | ATL | 92% (232 of 252 days) | 9 | 4 | 7 | -54 / 68 / 115 / 160 | 33 / 0 |
-| LAX-ATL-DCA:DL1056+DL2055 | ATL | 95% (227 of 238 days) | 2 | 7 | 2 | 11 / 133 / 181 / 252 | 47 / 0 |
-| LAX-ATL-DCA:DL1056+DL2159 | ATL | 96% (229 of 239 days) | 0 | 8 | 2 | 76 / 187 / 230 / 282 | 46 / 0 |
-| LAX-ATL-DCA:DL1215+DL2055 | ATL | 89% (204 of 228 days) | 16 | 7 | 1 | -353 / 54 / 98 / 161 | 64 / 0 |
-| LAX-ATL-DCA:DL1215+DL2159 | ATL | 91% (255 of 280 days) | 8 | 12 | 5 | -293 / 106 / 156 / 203 | 12 / 0 |
-| LAX-ATL-DCA:DL1325+DL2159 | ATL | 82% (223 of 271 days) | 37 | 6 | 5 | -429 / 28 / 80 / 132 | 1 / 0 |
-| LAX-ATL-DCA:DL2250+DL0715 | ATL | 80% (227 of 282 days) | 47 | 7 | 1 | -80 / 34 / 77 / 101 | 36 / 0 |
-| LAX-ATL-DCA:DL2250+DL0919 | ATL | 98% (306 of 313 days) | 0 | 7 | 0 | 54 / 161 / 202 / 238 | 5 / 0 |
-| LAX-ATL-DCA:DL2359+DL0919 | ATL | 92% (222 of 240 days) | 12 | 6 | 0 | -432 / 71 / 124 / 162 | 4 / 0 |
-| LAX-ATL-DCA:DL2359+DL1105 | ATL | 97% (219 of 225 days) | 2 | 4 | 0 | -335 / 163 / 230 / 271 | 19 / 0 |
-| LAX-ATL-LGA:DL0600+DL1530 | ATL | 94% (324 of 344 days) | 6 | 13 | 1 | -204 / 99 / 135 / 185 | 21 / 0 |
-| LAX-ATL-LGA:DL0600+DL1700 | ATL | 95% (319 of 337 days) | 1 | 13 | 4 | -134 / 190 / 227 / 280 | 28 / 0 |
-| LAX-ATL-LGA:DL0715+DL1530 | ATL | 78% (223 of 286 days) | 58 | 4 | 1 | -227 / 32 / 71 / 118 | 79 / 0 |
-| LAX-ATL-LGA:DL0715+DL1700 | ATL | 96% (323 of 337 days) | 4 | 7 | 3 | -322 / 118 / 157 / 217 | 28 / 0 |
-| LAX-ATL-LGA:DL0825+DL1700 | ATL | 84% (281 of 333 days) | 43 | 6 | 3 | -492 / 41 / 84 / 139 | 31 / 0 |
-| LAX-ATL-LGA:DL0825+DL1830 | ATL | 95% (333 of 352 days) | 10 | 7 | 2 | -113 / 102 / 174 / 230 | 12 / 0 |
-| LAX-ATL-LGA:DL0825+DL1930 | ATL | 96% (320 of 334 days) | 5 | 7 | 2 | -340 / 164 / 234 / 295 | 30 / 0 |
-| LAX-ATL-LGA:DL1056+DL1930 | ATL | 87% (209 of 239 days) | 26 | 4 | 0 | -73 / 35 / 94 / 144 | 46 / 0 |
-| LAX-ATL-LGA:DL1056+DL2130 | ATL | 97% (271 of 278 days) | 2 | 4 | 1 | 40 / 149 / 210 / 256 | 7 / 0 |
-| LAX-ATL-LGA:DL1215+DL2130 | ATL | 93% (207 of 222 days) | 11 | 3 | 1 | -315 / 74 / 123 / 171 | 70 / 0 |
-| LAX-ATL-LGA:DL2145+DL0730 | ATL | 97% (214 of 220 days) | 2 | 3 | 1 | -24 / 117 / 152 / 174 | 22 / 0 |
-| LAX-ATL-LGA:DL2145+DL0830 | ATL | 97% (230 of 237 days) | 2 | 4 | 1 | -4 / 177 / 211 / 234 | 5 / 0 |
-| LAX-ATL-LGA:DL2250+DL0730 | ATL | 88% (240 of 273 days) | 25 | 6 | 2 | -107 / 46 / 87 / 114 | 45 / 0 |
-| LAX-ATL-LGA:DL2250+DL0830 | ATL | 96% (301 of 313 days) | 7 | 5 | 0 | -22 / 106 / 149 / 176 | 5 / 0 |
-| LAX-ATL-LGA:DL2250+DL0930 | ATL | 99% (264 of 267 days) | 0 | 2 | 1 | 48 / 176 / 211 / 236 | 51 / 0 |
-| LAX-ATL-LGA:DL2359+DL0830 | ATL | 75% (180 of 239 days) | 53 | 6 | 0 | -479 / 20 / 74 / 99 | 5 / 0 |
-| LAX-ATL-LGA:DL2359+DL1030 | ATL | 97% (232 of 239 days) | 1 | 5 | 1 | -357 / 142 / 197 / 225 | 5 / 0 |
-| LAX-DEN-DCA:UA0500+UA0940 | DEN | 94% (344 of 365 days) | 12 | 7 | 2 | -87 / 53 / 85 / 116 | 0 / 0 |
-| LAX-DEN-LGA:UA0500+UA0958 | DEN | 97% (321 of 332 days) | 4 | 3 | 4 | -80 / 78 / 99 / 126 | 33 / 0 |
-| LAX-DEN-LGA:UA0500+UA1142 | DEN | 97% (291 of 300 days) | 1 | 4 | 4 | 23 / 174 / 209 / 244 | 65 / 0 |
-| LAX-DEN-LGA:UA0700+UA1142 | DEN | 92% (276 of 300 days) | 17 | 2 | 5 | -268 / 59 / 84 / 123 | 65 / 0 |
-| LAX-DEN-LGA:UA0700+UA1405 | DEN | 97% (353 of 365 days) | 2 | 3 | 7 | -78 / 207 / 228 / 305 | 0 / 0 |
-| LAX-DEN-LGA:UA0852+UA1405 | DEN | 96% (349 of 365 days) | 8 | 2 | 6 | -36 / 88 / 119 / 198 | 0 / 0 |
-| LAX-DEN-LGA:UA0852+UA1551 | DEN | 97% (305 of 313 days) | 0 | 3 | 5 | 54 / 205 / 229 / 299 | 52 / 0 |
-| LAX-DEN-LGA:UA1100+UA1551 | DEN | 89% (280 of 313 days) | 21 | 7 | 5 | -357 / 58 / 98 / 171 | 45 / 0 |
-| LAX-DEN-LGA:UA1100+UA1740 | DEN | 96% (287 of 299 days) | 4 | 5 | 3 | -231 / 179 / 203 / 248 | 59 / 0 |
-| LAX-DEN-LGA:UA1245+UA1740 | DEN | 91% (263 of 288 days) | 18 | 1 | 6 | -265 / 61 / 99 / 140 | 56 / 0 |
-| LAX-DFW-DCA:AA0055+AA0701 | DFW | 91% (234 of 258 days) | 20 | 2 | 2 | -271 / 52 / 78 / 104 | 2 / 0 |
-| LAX-DFW-DCA:AA0055+AA0819 | DFW | 97% (247 of 255 days) | 1 | 6 | 1 | -98 / 133 / 161 / 188 | 5 / 0 |
-| LAX-DFW-DCA:AA0600+AA1224 | DFW | 91% (324 of 355 days) | 20 | 8 | 3 | -561 / 58 / 86 / 117 | 1 / 0 |
-| LAX-DFW-DCA:AA0600+AA1505 | DFW | 95% (227 of 239 days) | 2 | 5 | 5 | -466 / 216 / 244 / 296 | 117 / 0 |
-| LAX-DFW-DCA:AA0700+AA1505 | DFW | 93% (324 of 350 days) | 7 | 11 | 8 | -595 / 163 / 191 / 240 | 1 / 0 |
-| LAX-DFW-DCA:AA0915+AA1505 | DFW | 69% (194 of 280 days) | 69 | 12 | 5 | -558 / -33 / 60 / 104 | 48 / 0 |
-| LAX-DFW-DCA:AA0915+AA1702 | DFW | 85% (277 of 327 days) | 20 | 22 | 8 | -548 / 102 / 176 / 231 | 1 / 0 |
-| LAX-DFW-DCA:AA1130+AA1902 | DFW | 89% (215 of 241 days) | 7 | 17 | 2 | -424 / 112 / 167 / 214 | 3 / 0 |
-| LAX-DFW-DCA:AA1228+AA1902 | DFW | 86% (311 of 361 days) | 29 | 17 | 4 | -506 / 48 / 102 / 147 | 3 / 0 |
-| LAX-DFW-DCA:AA1228+AA2050 | DFW | 92% (318 of 344 days) | 6 | 18 | 2 | -410 / 165 / 210 / 261 | 20 / 0 |
-| LAX-DFW-DCA:AA1340+AA2050 | DFW | 90% (302 of 337 days) | 19 | 15 | 1 | -236 / 75 / 136 / 198 | 18 / 0 |
-| LAX-DFW-DCA:AA1440+AA2050 | DFW | 84% (288 of 344 days) | 40 | 15 | 1 | -249 / 37 / 78 / 128 | 20 / 0 |
-| LAX-DFW-DCA:AA2359+AA0701 | DFW | 94% (329 of 351 days) | 10 | 8 | 4 | -414 / 81 / 127 / 148 | 1 / 0 |
-| LAX-DFW-DCA:AA2359+AA0819 | DFW | 94% (326 of 348 days) | 5 | 15 | 2 | -337 / 166 / 205 / 234 | 4 / 0 |
-| LAX-DFW-LGA:AA0055+AA0707 | DFW | 93% (237 of 256 days) | 16 | 2 | 1 | -237 / 58 / 95 / 128 | 4 / 0 |
-| LAX-DFW-LGA:AA0055+AA0823 | DFW | 97% (241 of 248 days) | 0 | 5 | 2 | 75 / 131 / 163 / 189 | 12 / 0 |
-| LAX-DFW-LGA:AA0055+AA0941 | DFW | 99% (230 of 233 days) | 1 | 2 | 0 | 13 / 203 / 233 / 265 | 27 / 0 |
-| LAX-DFW-LGA:AA0600+AA1243 | DFW | 92% (295 of 319 days) | 10 | 7 | 7 | -540 / 77 / 113 / 164 | 37 / 0 |
-| LAX-DFW-LGA:AA0600+AA1440 | DFW | 93% (220 of 236 days) | 3 | 9 | 4 | -479 / 203 / 230 / 290 | 120 / 0 |
-| LAX-DFW-LGA:AA0700+AA1440 | DFW | 92% (213 of 232 days) | 4 | 10 | 5 | -569 / 146 / 173 / 224 | 119 / 0 |
-| LAX-DFW-LGA:AA0700+AA1541 | DFW | 94% (281 of 300 days) | 4 | 10 | 5 | -516 / 200 / 225 / 275 | 51 / 0 |
-| LAX-DFW-LGA:AA0915+AA1541 | DFW | 78% (213 of 273 days) | 43 | 12 | 5 | -609 / 1 / 91 / 131 | 55 / 0 |
-| LAX-DFW-LGA:AA0915+AA1755 | DFW | 84% (223 of 265 days) | 18 | 19 | 5 | -475 / 129 / 225 / 287 | 63 / 0 |
-| LAX-DFW-LGA:AA1130+AA1902 | DFW | 88% (212 of 241 days) | 8 | 18 | 3 | -414 / 127 / 173 / 217 | 3 / 0 |
-| LAX-DFW-LGA:AA1228+AA1902 | DFW | 84% (300 of 359 days) | 30 | 26 | 3 | -432 / 50 / 103 / 145 | 5 / 0 |
-| LAX-DFW-LGA:AA2359+AA0610 | DFW | 78% (219 of 280 days) | 51 | 7 | 3 | -467 / 29 / 74 / 101 | 72 / 0 |
-| LAX-DFW-LGA:AA2359+AA0707 | DFW | 94% (319 of 340 days) | 11 | 7 | 3 | -412 / 95 / 134 / 167 | 12 / 0 |
-| LAX-DFW-LGA:AA2359+AA0823 | DFW | 95% (313 of 330 days) | 3 | 10 | 4 | -312 / 162 / 209 / 239 | 22 / 0 |
-| LAX-ORD-DCA:AA0600+AA1330 | ORD | 94% (338 of 361 days) | 10 | 7 | 6 | -669 / 69 / 97 / 156 | 0 / 0 |
-| LAX-ORD-DCA:AA0949+AA1917 | ORD | 94% (293 of 313 days) | 8 | 8 | 4 | -412 / 107 / 203 / 262 | 5 / 0 |
-| LAX-ORD-DCA:AA1116+AA1917 | ORD | 87% (233 of 268 days) | 26 | 7 | 2 | -473 / 41 / 111 / 173 | 2 / 0 |
-| LAX-ORD-DCA:AA1116+AA2028 | ORD | 92% (246 of 268 days) | 8 | 12 | 2 | -273 / 137 / 186 / 278 | 2 / 0 |
-| LAX-ORD-DCA:AA1327+AA2028 | ORD | 66% (229 of 346 days) | 92 | 20 | 5 | -485 / 13 / 63 / 172 | 2 / 0 |
-| LAX-ORD-DCA:AA2259+AA0605 | ORD | 76% (231 of 303 days) | 63 | 7 | 2 | -673 / 19 / 65 / 89 | 15 / 0 |
-| LAX-ORD-DCA:AA2259+AA0805 | ORD | 93% (296 of 317 days) | 10 | 11 | 0 | -549 / 145 / 191 / 249 | 1 / 0 |
-| LAX-ORD-DCA:AA2359+AA0805 | ORD | 92% (221 of 239 days) | 12 | 6 | 0 | -991 / 84 / 127 / 163 | 1 / 0 |
-| LAX-ORD-DCA:UA0600+UA1400 | ORD | 97% (242 of 250 days) | 1 | 4 | 3 | -6 / 114 / 138 / 189 | 1 / 0 |
-| LAX-ORD-DCA:UA0600+UA1500 | ORD | 97% (219 of 226 days) | 0 | 5 | 2 | 59 / 173 / 196 / 241 | 25 / 0 |
-| LAX-ORD-DCA:UA0700+UA1400 | ORD | 88% (301 of 344 days) | 36 | 4 | 3 | -527 / 44 / 69 / 124 | 0 / 0 |
-| LAX-ORD-DCA:UA0700+UA1500 | ORD | 95% (296 of 310 days) | 7 | 6 | 1 | -462 / 101 / 129 / 176 | 34 / 0 |
-| LAX-ORD-DCA:UA0700+UA1600 | ORD | 95% (274 of 287 days) | 4 | 7 | 2 | -394 / 163 / 186 / 257 | 57 / 0 |
-| LAX-ORD-DCA:UA0820+UA1600 | ORD | 94% (281 of 300 days) | 10 | 6 | 3 | -54 / 76 / 103 / 159 | 59 / 0 |
-| LAX-ORD-DCA:UA0820+UA1800 | ORD | 97% (348 of 359 days) | 1 | 7 | 3 | 32 / 196 / 225 / 286 | 0 / 0 |
-| LAX-ORD-DCA:UA1035+UA1800 | ORD | 88% (311 of 352 days) | 30 | 9 | 2 | -205 / 48 / 90 / 142 | 1 / 0 |
-| LAX-ORD-DCA:UA1035+UA1940 | ORD | 95% (332 of 349 days) | 3 | 12 | 2 | -33 / 148 / 195 / 259 | 4 / 0 |
-| LAX-ORD-DCA:UA1240+UA1940 | ORD | 63% (224 of 353 days) | 108 | 18 | 3 | -526 / 17 / 56 / 128 | 4 / 0 |
-| LAX-ORD-LGA:AA0600+AA1450 | ORD | 94% (286 of 304 days) | 6 | 7 | 5 | -668 / 151 / 177 / 232 | 57 / 0 |
-| LAX-ORD-LGA:AA0745+AA1710 | ORD | 93% (241 of 260 days) | 5 | 13 | 1 | -474 / 172 / 209 / 277 | 9 / 0 |
-| LAX-ORD-LGA:AA0949+AA1710 | ORD | 85% (209 of 245 days) | 25 | 9 | 2 | -550 / 42 / 84 / 131 | 73 / 0 |
-| LAX-ORD-LGA:AA2259+AA0601 | ORD | 78% (210 of 268 days) | 48 | 8 | 2 | -620 / 20 / 65 / 100 | 50 / 0 |
-| LAX-ORD-LGA:AA2259+AA0719 | ORD | 94% (266 of 282 days) | 12 | 3 | 1 | -592 / 86 / 131 / 168 | 36 / 0 |
-| LAX-ORD-LGA:AA2259+AA0819 | ORD | 95% (225 of 237 days) | 8 | 4 | 0 | -528 / 152 / 198 / 239 | 81 / 0 |
-| LAX-ORD-LGA:UA0600+UA1400 | ORD | 95% (239 of 251 days) | 2 | 7 | 3 | -7 / 114 / 134 / 172 | 0 / 0 |
-| LAX-ORD-LGA:UA0600+UA1500 | ORD | 96% (213 of 222 days) | 0 | 7 | 2 | 72 / 171 / 194 / 261 | 29 / 0 |
-| LAX-ORD-LGA:UA0700+UA1400 | ORD | 87% (299 of 344 days) | 34 | 7 | 4 | -527 / 44 / 66 / 122 | 0 / 0 |
-| LAX-ORD-LGA:UA0700+UA1500 | ORD | 94% (292 of 309 days) | 5 | 10 | 2 | -468 / 103 / 128 / 193 | 35 / 0 |
-| LAX-ORD-LGA:UA0700+UA1600 | ORD | 95% (286 of 301 days) | 5 | 7 | 3 | -402 / 164 / 190 / 272 | 43 / 0 |
-| LAX-ORD-LGA:UA0700+UA1700 | ORD | 95% (254 of 266 days) | 3 | 8 | 1 | -347 / 216 / 244 / 304 | 78 / 0 |
-| LAX-ORD-LGA:UA0820+UA1600 | ORD | 94% (302 of 322 days) | 9 | 7 | 4 | -52 / 76 / 102 / 174 | 37 / 0 |
-| LAX-ORD-LGA:UA0820+UA1700 | ORD | 96% (300 of 314 days) | 5 | 7 | 2 | 4 / 135 / 162 / 228 | 45 / 0 |
-| LAX-ORD-LGA:UA0820+UA1800 | ORD | 97% (347 of 359 days) | 1 | 7 | 4 | 42 / 198 / 225 / 287 | 0 / 0 |
-| LAX-ORD-LGA:UA0820+UA1830 | ORD | 96% (272 of 282 days) | 0 | 9 | 1 | 95 / 229 / 251 / 313 | 77 / 0 |
-| LAX-ORD-LGA:UA1035+UA1800 | ORD | 90% (316 of 352 days) | 26 | 6 | 4 | -251 / 50 / 92 / 145 | 1 / 0 |
-| LAX-ORD-LGA:UA1035+UA1830 | ORD | 94% (274 of 292 days) | 8 | 9 | 1 | -179 / 82 / 120 / 182 | 61 / 0 |
-| LAX-ORD-LGA:UA1035+UA2000 | ORD | 97% (341 of 350 days) | 3 | 6 | 0 | -124 / 173 / 212 / 282 | 3 / 0 |
-| LAX-ORD-LGA:UA1240+UA2000 | ORD | 84% (298 of 354 days) | 43 | 11 | 2 | -490 / 36 / 74 / 141 | 3 / 0 |
-| LAX-ORD-LGA:UA2359+UA0700 | ORD | 80% (209 of 261 days) | 47 | 5 | 0 | -629 / 28 / 69 / 92 | 12 / 0 |
-| LAX-ORD-LGA:UA2359+UA0800 | ORD | 96% (262 of 273 days) | 7 | 4 | 0 | -565 / 88 / 130 / 157 | 0 / 0 |
-| LAX-ORD-LGA:UA2359+UA0900 | ORD | 97% (216 of 222 days) | 3 | 3 | 0 | -509 / 146 / 191 / 215 | 51 / 0 |
-| LAX-PHX-DCA:AA0601+AA0849 | PHX | 91% (320 of 350 days) | 27 | 1 | 2 | -866 / 52 / 76 / 95 | 1 / 0 |
-| LAX-PHX-DCA:AA0950+AA1309 | PHX | 92% (311 of 338 days) | 19 | 3 | 5 | -843 / 60 / 101 / 134 | 5 / 0 |
-| LAX-PHX-DCA:AA1933+AA2346 | PHX | 98% (223 of 228 days) | 1 | 4 | 0 | 25 / 120 / 163 / 182 | 113 / 0 |
-| LGA-ATL-LAX:DL0600+DL1020 | ATL | 97% (343 of 353 days) | 3 | 7 | 0 | -106 / 99 / 127 / 163 | 12 / 0 |
-| LGA-ATL-LAX:DL0600+DL1125 | ATL | 98% (238 of 243 days) | 1 | 4 | 0 | -44 / 169 / 193 / 230 | 122 / 0 |
-| LGA-ATL-LAX:DL0659+DL1020 | ATL | 85% (238 of 280 days) | 36 | 5 | 1 | -53 / 42 / 67 / 101 | 18 / 0 |
-| LGA-ATL-LAX:DL0659+DL1252 | ATL | 97% (288 of 296 days) | 0 | 6 | 2 | 113 / 181 / 218 / 257 | 2 / 0 |
-| LGA-ATL-LAX:DL0759+DL1125 | ATL | 91% (217 of 239 days) | 18 | 4 | 0 | -332 / 51 / 79 / 114 | 102 / 0 |
-| LGA-ATL-LAX:DL0759+DL1252 | ATL | 96% (324 of 337 days) | 5 | 7 | 1 | -183 / 125 / 164 / 204 | 4 / 0 |
-| LGA-ATL-LAX:DL0900+DL1252 | ATL | 92% (328 of 355 days) | 23 | 3 | 1 | -609 / 56 / 93 / 127 | 2 / 0 |
-| LGA-ATL-LAX:DL0900+DL1400 | ATL | 95% (220 of 231 days) | 7 | 4 | 0 | -550 / 138 / 164 / 192 | 126 / 0 |
-| LGA-ATL-LAX:DL0900+DL1500 | ATL | 96% (265 of 277 days) | 7 | 5 | 0 | -475 / 174 / 221 / 252 | 80 / 0 |
-| LGA-ATL-LAX:DL0959+DL1500 | ATL | 96% (241 of 250 days) | 5 | 4 | 0 | -325 / 115 / 164 / 194 | 64 / 0 |
-| LGA-ATL-LAX:DL1059+DL1400 | ATL | 59% (131 of 223 days) | 88 | 4 | 0 | -231 / 20 / 50 / 74 | 132 / 0 |
-| LGA-ATL-LAX:DL1059+DL1500 | ATL | 91% (253 of 277 days) | 16 | 7 | 1 | -111 / 64 / 107 / 138 | 78 / 0 |
-| LGA-ATL-LAX:DL1059+DL1650 | ATL | 98% (255 of 260 days) | 2 | 2 | 1 | -60 / 189 / 221 / 268 | 95 / 0 |
-| LGA-ATL-LAX:DL1200+DL1650 | ATL | 98% (234 of 239 days) | 3 | 1 | 1 | -122 / 119 / 156 / 200 | 88 / 0 |
-| LGA-ATL-LAX:DL1259+DL1650 | ATL | 92% (216 of 234 days) | 17 | 1 | 0 | -410 / 55 / 100 / 142 | 85 / 0 |
-| LGA-ATL-LAX:DL1259+DL1836 | ATL | 97% (291 of 299 days) | 5 | 2 | 1 | -347 / 151 / 204 / 257 | 20 / 0 |
-| LGA-ATL-LAX:DL1359+DL1836 | ATL | 94% (264 of 280 days) | 8 | 5 | 3 | -235 / 93 / 142 / 193 | 21 / 0 |
-| LGA-ATL-LAX:DL1359+DL1959 | ATL | 97% (221 of 228 days) | 1 | 5 | 1 | 22 / 183 / 233 / 282 | 73 / 0 |
-| LGA-ATL-LAX:DL1500+DL1836 | ATL | 81% (237 of 294 days) | 52 | 3 | 2 | -263 / 23 / 72 / 124 | 20 / 0 |
-| LGA-ATL-LAX:DL1500+DL1959 | ATL | 95% (234 of 246 days) | 8 | 4 | 0 | -160 / 112 / 162 / 215 | 68 / 0 |
-| LGA-ATL-LAX:DL1600+DL1959 | ATL | 84% (208 of 248 days) | 32 | 8 | 0 | -389 / 31 / 97 / 149 | 40 / 0 |
-| LGA-DEN-LAX:UA0715+UA1126 | DEN | 97% (329 of 340 days) | 8 | 3 | 0 | -283 / 81 / 124 / 173 | 0 / 0 |
-| LGA-DEN-LAX:UA1000+UA1328 | DEN | 88% (226 of 257 days) | 25 | 6 | 0 | -231 / 46 / 81 / 118 | 0 / 0 |
-| LGA-DEN-LAX:UA1225+UA1600 | DEN | 91% (333 of 364 days) | 21 | 2 | 8 | -1047 / 56 / 90 / 146 | 0 / 0 |
-| LGA-DEN-LAX:UA1225+UA1740 | DEN | 97% (348 of 357 days) | 2 | 1 | 6 | -16 / 158 / 193 / 238 | 7 / 0 |
-| LGA-DEN-LAX:UA1518+UA1935 | DEN | 91% (223 of 245 days) | 20 | 1 | 1 | -309 / 76 / 123 / 184 | 0 / 0 |
-| LGA-DEN-LAX:UA1518+UA2120 | DEN | 97% (213 of 220 days) | 5 | 1 | 1 | -292 / 144 / 202 / 244 | 25 / 0 |
-| LGA-DEN-LAX:UA1655+UA2120 | DEN | 89% (240 of 271 days) | 26 | 3 | 2 | -256 / 47 / 114 / 163 | 54 / 0 |
-| LGA-DFW-LAX:AA0730+AA1311 | DFW | 96% (280 of 292 days) | 1 | 10 | 1 | 13 / 142 / 180 / 241 | 27 / 0 |
-| LGA-DFW-LAX:AA0830+AA1311 | DFW | 92% (303 of 328 days) | 18 | 4 | 3 | -654 / 68 / 117 / 170 | 37 / 0 |
-| LGA-DFW-LAX:AA0830+AA1400 | DFW | 95% (227 of 240 days) | 2 | 8 | 3 | -535 / 122 / 171 / 209 | 125 / 0 |
-| LGA-DFW-LAX:AA0830+AA1500 | DFW | 97% (262 of 271 days) | 2 | 5 | 2 | -534 / 188 / 235 / 295 | 94 / 0 |
-| LGA-DFW-LAX:AA1354+AA1830 | DFW | 84% (186 of 222 days) | 30 | 5 | 1 | -238 / 23 / 119 / 178 | 109 / 0 |
-| LGA-DFW-LAX:AA1600+AA2121 | DFW | 88% (218 of 247 days) | 11 | 17 | 1 | -176 / 86 / 148 / 210 | 59 / 0 |
-| LGA-DFW-LAX:AA1700+AA2121 | DFW | 75% (198 of 263 days) | 57 | 8 | 0 | -241 / 12 / 83 / 148 | 69 / 0 |
-| LGA-DFW-LAX:AA1700+AA2233 | DFW | 89% (204 of 230 days) | 17 | 8 | 1 | -152 / 61 / 159 / 223 | 102 / 0 |
-| LGA-DFW-LAX:DL1130+DL1600 | DFW | 81% (249 of 307 days) | 53 | 3 | 2 | -221 / 19 / 95 / 138 | 14 / 0 |
-| LGA-ORD-LAX:AA0600+AA0825 | ORD | 77% (203 of 262 days) | 49 | 8 | 2 | -203 / 32 / 64 / 121 | 31 / 0 |
-| LGA-ORD-LAX:AA0600+AA0951 | ORD | 94% (271 of 287 days) | 8 | 7 | 1 | -147 / 121 / 148 / 182 | 6 / 0 |
-| LGA-ORD-LAX:AA0725+AA0951 | ORD | 82% (237 of 289 days) | 45 | 7 | 0 | -467 / 36 / 64 / 96 | 1 / 0 |
-| LGA-ORD-LAX:AA1200+AA1515 | ORD | 88% (245 of 278 days) | 28 | 5 | 0 | -98 / 43 / 91 / 136 | 47 / 0 |
-| LGA-ORD-LAX:AA1605+AA1904 | ORD | 80% (189 of 235 days) | 42 | 3 | 1 | -326 / 7 / 80 / 142 | 116 / 0 |
-| LGA-ORD-LAX:AA1605+AA2025 | ORD | 92% (308 of 336 days) | 18 | 9 | 1 | -741 / 69 / 160 / 223 | 15 / 0 |
-| LGA-ORD-LAX:UA0625+UA0900 | ORD | 91% (333 of 365 days) | 19 | 11 | 2 | -46 / 52 / 70 / 101 | 0 / 0 |
-| LGA-ORD-LAX:UA0625+UA1045 | ORD | 98% (305 of 312 days) | 0 | 5 | 2 | 58 / 153 / 176 / 213 | 53 / 0 |
-| LGA-ORD-LAX:UA0725+UA1045 | ORD | 96% (291 of 304 days) | 5 | 8 | 0 | -458 / 85 / 112 / 155 | 53 / 0 |
-| LGA-ORD-LAX:UA0725+UA1255 | ORD | 98% (291 of 298 days) | 1 | 6 | 0 | -324 / 216 / 244 / 282 | 59 / 0 |
-| LGA-ORD-LAX:UA0825+UA1255 | ORD | 97% (329 of 339 days) | 4 | 5 | 1 | -105 / 167 / 190 / 221 | 0 / 0 |
-| LGA-ORD-LAX:UA0920+UA1255 | ORD | 95% (303 of 320 days) | 8 | 8 | 1 | -356 / 104 / 135 / 181 | 0 / 0 |
-| LGA-ORD-LAX:UA0920+UA1400 | ORD | 95% (277 of 291 days) | 6 | 7 | 1 | -251 / 170 / 199 / 224 | 29 / 0 |
-| LGA-ORD-LAX:UA1025+UA1255 | ORD | 90% (326 of 364 days) | 34 | 4 | 0 | -591 / 46 / 73 / 103 | 0 / 0 |
-| LGA-ORD-LAX:UA1025+UA1400 | ORD | 95% (307 of 324 days) | 15 | 2 | 0 | -508 / 108 / 133 / 160 | 40 / 0 |
-| LGA-ORD-LAX:UA1025+UA1540 | ORD | 98% (355 of 364 days) | 5 | 4 | 0 | -418 / 206 / 236 / 268 | 0 / 0 |
-| LGA-ORD-LAX:UA1125+UA1400 | ORD | 88% (256 of 291 days) | 33 | 2 | 0 | -123 / 42 / 69 / 99 | 28 / 0 |
-| LGA-ORD-LAX:UA1125+UA1540 | ORD | 98% (314 of 319 days) | 2 | 3 | 0 | -326 / 145 / 173 / 208 | 0 / 0 |
-| LGA-ORD-LAX:UA1315+UA1540 | ORD | 75% (254 of 338 days) | 78 | 6 | 0 | -466 / 29 / 59 / 89 | 0 / 0 |
-| LGA-ORD-LAX:UA1315+UA1800 | ORD | 97% (317 of 327 days) | 5 | 5 | 0 | -316 / 164 / 198 / 234 | 11 / 0 |
-| LGA-ORD-LAX:UA1425+UA1800 | ORD | 95% (308 of 323 days) | 9 | 6 | 0 | -57 / 93 / 134 / 173 | 12 / 0 |
-| LGA-ORD-LAX:UA1425+UA1940 | ORD | 97% (290 of 299 days) | 2 | 6 | 1 | -23 / 205 / 240 / 286 | 36 / 0 |
-| LGA-ORD-LAX:UA1525+UA1800 | ORD | 74% (230 of 310 days) | 69 | 8 | 3 | -1008 / 24 / 63 / 102 | 12 / 0 |
-| LGA-ORD-LAX:UA1525+UA1940 | ORD | 93% (301 of 322 days) | 8 | 9 | 4 | -1124 / 130 / 176 / 225 | 0 / 0 |
-| LGA-ORD-LAX:UA1625+UA1940 | ORD | 86% (307 of 357 days) | 40 | 6 | 4 | -303 / 36 / 102 / 156 | 0 / 0 |
-| LGA-ORD-LAX:UA1715+UA1940 | ORD | 55% (166 of 304 days) | 123 | 12 | 3 | -309 / -18 / 50 / 91 | 23 / 0 |
-| LIT-ATL-LGA:DL0530+DL0930 | ATL | 94% (288 of 308 days) | 14 | 5 | 1 | -203 / 75 / 101 / 123 | 57 / 0 |
-| LIT-ATL-LGA:DL0530+DL1030 | ATL | 94% (340 of 360 days) | 11 | 8 | 1 | -348 / 131 / 162 / 188 | 5 / 0 |
-| LIT-ATL-LGA:DL0530+DL1130 | ATL | 97% (292 of 300 days) | 3 | 5 | 0 | -137 / 196 / 221 / 247 | 65 / 0 |
-| LIT-ATL-LGA:DL0725+DL1130 | ATL | 95% (282 of 298 days) | 11 | 5 | 0 | -738 / 75 / 109 / 138 | 63 / 0 |
-| LIT-ATL-LGA:DL0725+DL1230 | ATL | 96% (322 of 335 days) | 4 | 7 | 2 | -681 / 135 / 170 / 208 | 26 / 0 |
-| LIT-ATL-LGA:DL0725+DL1330 | ATL | 96% (279 of 290 days) | 4 | 5 | 2 | -630 / 195 / 226 / 267 | 71 / 0 |
-| LIT-ATL-LGA:DL0937+DL1330 | ATL | 96% (299 of 310 days) | 6 | 3 | 2 | -217 / 84 / 103 / 139 | 28 / 0 |
-| LIT-ATL-LGA:DL0937+DL1530 | ATL | 97% (312 of 322 days) | 2 | 8 | 0 | -69 / 181 / 219 / 264 | 16 / 0 |
-| LIT-ATL-LGA:DL1238+DL1700 | ATL | 92% (275 of 298 days) | 14 | 7 | 2 | -382 / 81 / 120 / 203 | 11 / 0 |
-| LIT-ATL-LGA:DL1238+DL1830 | ATL | 96% (287 of 299 days) | 5 | 6 | 1 | -254 / 156 / 209 / 276 | 10 / 0 |
-| LIT-DFW-LGA:AA0500+AA0707 | DFW | 68% (189 of 278 days) | 76 | 13 | 0 | -1534 / 20 / 57 / 92 | 22 / 0 |
-| LIT-DFW-LGA:AA0500+AA0823 | DFW | 88% (248 of 282 days) | 17 | 16 | 1 | -1496 / 84 / 128 / 151 | 18 / 0 |
-| LIT-DFW-LGA:AA0500+AA0941 | DFW | 92% (251 of 274 days) | 11 | 12 | 0 | -1424 / 167 / 202 / 237 | 26 / 0 |
-| LIT-DFW-LGA:AA0600+AA0823 | DFW | 72% (230 of 321 days) | 74 | 16 | 1 | -1619 / 22 / 58 / 97 | 19 / 0 |
-| LIT-DFW-LGA:AA0600+AA0941 | DFW | 88% (270 of 306 days) | 21 | 15 | 0 | -1538 / 93 / 134 / 183 | 34 / 0 |
-| LIT-DFW-LGA:AA0600+AA1028 | DFW | 91% (243 of 268 days) | 11 | 12 | 2 | -1497 / 128 / 185 / 226 | 72 / 0 |
-| LIT-DFW-LGA:AA0737+AA1028 | DFW | 80% (220 of 276 days) | 52 | 3 | 1 | -547 / 14 / 68 / 99 | 75 / 0 |
-| LIT-DFW-LGA:AA0737+AA1143 | DFW | 92% (280 of 306 days) | 17 | 7 | 2 | -550 / 100 / 147 / 178 | 45 / 0 |
-| LIT-DFW-LGA:AA0737+AA1243 | DFW | 92% (264 of 288 days) | 12 | 7 | 5 | -541 / 154 / 210 / 256 | 63 / 0 |
-| LIT-DFW-LGA:AA0906+AA1243 | DFW | 94% (206 of 219 days) | 5 | 7 | 1 | -72 / 116 / 153 / 202 | 27 / 0 |
-| LIT-DFW-LGA:AA1215+AA1440 | DFW | 79% (192 of 242 days) | 31 | 15 | 4 | -118 / 37 / 70 / 120 | 110 / 0 |
-| LIT-DFW-LGA:AA1215+AA1541 | DFW | 92% (276 of 299 days) | 7 | 14 | 2 | -79 / 91 / 126 / 166 | 53 / 0 |
-| LIT-DFW-LGA:AA1215+AA1645 | DFW | 92% (208 of 225 days) | 4 | 11 | 2 | -164 / 152 / 186 / 232 | 127 / 0 |
-| LIT-DFW-LGA:AA1619+AA1902 | DFW | 70% (245 of 350 days) | 71 | 32 | 2 | -1023 / 9 / 73 / 126 | 3 / 0 |
-| LIT-ORD-LGA:AA0700+AA1012 | ORD | 89% (210 of 236 days) | 20 | 6 | 0 | -762 / 48 / 96 / 184 | 70 / 0 |
-| LIT-ORD-LGA:AA0700+AA1220 | ORD | 93% (247 of 267 days) | 6 | 12 | 2 | -627 / 166 / 219 / 340 | 39 / 0 |
-| LIT-ORD-LGA:UA0745+UA1100 | ORD | 90% (328 of 364 days) | 27 | 6 | 3 | -584 / 53 / 78 / 112 | 0 / 0 |
-| LIT-ORD-LGA:UA0745+UA1200 | ORD | 95% (327 of 344 days) | 7 | 7 | 3 | -531 / 116 / 140 / 172 | 20 / 0 |
-| LIT-ORD-LGA:UA0745+UA1300 | ORD | 94% (282 of 299 days) | 4 | 8 | 5 | -471 / 174 / 201 / 245 | 65 / 0 |
-| LIT-ORD-LGA:UA1120+UA1400 | ORD | 50% (139 of 278 days) | 133 | 4 | 2 | -496 / -15 / 45 / 77 | 56 / 0 |
-| LIT-ORD-LGA:UA1120+UA1500 | ORD | 86% (257 of 300 days) | 31 | 9 | 3 | -457 / 43 / 102 / 155 | 34 / 0 |
-| LIT-ORD-LGA:UA1120+UA1600 | ORD | 95% (285 of 301 days) | 7 | 5 | 4 | -404 / 103 / 163 / 235 | 33 / 0 |
-| LIT-ORD-LGA:UA1120+UA1700 | ORD | 96% (287 of 300 days) | 4 | 7 | 2 | -334 / 165 / 222 / 289 | 34 / 0 |
-| LIT-ORD-LGA:UA1515+UA1800 | ORD | 64% (186 of 291 days) | 92 | 10 | 3 | -1210 / -14 / 55 / 122 | 0 / 0 |
-| LIT-ORD-LGA:UA1515+UA1830 | ORD | 81% (198 of 244 days) | 36 | 9 | 1 | -1179 / 26 / 84 / 153 | 47 / 0 |
-| LIT-ORD-LGA:UA1515+UA2000 | ORD | 92% (265 of 289 days) | 15 | 9 | 0 | -1105 / 113 / 176 / 226 | 2 / 0 |
-| MCO-ATL-LAS:DL0530+DL0830 | ATL | 95% (319 of 336 days) | 7 | 10 | 0 | -208 / 83 / 100 / 125 | 0 / 0 |
-| MCO-ATL-LAS:DL0530+DL0959 | ATL | 96% (234 of 243 days) | 2 | 7 | 0 | -80 / 174 / 190 / 212 | 93 / 0 |
-| MCO-ATL-LAS:DL0615+DL0830 | ATL | 60% (204 of 341 days) | 129 | 8 | 0 | -195 / 32 / 48 / 69 | 24 / 0 |
-| MCO-ATL-LAS:DL0615+DL0959 | ATL | 97% (254 of 263 days) | 3 | 6 | 0 | -175 / 118 / 138 / 164 | 102 / 0 |
-| MCO-ATL-LAS:DL0615+DL1058 | ATL | 97% (272 of 279 days) | 1 | 6 | 0 | 5 / 163 / 198 / 230 | 86 / 0 |
-| MCO-ATL-LAS:DL0700+DL0959 | ATL | 94% (247 of 263 days) | 9 | 7 | 0 | -268 / 66 / 85 / 110 | 102 / 0 |
-| MCO-ATL-LAS:DL0700+DL1058 | ATL | 97% (271 of 279 days) | 1 | 7 | 0 | 0 / 108 / 142 / 182 | 86 / 0 |
-| MCO-ATL-LAS:DL0700+DL1215 | ATL | 97% (282 of 291 days) | 1 | 7 | 1 | -102 / 196 / 220 / 250 | 74 / 0 |
-| MCO-ATL-LAS:DL0800+DL1058 | ATL | 91% (248 of 273 days) | 21 | 4 | 0 | -141 / 46 / 90 / 124 | 86 / 0 |
-| MCO-ATL-LAS:DL0800+DL1215 | ATL | 97% (279 of 287 days) | 3 | 4 | 1 | 18 / 131 / 169 / 195 | 72 / 0 |
-| MCO-ATL-LAS:DL0900+DL1215 | ATL | 94% (275 of 293 days) | 11 | 6 | 1 | -262 / 83 / 106 / 131 | 72 / 0 |
-| MCO-ATL-LAS:DL1000+DL1215 | ATL | 65% (146 of 226 days) | 77 | 2 | 1 | -313 / 30 / 51 / 73 | 139 / 0 |
-| MCO-ATL-LAS:DL1000+DL1456 | ATL | 97% (305 of 315 days) | 4 | 6 | 0 | -176 / 176 / 213 / 244 | 50 / 0 |
-| MCO-ATL-LAS:DL1100+DL1456 | ATL | 95% (321 of 339 days) | 13 | 5 | 0 | -440 / 105 / 149 / 196 | 26 / 0 |
-| MCO-ATL-LAS:DL1200+DL1456 | ATL | 86% (292 of 339 days) | 41 | 6 | 0 | -700 / 38 / 84 / 128 | 26 / 0 |
-| MCO-ATL-LAS:DL1200+DL1659 | ATL | 97% (269 of 278 days) | 3 | 5 | 1 | -196 / 157 / 203 / 238 | 87 / 0 |
-| MCO-ATL-LAS:DL1300+DL1659 | ATL | 92% (255 of 278 days) | 15 | 6 | 2 | -200 / 75 / 140 / 178 | 87 / 0 |
-| MCO-ATL-LAS:DL1400+DL1659 | ATL | 82% (229 of 278 days) | 41 | 5 | 3 | -432 / 24 / 76 / 114 | 86 / 0 |
-| MCO-ATL-LAS:DL1400+DL1845 | ATL | 94% (336 of 359 days) | 15 | 6 | 2 | -334 / 131 / 185 / 226 | 5 / 0 |
-| MCO-ATL-LAS:DL1545+DL1845 | ATL | 74% (246 of 333 days) | 79 | 7 | 1 | -410 / -1 / 73 / 121 | 31 / 0 |
-| MCO-ATL-LAS:DL1545+DL1959 | ATL | 90% (321 of 358 days) | 25 | 10 | 2 | -346 / 77 / 142 / 191 | 6 / 0 |
-| MCO-ATL-LAX:DL0530+DL0855 | ATL | 96% (235 of 245 days) | 4 | 5 | 1 | -194 / 111 / 131 / 162 | 91 / 0 |
-| MCO-ATL-LAX:DL0530+DL1020 | ATL | 97% (313 of 324 days) | 3 | 8 | 0 | -74 / 192 / 214 / 248 | 12 / 0 |
-| MCO-ATL-LAX:DL0615+DL0855 | ATL | 94% (254 of 271 days) | 13 | 3 | 1 | -245 / 57 / 78 / 113 | 94 / 0 |
-| MCO-ATL-LAX:DL0615+DL1020 | ATL | 97% (344 of 353 days) | 3 | 6 | 0 | -140 / 136 / 162 / 198 | 12 / 0 |
-| MCO-ATL-LAX:DL0700+DL1020 | ATL | 96% (340 of 353 days) | 5 | 8 | 0 | -238 / 80 / 108 / 145 | 12 / 0 |
-| MCO-ATL-LAX:DL0700+DL1125 | ATL | 96% (234 of 243 days) | 2 | 7 | 0 | -140 / 148 / 171 / 210 | 122 / 0 |
-| MCO-ATL-LAX:DL0800+DL1020 | ATL | 78% (213 of 272 days) | 53 | 6 | 0 | -181 / 24 / 59 / 91 | 87 / 0 |
-| MCO-ATL-LAX:DL0800+DL1125 | ATL | 96% (227 of 237 days) | 6 | 4 | 0 | -103 / 90 / 119 / 155 | 122 / 0 |
-| MCO-ATL-LAX:DL0800+DL1252 | ATL | 98% (347 of 355 days) | 2 | 5 | 1 | -29 / 169 / 206 / 240 | 4 / 0 |
-| MCO-ATL-LAX:DL0900+DL1125 | ATL | 77% (186 of 243 days) | 52 | 5 | 0 | -245 / 35 / 58 / 92 | 122 / 0 |
-| MCO-ATL-LAX:DL0900+DL1252 | ATL | 95% (343 of 361 days) | 9 | 8 | 1 | -612 / 111 / 145 / 176 | 4 / 0 |
-| MCO-ATL-LAX:DL0900+DL1400 | ATL | 94% (221 of 234 days) | 6 | 7 | 0 | -552 / 190 / 217 / 238 | 131 / 0 |
-| MCO-ATL-LAX:DL1000+DL1252 | ATL | 91% (328 of 361 days) | 26 | 6 | 1 | -290 / 60 / 86 / 118 | 4 / 0 |
-| MCO-ATL-LAX:DL1000+DL1400 | ATL | 96% (224 of 234 days) | 3 | 7 | 0 | -47 / 130 / 161 / 183 | 131 / 0 |
-| MCO-ATL-LAX:DL1000+DL1500 | ATL | 95% (272 of 285 days) | 5 | 8 | 0 | -150 / 174 / 217 / 245 | 80 / 0 |
-| MCO-ATL-LAX:DL1100+DL1400 | ATL | 90% (211 of 234 days) | 17 | 6 | 0 | -89 / 52 / 95 / 118 | 131 / 0 |
-| MCO-ATL-LAX:DL1100+DL1500 | ATL | 94% (269 of 285 days) | 10 | 6 | 0 | -447 / 97 / 148 / 181 | 80 / 0 |
-| MCO-ATL-LAX:DL1200+DL1500 | ATL | 85% (241 of 285 days) | 36 | 8 | 0 | -699 / 29 / 87 / 116 | 80 / 0 |
-| MCO-ATL-LAX:DL1200+DL1650 | ATL | 96% (256 of 267 days) | 6 | 5 | 0 | -600 / 162 / 207 / 247 | 98 / 0 |
-| MCO-ATL-LAX:DL1300+DL1650 | ATL | 93% (249 of 267 days) | 14 | 3 | 1 | -339 / 89 / 143 / 189 | 98 / 0 |
-| MCO-ATL-LAX:DL1400+DL1650 | ATL | 88% (231 of 262 days) | 26 | 3 | 2 | -215 / 43 / 83 / 124 | 102 / 0 |
-| MCO-ATL-LAX:DL1400+DL1836 | ATL | 93% (320 of 343 days) | 14 | 5 | 4 | -309 / 124 / 184 / 227 | 21 / 0 |
-| MCO-ATL-LAX:DL1545+DL1836 | ATL | 65% (212 of 325 days) | 104 | 6 | 3 | -422 / -6 / 61 / 137 | 39 / 0 |
-| MCO-ATL-LAX:DL1545+DL1959 | ATL | 91% (264 of 289 days) | 16 | 9 | 0 | -281 / 85 / 153 / 226 | 75 / 0 |
-| MCO-DEN-LAS:UA0801+UA1124 | DEN | 93% (303 of 326 days) | 16 | 7 | 0 | -253 / 56 / 82 / 118 | 38 / 0 |
-| MCO-DEN-LAS:UA0801+UA1355 | DEN | 98% (261 of 266 days) | 1 | 4 | 0 | 4 / 194 / 222 / 289 | 98 / 0 |
-| MCO-DEN-LAS:UA1000+UA1355 | DEN | 92% (222 of 240 days) | 16 | 2 | 0 | -347 / 60 / 108 / 188 | 84 / 0 |
-| MCO-DEN-LAS:UA1241+UA1610 | DEN | 93% (337 of 364 days) | 21 | 5 | 1 | -561 / 59 / 96 / 150 | 0 / 0 |
-| MCO-DEN-LAS:UA1241+UA1754 | DEN | 97% (228 of 234 days) | 3 | 3 | 0 | -444 / 165 / 205 / 264 | 130 / 0 |
-| MCO-DEN-LAS:UA1545+UA1925 | DEN | 90% (325 of 362 days) | 26 | 6 | 5 | -249 / 56 / 105 / 164 | 0 / 0 |
-| MCO-DEN-LAS:UA1545+UA2100 | DEN | 94% (268 of 284 days) | 6 | 6 | 4 | -177 / 150 / 199 / 279 | 78 / 0 |
-| MCO-DEN-LAS:UA1712+UA2100 | DEN | 86% (235 of 272 days) | 30 | 6 | 1 | -197 / 37 / 99 / 170 | 40 / 0 |
-| MCO-DEN-LAX:UA0801+UA1126 | DEN | 93% (339 of 364 days) | 19 | 6 | 0 | -252 / 56 / 82 / 110 | 0 / 0 |
-| MCO-DEN-LAX:UA0801+UA1328 | DEN | 98% (356 of 364 days) | 3 | 5 | 0 | -105 / 177 / 205 / 239 | 0 / 0 |
-| MCO-DEN-LAX:UA1000+UA1328 | DEN | 91% (294 of 324 days) | 24 | 6 | 0 | -373 / 51 / 93 / 130 | 0 / 0 |
-| MCO-DEN-LAX:UA1000+UA1600 | DEN | 97% (226 of 234 days) | 3 | 5 | 0 | -161 / 191 / 236 / 287 | 90 / 0 |
-| MCO-DEN-LAX:UA1241+UA1600 | DEN | 87% (317 of 364 days) | 40 | 6 | 1 | -590 / 43 / 90 / 145 | 0 / 0 |
-| MCO-DEN-LAX:UA1241+UA1740 | DEN | 96% (344 of 357 days) | 7 | 5 | 1 | -462 / 156 / 192 / 240 | 7 / 0 |
-| MCO-DEN-LAX:UA1545+UA1935 | DEN | 90% (327 of 362 days) | 26 | 5 | 4 | -255 / 57 / 116 / 182 | 0 / 0 |
-| MCO-DEN-LAX:UA1545+UA2120 | DEN | 95% (282 of 296 days) | 3 | 7 | 4 | -132 / 169 / 208 / 259 | 66 / 0 |
-| MCO-DEN-LAX:UA1712+UA2120 | DEN | 84% (226 of 269 days) | 35 | 7 | 1 | -237 / 23 / 103 / 163 | 43 / 0 |
-| MCO-DFW-LAS:AA0515+AA0840 | DFW | 91% (242 of 267 days) | 11 | 13 | 1 | -566 / 56 / 100 / 141 | 25 / 0 |
-| MCO-DFW-LAS:AA0515+AA1104 | DFW | 93% (230 of 246 days) | 2 | 12 | 2 | -310 / 209 / 239 / 287 | 46 / 0 |
-| MCO-DFW-LAS:AA0653+AA1104 | DFW | 94% (278 of 296 days) | 4 | 13 | 1 | -232 / 99 / 136 / 187 | 4 / 0 |
-| MCO-DFW-LAS:AA0810+AA1104 | DFW | 76% (209 of 276 days) | 57 | 8 | 2 | -657 / 29 / 63 / 106 | 54 / 0 |
-| MCO-DFW-LAS:AA0810+AA1257 | DFW | 94% (304 of 325 days) | 6 | 12 | 3 | -573 / 137 / 174 / 229 | 5 / 0 |
-| MCO-DFW-LAS:AA0930+AA1257 | DFW | 90% (314 of 347 days) | 17 | 15 | 1 | -746 / 71 / 99 / 163 | 5 / 0 |
-| MCO-DFW-LAS:AA0930+AA1450 | DFW | 92% (295 of 320 days) | 9 | 14 | 2 | -641 / 175 / 216 / 277 | 32 / 0 |
-| MCO-DFW-LAS:AA1150+AA1450 | DFW | 77% (244 of 316 days) | 57 | 15 | 0 | -595 / 23 / 83 / 155 | 32 / 0 |
-| MCO-DFW-LAS:AA1150+AA1643 | DFW | 92% (320 of 348 days) | 9 | 18 | 1 | -470 / 132 / 199 / 279 | 0 / 0 |
-| MCO-DFW-LAS:AA1333+AA1643 | DFW | 78% (284 of 363 days) | 61 | 16 | 2 | -482 / 14 / 78 / 146 | 0 / 0 |
-| MCO-DFW-LAS:AA1333+AA1749 | DFW | 88% (214 of 243 days) | 15 | 12 | 2 | -281 / 78 / 143 / 193 | 120 / 0 |
-| MCO-DFW-LAS:AA1333+AA1853 | DFW | 93% (285 of 307 days) | 9 | 12 | 1 | -187 / 144 / 207 / 267 | 56 / 0 |
-| MCO-DFW-LAS:AA1603+AA2057 | DFW | 90% (223 of 248 days) | 13 | 11 | 1 | -197 / 101 / 180 / 240 | 9 / 0 |
-| MCO-DFW-LAS:AA1742+AA2057 | DFW | 68% (239 of 351 days) | 95 | 16 | 1 | -850 / -2 / 67 / 136 | 6 / 0 |
-| MCO-DFW-LAX:AA0515+AA0817 | DFW | 86% (224 of 260 days) | 23 | 12 | 1 | -581 / 45 / 72 / 105 | 32 / 0 |
-| MCO-DFW-LAX:AA0515+AA1030 | DFW | 93% (236 of 253 days) | 5 | 10 | 2 | -333 / 160 / 198 / 230 | 39 / 0 |
-| MCO-DFW-LAX:AA0653+AA1030 | DFW | 94% (249 of 266 days) | 6 | 9 | 2 | -243 / 61 / 98 / 142 | 34 / 0 |
-| MCO-DFW-LAX:AA0810+AA1311 | DFW | 97% (285 of 293 days) | 2 | 5 | 1 | -619 / 147 / 187 / 242 | 37 / 0 |
-| MCO-DFW-LAX:AA0930+AA1311 | DFW | 91% (292 of 321 days) | 19 | 8 | 2 | -722 / 77 / 113 / 166 | 31 / 0 |
-| MCO-DFW-LAX:AA0930+AA1400 | DFW | 93% (214 of 231 days) | 7 | 9 | 1 | -681 / 130 / 168 / 213 | 121 / 0 |
-| MCO-DFW-LAX:AA0930+AA1500 | DFW | 94% (242 of 258 days) | 8 | 6 | 2 | -536 / 182 / 226 / 295 | 94 / 0 |
-| MCO-DFW-LAX:AA1150+AA1500 | DFW | 87% (222 of 254 days) | 24 | 8 | 0 | -526 / 46 / 84 / 156 | 94 / 0 |
-| MCO-DFW-LAX:AA1150+AA1635 | DFW | 94% (208 of 221 days) | 8 | 5 | 0 | -379 / 116 / 194 / 249 | 127 / 0 |
-| MCO-DFW-LAX:AA1150+AA1730 | DFW | 93% (211 of 227 days) | 5 | 11 | 0 | -410 / 197 / 242 / 294 | 121 / 0 |
-| MCO-DFW-LAX:AA1333+AA1730 | DFW | 89% (267 of 301 days) | 22 | 11 | 1 | -295 / 65 / 129 / 178 | 62 / 0 |
-| MCO-DFW-LAX:AA1333+AA1830 | DFW | 94% (218 of 232 days) | 7 | 6 | 1 | -303 / 110 / 192 / 244 | 131 / 0 |
-| MCO-DFW-LAX:AA1742+AA2121 | DFW | 79% (216 of 272 days) | 44 | 11 | 1 | -902 / 17 / 90 / 168 | 85 / 0 |
-| MCO-DFW-LAX:AA1742+AA2233 | DFW | 90% (219 of 242 days) | 12 | 10 | 1 | -842 / 81 / 171 / 238 | 115 / 0 |
-| MCO-DFW-LAX:AA1933+AA2233 | DFW | 66% (160 of 243 days) | 68 | 15 | 0 | -710 / -38 / 65 / 119 | 4 / 0 |
-| MCO-LAX-LAS:DL0650+DL1137 | LAX | 96% (341 of 357 days) | 11 | 5 | 0 | -229 / 84 / 155 / 208 | 8 / 0 |
-| MCO-LAX-LAS:DL1000+DL1525 | LAX | 96% (349 of 364 days) | 8 | 7 | 0 | -217 / 167 / 205 / 259 | 1 / 0 |
-| MCO-LAX-LAS:UA0720+UA1308 | LAX | 98% (313 of 320 days) | 1 | 6 | 0 | 22 / 112 / 201 / 237 | 34 / 0 |
-| MCO-LAX-LAS:UA1918+UA2242 | LAX | 73% (230 of 317 days) | 78 | 6 | 3 | -834 / 30 / 59 / 115 | 30 / 0 |
-| MCO-ORD-LAS:UA0729+UA1052 | ORD | 95% (269 of 284 days) | 9 | 6 | 0 | -119 / 64 / 92 / 125 | 13 / 0 |
-| MCO-ORD-LAX:AA0656+AA0951 | ORD | 84% (261 of 309 days) | 44 | 4 | 0 | -853 / 37 / 63 / 93 | 21 / 0 |
-| MCO-ORD-LAX:AA1452+AA2025 | ORD | 92% (216 of 234 days) | 12 | 6 | 0 | -947 / 93 / 207 / 271 | 38 / 0 |
-| MCO-ORD-LAX:UA0729+UA1045 | ORD | 93% (228 of 244 days) | 12 | 4 | 0 | -130 / 61 / 86 / 119 | 53 / 0 |
-| MCO-ORD-LAX:UA0729+UA1255 | ORD | 99% (293 of 297 days) | 1 | 3 | 0 | -31 / 191 / 219 / 254 | 0 / 0 |
-| MCO-ORD-LAX:UA0930+UA1255 | ORD | 94% (339 of 359 days) | 12 | 8 | 0 | -706 / 66 / 96 / 131 | 0 / 0 |
-| MCO-ORD-LAX:UA0930+UA1400 | ORD | 97% (308 of 319 days) | 5 | 6 | 0 | -625 / 127 / 161 / 187 | 40 / 0 |
-| MCO-ORD-LAX:UA1230+UA1540 | ORD | 88% (321 of 364 days) | 31 | 11 | 1 | -416 / 46 / 75 / 107 | 0 / 0 |
-| MCO-ORD-LAX:UA1230+UA1800 | ORD | 96% (300 of 312 days) | 2 | 9 | 1 | -195 / 183 / 216 / 248 | 52 / 0 |
-| MCO-ORD-LAX:UA1615+UA1940 | ORD | 79% (289 of 364 days) | 62 | 9 | 4 | -795 / 5 / 82 / 117 | 0 / 0 |
-| MCO-PHX-LAS:AA0715+AA1116 | PHX | 94% (217 of 230 days) | 11 | 2 | 0 | -1302 / 53 / 110 / 164 | 59 / 0 |
-| OKC-ATL-EWR:DL0535+DL1007 | ATL | 93% (341 of 365 days) | 13 | 11 | 0 | -434 / 63 / 99 / 146 | 0 / 0 |
-| OKC-ATL-EWR:DL0800+DL1259 | ATL | 94% (291 of 310 days) | 8 | 7 | 4 | -358 / 115 / 141 / 223 | 8 / 0 |
-| OKC-ATL-EWR:DL1121+DL1608 | ATL | 96% (308 of 320 days) | 3 | 7 | 2 | -300 / 88 / 130 / 245 | 42 / 0 |
-| OKC-ATL-EWR:DL1408+DL1850 | ATL | 94% (252 of 268 days) | 6 | 8 | 2 | -948 / 92 / 144 / 238 | 26 / 0 |
-| OKC-DEN-EWR:UA0605+UA0746 | DEN | 79% (287 of 363 days) | 70 | 4 | 2 | -400 / 21 / 66 / 105 | 0 / 0 |
-| OKC-DEN-EWR:UA0605+UA1002 | DEN | 95% (346 of 363 days) | 6 | 4 | 7 | -272 / 151 / 201 / 265 | 0 / 0 |
-| OKC-DEN-EWR:UA0930+UA1135 | DEN | 82% (271 of 329 days) | 52 | 3 | 3 | -119 / 23 / 76 / 151 | 35 / 0 |
-| OKC-DEN-EWR:UA0930+UA1344 | DEN | 96% (348 of 364 days) | 6 | 10 | 0 | -78 / 134 / 199 / 314 | 0 / 0 |
-| OKC-DEN-EWR:UA1125+UA1344 | DEN | 86% (313 of 365 days) | 35 | 16 | 1 | -518 / 43 / 98 / 205 | 0 / 0 |
-| OKC-DEN-EWR:UA1125+UA1542 | DEN | 94% (210 of 223 days) | 2 | 9 | 2 | -391 / 181 / 222 / 342 | 142 / 0 |
-| OKC-DFW-EWR:AA0500+AA0704 | DFW | 80% (215 of 269 days) | 44 | 8 | 2 | -806 / -15 / 74 / 113 | 44 / 0 |
-| OKC-DFW-EWR:AA0754+AA1128 | DFW | 90% (220 of 244 days) | 12 | 9 | 3 | -663 / 99 / 143 / 178 | 0 / 0 |
-| OKC-DFW-EWR:AA0847+AA1128 | DFW | 91% (230 of 252 days) | 9 | 10 | 3 | -132 / 71 / 107 / 143 | 0 / 0 |
-| OKC-DFW-EWR:AA1015+AA1438 | DFW | 92% (333 of 362 days) | 5 | 18 | 6 | -338 / 166 / 220 / 307 | 3 / 0 |
-| OKC-DFW-EWR:AA1150+AA1438 | DFW | 90% (316 of 351 days) | 9 | 20 | 6 | -382 / 77 / 122 / 219 | 2 / 0 |
-| OKC-DFW-EWR:AA1442+AA1910 | DFW | 89% (257 of 288 days) | 15 | 15 | 1 | -804 / 110 / 204 / 268 | 3 / 0 |
-| OKC-ORD-EWR:UA0730+UA1151 | ORD | 95% (314 of 330 days) | 10 | 4 | 2 | -345 / 103 / 136 / 192 | 34 / 0 |
-| OKC-ORD-EWR:UA0730+UA1250 | ORD | 97% (221 of 227 days) | 3 | 2 | 1 | -288 / 175 / 201 / 265 | 137 / 0 |
-| OKC-ORD-EWR:UA1020+UA1425 | ORD | 93% (284 of 306 days) | 15 | 5 | 2 | -459 / 77 / 126 / 257 | 1 / 0 |
-| OKC-ORD-EWR:UA1425+UA1809 | ORD | 91% (200 of 219 days) | 13 | 6 | 0 | -201 / 78 / 121 / 223 | 0 / 0 |
-| SAT-ATL-LGA:DL0525+DL0930 | ATL | 75% (230 of 308 days) | 69 | 8 | 1 | -305 / 36 / 54 / 80 | 57 / 0 |
-| SAT-ATL-LGA:DL0525+DL1030 | ATL | 95% (342 of 360 days) | 4 | 13 | 1 | -346 / 94 / 114 / 146 | 5 / 0 |
-| SAT-ATL-LGA:DL0525+DL1130 | ATL | 96% (288 of 300 days) | 3 | 9 | 0 | -285 / 154 / 173 / 212 | 65 / 0 |
-| SAT-ATL-LGA:DL0525+DL1230 | ATL | 95% (321 of 338 days) | 2 | 13 | 2 | -221 / 216 / 235 / 266 | 27 / 0 |
-| SAT-ATL-LGA:DL0700+DL1130 | ATL | 94% (279 of 296 days) | 13 | 4 | 0 | -360 / 63 / 83 / 120 | 58 / 0 |
-| SAT-ATL-LGA:DL0700+DL1230 | ATL | 96% (317 of 330 days) | 6 | 5 | 2 | -273 / 119 / 142 / 185 | 24 / 0 |
-| SAT-ATL-LGA:DL0700+DL1330 | ATL | 96% (303 of 314 days) | 5 | 4 | 2 | -225 / 180 / 206 / 247 | 40 / 0 |
-| SAT-ATL-LGA:DL1055+DL1530 | ATL | 89% (290 of 326 days) | 27 | 8 | 1 | -523 / 46 / 87 / 139 | 19 / 0 |
-| SAT-ATL-LGA:DL1055+DL1700 | ATL | 96% (304 of 318 days) | 3 | 8 | 3 | -432 / 132 / 177 / 240 | 27 / 0 |
-| SAT-ATL-LGA:DL1210+DL1700 | ATL | 91% (208 of 228 days) | 10 | 8 | 2 | -97 / 63 / 94 / 167 | 7 / 0 |
-| SAT-ATL-LGA:DL1210+DL1830 | ATL | 95% (214 of 225 days) | 4 | 5 | 2 | -30 / 130 / 169 / 239 | 10 / 0 |
-| SAT-ATL-LGA:DL1405+DL1830 | ATL | 81% (179 of 222 days) | 42 | 1 | 0 | -455 / 26 / 81 / 142 | 134 / 0 |
-| SAT-ATL-LGA:DL1405+DL1930 | ATL | 92% (316 of 342 days) | 17 | 8 | 1 | -344 / 75 / 131 / 192 | 14 / 0 |
-| SAT-ATL-LGA:DL1405+DL2030 | ATL | 94% (226 of 240 days) | 4 | 10 | 0 | -319 / 166 / 216 / 287 | 116 / 0 |
-| SAT-DFW-LGA:AA0500+AA0707 | DFW | 85% (270 of 316 days) | 35 | 10 | 1 | -589 / 41 / 69 / 101 | 1 / 0 |
-| SAT-DFW-LGA:AA0500+AA0823 | DFW | 92% (275 of 299 days) | 9 | 13 | 2 | -229 / 113 / 139 / 162 | 18 / 0 |
-| SAT-DFW-LGA:AA0500+AA0941 | DFW | 96% (276 of 289 days) | 4 | 9 | 0 | -162 / 187 / 214 / 243 | 28 / 0 |
-| SAT-DFW-LGA:AA0600+AA0823 | DFW | 86% (295 of 342 days) | 28 | 18 | 1 | -1554 / 47 / 72 / 109 | 23 / 0 |
-| SAT-DFW-LGA:AA0600+AA0941 | DFW | 93% (309 of 331 days) | 8 | 14 | 0 | -1477 / 112 / 148 / 198 | 34 / 0 |
-| SAT-DFW-LGA:AA0600+AA1028 | DFW | 94% (273 of 289 days) | 5 | 10 | 1 | -1420 / 168 / 199 / 232 | 76 / 0 |
-| SAT-DFW-LGA:AA0700+AA0941 | DFW | 91% (298 of 329 days) | 20 | 11 | 0 | -1493 / 63 / 93 / 144 | 33 / 0 |
-| SAT-DFW-LGA:AA0700+AA1028 | DFW | 93% (267 of 286 days) | 11 | 6 | 2 | -1447 / 107 / 144 / 187 | 76 / 0 |
-| SAT-DFW-LGA:AA0700+AA1143 | DFW | 95% (301 of 318 days) | 3 | 11 | 3 | -1369 / 185 / 225 / 270 | 44 / 0 |
-| SAT-DFW-LGA:AA0800+AA1028 | DFW | 85% (245 of 287 days) | 30 | 9 | 3 | -250 / 43 / 76 / 111 | 76 / 0 |
-| SAT-DFW-LGA:AA0800+AA1143 | DFW | 94% (299 of 318 days) | 5 | 11 | 3 | -189 / 118 / 153 / 198 | 45 / 0 |
-| SAT-DFW-LGA:AA0800+AA1243 | DFW | 93% (300 of 323 days) | 4 | 14 | 5 | -137 / 171 / 223 / 270 | 40 / 0 |
-| SAT-DFW-LGA:AA0911+AA1143 | DFW | 87% (276 of 319 days) | 28 | 13 | 2 | -538 / 49 / 86 / 135 | 45 / 0 |
-| SAT-DFW-LGA:AA0911+AA1243 | DFW | 92% (299 of 325 days) | 9 | 12 | 5 | -485 / 112 / 155 / 203 | 39 / 0 |
-| SAT-DFW-LGA:AA1052+AA1541 | DFW | 93% (211 of 226 days) | 3 | 11 | 1 | -170 / 170 / 225 / 266 | 14 / 0 |
-| SAT-DFW-LGA:AA1226+AA1440 | DFW | 71% (174 of 245 days) | 54 | 13 | 4 | -2652 / 8 / 62 / 115 | 119 / 0 |
-| SAT-DFW-LGA:AA1226+AA1541 | DFW | 90% (278 of 310 days) | 16 | 14 | 2 | -2590 / 73 / 122 / 162 | 54 / 0 |
-| SAT-DFW-LGA:AA1226+AA1645 | DFW | 90% (207 of 230 days) | 9 | 12 | 2 | -2528 / 119 / 181 / 225 | 134 / 0 |
-| SAT-DFW-LGA:AA1430+AA1645 | DFW | 70% (159 of 226 days) | 53 | 10 | 4 | -973 / 9 / 61 / 99 | 133 / 0 |
-| SAT-DFW-LGA:AA1430+AA1755 | DFW | 90% (262 of 291 days) | 13 | 13 | 3 | -858 / 89 / 136 / 202 | 68 / 0 |
-| SAT-DFW-LGA:AA1430+AA1902 | DFW | 90% (317 of 354 days) | 8 | 26 | 3 | -861 / 169 / 214 / 261 | 5 / 0 |
-| SAT-DFW-LGA:AA1634+AA1902 | DFW | 77% (230 of 299 days) | 47 | 20 | 2 | -254 / 13 / 80 / 122 | 3 / 0 |
-| SAT-ORD-LGA:AA0601+AA1012 | ORD | 94% (263 of 281 days) | 8 | 10 | 0 | -192 / 68 / 98 / 168 | 69 / 0 |
-| SAT-ORD-LGA:AA0601+AA1220 | ORD | 93% (291 of 312 days) | 3 | 16 | 2 | -867 / 189 / 221 / 336 | 38 / 0 |
-| SAT-ORD-LGA:UA0700+UA1100 | ORD | 91% (318 of 348 days) | 22 | 6 | 2 | -380 / 54 / 78 / 106 | 0 / 0 |
-| SAT-ORD-LGA:UA0700+UA1200 | ORD | 94% (319 of 339 days) | 11 | 7 | 2 | -327 / 116 / 140 / 174 | 9 / 0 |
-| SAT-ORD-LGA:UA0700+UA1300 | ORD | 92% (271 of 293 days) | 10 | 8 | 4 | -250 / 174 / 202 / 250 | 55 / 0 |
-| SAT-ORD-LGA:UA1408+UA1800 | ORD | 86% (309 of 358 days) | 37 | 6 | 6 | -198 / 43 / 77 / 139 | 0 / 0 |
-| SAT-ORD-LGA:UA1408+UA1830 | ORD | 91% (266 of 293 days) | 18 | 6 | 3 | -185 / 70 / 107 / 178 | 65 / 0 |
-| SAT-ORD-LGA:UA1408+UA2000 | ORD | 96% (342 of 356 days) | 8 | 4 | 2 | -80 / 164 / 199 / 261 | 2 / 0 |
-| SJC-DEN-ATL:UA0830+UA1336 | DEN | 98% (232 of 236 days) | 3 | 1 | 0 | -257 / 90 / 108 / 141 | 46 / 0 |
-| SJC-DEN-ATL:UA1255+UA1745 | DEN | 94% (213 of 226 days) | 11 | 1 | 1 | -302 / 60 / 88 / 135 | 21 / 0 |
-| SJC-DFW-ATL:AA0610+AA1228 | DFW | 72% (245 of 338 days) | 77 | 11 | 5 | -277 / 33 / 54 / 106 | 27 / 0 |
-| SJC-DFW-ATL:AA0610+AA1428 | DFW | 94% (338 of 360 days) | 4 | 12 | 6 | -145 / 157 / 175 / 226 | 5 / 0 |
-| SJC-DFW-ATL:AA1158+AA1859 | DFW | 86% (283 of 329 days) | 27 | 14 | 5 | -1078 / 51 / 99 / 178 | 2 / 0 |
-| SJC-DFW-ATL:AA1158+AA2048 | DFW | 92% (249 of 270 days) | 3 | 17 | 1 | -966 / 165 / 213 / 278 | 61 / 0 |
-| SJC-DFW-ATL:AA1419+AA2048 | DFW | 75% (222 of 295 days) | 55 | 17 | 1 | -1092 / 25 / 75 / 153 | 60 / 0 |
-| SJC-LAX-ATL:DL0700+DL1056 | LAX | 98% (277 of 283 days) | 5 | 1 | 0 | -440 / 115 / 160 / 187 | 78 / 0 |
-| SJC-LAX-ATL:DL0700+DL1215 | LAX | 98% (259 of 263 days) | 3 | 1 | 0 | -275 / 183 / 232 / 273 | 98 / 0 |
-| SJC-LAX-ATL:DL0900+DL1215 | LAX | 97% (238 of 246 days) | 7 | 1 | 0 | -136 / 65 / 121 / 157 | 72 / 0 |
-| SJC-LAX-ATL:DL0900+DL1325 | LAX | 97% (231 of 239 days) | 5 | 2 | 1 | -143 / 129 / 184 / 231 | 79 / 0 |
-| SJC-LAX-ATL:DL0900+DL1426 | LAX | 98% (261 of 266 days) | 2 | 2 | 1 | -80 / 204 / 246 / 281 | 52 / 0 |
-| SJC-LAX-ATL:DL1400+DL1715 | LAX | 96% (302 of 314 days) | 6 | 4 | 2 | -6 / 75 / 130 / 211 | 31 / 0 |
-| SJC-LAX-ATL:DL2012+DL2250 | LAX | 91% (235 of 258 days) | 19 | 4 | 0 | -60 / 54 / 92 / 136 | 14 / 0 |
-| SJC-PHX-ATL:AA0600+AA0945 | PHX | 80% (231 of 287 days) | 51 | 2 | 3 | -312 / 37 / 71 / 140 | 54 / 0 |
-| SJC-PHX-ATL:AA1248+AA1538 | PHX | 75% (205 of 272 days) | 64 | 1 | 2 | -528 / 20 / 62 / 118 | 38 / 0 |
-| SMF-DEN-DFW:UA0517+UA0945 | DEN | 94% (335 of 356 days) | 16 | 4 | 1 | -115 / 51 / 76 / 104 | 7 / 0 |
-| SMF-DEN-DFW:UA0845+UA1328 | DEN | 93% (337 of 363 days) | 15 | 6 | 5 | -264 / 69 / 93 / 135 | 0 / 0 |
-| SMF-DEN-DFW:UA0845+UA1545 | DEN | 97% (220 of 227 days) | 3 | 3 | 1 | -139 / 207 / 229 / 260 | 136 / 0 |
-| SMF-DEN-DFW:UA1300+UA1750 | DEN | 96% (349 of 364 days) | 10 | 1 | 4 | -188 / 74 / 100 / 158 | 0 / 0 |
-| SMF-DEN-DFW:UA1605+UA2045 | DEN | 89% (291 of 328 days) | 29 | 7 | 1 | -148 / 50 / 87 / 150 | 17 / 0 |
-| SMF-LAX-DFW:AA0600+AA0915 | LAX | 92% (293 of 318 days) | 10 | 12 | 3 | -132 / 75 / 102 / 196 | 37 / 0 |
-| SMF-LAX-DFW:AA1146+AA1440 | LAX | 91% (222 of 243 days) | 18 | 2 | 1 | -540 / 54 / 89 / 140 | 1 / 0 |
-| SMF-LAX-DFW:DL0600+DL0835 | LAX | 85% (278 of 326 days) | 42 | 3 | 3 | -188 / 42 / 75 / 147 | 23 / 0 |
-| SMF-LAX-DFW:DL1459+DL1830 | LAX | 93% (307 of 329 days) | 21 | 1 | 0 | -331 / 67 / 120 / 175 | 27 / 0 |
-| SMF-PHX-DFW:AA0600+AA0952 | PHX | 90% (215 of 240 days) | 22 | 2 | 1 | -1458 / 45 / 111 / 182 | 122 / 0 |
-| SMF-PHX-DFW:AA0600+AA1127 | PHX | 93% (224 of 240 days) | 10 | 5 | 1 | -1389 / 149 / 202 / 269 | 122 / 0 |
-| SMF-PHX-DFW:AA0955+AA1521 | PHX | 98% (222 of 226 days) | 2 | 1 | 1 | -1654 / 200 / 228 / 288 | 125 / 0 |
-| SMF-PHX-DFW:AA1257+AA1635 | PHX | 86% (261 of 304 days) | 36 | 5 | 2 | -278 / 40 / 109 / 164 | 60 / 0 |
-| SMF-PHX-DFW:AA1257+AA1725 | PHX | 96% (319 of 334 days) | 7 | 8 | 0 | -229 / 100 / 155 / 194 | 30 / 0 |
-| SMF-PHX-DFW:AA1623+AA2000 | PHX | 73% (167 of 229 days) | 54 | 7 | 1 | -81 / 29 / 84 / 188 | 87 / 0 |
+| BOS-ATL-LAX:DL0535+DL1025 | ATL | 93% (332 of 358 days) | 12 | 13 | 1 | -192 / 82 / 128 / 163 | 7 / 0 |
+| BOS-ATL-LAX:DL0535+DL1125 | ATL | 95% (211 of 222 days) | 3 | 8 | 0 | -109 / 149 / 194 / 221 | 143 / 0 |
+| BOS-ATL-LAX:DL0650+DL1025 | ATL | 72% (182 of 254 days) | 69 | 3 | 0 | -1125 / 16 / 57 / 81 | 103 / 0 |
+| BOS-ATL-LAX:DL0650+DL1235 | ATL | 95% (229 of 240 days) | 9 | 2 | 0 | -984 / 140 / 190 / 213 | 117 / 0 |
+| BOS-ATL-LAX:DL0905+DL1427 | ATL | 95% (295 of 310 days) | 4 | 9 | 2 | -270 / 110 / 165 / 205 | 1 / 0 |
+| BOS-ATL-LAX:DL1015+DL1427 | ATL | 93% (230 of 248 days) | 17 | 1 | 0 | -245 / 59 / 97 / 131 | 2 / 0 |
+| BOS-ATL-LAX:DL1220+DL1758 | ATL | 97% (212 of 219 days) | 1 | 6 | 0 | -53 / 142 / 176 / 216 | 81 / 0 |
+| BOS-ATL-LAX:DL1355+DL1758 | ATL | 87% (200 of 230 days) | 23 | 5 | 2 | -364 / 44 / 85 / 126 | 133 / 0 |
+| BOS-ATL-LAX:DL1355+DL1850 | ATL | 93% (226 of 242 days) | 8 | 5 | 3 | -293 / 96 / 139 / 182 | 121 / 0 |
+| BOS-ATL-LAX:DL1730+DL2250 | ATL | 91% (202 of 222 days) | 13 | 6 | 1 | -144 / 72 / 144 / 210 | 96 / 0 |
+| BOS-BNA-ATL:DL0820+DL1059 | BNA | 60% (170 of 285 days) | 100 | 15 | 0 | -171 / -3 / 51 / 94 | 20 / 0 |
+| BOS-BNA-ATL:DL0820+DL1244 | BNA | 92% (212 of 231 days) | 10 | 9 | 0 | -226 / 105 / 155 / 199 | 74 / 0 |
+| BOS-BWI-ATL:WN0535+WN0815 | BWI | 93% (215 of 231 days) | 12 | 4 | 0 | -168 / 54 / 79 / 102 | 106 / 0 |
+| BOS-CLT-ATL:AA1852+AA2239 | CLT | 78% (171 of 220 days) | 36 | 13 | 0 | -113 / 8 / 84 / 135 | 61 / 0 |
+| BOS-CLT-LAX:AA0547+AA1156 | CLT | 97% (243 of 251 days) | 6 | 2 | 0 | -1579 / 194 / 221 / 242 | 38 / 0 |
+| BOS-CLT-LAX:AA0800+AA1156 | CLT | 88% (244 of 278 days) | 22 | 11 | 1 | -732 / 51 / 89 / 114 | 3 / 0 |
+| BOS-DCA-ATL:AA0600+AA0820 | DCA | 50% (115 of 230 days) | 101 | 14 | 0 | -195 / 24 / 46 / 80 | 81 / 0 |
+| BOS-DCA-ATL:AA0910+AA1354 | DCA | 90% (247 of 275 days) | 9 | 18 | 1 | -430 / 150 / 191 / 234 | 55 / 0 |
+| BOS-DCA-ATL:AA1005+AA1354 | DCA | 89% (224 of 252 days) | 11 | 15 | 2 | -171 / 83 / 130 / 164 | 29 / 0 |
+| BOS-DCA-ATL:DL0605+DL0900 | DCA | 88% (220 of 249 days) | 15 | 13 | 1 | -96 / 53 / 73 / 112 | 0 / 0 |
+| BOS-DCA-ATL:DL0605+DL1015 | DCA | 93% (230 of 248 days) | 2 | 14 | 2 | -58 / 124 / 149 / 172 | 1 / 0 |
+| BOS-DCA-ATL:DL0730+DL1015 | DCA | 65% (228 of 352 days) | 101 | 21 | 2 | -94 / 29 / 54 / 82 | 1 / 0 |
+| BOS-DCA-ATL:DL0730+DL1226 | DCA | 97% (339 of 351 days) | 0 | 8 | 4 | 49 / 153 / 183 / 235 | 2 / 0 |
+| BOS-DCA-ATL:DL0925+DL1226 | DCA | 83% (281 of 340 days) | 44 | 11 | 4 | -199 / 38 / 78 / 121 | 0 / 0 |
+| BOS-DCA-ATL:DL0925+DL1342 | DCA | 94% (321 of 340 days) | 4 | 13 | 2 | -112 / 128 / 163 / 214 | 0 / 0 |
+| BOS-DCA-ATL:DL1025+DL1342 | DCA | 91% (222 of 243 days) | 18 | 0 | 3 | -133 / 51 / 97 / 140 | 0 / 0 |
+| BOS-DCA-ATL:DL1025+DL1600 | DCA | 98% (238 of 243 days) | 0 | 1 | 4 | 98 / 197 / 235 / 337 | 0 / 0 |
+| BOS-DCA-ATL:DL1230+DL1600 | DCA | 93% (228 of 246 days) | 7 | 4 | 7 | -78 / 75 / 115 / 206 | 0 / 0 |
+| BOS-DCA-ATL:DL1410+DL1825 | DCA | 92% (286 of 311 days) | 9 | 16 | 0 | -347 / 95 / 143 / 218 | 0 / 0 |
+| BOS-DCA-ATL:DL1410+DL1937 | DCA | 92% (273 of 297 days) | 4 | 19 | 1 | -237 / 172 / 211 / 275 | 14 / 0 |
+| BOS-DCA-ATL:DL1555+DL1937 | DCA | 80% (196 of 246 days) | 21 | 27 | 2 | -189 / 48 / 116 / 158 | 27 / 0 |
+| BOS-DCA-ATL:DL1555+DL2045 | DCA | 85% (211 of 247 days) | 5 | 30 | 1 | -138 / 105 / 181 / 270 | 26 / 0 |
+| BOS-DCA-ATL:DL1750+DL2045 | DCA | 59% (174 of 296 days) | 95 | 26 | 1 | -303 / -15 / 54 / 107 | 43 / 0 |
+| BOS-DCA-LAX:AA0600+AA0835 | DCA | 79% (246 of 311 days) | 50 | 9 | 6 | -331 / 38 / 61 / 89 | 0 / 0 |
+| BOS-DEN-LAX:UA0725+UA1131 | DEN | 94% (343 of 364 days) | 14 | 7 | 0 | -68 / 62 / 92 / 116 | 0 / 0 |
+| BOS-DEN-LAX:UA0725+UA1330 | DEN | 98% (357 of 364 days) | 0 | 7 | 0 | 73 / 179 / 211 / 244 | 0 / 0 |
+| BOS-DEN-LAX:UA0930+UA1330 | DEN | 95% (259 of 272 days) | 9 | 3 | 1 | -268 / 71 / 92 / 118 | 0 / 0 |
+| BOS-DEN-LAX:UA0930+UA1555 | DEN | 98% (233 of 238 days) | 2 | 2 | 1 | -118 / 210 / 236 / 268 | 34 / 0 |
+| BOS-DEN-LAX:UA1144+UA1555 | DEN | 91% (333 of 364 days) | 25 | 4 | 2 | -144 / 56 / 107 / 148 | 0 / 0 |
+| BOS-DEN-LAX:UA1144+UA1740 | DEN | 98% (354 of 363 days) | 2 | 5 | 2 | -77 / 178 / 216 / 257 | 1 / 0 |
+| BOS-DEN-LAX:UA1510+UA1937 | DEN | 94% (288 of 307 days) | 9 | 4 | 6 | -390 / 76 / 104 / 148 | 56 / 0 |
+| BOS-DEN-LAX:UA1510+UA2117 | DEN | 96% (310 of 322 days) | 2 | 4 | 6 | -305 / 169 / 208 / 250 | 41 / 0 |
+| BOS-DEN-LAX:UA1650+UA2117 | DEN | 89% (271 of 304 days) | 29 | 3 | 1 | -260 / 48 / 96 / 143 | 26 / 0 |
+| BOS-DEN-LAX:WN1700+WN2055 | DEN | 70% (189 of 271 days) | 78 | 3 | 1 | -140 / -1 / 68 / 140 | 30 / 0 |
+| BOS-DFW-LAX:AA0600+AA1050 | DFW | 94% (297 of 315 days) | 7 | 9 | 2 | -327 / 91 / 129 / 184 | 46 / 0 |
+| BOS-DFW-LAX:AA0600+AA1311 | DFW | 95% (230 of 242 days) | 1 | 10 | 1 | 31 / 219 / 251 / 292 | 119 / 0 |
+| BOS-DFW-LAX:AA0700+AA1311 | DFW | 93% (254 of 272 days) | 4 | 14 | 0 | -687 / 158 / 196 / 241 | 2 / 0 |
+| BOS-DFW-LAX:AA0805+AA1311 | DFW | 89% (202 of 226 days) | 10 | 12 | 2 | -586 / 71 / 114 / 164 | 0 / 0 |
+| BOS-DTW-LAX:DL0530+DL0831 | DTW | 85% (312 of 365 days) | 37 | 14 | 2 | -349 / 43 / 65 / 88 | 0 / 0 |
+| BOS-DTW-LAX:DL0905+DL1232 | DTW | 88% (320 of 365 days) | 38 | 7 | 0 | -438 / 42 / 81 / 110 | 0 / 0 |
+| BOS-DTW-LAX:DL1305+DL1600 | DTW | 58% (210 of 363 days) | 144 | 9 | 0 | -414 / 7 / 50 / 107 | 2 / 0 |
+| BOS-DTW-LAX:DL1305+DL1830 | DTW | 95% (345 of 363 days) | 8 | 10 | 0 | -257 / 160 / 200 / 246 | 2 / 0 |
+| BOS-DTW-LAX:DL1710+DL2034 | DTW | 83% (296 of 356 days) | 50 | 9 | 1 | -159 / 31 / 80 / 128 | 4 / 0 |
+| BOS-EWR-ATL:UA0600+UA0845 | EWR | 92% (229 of 248 days) | 10 | 8 | 1 | -109 / 68 / 97 / 129 | 93 / 0 |
+| BOS-EWR-LAX:UA0600+UA0900 | EWR | 96% (326 of 341 days) | 5 | 10 | 0 | -108 / 77 / 116 / 164 | 0 / 0 |
+| BOS-EWR-LAX:UA0600+UA1000 | EWR | 97% (259 of 267 days) | 1 | 7 | 0 | -28 / 151 / 177 / 214 | 74 / 0 |
+| BOS-EWR-LAX:UA0730+UA1200 | EWR | 95% (217 of 228 days) | 2 | 9 | 0 | -332 / 175 / 210 / 262 | 4 / 0 |
+| BOS-EWR-LAX:UA1025+UA1420 | EWR | 94% (218 of 233 days) | 5 | 10 | 0 | -351 / 150 / 183 / 237 | 0 / 0 |
+| BOS-IAD-ATL:UA0545+UA0819 | IAD | 95% (267 of 280 days) | 7 | 6 | 0 | 20 / 53 / 67 / 90 | 66 / 0 |
+| BOS-IAD-ATL:UA0930+UA1240 | IAD | 94% (339 of 362 days) | 14 | 8 | 1 | -109 / 73 / 97 / 125 | 3 / 0 |
+| BOS-IAD-ATL:UA1420+UA1731 | IAD | 90% (299 of 331 days) | 20 | 8 | 4 | -1086 / 52 / 94 / 151 | 33 / 0 |
+| BOS-IAD-LAX:UA0545+UA0825 | IAD | 93% (213 of 230 days) | 7 | 10 | 0 | -13 / 54 / 85 / 124 | 116 / 0 |
+| BOS-IAD-LAX:UA0930+UA1240 | IAD | 95% (346 of 365 days) | 12 | 7 | 0 | -362 / 76 / 101 / 130 | 0 / 0 |
+| BOS-IAD-LAX:UA1420+UA1755 | IAD | 89% (325 of 364 days) | 24 | 12 | 3 | -1042 / 66 / 115 / 177 | 0 / 0 |
+| BOS-IAD-LAX:UA1927+UA2208 | IAD | 67% (192 of 288 days) | 87 | 9 | 0 | -275 / -11 / 59 / 92 | 65 / 0 |
+| BOS-IAH-LAX:UA0725+UA1233 | IAH | 97% (354 of 364 days) | 4 | 6 | 0 | -461 / 92 / 125 / 157 | 0 / 0 |
+| BOS-IAH-LAX:UA1332+UA1838 | IAH | 96% (330 of 345 days) | 10 | 4 | 1 | -314 / 82 / 127 / 225 | 17 / 0 |
+| BOS-JFK-LAX:AA0600+AA0920 | JFK | 91% (228 of 251 days) | 6 | 16 | 1 | -58 / 94 / 120 / 157 | 110 / 0 |
+| BOS-JFK-LAX:AA0600+AA1100 | JFK | 96% (244 of 253 days) | 0 | 9 | 0 | 47 / 184 / 220 / 254 | 108 / 0 |
+| BOS-JFK-LAX:AA1155+AA1530 | JFK | 92% (281 of 306 days) | 11 | 13 | 1 | -130 / 85 / 145 / 194 | 40 / 0 |
+| BOS-JFK-LAX:AA1155+AA1630 | JFK | 93% (277 of 299 days) | 4 | 17 | 1 | -56 / 143 / 199 / 247 | 47 / 0 |
+| BOS-JFK-LAX:B60515+B60825 | JFK | 96% (273 of 285 days) | 1 | 11 | 0 | 36 / 87 / 116 / 156 | 32 / 0 |
+| BOS-JFK-LAX:DL0600+DL0800 | JFK | 66% (222 of 334 days) | 98 | 14 | 0 | -240 / 31 / 54 / 102 | 31 / 0 |
+| BOS-JFK-LAX:DL0600+DL0920 | JFK | 95% (334 of 351 days) | 5 | 11 | 1 | -180 / 95 / 121 / 164 | 14 / 0 |
+| BOS-JFK-LAX:DL0600+DL1100 | JFK | 95% (310 of 327 days) | 2 | 13 | 2 | -66 / 206 / 224 / 254 | 38 / 0 |
+| BOS-JFK-LAX:DL0905+DL1330 | JFK | 93% (260 of 280 days) | 6 | 14 | 0 | -93 / 104 / 186 / 232 | 74 / 0 |
+| BOS-JFK-LAX:DL1332+DL1645 | JFK | 82% (195 of 237 days) | 21 | 21 | 0 | -208 / 49 / 101 / 162 | 104 / 0 |
+| BOS-LAS-LAX:DL0750+DL1330 | LAS | 95% (236 of 249 days) | 4 | 7 | 2 | -249 / 133 / 183 / 241 | 116 / 0 |
+| BOS-LGA-ATL:DL0600+DL0900 | LGA | 88% (223 of 253 days) | 10 | 20 | 0 | -75 / 88 / 106 / 122 | 2 / 0 |
+| BOS-LGA-ATL:DL0600+DL1000 | LGA | 93% (234 of 252 days) | 2 | 15 | 1 | -18 / 146 / 165 / 199 | 3 / 0 |
+| BOS-LGA-ATL:DL0600+DL1100 | LGA | 94% (240 of 255 days) | 1 | 14 | 0 | 42 / 208 / 227 / 248 | 0 / 0 |
+| BOS-LGA-ATL:DL0700+DL0900 | LGA | 62% (175 of 281 days) | 87 | 18 | 1 | -293 / 31 / 50 / 70 | 53 / 0 |
+| BOS-LGA-ATL:DL0700+DL1000 | LGA | 90% (289 of 322 days) | 9 | 22 | 2 | -229 / 89 / 110 / 138 | 12 / 0 |
+| BOS-LGA-ATL:DL0700+DL1100 | LGA | 92% (293 of 318 days) | 6 | 18 | 1 | -167 / 149 / 170 / 199 | 16 / 0 |
+| BOS-LGA-ATL:DL0700+DL1200 | LGA | 92% (285 of 310 days) | 1 | 22 | 2 | -109 / 211 / 230 / 258 | 24 / 0 |
+| BOS-LGA-ATL:DL0800+DL1100 | LGA | 89% (246 of 276 days) | 19 | 10 | 1 | -205 / 72 / 103 / 120 | 1 / 0 |
+| BOS-LGA-ATL:DL0800+DL1200 | LGA | 90% (241 of 267 days) | 10 | 16 | 0 | -147 / 124 / 163 / 190 | 10 / 0 |
+| BOS-LGA-ATL:DL0800+DL1300 | LGA | 95% (262 of 275 days) | 2 | 11 | 0 | -91 / 191 / 225 / 251 | 2 / 0 |
+| BOS-LGA-ATL:DL0900+DL1100 | LGA | 49% (134 of 274 days) | 120 | 19 | 1 | -201 / 16 / 45 / 68 | 21 / 0 |
+| BOS-LGA-ATL:DL0900+DL1200 | LGA | 87% (256 of 295 days) | 13 | 26 | 0 | -376 / 77 / 106 / 132 | 0 / 0 |
+| BOS-LGA-ATL:DL0900+DL1300 | LGA | 91% (262 of 288 days) | 5 | 21 | 0 | -96 / 141 / 168 / 194 | 7 / 0 |
+| BOS-LGA-ATL:DL0900+DL1359 | LGA | 92% (270 of 295 days) | 3 | 20 | 2 | -253 / 198 / 227 / 264 | 0 / 0 |
+| BOS-LGA-ATL:DL1000+DL1200 | LGA | 50% (152 of 303 days) | 132 | 19 | 0 | -373 / 16 / 46 / 73 | 0 / 0 |
+| BOS-LGA-ATL:DL1000+DL1300 | LGA | 91% (268 of 293 days) | 11 | 14 | 0 | -327 / 75 / 108 / 133 | 10 / 0 |
+| BOS-LGA-ATL:DL1000+DL1359 | LGA | 95% (288 of 303 days) | 1 | 12 | 2 | -266 / 138 / 167 / 200 | 0 / 0 |
+| BOS-LGA-ATL:DL1000+DL1500 | LGA | 95% (279 of 295 days) | 1 | 13 | 2 | -195 / 195 / 228 / 277 | 8 / 0 |
+| BOS-LGA-ATL:DL1100+DL1300 | LGA | 57% (168 of 296 days) | 111 | 17 | 0 | -269 / 21 / 47 / 74 | 14 / 0 |
+| BOS-LGA-ATL:DL1100+DL1359 | LGA | 92% (285 of 310 days) | 6 | 17 | 2 | -158 / 78 / 107 / 140 | 0 / 0 |
+| BOS-LGA-ATL:DL1100+DL1500 | LGA | 93% (283 of 305 days) | 2 | 18 | 2 | -138 / 149 / 170 / 216 | 5 / 0 |
+| BOS-LGA-ATL:DL1100+DL1600 | LGA | 92% (276 of 300 days) | 1 | 23 | 0 | -86 / 203 / 232 / 289 | 10 / 0 |
+| BOS-LGA-ATL:DL1200+DL1359 | LGA | 50% (155 of 311 days) | 135 | 18 | 3 | -298 / 3 / 46 / 78 | 29 / 0 |
+| BOS-LGA-ATL:DL1200+DL1500 | LGA | 87% (284 of 327 days) | 21 | 19 | 3 | -285 / 57 / 108 / 157 | 13 / 0 |
+| BOS-LGA-ATL:DL1200+DL1600 | LGA | 91% (286 of 315 days) | 4 | 24 | 1 | -165 / 126 / 170 / 228 | 25 / 0 |
+| BOS-LGA-ATL:DL1200+DL1700 | LGA | 93% (293 of 316 days) | 2 | 19 | 2 | -27 / 190 / 231 / 279 | 24 / 0 |
+| BOS-LGA-ATL:DL1300+DL1500 | LGA | 44% (124 of 279 days) | 139 | 14 | 2 | -459 / -12 / 43 / 91 | 26 / 0 |
+| BOS-LGA-ATL:DL1300+DL1600 | LGA | 87% (262 of 302 days) | 19 | 21 | 0 | -291 / 60 / 110 / 162 | 3 / 0 |
+| BOS-LGA-ATL:DL1300+DL1700 | LGA | 92% (274 of 297 days) | 7 | 15 | 1 | -230 / 119 / 167 / 222 | 8 / 0 |
+| BOS-LGA-ATL:DL1300+DL1800 | LGA | 93% (206 of 221 days) | 2 | 13 | 0 | -6 / 187 / 228 / 296 | 84 / 0 |
+| BOS-LGA-ATL:DL1400+DL1600 | LGA | 56% (158 of 283 days) | 99 | 26 | 0 | -234 / 5 / 50 / 98 | 3 / 0 |
+| BOS-LGA-ATL:DL1400+DL1700 | LGA | 86% (242 of 283 days) | 19 | 22 | 0 | -167 / 67 / 108 / 152 | 3 / 0 |
+| BOS-LGA-ATL:DL1500+DL1700 | LGA | 52% (159 of 305 days) | 123 | 22 | 1 | -206 / -6 / 47 / 88 | 11 / 0 |
+| BOS-LGA-ATL:DL1500+DL1800 | LGA | 85% (198 of 232 days) | 16 | 18 | 0 | -127 / 67 / 106 / 161 | 84 / 0 |
+| BOS-LGA-ATL:DL1500+DL2030 | LGA | 87% (195 of 224 days) | 3 | 26 | 0 | -9 / 191 / 243 / 320 | 92 / 0 |
+| BOS-LGA-ATL:DL1600+DL2030 | LGA | 87% (253 of 292 days) | 7 | 32 | 0 | -55 / 112 / 178 / 238 | 5 / 0 |
+| BOS-LGA-ATL:DL1700+DL2030 | LGA | 82% (249 of 305 days) | 17 | 39 | 0 | -513 / 63 / 121 / 177 | 43 / 0 |
+| BOS-LGA-ATL:DL1800+DL2030 | LGA | 54% (139 of 259 days) | 84 | 36 | 0 | -185 / -17 / 57 / 109 | 55 / 0 |
+| BOS-MSP-LAX:DL0550+DL0915 | MSP | 89% (313 of 353 days) | 29 | 11 | 0 | -417 / 47 / 76 / 104 | 0 / 0 |
+| BOS-MSP-LAX:DL0550+DL1123 | MSP | 97% (341 of 353 days) | 3 | 9 | 0 | -282 / 171 / 208 / 237 | 0 / 0 |
+| BOS-MSP-LAX:DL0810+DL1123 | MSP | 78% (208 of 268 days) | 56 | 4 | 0 | -279 / 31 / 62 / 94 | 0 / 0 |
+| BOS-MSP-LAX:DL1505+DL1858 | MSP | 90% (238 of 264 days) | 20 | 4 | 2 | -246 / 55 / 103 / 164 | 100 / 0 |
+| BOS-ORD-ATL:DL0730+DL1120 | ORD | 88% (266 of 301 days) | 9 | 24 | 2 | -161 / 83 / 124 / 156 | 45 / 0 |
+| BOS-ORD-LAX:UA0600+UA0850 | ORD | 81% (286 of 351 days) | 59 | 6 | 0 | -176 / 40 / 59 / 87 | 0 / 0 |
+| BOS-ORD-LAX:UA0805+UA1300 | ORD | 95% (233 of 244 days) | 2 | 8 | 1 | -105 / 160 / 190 / 219 | 0 / 0 |
+| BOS-ORD-LAX:UA0930+UA1300 | ORD | 93% (326 of 349 days) | 15 | 6 | 2 | -360 / 70 / 105 / 145 | 0 / 0 |
+| BOS-ORD-LAX:UA0930+UA1435 | ORD | 96% (254 of 265 days) | 4 | 6 | 1 | -260 / 159 / 193 / 239 | 84 / 0 |
+| BOS-ORD-LAX:UA1038+UA1435 | ORD | 94% (257 of 273 days) | 14 | 2 | 0 | -1510 / 84 / 136 / 174 | 14 / 0 |
+| BOS-ORD-LAX:UA1038+UA1548 | ORD | 97% (277 of 286 days) | 3 | 3 | 3 | -1058 / 168 / 213 / 270 | 1 / 0 |
+| BOS-ORD-LAX:UA1230+UA1548 | ORD | 91% (323 of 356 days) | 23 | 8 | 2 | -840 / 59 / 98 / 142 | 0 / 0 |
+| BOS-ORD-LAX:UA1230+UA1810 | ORD | 96% (301 of 312 days) | 4 | 7 | 0 | -101 / 194 / 235 / 313 | 44 / 0 |
+| BOS-ORD-LAX:UA1635+UA2007 | ORD | 77% (272 of 355 days) | 72 | 10 | 1 | -939 / 1 / 82 / 147 | 5 / 0 |
+| BOS-PHL-ATL:AA1104+AA1530 | PHL | 91% (223 of 246 days) | 10 | 9 | 4 | -424 / 138 / 197 / 251 | 61 / 0 |
+| BOS-PHL-ATL:AA1520+AA1913 | PHL | 86% (192 of 222 days) | 21 | 7 | 2 | -242 / 46 / 123 / 226 | 119 / 0 |
+| BOS-PHL-LAX:AA0800+AA1100 | PHL | 87% (281 of 323 days) | 34 | 6 | 2 | -2134 / 44 / 81 / 124 | 0 / 0 |
+| BOS-PHL-LAX:AA0930+AA1402 | PHL | 96% (255 of 267 days) | 3 | 7 | 2 | -1159 / 124 / 183 / 241 | 24 / 0 |
+| BOS-PHL-LAX:AA1104+AA1402 | PHL | 86% (219 of 254 days) | 24 | 7 | 4 | -526 / 45 / 106 / 159 | 53 / 0 |
+| BOS-PHX-LAX:AA0619+AA1041 | PHX | 90% (325 of 361 days) | 29 | 6 | 1 | -63 / 48 / 83 / 128 | 1 / 0 |
+| BOS-PHX-LAX:AA1241+AA1713 | PHX | 92% (328 of 357 days) | 23 | 6 | 0 | -170 / 57 / 103 / 158 | 4 / 0 |
+| BOS-RDU-ATL:DL0630+DL0959 | RDU | 87% (237 of 273 days) | 21 | 15 | 0 | -241 / 56 / 98 / 121 | 47 / 0 |
+| BOS-RDU-ATL:DL0630+DL1115 | RDU | 93% (298 of 320 days) | 8 | 14 | 0 | -166 / 115 / 172 / 195 | 0 / 0 |
+| BOS-SAV-ATL:DL1140+DL1531 | SAV | 82% (198 of 241 days) | 34 | 8 | 1 | -49 / 35 / 104 / 167 | 87 / 0 |
+| BOS-SEA-LAX:AS0703+AS1138 | SEA | 77% (189 of 245 days) | 50 | 3 | 3 | -264 / 29 / 81 / 207 | 119 / 0 |
+| BOS-SFO-LAX:UA0600+UA1025 | SFO | 77% (213 of 275 days) | 59 | 3 | 0 | -271 / 30 / 62 / 98 | 17 / 0 |
+| BOS-SFO-LAX:UA0745+UA1350 | SFO | 98% (329 of 337 days) | 3 | 4 | 1 | -350 / 98 / 152 / 194 | 27 / 0 |
+| BOS-SFO-LAX:UA1352+UA1850 | SFO | 86% (195 of 226 days) | 26 | 3 | 2 | -248 / 39 / 88 / 123 | 8 / 0 |
+| BOS-SFO-LAX:UA1801+UA2248 | SFO | 62% (194 of 312 days) | 109 | 9 | 0 | -250 / -20 / 60 / 110 | 13 / 0 |
+| BOS-SLC-LAX:DL0610+DL1120 | SLC | 94% (342 of 364 days) | 9 | 10 | 3 | -198 / 77 / 119 / 156 | 0 / 0 |
+| BOS-SLC-LAX:DL1040+DL1535 | SLC | 85% (286 of 336 days) | 43 | 4 | 3 | -527 / 35 / 80 / 116 | 0 / 0 |
+| BOS-SLC-LAX:DL1040+DL1714 | SLC | 94% (296 of 314 days) | 9 | 6 | 3 | -407 / 147 / 188 / 243 | 22 / 0 |
+| BOS-SLC-LAX:DL1845+DL2245 | SLC | 27% (75 of 277 days) | 192 | 7 | 3 | -777 / -18 / 32 / 82 | 85 / 1 |
+| BOS-STL-ATL:WN0535+WN1015 | STL | 98% (226 of 230 days) | 0 | 3 | 1 | 107 / 154 / 174 / 209 | 9 / 0 |
+| COS-ATL-LGA:DL0600+DL1230 | ATL | 93% (236 of 255 days) | 9 | 6 | 4 | -309 / 75 / 106 / 134 | 10 / 0 |
+| COS-ATL-LGA:DL0600+DL1330 | ATL | 94% (240 of 254 days) | 4 | 6 | 4 | -244 / 135 / 167 / 199 | 11 / 0 |
+| COS-ATL-LGA:DL0600+DL1430 | ATL | 95% (224 of 237 days) | 2 | 9 | 2 | -190 / 211 / 232 / 276 | 28 / 0 |
+| COS-ATL-LGA:DL1328+DL1930 | ATL | 84% (214 of 254 days) | 25 | 12 | 3 | -286 / 37 / 84 / 163 | 93 / 0 |
+| COS-ATL-LGA:DL1328+DL2030 | ATL | 91% (286 of 313 days) | 5 | 16 | 6 | -239 / 121 / 156 / 210 | 34 / 0 |
+| COS-ATL-LGA:DL1328+DL2130 | ATL | 92% (206 of 225 days) | 4 | 13 | 2 | -147 / 174 / 205 / 244 | 122 / 0 |
+| COS-DEN-LGA:UA0600+UA0807 | DEN | 87% (281 of 323 days) | 30 | 9 | 3 | -553 / 45 / 76 / 98 | 17 / 0 |
+| COS-DEN-LGA:UA0600+UA0953 | DEN | 94% (316 of 336 days) | 13 | 5 | 2 | -436 / 150 / 184 / 219 | 4 / 0 |
+| COS-DEN-LGA:UA0700+UA0953 | DEN | 94% (324 of 345 days) | 13 | 5 | 3 | -233 / 87 / 116 / 157 | 4 / 0 |
+| COS-DEN-LGA:UA0700+UA1133 | DEN | 95% (287 of 302 days) | 3 | 9 | 3 | -132 / 186 / 219 / 286 | 47 / 0 |
+| COS-DEN-LGA:UA0745+UA0953 | DEN | 89% (302 of 340 days) | 28 | 7 | 3 | -424 / 45 / 74 / 122 | 4 / 0 |
+| COS-DEN-LGA:UA0745+UA1133 | DEN | 95% (283 of 297 days) | 2 | 9 | 3 | -328 / 150 / 177 / 241 | 47 / 0 |
+| COS-DEN-LGA:UA0840+UA1133 | DEN | 89% (225 of 252 days) | 17 | 8 | 2 | -278 / 60 / 115 / 186 | 49 / 0 |
+| COS-DEN-LGA:UA0923+UA1133 | DEN | 81% (239 of 295 days) | 46 | 7 | 3 | -294 / 34 / 67 / 130 | 53 / 0 |
+| COS-DEN-LGA:UA0923+UA1400 | DEN | 95% (329 of 345 days) | 4 | 6 | 6 | -31 / 182 / 217 / 291 | 3 / 0 |
+| COS-DEN-LGA:UA1027+UA1400 | DEN | 95% (275 of 291 days) | 6 | 4 | 6 | -410 / 121 / 153 / 233 | 3 / 0 |
+| COS-DEN-LGA:UA1133+UA1400 | DEN | 87% (314 of 360 days) | 26 | 14 | 6 | -134 / 50 / 93 / 171 | 3 / 0 |
+| COS-DEN-LGA:UA1133+UA1554 | DEN | 94% (292 of 311 days) | 3 | 13 | 3 | -112 / 160 / 206 / 296 | 52 / 0 |
+| COS-DEN-LGA:UA1333+UA1554 | DEN | 85% (258 of 304 days) | 34 | 9 | 3 | -175 / 40 / 97 / 180 | 45 / 0 |
+| COS-DEN-LGA:UA1333+UA1735 | DEN | 92% (289 of 314 days) | 7 | 9 | 9 | -73 / 152 / 201 / 238 | 35 / 0 |
+| COS-DEN-LGA:UA1526+UA1735 | DEN | 75% (239 of 320 days) | 60 | 11 | 10 | -311 / 1 / 81 / 124 | 34 / 0 |
+| COS-DFW-LGA:AA0541+AA1037 | DFW | 88% (239 of 272 days) | 17 | 14 | 2 | -1501 / 76 / 130 / 179 | 80 / 0 |
+| COS-DFW-LGA:AA0541+AA1140 | DFW | 91% (286 of 313 days) | 11 | 14 | 2 | -1468 / 142 / 192 / 245 | 39 / 0 |
+| COS-DFW-LGA:AA0541+AA1233 | DFW | 91% (273 of 300 days) | 7 | 18 | 2 | -1520 / 199 / 250 / 313 | 52 / 0 |
+| COS-DFW-LGA:AA0801+AA1233 | DFW | 86% (243 of 281 days) | 16 | 20 | 2 | -456 / 71 / 111 / 182 | 41 / 0 |
+| COS-DFW-LGA:AA0801+AA1336 | DFW | 88% (262 of 297 days) | 14 | 17 | 4 | -1147 / 130 / 181 / 265 | 25 / 0 |
+| COS-DFW-LGA:AA0801+AA1444 | DFW | 88% (210 of 240 days) | 10 | 17 | 3 | -1189 / 196 / 247 / 320 | 82 / 0 |
+| COS-DFW-LGA:AA1021+AA1444 | DFW | 88% (268 of 306 days) | 17 | 16 | 5 | -291 / 62 / 108 / 175 | 57 / 0 |
+| COS-DFW-LGA:AA1021+AA1544 | DFW | 88% (304 of 344 days) | 9 | 27 | 4 | -177 / 123 / 165 / 241 | 19 / 0 |
+| COS-DFW-LGA:AA1021+AA1649 | DFW | 89% (229 of 257 days) | 3 | 19 | 6 | -59 / 187 / 231 / 298 | 106 / 0 |
+| COS-ORD-LGA:UA1155+UA1700 | ORD | 82% (248 of 302 days) | 32 | 20 | 2 | -464 / 41 / 97 / 164 | 36 / 0 |
+| COS-ORD-LGA:UA1155+UA1800 | ORD | 89% (291 of 328 days) | 11 | 21 | 5 | -423 / 93 / 155 / 246 | 10 / 0 |
+| COS-ORD-LGA:UA1155+UA1830 | ORD | 88% (279 of 316 days) | 8 | 26 | 3 | -365 / 138 / 187 / 278 | 22 / 0 |
+| EWR-ATL-SFO:DL1032+DL1525 | ATL | 91% (245 of 270 days) | 7 | 17 | 1 | -110 / 104 / 149 / 197 | 57 / 0 |
+| EWR-ATL-SFO:DL1200+DL1525 | ATL | 76% (201 of 264 days) | 36 | 24 | 3 | -417 / 27 / 78 / 123 | 101 / 0 |
+| EWR-ATL-SFO:DL1200+DL1810 | ATL | 92% (206 of 223 days) | 3 | 11 | 3 | -247 / 209 / 240 / 290 | 142 / 0 |
+| EWR-ATL-SFO:DL1326+DL1810 | ATL | 91% (250 of 276 days) | 17 | 7 | 2 | -324 / 69 / 157 / 208 | 11 / 0 |
+| EWR-ATL-SFO:DL1528+DL2053 | ATL | 94% (242 of 258 days) | 6 | 10 | 0 | -533 / 122 / 179 / 219 | 83 / 0 |
+| EWR-CLT-SFO:AA0600+AA0935 | CLT | 92% (236 of 257 days) | 13 | 8 | 0 | -340 / 61 / 94 / 148 | 82 / 0 |
+| EWR-CLT-SFO:AA1330+AA1730 | CLT | 92% (210 of 229 days) | 9 | 7 | 3 | -1140 / 98 / 137 / 227 | 124 / 0 |
+| EWR-DCA-SFO:UA1300+UA1759 | DCA | 88% (284 of 322 days) | 13 | 23 | 2 | -264 / 128 / 214 / 288 | 11 / 0 |
+| EWR-DCA-SFO:UA1400+UA1759 | DCA | 87% (284 of 328 days) | 24 | 19 | 1 | -280 / 58 / 150 / 234 | 0 / 0 |
+| EWR-DCA-SFO:UA1525+UA1759 | DCA | 60% (202 of 335 days) | 110 | 21 | 2 | -367 / -10 / 64 / 122 | 11 / 0 |
+| EWR-DEN-SFO:UA0600+UA0943 | DEN | 97% (219 of 225 days) | 5 | 1 | 0 | -158 / 74 / 99 / 141 | 0 / 0 |
+| EWR-DEN-SFO:UA0600+UA1121 | DEN | 100% (224 of 225 days) | 1 | 0 | 0 | -66 / 174 / 197 / 239 | 0 / 0 |
+| EWR-DEN-SFO:UA0751+UA1121 | DEN | 91% (263 of 290 days) | 26 | 1 | 0 | -129 / 48 / 83 / 128 | 0 / 0 |
+| EWR-DEN-SFO:UA0751+UA1329 | DEN | 98% (284 of 290 days) | 5 | 1 | 0 | -12 / 165 / 209 / 263 | 0 / 0 |
+| EWR-DEN-SFO:UA0940+UA1329 | DEN | 92% (334 of 365 days) | 26 | 4 | 1 | -392 / 56 / 90 / 149 | 0 / 0 |
+| EWR-DEN-SFO:UA0940+UA1550 | DEN | 98% (357 of 364 days) | 2 | 4 | 1 | -175 / 192 / 237 / 293 | 1 / 0 |
+| EWR-DEN-SFO:UA1155+UA1550 | DEN | 92% (334 of 364 days) | 24 | 5 | 1 | -497 / 63 / 115 / 169 | 1 / 0 |
+| EWR-DEN-SFO:UA1155+UA1754 | DEN | 96% (349 of 364 days) | 8 | 6 | 1 | -454 / 185 / 235 / 325 | 1 / 0 |
+| EWR-DEN-SFO:UA1418+UA1754 | DEN | 81% (290 of 357 days) | 55 | 5 | 7 | -347 / 23 / 81 / 157 | 0 / 0 |
+| EWR-DEN-SFO:UA1418+UA1925 | DEN | 94% (334 of 356 days) | 11 | 4 | 7 | -340 / 122 / 183 / 256 | 1 / 0 |
+| EWR-DEN-SFO:UA1538+UA1925 | DEN | 86% (309 of 358 days) | 40 | 8 | 1 | -387 / 29 / 97 / 159 | 2 / 0 |
+| EWR-DEN-SFO:UA1538+UA2105 | DEN | 92% (326 of 356 days) | 19 | 9 | 2 | -282 / 115 / 188 / 241 | 4 / 0 |
+| EWR-DEN-SFO:UA1700+UA2105 | DEN | 87% (313 of 361 days) | 34 | 9 | 5 | -358 / 46 / 106 / 156 | 2 / 0 |
+| EWR-DFW-SFO:AA0600+AA1126 | DFW | 92% (245 of 265 days) | 5 | 14 | 1 | -217 / 132 / 179 / 238 | 5 / 0 |
+| EWR-DFW-SFO:AA0800+AA1315 | DFW | 92% (292 of 317 days) | 16 | 8 | 1 | -472 / 96 / 154 / 233 | 42 / 0 |
+| EWR-DFW-SFO:AA1228+AA1730 | DFW | 93% (330 of 355 days) | 10 | 13 | 2 | -265 / 82 / 154 / 236 | 8 / 0 |
+| EWR-DTW-SFO:DL0600+DL0830 | DTW | 50% (120 of 240 days) | 114 | 6 | 0 | -867 / 26 / 45 / 63 | 125 / 0 |
+| EWR-DTW-SFO:DL0940+DL1220 | DTW | 62% (160 of 258 days) | 88 | 10 | 0 | -262 / 9 / 55 / 104 | 84 / 0 |
+| EWR-DTW-SFO:DL1300+DL1619 | DTW | 87% (305 of 350 days) | 33 | 12 | 0 | -720 / 46 / 99 / 144 | 15 / 0 |
+| EWR-DTW-SFO:DL1659+DL2025 | DTW | 83% (268 of 322 days) | 31 | 23 | 0 | -775 / 41 / 104 / 169 | 36 / 0 |
+| EWR-IAD-SFO:UA0600+UA0830 | IAD | 94% (340 of 363 days) | 11 | 12 | 0 | -359 / 58 / 78 / 98 | 0 / 0 |
+| EWR-IAD-SFO:UA1005+UA1235 | IAD | 76% (278 of 365 days) | 76 | 11 | 0 | -205 / 7 / 74 / 112 | 0 / 0 |
+| EWR-IAD-SFO:UA1005+UA1447 | IAD | 95% (339 of 358 days) | 8 | 10 | 1 | -25 / 141 / 205 / 247 | 7 / 0 |
+| EWR-IAD-SFO:UA1507+UA1755 | IAD | 88% (321 of 364 days) | 29 | 13 | 1 | -586 / 49 / 96 / 172 | 1 / 0 |
+| EWR-IAD-SFO:UA1507+UA1840 | IAD | 94% (222 of 237 days) | 10 | 4 | 1 | -181 / 104 / 164 / 249 | 128 / 0 |
+| EWR-IAD-SFO:UA1942+UA2210 | IAD | 68% (222 of 328 days) | 91 | 14 | 1 | -289 / -11 / 61 / 100 | 35 / 0 |
+| EWR-IAH-SFO:UA0759+UA1231 | IAH | 95% (346 of 364 days) | 13 | 5 | 0 | -395 / 77 / 122 / 196 | 0 / 0 |
+| EWR-IAH-SFO:UA0759+UA1435 | IAH | 97% (229 of 235 days) | 2 | 4 | 0 | -70 / 190 / 240 / 289 | 129 / 0 |
+| EWR-IAH-SFO:UA1030+UA1435 | IAH | 85% (239 of 281 days) | 37 | 5 | 0 | -161 / 29 / 84 / 131 | 82 / 0 |
+| EWR-IAH-SFO:UA1030+UA1523 | IAH | 90% (203 of 226 days) | 17 | 5 | 1 | -117 / 73 / 132 / 173 | 137 / 0 |
+| EWR-IAH-SFO:UA1030+UA1625 | IAH | 96% (303 of 315 days) | 5 | 7 | 0 | -195 / 146 / 191 / 235 | 48 / 0 |
+| EWR-IAH-SFO:UA1220+UA1625 | IAH | 87% (274 of 315 days) | 33 | 7 | 1 | -378 / 43 / 90 / 133 | 50 / 0 |
+| EWR-IAH-SFO:UA1220+UA1805 | IAH | 94% (332 of 353 days) | 11 | 9 | 1 | -263 / 163 / 205 / 268 | 12 / 0 |
+| EWR-IAH-SFO:UA1411+UA1805 | IAH | 88% (309 of 353 days) | 35 | 9 | 0 | -145 / 44 / 94 / 149 | 12 / 0 |
+| EWR-IAH-SFO:UA1742+UA2152 | IAH | 79% (195 of 248 days) | 45 | 8 | 0 | -410 / -3 / 71 / 111 | 79 / 0 |
+| EWR-LAS-SFO:UA0614+UA1111 | LAS | 96% (275 of 286 days) | 4 | 6 | 1 | -37 / 123 / 166 / 217 | 6 / 0 |
+| EWR-LAS-SFO:UA0837+UA1342 | LAS | 96% (286 of 297 days) | 5 | 5 | 1 | -81 / 119 / 160 / 231 | 1 / 0 |
+| EWR-LAS-SFO:UA1156+UA1820 | LAS | 98% (263 of 269 days) | 2 | 4 | 0 | -50 / 189 / 230 / 296 | 49 / 0 |
+| EWR-LAS-SFO:UA1430+UA1820 | LAS | 96% (286 of 297 days) | 9 | 2 | 0 | -378 / 55 / 80 / 141 | 14 / 0 |
+| EWR-LAS-SFO:UA1430+UA1950 | LAS | 94% (252 of 268 days) | 12 | 4 | 0 | -404 / 111 / 178 / 257 | 43 / 0 |
+| EWR-LAX-SFO:UA0600+UA1027 | LAX | 87% (291 of 336 days) | 40 | 5 | 0 | -561 / 33 / 102 / 163 | 21 / 0 |
+| EWR-LAX-SFO:UA0700+UA1325 | LAX | 96% (314 of 327 days) | 9 | 3 | 1 | -615 / 143 / 198 / 256 | 0 / 0 |
+| EWR-LAX-SFO:UA0900+UA1325 | LAX | 86% (315 of 365 days) | 43 | 7 | 0 | -126 / 37 / 91 / 143 | 0 / 0 |
+| EWR-LAX-SFO:UA1000+UA1610 | LAX | 97% (282 of 290 days) | 3 | 5 | 0 | -116 / 117 / 173 / 221 | 0 / 0 |
+| EWR-LAX-SFO:UA1200+UA1610 | LAX | 82% (268 of 327 days) | 53 | 6 | 0 | -540 / 1 / 84 / 138 | 34 / 0 |
+| EWR-LAX-SFO:UA1200+UA1720 | LAX | 89% (264 of 295 days) | 24 | 7 | 0 | -588 / 68 / 154 / 192 | 66 / 0 |
+| EWR-LAX-SFO:UA1420+UA1845 | LAX | 80% (275 of 342 days) | 60 | 6 | 1 | -238 / 22 / 89 / 162 | 23 / 0 |
+| EWR-LAX-SFO:UA1420+UA2010 | LAX | 94% (333 of 356 days) | 14 | 9 | 0 | -151 / 110 / 172 / 247 | 9 / 0 |
+| EWR-LAX-SFO:UA1600+UA2010 | LAX | 78% (193 of 249 days) | 44 | 12 | 0 | -456 / -6 / 95 / 158 | 1 / 0 |
+| EWR-LAX-SFO:UA1600+UA2130 | LAX | 90% (209 of 233 days) | 14 | 10 | 0 | -426 / 83 / 169 / 210 | 17 / 0 |
+| EWR-LAX-SFO:UA1730+UA2130 | LAX | 66% (191 of 289 days) | 92 | 4 | 2 | -312 / -32 / 61 / 113 | 31 / 0 |
+| EWR-MSP-SFO:DL0615+DL0905 | MSP | 78% (257 of 331 days) | 58 | 16 | 0 | -694 / 29 / 71 / 108 | 34 / 0 |
+| EWR-MSP-SFO:DL0615+DL1112 | MSP | 89% (319 of 359 days) | 19 | 21 | 0 | -579 / 118 / 189 / 245 | 6 / 0 |
+| EWR-ORD-SFO:AA1727+AA2104 | ORD | 73% (181 of 248 days) | 44 | 21 | 2 | -136 / 12 / 117 / 188 | 99 / 0 |
+| EWR-ORD-SFO:UA0600+UA0850 | ORD | 87% (258 of 296 days) | 25 | 13 | 0 | -285 / 45 / 79 / 137 | 63 / 0 |
+| EWR-ORD-SFO:UA0600+UA1035 | ORD | 95% (329 of 348 days) | 6 | 13 | 0 | -140 / 162 / 194 / 250 | 11 / 0 |
+| EWR-ORD-SFO:UA0759+UA1035 | ORD | 85% (254 of 300 days) | 34 | 11 | 1 | -202 / 39 / 73 / 136 | 11 / 0 |
+| EWR-ORD-SFO:UA0759+UA1245 | ORD | 96% (254 of 264 days) | 4 | 5 | 1 | -84 / 167 / 195 / 232 | 47 / 0 |
+| EWR-ORD-SFO:UA0910+UA1245 | ORD | 93% (257 of 275 days) | 11 | 6 | 1 | -199 / 89 / 126 / 157 | 47 / 0 |
+| EWR-ORD-SFO:UA0910+UA1432 | ORD | 96% (303 of 314 days) | 2 | 8 | 1 | -190 / 182 / 232 / 289 | 8 / 0 |
+| EWR-ORD-SFO:UA1019+UA1245 | ORD | 73% (233 of 318 days) | 78 | 7 | 0 | -563 / -8 / 59 / 98 | 47 / 0 |
+| EWR-ORD-SFO:UA1019+UA1432 | ORD | 94% (335 of 357 days) | 15 | 6 | 1 | -447 / 91 / 167 / 239 | 8 / 0 |
+| EWR-ORD-SFO:UA1130+UA1432 | ORD | 89% (315 of 353 days) | 31 | 6 | 1 | -511 / 48 / 91 / 160 | 8 / 0 |
+| EWR-ORD-SFO:UA1130+UA1557 | ORD | 97% (250 of 258 days) | 1 | 6 | 1 | -404 / 146 / 185 / 242 | 103 / 0 |
+| EWR-ORD-SFO:UA1130+UA1630 | ORD | 97% (301 of 311 days) | 3 | 5 | 2 | -399 / 167 / 212 / 287 | 50 / 0 |
+| EWR-ORD-SFO:UA1300+UA1557 | ORD | 85% (223 of 262 days) | 29 | 9 | 1 | -554 / 35 / 83 / 144 | 103 / 0 |
+| EWR-ORD-SFO:UA1300+UA1630 | ORD | 89% (278 of 311 days) | 24 | 7 | 2 | -515 / 64 / 114 / 187 | 54 / 0 |
+| EWR-ORD-SFO:UA1300+UA1820 | ORD | 94% (306 of 327 days) | 8 | 12 | 1 | -406 / 175 / 229 / 304 | 38 / 0 |
+| EWR-ORD-SFO:UA1445+UA1820 | ORD | 86% (286 of 332 days) | 33 | 12 | 1 | -445 / 32 / 132 / 201 | 0 / 0 |
+| EWR-ORD-SFO:UA1645+UA2140 | ORD | 87% (200 of 230 days) | 16 | 13 | 1 | -196 / 88 / 184 / 226 | 134 / 0 |
+| EWR-PHX-SFO:AA0638+AA1050 | PHX | 84% (231 of 274 days) | 37 | 6 | 0 | -143 / 39 / 80 / 163 | 63 / 0 |
+| EWR-SAN-SFO:UA0650+UA1157 | SAN | 96% (242 of 251 days) | 4 | 4 | 1 | -32 / 119 / 176 / 223 | 107 / 0 |
+| EWR-SAN-SFO:UA0934+UA1324 | SAN | 75% (168 of 225 days) | 52 | 2 | 3 | -86 / 18 / 68 / 117 | 133 / 0 |
+| EWR-SAN-SFO:UA0934+UA1601 | SAN | 96% (336 of 351 days) | 5 | 7 | 3 | -114 / 176 / 220 / 274 | 7 / 0 |
+| EWR-SEA-SFO:AS0725+AS1142 | SEA | 87% (248 of 285 days) | 35 | 2 | 0 | -648 / 38 / 87 / 130 | 16 / 0 |
+| EWR-SEA-SFO:AS0725+AS1332 | SEA | 95% (220 of 232 days) | 4 | 8 | 0 | -562 / 138 / 194 / 245 | 69 / 0 |
+| EWR-SEA-SFO:UA0759+UA1321 | SEA | 91% (213 of 234 days) | 18 | 2 | 1 | -104 / 61 / 132 / 215 | 113 / 0 |
+| EWR-SLC-SFO:DL0704+DL1110 | SLC | 77% (282 of 365 days) | 74 | 8 | 1 | -236 / 21 / 63 / 105 | 0 / 0 |
+| EWR-SLC-SFO:DL1830+DL2250 | SLC | 70% (210 of 298 days) | 78 | 10 | 0 | -963 / 5 / 75 / 135 | 31 / 0 |
+| EWR-SNA-SFO:UA1415+UA1825 | SNA | 96% (348 of 363 days) | 4 | 9 | 2 | -41 / 58 / 78 / 134 | 1 / 0 |
+| EWR-SNA-SFO:UA1415+UA1945 | SNA | 93% (337 of 364 days) | 11 | 14 | 2 | -146 / 108 / 160 / 216 | 0 / 0 |
+| IND-BWI-BOS:WN0535+WN1040 | BWI | 96% (267 of 278 days) | 0 | 9 | 2 | 67 / 202 / 228 / 261 | 32 / 0 |
+| IND-DCA-BOS:AA0739+AA1248 | DCA | 94% (229 of 244 days) | 4 | 11 | 0 | 7 / 145 / 212 / 257 | 29 / 0 |
+| IND-DCA-BOS:AA0955+AA1248 | DCA | 84% (233 of 279 days) | 30 | 15 | 1 | -109 / 42 / 96 / 153 | 56 / 0 |
+| IND-DTW-BOS:DL0630+DL1005 | DTW | 91% (332 of 365 days) | 17 | 15 | 1 | -350 / 117 / 151 / 198 | 0 / 0 |
+| IND-DTW-BOS:DL0800+DL1005 | DTW | 76% (264 of 349 days) | 74 | 8 | 3 | -288 / 26 / 63 / 94 | 0 / 0 |
+| IND-DTW-BOS:DL1029+DL1402 | DTW | 93% (328 of 351 days) | 14 | 9 | 0 | -391 / 93 / 159 / 207 | 6 / 0 |
+| IND-DTW-BOS:DL1211+DL1402 | DTW | 68% (162 of 237 days) | 67 | 8 | 0 | -304 / 0 / 55 / 101 | 2 / 0 |
+| IND-DTW-BOS:DL1745+DL2156 | DTW | 93% (264 of 285 days) | 12 | 7 | 2 | -106 / 93 / 173 / 257 | 1 / 0 |
+| IND-EWR-BOS:UA0624+UA0959 | EWR | 89% (237 of 267 days) | 15 | 14 | 1 | -370 / 51 / 83 / 131 | 82 / 0 |
+| IND-EWR-BOS:UA1550+UA2030 | EWR | 88% (247 of 281 days) | 6 | 28 | 0 | -124 / 124 / 176 / 240 | 72 / 0 |
+| IND-IAD-BOS:UA0545+UA0835 | IAD | 94% (275 of 293 days) | 17 | 1 | 0 | -250 / 60 / 82 / 106 | 4 / 0 |
+| IND-IAD-BOS:UA1000+UA1255 | IAD | 93% (332 of 358 days) | 20 | 6 | 0 | -107 / 55 / 78 / 122 | 0 / 0 |
+| IND-IAD-BOS:UA1440+UA1720 | IAD | 79% (272 of 346 days) | 58 | 14 | 2 | -113 / 32 / 65 / 152 | 0 / 0 |
+| IND-IAD-BOS:UA1942+UA2215 | IAD | 72% (250 of 345 days) | 85 | 10 | 0 | -144 / 8 / 59 / 89 | 10 / 0 |
+| IND-JFK-BOS:DL0651+DL0950 | JFK | 74% (234 of 316 days) | 67 | 13 | 2 | -557 / 34 / 56 / 84 | 39 / 0 |
+| IND-JFK-BOS:DL1257+DL1730 | JFK | 86% (202 of 235 days) | 8 | 23 | 2 | -167 / 106 / 153 / 234 | 0 / 0 |
+| IND-JFK-BOS:DL1721+DL2105 | JFK | 77% (259 of 336 days) | 40 | 35 | 2 | -602 / 23 / 102 / 172 | 4 / 0 |
+| IND-LGA-BOS:AA1202+AA1530 | LGA | 79% (186 of 234 days) | 29 | 19 | 0 | -70 / 40 / 95 / 156 | 78 / 0 |
+| IND-LGA-BOS:AA1202+AA1755 | LGA | 88% (215 of 244 days) | 2 | 27 | 0 | -18 / 174 / 227 / 317 | 68 / 0 |
+| IND-LGA-BOS:DL0609+DL0900 | LGA | 76% (203 of 266 days) | 49 | 13 | 1 | -314 / 36 / 56 / 84 | 26 / 0 |
+| IND-LGA-BOS:DL0609+DL1000 | LGA | 92% (246 of 268 days) | 7 | 14 | 1 | -209 / 91 / 117 / 142 | 24 / 0 |
+| IND-LGA-BOS:DL0609+DL1100 | LGA | 94% (274 of 290 days) | 1 | 13 | 2 | -181 / 159 / 178 / 202 | 2 / 0 |
+| IND-LGA-BOS:DL0609+DL1200 | LGA | 93% (270 of 290 days) | 1 | 18 | 1 | -66 / 219 / 240 / 287 | 2 / 0 |
+| IND-LGA-BOS:DL0805+DL1100 | LGA | 65% (203 of 311 days) | 89 | 17 | 2 | -323 / 25 / 54 / 77 | 32 / 0 |
+| IND-LGA-BOS:DL0805+DL1200 | LGA | 86% (275 of 318 days) | 21 | 20 | 2 | -350 / 66 / 115 / 146 | 25 / 0 |
+| IND-LGA-BOS:DL0805+DL1300 | LGA | 88% (261 of 297 days) | 14 | 20 | 2 | -296 / 130 / 176 / 206 | 46 / 0 |
+| IND-LGA-BOS:DL0805+DL1400 | LGA | 89% (272 of 307 days) | 10 | 22 | 3 | -229 / 197 / 239 / 287 | 36 / 0 |
+| IND-LGA-BOS:DL1111+DL1500 | LGA | 89% (197 of 222 days) | 11 | 13 | 1 | -113 / 83 / 115 / 184 | 4 / 0 |
+| IND-LGA-BOS:DL1111+DL1600 | LGA | 89% (197 of 221 days) | 4 | 19 | 1 | -49 / 135 / 181 / 268 | 5 / 0 |
+| IND-LGA-BOS:DL1453+DL1800 | LGA | 70% (195 of 280 days) | 54 | 29 | 2 | -314 / 10 / 74 / 152 | 47 / 0 |
+| IND-LGA-BOS:DL1453+DL1900 | LGA | 83% (246 of 296 days) | 13 | 37 | 0 | -267 / 78 / 131 / 200 | 31 / 0 |
+| IND-LGA-BOS:DL1453+DL2000 | LGA | 86% (249 of 291 days) | 4 | 38 | 0 | -210 / 135 / 192 / 258 | 36 / 0 |
+| IND-ORD-BOS:AA1038+AA1354 | ORD | 93% (242 of 261 days) | 3 | 16 | 0 | -340 / 125 / 183 / 289 | 28 / 0 |
+| IND-ORD-BOS:AA1548+AA1915 | ORD | 92% (212 of 231 days) | 5 | 14 | 0 | -766 / 148 / 220 / 313 | 26 / 0 |
+| IND-ORD-BOS:UA0600+UA0730 | ORD | 92% (305 of 333 days) | 21 | 7 | 0 | -343 / 54 / 79 / 101 | 27 / 0 |
+| IND-ORD-BOS:UA0600+UA0915 | ORD | 96% (325 of 337 days) | 4 | 8 | 0 | -85 / 161 / 188 / 223 | 23 / 0 |
+| IND-ORD-BOS:UA0709+UA0915 | ORD | 92% (313 of 339 days) | 13 | 12 | 1 | -92 / 81 / 108 / 138 | 24 / 0 |
+| IND-ORD-BOS:UA0709+UA1048 | ORD | 94% (320 of 341 days) | 3 | 16 | 2 | -12 / 169 / 201 / 245 | 22 / 0 |
+| IND-ORD-BOS:UA1125+UA1355 | ORD | 93% (210 of 227 days) | 8 | 7 | 2 | -284 / 114 / 147 / 230 | 1 / 0 |
+| IND-ORD-BOS:UA1238+UA1355 | ORD | 77% (199 of 260 days) | 47 | 13 | 1 | -187 / 33 / 71 / 149 | 0 / 0 |
+| IND-ORD-BOS:UA1350+UA1555 | ORD | 91% (234 of 257 days) | 14 | 9 | 0 | -906 / 62 / 129 / 240 | 57 / 0 |
+| IND-ORD-BOS:UA1625+UA1820 | ORD | 86% (214 of 250 days) | 26 | 10 | 0 | -530 / 34 / 110 / 178 | 1 / 0 |
+| IND-PHL-BOS:AA1100+AA1520 | PHL | 90% (199 of 222 days) | 8 | 15 | 0 | -117 / 100 / 164 / 251 | 67 / 0 |
+| LAX-ATL-DCA:DL0600+DL1530 | ATL | 95% (344 of 364 days) | 10 | 6 | 4 | -501 / 110 / 138 / 193 | 1 / 0 |
+| LAX-ATL-DCA:DL0600+DL1640 | ATL | 95% (331 of 348 days) | 6 | 9 | 2 | -338 / 183 / 215 / 280 | 17 / 0 |
+| LAX-ATL-DCA:DL0710+DL1530 | ATL | 85% (295 of 349 days) | 35 | 12 | 7 | -32 / 43 / 73 / 129 | 16 / 0 |
+| LAX-ATL-DCA:DL0710+DL1640 | ATL | 94% (328 of 348 days) | 1 | 15 | 4 | 15 / 120 / 147 / 204 | 17 / 0 |
+| LAX-ATL-DCA:DL0710+DL1755 | ATL | 95% (318 of 336 days) | 0 | 14 | 4 | 86 / 189 / 216 / 293 | 29 / 0 |
+| LAX-ATL-DCA:DL0820+DL1640 | ATL | 83% (276 of 332 days) | 45 | 9 | 2 | -791 / 39 / 76 / 143 | 18 / 0 |
+| LAX-ATL-DCA:DL0820+DL1755 | ATL | 93% (300 of 323 days) | 9 | 12 | 2 | -727 / 105 / 144 / 231 | 27 / 0 |
+| LAX-ATL-DCA:DL0820+DL1855 | ATL | 92% (296 of 320 days) | 8 | 14 | 2 | -659 / 169 / 204 / 271 | 30 / 0 |
+| LAX-ATL-DCA:DL0930+DL1755 | ATL | 70% (153 of 219 days) | 63 | 3 | 0 | -700 / -3 / 63 / 147 | 18 / 0 |
+| LAX-ATL-DCA:DL0930+DL1955 | ATL | 95% (218 of 230 days) | 6 | 5 | 1 | -581 / 130 / 191 / 243 | 7 / 0 |
+| LAX-ATL-DCA:DL1105+DL1955 | ATL | 91% (288 of 317 days) | 14 | 10 | 5 | -172 / 75 / 104 / 152 | 5 / 0 |
+| LAX-ATL-DCA:DL1105+DL2055 | ATL | 96% (241 of 252 days) | 3 | 5 | 3 | -103 / 134 / 162 / 210 | 70 / 0 |
+| LAX-ATL-DCA:DL1105+DL2159 | ATL | 94% (269 of 287 days) | 2 | 9 | 7 | 27 / 196 / 220 / 286 | 35 / 0 |
+| LAX-ATL-DCA:DL1212+DL2055 | ATL | 92% (249 of 272 days) | 16 | 5 | 2 | -234 / 61 / 95 / 141 | 77 / 0 |
+| LAX-ATL-DCA:DL1212+DL2159 | ATL | 92% (307 of 334 days) | 8 | 12 | 7 | -172 / 124 / 153 / 219 | 15 / 0 |
+| LAX-ATL-DCA:DL2150+DL0725 | ATL | 93% (334 of 360 days) | 7 | 18 | 1 | -656 / 115 / 147 / 171 | 1 / 0 |
+| LAX-ATL-DCA:DL2255+DL0725 | ATL | 85% (303 of 357 days) | 35 | 18 | 1 | -587 / 43 / 82 / 102 | 3 / 0 |
+| LAX-ATL-DCA:DL2255+DL0940 | ATL | 97% (347 of 357 days) | 3 | 7 | 0 | -444 / 175 / 214 / 245 | 3 / 0 |
+| LAX-ATL-DCA:DL2355+DL0940 | ATL | 96% (274 of 284 days) | 1 | 8 | 1 | 18 / 114 / 148 / 180 | 1 / 0 |
+| LAX-ATL-DCA:DL2355+DL1100 | ATL | 96% (273 of 283 days) | 0 | 9 | 1 | 56 / 200 / 232 / 262 | 2 / 0 |
+| LAX-ATL-LGA:DL0600+DL1430 | ATL | 90% (287 of 320 days) | 20 | 12 | 1 | -435 / 58 / 88 / 141 | 45 / 0 |
+| LAX-ATL-LGA:DL0600+DL1530 | ATL | 94% (250 of 267 days) | 6 | 8 | 3 | -523 / 107 / 136 / 195 | 98 / 0 |
+| LAX-ATL-LGA:DL0600+DL1700 | ATL | 92% (302 of 329 days) | 4 | 19 | 4 | -384 / 191 / 225 / 295 | 36 / 0 |
+| LAX-ATL-LGA:DL0710+DL1530 | ATL | 87% (219 of 251 days) | 17 | 10 | 5 | -39 / 51 / 75 / 132 | 114 / 0 |
+| LAX-ATL-LGA:DL0710+DL1700 | ATL | 91% (304 of 333 days) | 1 | 23 | 5 | 30 / 118 / 159 / 221 | 32 / 0 |
+| LAX-ATL-LGA:DL0710+DL1800 | ATL | 93% (227 of 243 days) | 0 | 10 | 6 | 122 / 185 / 225 / 317 | 122 / 0 |
+| LAX-ATL-LGA:DL0820+DL1700 | ATL | 82% (264 of 320 days) | 31 | 21 | 4 | -798 / 42 / 87 / 158 | 30 / 0 |
+| LAX-ATL-LGA:DL0820+DL1800 | ATL | 92% (210 of 228 days) | 6 | 7 | 5 | -497 / 114 / 147 / 232 | 122 / 0 |
+| LAX-ATL-LGA:DL0930+DL1930 | ATL | 91% (216 of 237 days) | 11 | 6 | 4 | -634 / 72 / 155 / 212 | 0 / 0 |
+| LAX-ATL-LGA:DL1105+DL1930 | ATL | 81% (184 of 227 days) | 34 | 7 | 2 | -228 / 32 / 78 / 126 | 95 / 0 |
+| LAX-ATL-LGA:DL1105+DL2030 | ATL | 92% (259 of 280 days) | 2 | 13 | 6 | -22 / 121 / 157 / 210 | 42 / 0 |
+| LAX-ATL-LGA:DL1212+DL2030 | ATL | 86% (263 of 305 days) | 22 | 15 | 5 | -252 / 49 / 91 / 149 | 44 / 0 |
+| LAX-ATL-LGA:DL1212+DL2130 | ATL | 91% (203 of 224 days) | 10 | 9 | 2 | -197 / 90 / 127 / 175 | 125 / 0 |
+| LAX-ATL-LGA:DL2150+DL0600 | ATL | 84% (207 of 247 days) | 29 | 10 | 1 | -713 / 39 / 74 / 103 | 114 / 0 |
+| LAX-ATL-LGA:DL2150+DL0730 | ATL | 94% (316 of 337 days) | 9 | 10 | 2 | -652 / 117 / 153 / 172 | 24 / 0 |
+| LAX-ATL-LGA:DL2150+DL0830 | ATL | 94% (329 of 349 days) | 1 | 16 | 3 | -593 / 175 / 213 / 237 | 12 / 0 |
+| LAX-ATL-LGA:DL2255+DL0730 | ATL | 88% (297 of 337 days) | 27 | 11 | 2 | -581 / 51 / 86 / 106 | 23 / 0 |
+| LAX-ATL-LGA:DL2255+DL0830 | ATL | 91% (319 of 349 days) | 11 | 16 | 3 | -515 / 109 / 147 / 172 | 11 / 0 |
+| LAX-ATL-LGA:DL2255+DL0930 | ATL | 96% (310 of 322 days) | 2 | 9 | 1 | -462 / 174 / 208 / 234 | 38 / 0 |
+| LAX-ATL-LGA:DL2355+DL0830 | ATL | 84% (233 of 279 days) | 26 | 18 | 2 | -91 / 44 / 80 / 106 | 6 / 0 |
+| LAX-ATL-LGA:DL2355+DL0930 | ATL | 96% (241 of 252 days) | 1 | 9 | 1 | 24 / 102 / 139 / 167 | 33 / 0 |
+| LAX-ATL-LGA:DL2355+DL1030 | ATL | 95% (262 of 277 days) | 1 | 12 | 2 | 41 / 167 / 201 / 231 | 8 / 0 |
+| LAX-ATL-MCO:DL0600+DL1358 | ATL | 50% (121 of 243 days) | 118 | 2 | 2 | -568 / 16 / 45 / 83 | 122 / 0 |
+| LAX-ATL-MCO:DL0600+DL1458 | ATL | 94% (342 of 363 days) | 15 | 4 | 2 | -506 / 81 / 109 / 166 | 2 / 0 |
+| LAX-ATL-MCO:DL0600+DL1600 | ATL | 96% (348 of 364 days) | 7 | 7 | 2 | -363 / 140 / 172 / 223 | 1 / 0 |
+| LAX-ATL-MCO:DL0600+DL1700 | ATL | 99% (277 of 281 days) | 3 | 0 | 1 | -354 / 200 / 232 / 293 | 84 / 0 |
+| LAX-ATL-MCO:DL0710+DL1600 | ATL | 94% (342 of 364 days) | 5 | 12 | 5 | -17 / 77 / 104 / 154 | 1 / 0 |
+| LAX-ATL-MCO:DL0710+DL1700 | ATL | 96% (347 of 360 days) | 0 | 9 | 4 | 45 / 139 / 169 / 230 | 5 / 0 |
+| LAX-ATL-MCO:DL0710+DL1805 | ATL | 97% (318 of 328 days) | 0 | 7 | 3 | 101 / 201 / 231 / 306 | 37 / 0 |
+| LAX-ATL-MCO:DL0820+DL1700 | ATL | 91% (314 of 345 days) | 25 | 4 | 2 | -798 / 60 / 99 / 156 | 5 / 0 |
+| LAX-ATL-MCO:DL0820+DL1805 | ATL | 95% (333 of 350 days) | 8 | 8 | 1 | -716 / 123 / 163 / 231 | 0 / 0 |
+| LAX-ATL-MCO:DL0820+DL1915 | ATL | 96% (298 of 309 days) | 7 | 2 | 2 | -584 / 183 / 220 / 270 | 41 / 0 |
+| LAX-ATL-MCO:DL0930+DL1805 | ATL | 78% (184 of 237 days) | 52 | 1 | 0 | -683 / 23 / 74 / 152 | 0 / 0 |
+| LAX-ATL-MCO:DL0930+DL1915 | ATL | 94% (222 of 236 days) | 12 | 2 | 0 | -622 / 73 / 134 / 195 | 1 / 0 |
+| LAX-ATL-MCO:DL1105+DL2135 | ATL | 97% (278 of 287 days) | 1 | 2 | 6 | 1 / 171 / 204 / 256 | 35 / 0 |
+| LAX-ATL-MCO:DL1212+DL2135 | ATL | 93% (290 of 312 days) | 13 | 4 | 5 | -190 / 95 / 134 / 184 | 37 / 0 |
+| LAX-ATL-MCO:DL1212+DL2235 | ATL | 95% (331 of 348 days) | 6 | 7 | 4 | -118 / 163 / 198 / 241 | 1 / 0 |
+| LAX-ATL-MCO:DL1417+DL2235 | ATL | 75% (238 of 319 days) | 73 | 8 | 0 | -188 / 29 / 63 / 113 | 45 / 0 |
+| LAX-ATL-MCO:DL2150+DL0725 | ATL | 94% (312 of 331 days) | 8 | 9 | 2 | -663 / 104 / 143 / 167 | 30 / 0 |
+| LAX-ATL-MCO:DL2150+DL0825 | ATL | 97% (348 of 360 days) | 4 | 7 | 1 | -608 / 164 / 205 / 232 | 1 / 0 |
+| LAX-ATL-MCO:DL2255+DL0725 | ATL | 87% (284 of 328 days) | 34 | 8 | 2 | -583 / 42 / 77 / 100 | 32 / 0 |
+| LAX-ATL-MCO:DL2255+DL0825 | ATL | 94% (337 of 360 days) | 14 | 8 | 1 | -496 / 102 / 139 / 165 | 0 / 0 |
+| LAX-ATL-MCO:DL2255+DL0925 | ATL | 97% (348 of 359 days) | 4 | 6 | 1 | -431 / 166 / 202 / 230 | 1 / 0 |
+| LAX-ATL-MCO:DL2355+DL0825 | ATL | 86% (243 of 284 days) | 30 | 10 | 1 | -109 / 42 / 71 / 95 | 1 / 0 |
+| LAX-ATL-MCO:DL2355+DL0925 | ATL | 96% (273 of 285 days) | 4 | 7 | 1 | -34 / 104 / 135 / 165 | 0 / 0 |
+| LAX-ATL-MCO:DL2355+DL1025 | ATL | 96% (275 of 285 days) | 1 | 8 | 1 | 22 / 166 / 197 / 224 | 0 / 0 |
+| LAX-BNA-LGA:WN2315+WN0630 | BNA | 84% (243 of 288 days) | 38 | 6 | 1 | -57 / 40 / 77 / 125 | 31 / 1 |
+| LAX-BNA-MCO:WN2315+WN0705 | BNA | 97% (221 of 229 days) | 8 | 0 | 0 | -4 / 83 / 127 / 165 | 90 / 1 |
+| LAX-BWI-MCO:WN2155+WN0930 | BWI | 98% (276 of 282 days) | 0 | 6 | 0 | 81 / 181 / 223 / 257 | 22 / 1 |
+| LAX-CLT-DCA:AA0920+AA1822 | CLT | 80% (281 of 352 days) | 57 | 13 | 1 | -349 / 27 / 83 / 172 | 5 / 1 |
+| LAX-CLT-DCA:AA0920+AA2039 | CLT | 94% (304 of 324 days) | 6 | 13 | 1 | -249 / 152 / 213 / 286 | 33 / 1 |
+| LAX-CLT-DCA:AA1106+AA2039 | CLT | 89% (228 of 255 days) | 13 | 12 | 2 | -670 / 61 / 105 / 182 | 50 / 1 |
+| LAX-CLT-DCA:AA1106+AA2229 | CLT | 93% (278 of 299 days) | 4 | 15 | 2 | -612 / 154 / 209 / 263 | 6 / 1 |
+| LAX-CLT-DCA:AA1310+AA2229 | CLT | 73% (202 of 275 days) | 60 | 12 | 1 | -983 / 22 / 82 / 146 | 19 / 0 |
+| LAX-CLT-DCA:AA2141+AA0757 | CLT | 97% (260 of 269 days) | 5 | 4 | 0 | -23 / 110 / 151 / 186 | 17 / 0 |
+| LAX-CLT-DCA:AA2251+AA0757 | CLT | 90% (197 of 220 days) | 18 | 5 | 0 | -707 / 47 / 86 / 122 | 12 / 0 |
+| LAX-CLT-LGA:AA0600+AA1626 | CLT | 93% (286 of 308 days) | 4 | 13 | 5 | -637 / 142 / 174 / 263 | 31 / 0 |
+| LAX-CLT-LGA:AA0920+AA1759 | CLT | 67% (173 of 259 days) | 69 | 14 | 3 | -388 / 6 / 64 / 136 | 98 / 1 |
+| LAX-CLT-LGA:AA1106+AA2140 | CLT | 91% (230 of 253 days) | 8 | 14 | 1 | -656 / 108 / 172 / 234 | 52 / 1 |
+| LAX-CLT-LGA:AA2141+AA0726 | CLT | 93% (253 of 272 days) | 10 | 8 | 1 | -61 / 79 / 121 / 147 | 14 / 0 |
+| LAX-CLT-LGA:AA2251+AA0920 | CLT | 93% (213 of 229 days) | 5 | 8 | 3 | -627 / 140 / 173 / 220 | 3 / 0 |
+| LAX-CLT-MCO:AA0600+AA1457 | CLT | 94% (239 of 255 days) | 11 | 3 | 2 | -740 / 57 / 83 / 157 | 84 / 0 |
+| LAX-CLT-MCO:AA0600+AA1601 | CLT | 96% (256 of 268 days) | 6 | 3 | 3 | -572 / 112 / 154 / 218 | 71 / 0 |
+| LAX-CLT-MCO:AA0600+AA1709 | CLT | 95% (277 of 291 days) | 3 | 8 | 3 | -540 / 173 / 212 / 267 | 48 / 0 |
+| LAX-CLT-MCO:AA0920+AA1815 | CLT | 71% (167 of 236 days) | 63 | 6 | 0 | -304 / 11 / 71 / 135 | 121 / 1 |
+| LAX-CLT-MCO:AA0920+AA1909 | CLT | 91% (290 of 317 days) | 16 | 10 | 1 | -305 / 69 / 124 / 191 | 40 / 1 |
+| LAX-CLT-MCO:AA0920+AA2015 | CLT | 97% (227 of 233 days) | 4 | 2 | 0 | -168 / 134 / 192 / 282 | 124 / 1 |
+| LAX-CVG-DCA:DL2246+DL0705 | CVG | 76% (236 of 310 days) | 63 | 11 | 0 | -41 / 32 / 71 / 166 | 21 / 0 |
+| LAX-CVG-LGA:DL2246+DL0800 | CVG | 91% (297 of 326 days) | 4 | 25 | 0 | 22 / 92 / 129 / 209 | 5 / 0 |
+| LAX-DCA-LGA:AA0805+AA1731 | DCA | 83% (224 of 271 days) | 22 | 23 | 2 | -259 / 47 / 123 / 230 | 93 / 0 |
+| LAX-DCA-LGA:AA1244+AA2210 | DCA | 79% (204 of 258 days) | 22 | 30 | 2 | -282 / 46 / 115 / 176 | 91 / 0 |
+| LAX-DEN-DCA:F90630+F91133 | DEN | 92% (260 of 282 days) | 12 | 7 | 3 | -457 / 71 / 104 / 145 | 45 / 0 |
+| LAX-DEN-DCA:UA0500+UA0935 | DEN | 96% (348 of 363 days) | 9 | 3 | 3 | -38 / 70 / 83 / 103 | 1 / 0 |
+| LAX-DEN-LGA:UA0500+UA0953 | DEN | 97% (349 of 360 days) | 4 | 4 | 3 | -17 / 84 / 101 / 136 | 4 / 0 |
+| LAX-DEN-LGA:UA0500+UA1133 | DEN | 97% (298 of 308 days) | 0 | 7 | 3 | 103 / 188 / 204 / 273 | 56 / 0 |
+| LAX-DEN-LGA:UA0700+UA1133 | DEN | 91% (256 of 280 days) | 14 | 7 | 3 | -309 / 57 / 77 / 138 | 32 / 0 |
+| LAX-DEN-LGA:UA0700+UA1400 | DEN | 96% (277 of 288 days) | 3 | 4 | 4 | -159 / 203 / 227 / 323 | 24 / 0 |
+| LAX-DEN-LGA:UA0847+UA1400 | DEN | 96% (347 of 362 days) | 3 | 6 | 6 | 26 / 96 / 121 / 201 | 3 / 0 |
+| LAX-DEN-LGA:UA0847+UA1554 | DEN | 97% (302 of 311 days) | 0 | 6 | 3 | 96 / 206 / 236 / 325 | 54 / 0 |
+| LAX-DEN-LGA:UA1055+UA1554 | DEN | 95% (295 of 311 days) | 6 | 6 | 4 | -61 / 74 / 102 / 199 | 54 / 0 |
+| LAX-DEN-LGA:UA1055+UA1735 | DEN | 95% (313 of 328 days) | 0 | 5 | 10 | 98 / 183 / 205 / 259 | 37 / 0 |
+| LAX-DEN-LGA:UA1255+UA1735 | DEN | 89% (293 of 328 days) | 16 | 5 | 14 | -111 / 60 / 87 / 136 | 37 / 0 |
+| LAX-DEN-MCO:UA0500+UA1007 | DEN | 96% (351 of 364 days) | 7 | 1 | 5 | -24 / 84 / 114 / 138 | 0 / 0 |
+| LAX-DEN-MCO:UA0700+UA1355 | DEN | 98% (305 of 311 days) | 2 | 2 | 2 | -20 / 198 / 220 / 303 | 1 / 0 |
+| LAX-DEN-MCO:UA0847+UA1355 | DEN | 96% (350 of 364 days) | 9 | 2 | 3 | -117 / 90 / 114 / 206 | 1 / 0 |
+| LAX-DEN-MCO:UA1055+UA1749 | DEN | 99% (360 of 363 days) | 0 | 1 | 2 | 49 / 191 / 215 / 251 | 2 / 0 |
+| LAX-DEN-MCO:UA1255+UA1749 | DEN | 94% (341 of 363 days) | 15 | 1 | 6 | -109 / 69 / 97 / 128 | 2 / 0 |
+| LAX-DFW-DCA:AA0600+AA1224 | DFW | 83% (299 of 361 days) | 49 | 10 | 3 | -73 / 39 / 78 / 134 | 1 / 0 |
+| LAX-DFW-DCA:AA0600+AA1456 | DFW | 95% (299 of 315 days) | 1 | 9 | 6 | 34 / 206 / 238 / 297 | 47 / 0 |
+| LAX-DFW-DCA:AA0700+AA1456 | DFW | 94% (265 of 281 days) | 6 | 4 | 6 | -681 / 152 / 179 / 238 | 45 / 0 |
+| LAX-DFW-DCA:AA0805+AA1456 | DFW | 89% (282 of 318 days) | 21 | 9 | 6 | -1168 / 55 / 109 / 171 | 46 / 0 |
+| LAX-DFW-DCA:AA1037+AA1715 | DFW | 82% (286 of 348 days) | 42 | 15 | 5 | -552 / 24 / 94 / 158 | 5 / 0 |
+| LAX-DFW-DCA:AA1037+AA1858 | DFW | 92% (322 of 350 days) | 12 | 14 | 2 | -997 / 136 / 201 / 265 | 3 / 0 |
+| LAX-DFW-DCA:AA2355+AA0700 | DFW | 94% (301 of 320 days) | 10 | 8 | 1 | -501 / 84 / 122 / 155 | 2 / 0 |
+| LAX-DFW-DCA:AA2355+AA0840 | DFW | 96% (235 of 245 days) | 1 | 6 | 3 | -357 / 166 / 216 / 255 | 77 / 0 |
+| LAX-DFW-LGA:AA0600+AA1233 | DFW | 93% (298 of 321 days) | 5 | 14 | 4 | -141 / 70 / 96 / 157 | 41 / 0 |
+| LAX-DFW-LGA:AA0600+AA1336 | DFW | 93% (309 of 331 days) | 2 | 14 | 6 | 31 / 134 / 163 / 248 | 31 / 0 |
+| LAX-DFW-LGA:AA0600+AA1444 | DFW | 93% (282 of 304 days) | 0 | 15 | 7 | 92 / 203 / 228 / 303 | 58 / 0 |
+| LAX-DFW-LGA:AA0700+AA1336 | DFW | 91% (270 of 297 days) | 11 | 11 | 5 | -470 / 72 / 105 / 185 | 29 / 0 |
+| LAX-DFW-LGA:AA0700+AA1444 | DFW | 92% (254 of 275 days) | 4 | 11 | 6 | -681 / 139 / 171 / 250 | 51 / 0 |
+| LAX-DFW-LGA:AA0700+AA1544 | DFW | 90% (275 of 307 days) | 6 | 21 | 5 | -508 / 191 / 229 / 318 | 19 / 0 |
+| LAX-DFW-LGA:AA0805+AA1444 | DFW | 86% (265 of 307 days) | 22 | 15 | 5 | -1175 / 54 / 104 / 180 | 57 / 0 |
+| LAX-DFW-LGA:AA0805+AA1544 | DFW | 88% (301 of 344 days) | 14 | 25 | 4 | -1153 / 113 / 161 / 246 | 20 / 0 |
+| LAX-DFW-LGA:AA0805+AA1649 | DFW | 89% (229 of 257 days) | 4 | 18 | 6 | -1017 / 181 / 228 / 302 | 107 / 0 |
+| LAX-DFW-LGA:AA1037+AA1916 | DFW | 86% (297 of 346 days) | 10 | 27 | 12 | -1041 / 151 / 216 / 276 | 7 / 0 |
+| LAX-DFW-LGA:AA2355+AA0601 | DFW | 75% (183 of 243 days) | 52 | 7 | 1 | -378 / 32 / 63 / 89 | 79 / 0 |
+| LAX-DFW-LGA:AA2355+AA0711 | DFW | 93% (291 of 313 days) | 5 | 14 | 3 | -61 / 98 / 136 / 184 | 9 / 0 |
+| LAX-DFW-LGA:AA2355+AA0814 | DFW | 93% (268 of 288 days) | 4 | 13 | 3 | -386 / 155 / 196 / 228 | 34 / 0 |
+| LAX-DFW-MCO:AA0600+AA1220 | DFW | 93% (205 of 220 days) | 4 | 5 | 6 | -39 / 59 / 82 / 146 | 142 / 0 |
+| LAX-DFW-MCO:AA0600+AA1331 | DFW | 95% (271 of 284 days) | 1 | 9 | 3 | 38 / 129 / 158 / 210 | 78 / 0 |
+| LAX-DFW-MCO:AA0600+AA1455 | DFW | 96% (242 of 253 days) | 0 | 8 | 3 | 112 / 208 / 238 / 327 | 109 / 0 |
+| LAX-DFW-MCO:AA0700+AA1331 | DFW | 91% (228 of 250 days) | 15 | 4 | 3 | -695 / 69 / 100 / 147 | 76 / 0 |
+| LAX-DFW-MCO:AA0805+AA1455 | DFW | 90% (230 of 255 days) | 15 | 9 | 1 | -1139 / 65 / 108 / 200 | 109 / 0 |
+| LAX-DFW-MCO:AA0805+AA1626 | DFW | 96% (263 of 275 days) | 6 | 5 | 1 | -1096 / 144 / 204 / 287 | 89 / 0 |
+| LAX-DFW-MCO:AA1037+AA1733 | DFW | 90% (271 of 301 days) | 22 | 6 | 2 | -409 / 63 / 121 / 200 | 52 / 0 |
+| LAX-DFW-MCO:AA1037+AA1840 | DFW | 93% (257 of 276 days) | 10 | 6 | 3 | -441 / 127 / 188 / 268 | 77 / 0 |
+| LAX-DFW-MCO:AA2355+AA0705 | DFW | 94% (295 of 314 days) | 9 | 8 | 2 | -499 / 93 / 132 / 179 | 8 / 0 |
+| LAX-DTW-DCA:DL0600+DL1459 | DTW | 94% (339 of 360 days) | 8 | 11 | 2 | -92 / 91 / 127 / 192 | 4 / 0 |
+| LAX-DTW-DCA:DL1155+DL2128 | DTW | 91% (325 of 359 days) | 20 | 13 | 1 | -464 / 83 / 138 / 197 | 3 / 0 |
+| LAX-DTW-DCA:DL2220+DL0705 | DTW | 80% (282 of 352 days) | 54 | 16 | 0 | -656 / 22 / 82 / 130 | 4 / 0 |
+| LAX-DTW-LGA:DL0600+DL1405 | DTW | 78% (270 of 346 days) | 57 | 17 | 2 | -157 / 37 / 65 / 116 | 18 / 0 |
+| LAX-DTW-LGA:DL1155+DL2150 | DTW | 88% (316 of 359 days) | 14 | 27 | 2 | -440 / 105 / 158 / 229 | 3 / 0 |
+| LAX-DTW-LGA:DL2220+DL0700 | DTW | 80% (283 of 353 days) | 54 | 15 | 1 | -678 / 22 / 79 / 131 | 3 / 0 |
+| LAX-EWR-DCA:UA0700+UA1800 | EWR | 89% (265 of 299 days) | 2 | 31 | 1 | -3 / 139 / 172 / 281 | 64 / 0 |
+| LAX-EWR-DCA:UA0830+UA1800 | EWR | 80% (241 of 301 days) | 29 | 30 | 1 | -272 / 40 / 88 / 200 | 64 / 0 |
+| LAX-EWR-DCA:UA0830+UA2020 | EWR | 89% (312 of 352 days) | 4 | 36 | 0 | -144 / 175 / 227 / 335 | 13 / 0 |
+| LAX-EWR-DCA:UA1020+UA2020 | EWR | 84% (297 of 352 days) | 18 | 34 | 3 | -285 / 55 / 110 / 207 | 13 / 0 |
+| LAX-EWR-DCA:UA2100+UA0700 | EWR | 89% (287 of 321 days) | 18 | 14 | 2 | -859 / 67 / 99 / 139 | 37 / 0 |
+| LAX-EWR-DCA:UA2100+UA0800 | EWR | 93% (329 of 355 days) | 6 | 18 | 2 | -770 / 143 / 184 / 219 | 3 / 0 |
+| LAX-EWR-DCA:UA2315+UA0800 | EWR | 56% (168 of 300 days) | 112 | 18 | 2 | -188 / -1 / 50 / 97 | 64 / 0 |
+| LAX-EWR-DCA:UA2315+UA0900 | EWR | 89% (228 of 257 days) | 19 | 10 | 0 | -131 / 56 / 104 / 145 | 107 / 0 |
+| LAX-EWR-DCA:UA2315+UA1100 | EWR | 95% (297 of 314 days) | 3 | 13 | 1 | -17 / 166 / 218 / 275 | 50 / 0 |
+| LAX-FLL-DCA:B60845+B62010 | FLL | 93% (225 of 243 days) | 3 | 14 | 1 | -166 / 178 / 226 / 300 | 47 / 0 |
+| LAX-FLL-DCA:B61042+B62010 | FLL | 91% (203 of 222 days) | 13 | 6 | 0 | -97 / 53 / 107 / 188 | 13 / 0 |
+| LAX-IAD-LGA:UA0825+UA1710 | IAD | 64% (235 of 365 days) | 94 | 36 | 0 | -143 / 18 / 58 / 122 | 0 / 0 |
+| LAX-IAD-LGA:UA1039+UA2210 | IAD | 92% (295 of 322 days) | 3 | 22 | 2 | -93 / 192 / 219 / 273 | 43 / 0 |
+| LAX-IAD-LGA:UA1249+UA2210 | IAD | 86% (261 of 304 days) | 16 | 25 | 2 | -143 / 57 / 94 / 147 | 5 / 0 |
+| LAX-IAD-LGA:UA2330+UA0819 | IAD | 75% (229 of 304 days) | 58 | 17 | 0 | -80 / 35 / 64 / 92 | 1 / 0 |
+| LAX-IAD-MCO:UA0825+UA1730 | IAD | 84% (307 of 365 days) | 49 | 7 | 2 | -126 / 37 / 79 / 122 | 0 / 0 |
+| LAX-IAD-MCO:UA1039+UA2231 | IAD | 98% (251 of 256 days) | 2 | 2 | 1 | -80 / 205 / 232 / 265 | 109 / 0 |
+| LAX-IAD-MCO:UA1249+UA2231 | IAD | 95% (251 of 263 days) | 9 | 2 | 1 | -116 / 69 / 108 / 140 | 46 / 0 |
+| LAX-IAD-MCO:UA2330+UA0830 | IAD | 89% (240 of 270 days) | 24 | 6 | 0 | -39 / 47 / 78 / 107 | 35 / 0 |
+| LAX-IAH-DCA:UA0055+UA0735 | IAH | 96% (345 of 361 days) | 10 | 4 | 2 | -39 / 70 / 95 / 115 | 2 / 0 |
+| LAX-IAH-DCA:UA0055+UA0947 | IAH | 98% (298 of 304 days) | 0 | 3 | 3 | 89 / 200 / 224 / 254 | 59 / 0 |
+| LAX-IAH-DCA:UA0550+UA1200 | IAH | 85% (288 of 338 days) | 46 | 2 | 2 | -133 / 42 / 58 / 92 | 2 / 0 |
+| LAX-IAH-DCA:UA0550+UA1440 | IAH | 97% (276 of 284 days) | 1 | 2 | 5 | 32 / 193 / 215 / 263 | 56 / 0 |
+| LAX-IAH-DCA:UA0815+UA1440 | IAH | 85% (254 of 299 days) | 37 | 2 | 6 | -163 / 43 / 75 / 136 | 62 / 0 |
+| LAX-IAH-DCA:UA0815+UA1655 | IAH | 98% (333 of 341 days) | 1 | 3 | 4 | 21 / 191 / 214 / 300 | 19 / 1 |
+| LAX-IAH-DCA:UA1015+UA1655 | IAH | 93% (310 of 333 days) | 16 | 3 | 4 | -95 / 57 / 87 / 162 | 2 / 0 |
+| LAX-IAH-DCA:UA1015+UA1805 | IAH | 99% (329 of 334 days) | 1 | 2 | 2 | 24 / 135 / 162 / 217 | 1 / 0 |
+| LAX-IAH-DCA:UA1154+UA1805 | IAH | 78% (273 of 348 days) | 72 | 2 | 1 | -160 / 37 / 59 / 126 | 1 / 0 |
+| LAX-IAH-DCA:UA1154+UA1950 | IAH | 97% (319 of 328 days) | 2 | 4 | 3 | -36 / 140 / 163 / 206 | 21 / 0 |
+| LAX-IAH-DCA:UA1313+UA1950 | IAH | 86% (290 of 337 days) | 38 | 4 | 5 | -166 / 39 / 80 / 122 | 28 / 0 |
+| LAX-IAH-LGA:UA0055+UA0700 | IAH | 82% (247 of 301 days) | 47 | 6 | 1 | -62 / 37 / 60 / 77 | 62 / 0 |
+| LAX-IAH-LGA:UA0055+UA0805 | IAH | 96% (325 of 340 days) | 3 | 10 | 2 | -18 / 96 / 119 / 143 | 23 / 0 |
+| LAX-IAH-LGA:UA0055+UA0952 | IAH | 97% (246 of 253 days) | 0 | 6 | 1 | 91 / 210 / 233 / 281 | 110 / 0 |
+| LAX-IAH-LGA:UA0550+UA1200 | IAH | 88% (288 of 329 days) | 26 | 8 | 7 | -133 / 46 / 64 / 135 | 11 / 0 |
+| LAX-IAH-LGA:UA0550+UA1435 | IAH | 95% (296 of 310 days) | 0 | 9 | 5 | 114 / 194 / 216 / 296 | 30 / 0 |
+| LAX-IAH-LGA:UA0815+UA1435 | IAH | 86% (285 of 331 days) | 30 | 9 | 7 | -101 / 45 / 80 / 167 | 30 / 0 |
+| LAX-IAH-LGA:UA0815+UA1620 | IAH | 96% (340 of 354 days) | 2 | 7 | 5 | -6 / 160 / 188 / 267 | 7 / 0 |
+| LAX-IAH-LGA:UA0815+UA1716 | IAH | 95% (224 of 236 days) | 0 | 9 | 3 | 106 / 212 / 233 / 320 | 125 / 0 |
+| LAX-IAH-LGA:UA1015+UA1620 | IAH | 73% (239 of 328 days) | 77 | 7 | 5 | -92 / 31 / 56 / 123 | 7 / 0 |
+| LAX-IAH-LGA:UA1015+UA1716 | IAH | 94% (277 of 295 days) | 6 | 9 | 3 | -31 / 87 / 110 / 193 | 40 / 0 |
+| LAX-IAH-LGA:UA1015+UA1835 | IAH | 96% (310 of 324 days) | 1 | 8 | 5 | 27 / 163 / 191 / 259 | 11 / 0 |
+| LAX-IAH-LGA:UA1154+UA1835 | IAH | 92% (317 of 344 days) | 13 | 9 | 5 | -134 / 62 / 89 / 166 | 5 / 0 |
+| LAX-IAH-MCO:UA0055+UA0720 | IAH | 94% (337 of 359 days) | 18 | 3 | 1 | -57 / 57 / 79 / 96 | 4 / 0 |
+| LAX-IAH-MCO:UA0055+UA0948 | IAH | 98% (261 of 265 days) | 0 | 2 | 2 | 97 / 191 / 221 / 253 | 98 / 0 |
+| LAX-IAH-MCO:UA0550+UA1225 | IAH | 96% (326 of 340 days) | 6 | 3 | 5 | -116 / 66 / 82 / 109 | 0 / 0 |
+| LAX-IAH-MCO:UA0550+UA1429 | IAH | 99% (332 of 336 days) | 0 | 1 | 3 | 76 / 190 / 209 / 283 | 4 / 0 |
+| LAX-IAH-MCO:UA0815+UA1429 | IAH | 90% (318 of 355 days) | 30 | 1 | 6 | -129 / 46 / 71 / 133 | 6 / 0 |
+| LAX-IAH-MCO:UA0815+UA1650 | IAH | 99% (326 of 330 days) | 1 | 1 | 2 | -16 / 173 / 214 / 255 | 31 / 0 |
+| LAX-IAH-MCO:UA1015+UA1650 | IAH | 89% (275 of 310 days) | 32 | 1 | 2 | -89 / 44 / 79 / 119 | 25 / 0 |
+| LAX-IAH-MCO:UA1015+UA1835 | IAH | 98% (300 of 305 days) | 2 | 1 | 2 | 10 / 165 / 187 / 230 | 30 / 0 |
+| LAX-IAH-MCO:UA1154+UA1835 | IAH | 94% (301 of 319 days) | 14 | 2 | 2 | -143 / 61 / 86 / 125 | 30 / 0 |
+| LAX-JFK-DCA:AA1015+AA2042 | JFK | 80% (208 of 259 days) | 25 | 24 | 2 | -407 / 42 / 121 / 199 | 98 / 0 |
+| LAX-MCO-LGA:DL1055+DL1958 | MCO | 80% (249 of 312 days) | 41 | 19 | 3 | -293 / 35 / 79 / 145 | 53 / 0 |
+| LAX-MIA-LGA:AA0800+AA1757 | MIA | 89% (195 of 220 days) | 4 | 17 | 4 | -229 / 87 / 136 / 222 | 36 / 0 |
+| LAX-MIA-LGA:AA0800+AA1940 | MIA | 91% (233 of 256 days) | 4 | 14 | 5 | -610 / 179 / 235 / 298 | 0 / 0 |
+| LAX-MIA-LGA:AA2141+AA0700 | MIA | 85% (225 of 265 days) | 31 | 7 | 2 | -169 / 38 / 86 / 124 | 4 / 0 |
+| LAX-MIA-LGA:AA2141+AA0859 | MIA | 94% (242 of 258 days) | 3 | 9 | 4 | -7 / 153 / 207 / 254 | 11 / 0 |
+| LAX-MIA-LGA:AA2253+AA0859 | MIA | 93% (327 of 351 days) | 9 | 11 | 4 | -800 / 78 / 130 / 186 | 10 / 0 |
+| LAX-MIA-LGA:AA2253+AA0959 | MIA | 95% (263 of 277 days) | 1 | 7 | 6 | -74 / 151 / 193 / 242 | 84 / 0 |
+| LAX-MIA-LGA:AA2341+AA0859 | MIA | 85% (222 of 260 days) | 28 | 7 | 3 | -104 / 41 / 74 / 133 | 8 / 0 |
+| LAX-MIA-MCO:AA0800+AA1744 | MIA | 91% (212 of 232 days) | 11 | 5 | 4 | -759 / 68 / 121 / 200 | 24 / 0 |
+| LAX-MIA-MCO:AA2141+AA0651 | MIA | 86% (207 of 240 days) | 29 | 3 | 1 | -222 / 38 / 83 / 113 | 29 / 0 |
+| LAX-MIA-MCO:AA2253+AA0900 | MIA | 95% (272 of 286 days) | 10 | 3 | 1 | -824 / 74 / 130 / 190 | 75 / 0 |
+| LAX-MSP-DCA:DL0604+DL1437 | MSP | 96% (350 of 364 days) | 4 | 8 | 2 | -7 / 161 / 186 / 235 | 1 / 0 |
+| LAX-MSP-DCA:DL0822+DL1437 | MSP | 72% (225 of 311 days) | 77 | 7 | 2 | -158 / 16 / 63 / 114 | 45 / 0 |
+| LAX-MSP-DCA:DL1130+DL1835 | MSP | 93% (208 of 224 days) | 10 | 5 | 1 | -95 / 66 / 106 / 175 | 60 / 0 |
+| LAX-MSP-DCA:DL1130+DL2009 | MSP | 96% (268 of 278 days) | 1 | 7 | 2 | -228 / 153 / 203 / 242 | 6 / 0 |
+| LAX-MSP-DCA:DL1240+DL2009 | MSP | 87% (312 of 358 days) | 30 | 15 | 1 | -192 / 53 / 108 / 155 | 3 / 0 |
+| LAX-MSP-DCA:DL2359+DL0735 | MSP | 92% (246 of 268 days) | 14 | 7 | 1 | -437 / 78 / 125 / 164 | 11 / 0 |
+| LAX-MSP-LGA:DL0604+DL1300 | MSP | 93% (237 of 255 days) | 11 | 4 | 3 | -132 / 61 / 98 / 151 | 110 / 0 |
+| LAX-MSP-LGA:DL0604+DL1520 | MSP | 96% (292 of 303 days) | 1 | 7 | 3 | 0 / 201 / 232 / 288 | 62 / 0 |
+| LAX-MSP-LGA:DL0822+DL1520 | MSP | 90% (312 of 346 days) | 21 | 9 | 4 | -52 / 64 / 105 / 160 | 10 / 0 |
+| LAX-MSP-LGA:DL1130+DL2000 | MSP | 96% (271 of 282 days) | 2 | 8 | 1 | -254 / 150 / 190 / 227 | 2 / 0 |
+| LAX-MSP-LGA:DL1240+DL2000 | MSP | 89% (319 of 360 days) | 25 | 16 | 0 | -222 / 53 / 96 / 143 | 1 / 0 |
+| LAX-MSP-LGA:DL2359+DL0700 | MSP | 89% (211 of 236 days) | 16 | 9 | 0 | -463 / 55 / 94 / 131 | 43 / 0 |
+| LAX-MSP-MCO:DL0604+DL1245 | MSP | 91% (332 of 363 days) | 24 | 6 | 1 | -114 / 50 / 77 / 139 | 2 / 0 |
+| LAX-MSP-MCO:DL0822+DL1544 | MSP | 94% (253 of 269 days) | 10 | 5 | 1 | -100 / 85 / 132 / 204 | 87 / 0 |
+| LAX-MSP-MCO:DL1240+DL1953 | MSP | 88% (246 of 279 days) | 26 | 7 | 0 | -233 / 46 / 100 / 163 | 82 / 0 |
+| LAX-ORD-DCA:AA0056+AA0800 | ORD | 64% (160 of 250 days) | 81 | 6 | 3 | -1066 / 17 / 59 / 99 | 19 / 0 |
+| LAX-ORD-DCA:AA0601+AA1315 | ORD | 87% (197 of 226 days) | 18 | 6 | 5 | -91 / 47 / 78 / 115 | 137 / 0 |
+| LAX-ORD-DCA:AA0601+AA1548 | ORD | 94% (336 of 359 days) | 4 | 14 | 5 | -14 / 160 / 215 / 299 | 4 / 0 |
+| LAX-ORD-DCA:AA1135+AA2058 | ORD | 88% (244 of 277 days) | 9 | 22 | 2 | -904 / 110 / 202 / 287 | 3 / 0 |
+| LAX-ORD-DCA:AA2349+AA0800 | ORD | 89% (196 of 219 days) | 9 | 9 | 5 | -336 / 92 / 131 / 163 | 17 / 0 |
+| LAX-ORD-DCA:UA0025+UA0800 | ORD | 90% (223 of 247 days) | 14 | 9 | 1 | -59 / 71 / 99 / 130 | 52 / 0 |
+| LAX-ORD-DCA:UA0025+UA0900 | ORD | 94% (242 of 258 days) | 3 | 10 | 3 | -621 / 129 / 163 / 192 | 41 / 0 |
+| LAX-ORD-DCA:UA0025+UA1000 | ORD | 96% (244 of 253 days) | 0 | 8 | 1 | 82 / 191 / 223 / 266 | 46 / 0 |
+| LAX-ORD-DCA:UA0700+UA1400 | ORD | 74% (255 of 345 days) | 72 | 12 | 6 | -500 / 34 / 57 / 115 | 2 / 0 |
+| LAX-ORD-DCA:UA0700+UA1600 | ORD | 91% (260 of 287 days) | 8 | 16 | 3 | -369 / 154 / 177 / 281 | 60 / 0 |
+| LAX-ORD-DCA:UA0815+UA1600 | ORD | 88% (267 of 305 days) | 15 | 19 | 4 | -182 / 61 / 102 / 197 | 59 / 0 |
+| LAX-ORD-DCA:UA0815+UA1800 | ORD | 93% (337 of 363 days) | 2 | 16 | 8 | 28 / 185 / 226 / 317 | 1 / 0 |
+| LAX-ORD-DCA:UA1045+UA1800 | ORD | 83% (303 of 363 days) | 41 | 13 | 6 | -253 / 42 / 75 / 158 | 2 / 0 |
+| LAX-ORD-DCA:UA1045+UA1945 | ORD | 93% (329 of 355 days) | 7 | 17 | 2 | -165 / 140 / 174 / 262 | 10 / 0 |
+| LAX-ORD-DCA:UA1243+UA1945 | ORD | 54% (190 of 355 days) | 144 | 18 | 3 | -447 / 4 / 50 / 123 | 10 / 0 |
+| LAX-ORD-DCA:UA2330+UA0700 | ORD | 86% (201 of 234 days) | 29 | 2 | 2 | -35 / 42 / 82 / 106 | 1 / 0 |
+| LAX-ORD-LGA:AA0056+AA0840 | ORD | 81% (215 of 267 days) | 36 | 12 | 4 | -1017 / 39 / 92 / 161 | 2 / 0 |
+| LAX-ORD-LGA:AA0056+AA1013 | ORD | 89% (219 of 247 days) | 9 | 14 | 5 | -855 / 151 / 207 / 258 | 22 / 0 |
+| LAX-ORD-LGA:AA0601+AA1459 | ORD | 91% (319 of 349 days) | 2 | 19 | 9 | -24 / 145 / 183 / 285 | 14 / 0 |
+| LAX-ORD-LGA:AA0800+AA1644 | ORD | 86% (188 of 219 days) | 8 | 17 | 6 | -427 / 98 / 151 / 261 | 53 / 0 |
+| LAX-ORD-LGA:AA0931+AA1644 | ORD | 71% (157 of 222 days) | 50 | 11 | 4 | -385 / 10 / 66 / 174 | 3 / 0 |
+| LAX-ORD-LGA:AA1025+AA2025 | ORD | 90% (212 of 236 days) | 3 | 20 | 1 | -238 / 146 / 220 / 279 | 88 / 0 |
+| LAX-ORD-LGA:AA1135+AA2025 | ORD | 83% (226 of 271 days) | 15 | 27 | 3 | -109 / 77 / 170 / 244 | 9 / 0 |
+| LAX-ORD-LGA:AA2349+AA0840 | ORD | 92% (217 of 235 days) | 3 | 12 | 3 | -204 / 139 / 179 / 242 | 1 / 0 |
+| LAX-ORD-LGA:UA0025+UA0800 | ORD | 90% (263 of 293 days) | 18 | 8 | 4 | -695 / 64 / 98 / 122 | 6 / 0 |
+| LAX-ORD-LGA:UA0025+UA0855 | ORD | 95% (232 of 244 days) | 3 | 8 | 1 | 7 / 128 / 158 / 205 | 55 / 0 |
+| LAX-ORD-LGA:UA0025+UA1000 | ORD | 95% (274 of 288 days) | 1 | 11 | 2 | -399 / 190 / 225 / 273 | 11 / 0 |
+| LAX-ORD-LGA:UA0700+UA1400 | ORD | 68% (234 of 346 days) | 86 | 21 | 5 | -486 / 30 / 57 / 117 | 1 / 0 |
+| LAX-ORD-LGA:UA0700+UA1500 | ORD | 89% (295 of 331 days) | 11 | 21 | 4 | -443 / 92 / 121 / 219 | 16 / 0 |
+| LAX-ORD-LGA:UA0700+UA1600 | ORD | 89% (286 of 321 days) | 5 | 25 | 5 | -308 / 156 / 185 / 273 | 26 / 0 |
+| LAX-ORD-LGA:UA0700+UA1700 | ORD | 92% (288 of 314 days) | 2 | 20 | 4 | -332 / 216 / 241 / 333 | 33 / 0 |
+| LAX-ORD-LGA:UA0815+UA1600 | ORD | 86% (287 of 334 days) | 15 | 26 | 6 | -273 / 67 / 108 / 201 | 30 / 0 |
+| LAX-ORD-LGA:UA0815+UA1700 | ORD | 91% (296 of 327 days) | 5 | 22 | 4 | -121 / 123 / 166 / 257 | 37 / 0 |
+| LAX-ORD-LGA:UA0815+UA1800 | ORD | 90% (319 of 354 days) | 3 | 25 | 7 | -58 / 181 / 225 / 333 | 10 / 0 |
+| LAX-ORD-LGA:UA0815+UA1830 | ORD | 91% (221 of 244 days) | 2 | 20 | 1 | 15 / 205 / 249 / 382 | 120 / 0 |
+| LAX-ORD-LGA:UA1045+UA1800 | ORD | 79% (280 of 354 days) | 48 | 21 | 5 | -352 / 36 / 74 / 175 | 11 / 0 |
+| LAX-ORD-LGA:UA1045+UA1830 | ORD | 86% (291 of 337 days) | 17 | 26 | 3 | -313 / 61 / 105 / 228 | 28 / 0 |
+| LAX-ORD-LGA:UA1045+UA2000 | ORD | 88% (307 of 348 days) | 6 | 30 | 5 | -135 / 150 / 194 / 272 | 17 / 0 |
+| LAX-ORD-LGA:UA1243+UA2000 | ORD | 66% (229 of 348 days) | 82 | 32 | 5 | -437 / 21 / 65 / 144 | 17 / 0 |
+| LAX-ORD-LGA:UA2330+UA0700 | ORD | 88% (205 of 232 days) | 24 | 1 | 2 | -48 / 44 / 84 / 107 | 3 / 0 |
+| LAX-ORD-LGA:UA2330+UA0800 | ORD | 97% (228 of 234 days) | 0 | 2 | 4 | 48 / 101 / 142 / 169 | 1 / 0 |
+| LAX-ORD-MCO:AA0056+AA1007 | ORD | 92% (246 of 268 days) | 10 | 7 | 5 | -929 / 117 / 190 / 264 | 1 / 0 |
+| LAX-ORD-MCO:AA1025+AA1900 | ORD | 89% (202 of 228 days) | 16 | 9 | 1 | -274 / 72 / 144 / 246 | 96 / 0 |
+| LAX-ORD-MCO:UA0025+UA0720 | ORD | 72% (216 of 298 days) | 73 | 5 | 4 | -746 / 24 / 59 / 84 | 1 / 0 |
+| LAX-ORD-MCO:UA0025+UA0912 | ORD | 96% (287 of 298 days) | 4 | 4 | 3 | -626 / 126 / 164 / 200 | 1 / 0 |
+| LAX-ORD-MCO:UA0700+UA1415 | ORD | 86% (286 of 331 days) | 37 | 3 | 5 | -226 / 43 / 71 / 110 | 16 / 0 |
+| LAX-ORD-MCO:UA0815+UA1759 | ORD | 97% (350 of 362 days) | 1 | 5 | 6 | -1 / 180 / 222 / 268 | 2 / 0 |
+| LAX-ORD-MCO:UA1045+UA1759 | ORD | 81% (294 of 362 days) | 60 | 4 | 4 | -383 / 35 / 68 / 122 | 3 / 0 |
+| LAX-ORD-MCO:UA2330+UA0720 | ORD | 93% (219 of 235 days) | 11 | 2 | 3 | -29 / 62 / 103 / 127 | 0 / 0 |
+| LAX-ORD-MCO:UA2330+UA0912 | ORD | 99% (231 of 234 days) | 0 | 0 | 3 | 108 / 175 / 214 / 237 | 1 / 0 |
+| LAX-PHL-DCA:AA0620+AA1535 | PHL | 89% (195 of 219 days) | 12 | 11 | 1 | -690 / 53 / 94 / 176 | 50 / 0 |
+| LAX-PHX-DCA:AA0610+AA0833 | PHX | 70% (162 of 232 days) | 63 | 3 | 4 | -294 / 33 / 58 / 84 | 130 / 0 |
+| LAX-PHX-DCA:AA1002+AA1316 | PHX | 92% (218 of 238 days) | 11 | 2 | 7 | -301 / 62 / 110 / 168 | 105 / 0 |
+| LAX-RDU-DCA:AA0905+AA2006 | RDU | 86% (201 of 233 days) | 10 | 22 | 0 | -407 / 146 / 215 / 299 | 101 / 0 |
+| LAX-SLC-MCO:DL0545+DL0935 | SLC | 82% (286 of 348 days) | 55 | 2 | 5 | -824 / 41 / 61 / 90 | 0 / 0 |
+| LAX-SLC-MCO:DL0545+DL1123 | SLC | 96% (334 of 347 days) | 4 | 3 | 6 | -723 / 144 / 175 / 197 | 1 / 0 |
+| LAX-SLC-MCO:DL0715+DL1123 | SLC | 89% (323 of 364 days) | 28 | 7 | 6 | -561 / 49 / 75 / 103 | 1 / 0 |
+| LAX-SLC-MCO:DL1135+DL1730 | SLC | 98% (357 of 364 days) | 4 | 3 | 0 | -239 / 164 / 201 / 260 | 0 / 0 |
+| LAX-SLC-MCO:DL1325+DL1730 | SLC | 91% (332 of 364 days) | 28 | 3 | 1 | -524 / 54 / 88 / 130 | 1 / 0 |
+| LAX-SLC-MCO:DL1706+DL2343 | SLC | 97% (289 of 298 days) | 3 | 6 | 0 | -130 / 172 / 224 / 253 | 66 / 0 |
+| LAX-SLC-MCO:DL1920+DL2343 | SLC | 92% (226 of 245 days) | 11 | 6 | 2 | -111 / 67 / 103 / 131 | 43 / 0 |
+| LGA-ATL-LAX:DL0600+DL1025 | ATL | 93% (333 of 358 days) | 8 | 17 | 0 | -254 / 86 / 126 / 152 | 7 / 0 |
+| LGA-ATL-LAX:DL0600+DL1125 | ATL | 93% (207 of 222 days) | 4 | 11 | 0 | -110 / 154 / 192 / 217 | 143 / 0 |
+| LGA-ATL-LAX:DL0659+DL1025 | ATL | 87% (230 of 263 days) | 24 | 8 | 1 | -92 / 46 / 70 / 95 | 72 / 0 |
+| LGA-ATL-LAX:DL0900+DL1235 | ATL | 86% (208 of 243 days) | 28 | 7 | 0 | -588 / 37 / 72 / 103 | 119 / 0 |
+| LGA-ATL-LAX:DL0900+DL1427 | ATL | 94% (339 of 360 days) | 3 | 17 | 1 | -478 / 135 / 187 / 220 | 2 / 0 |
+| LGA-ATL-LAX:DL1000+DL1427 | ATL | 92% (312 of 338 days) | 12 | 12 | 2 | -136 / 80 / 126 / 163 | 1 / 0 |
+| LGA-ATL-LAX:DL1000+DL1540 | ATL | 94% (255 of 270 days) | 3 | 11 | 1 | -30 / 163 / 206 / 238 | 69 / 0 |
+| LGA-ATL-LAX:DL1100+DL1427 | ATL | 87% (230 of 265 days) | 31 | 2 | 2 | -226 / 38 / 79 / 106 | 84 / 0 |
+| LGA-ATL-LAX:DL1100+DL1540 | ATL | 96% (255 of 267 days) | 7 | 5 | 0 | -23 / 107 / 146 / 186 | 82 / 0 |
+| LGA-ATL-LAX:DL1200+DL1540 | ATL | 86% (239 of 278 days) | 25 | 13 | 1 | -295 / 47 / 85 / 111 | 66 / 0 |
+| LGA-ATL-LAX:DL1200+DL1758 | ATL | 94% (211 of 225 days) | 2 | 11 | 1 | -30 / 181 / 222 / 274 | 119 / 0 |
+| LGA-ATL-LAX:DL1300+DL1850 | ATL | 96% (211 of 220 days) | 1 | 5 | 3 | -166 / 165 / 212 / 258 | 98 / 0 |
+| LGA-ATL-LAX:DL1359+DL1850 | ATL | 94% (218 of 232 days) | 8 | 3 | 3 | -42 / 102 / 157 / 198 | 102 / 0 |
+| LGA-ATL-LAX:DL1500+DL1850 | ATL | 83% (185 of 223 days) | 29 | 5 | 4 | -401 / 32 / 86 / 131 | 116 / 0 |
+| LGA-ATL-LAX:DL1700+DL2250 | ATL | 93% (204 of 220 days) | 6 | 8 | 2 | -201 / 99 / 205 / 264 | 104 / 0 |
+| LGA-ATL-LAX:DL1800+DL2250 | ATL | 87% (228 of 261 days) | 19 | 13 | 1 | -123 / 52 / 148 / 203 | 5 / 0 |
+| LGA-ATL-LAX:F90620+F91035 | ATL | 86% (221 of 258 days) | 24 | 12 | 1 | -367 / 46 / 101 / 181 | 107 / 0 |
+| LGA-CLT-LAX:AA0600+AA1156 | CLT | 94% (269 of 286 days) | 6 | 11 | 0 | -1625 / 201 / 232 / 265 | 74 / 0 |
+| LGA-CLT-LAX:AA0751+AA1156 | CLT | 91% (328 of 359 days) | 17 | 13 | 1 | -1325 / 80 / 130 / 164 | 3 / 0 |
+| LGA-CLT-LAX:AA1000+AA1433 | CLT | 94% (206 of 220 days) | 9 | 5 | 0 | -1203 / 104 / 161 / 203 | 98 / 0 |
+| LGA-DCA-LAX:AA0605+AA0835 | DCA | 69% (189 of 272 days) | 68 | 10 | 5 | -348 / 29 / 65 / 108 | 0 / 0 |
+| LGA-DCA-LAX:AA1210+AA1716 | DCA | 92% (284 of 309 days) | 6 | 9 | 10 | -177 / 114 / 179 / 252 | 32 / 0 |
+| LGA-DCA-LAX:AA1447+AA1716 | DCA | 51% (140 of 274 days) | 110 | 16 | 8 | -146 / -17 / 54 / 125 | 3 / 0 |
+| LGA-DEN-LAX:UA0721+UA1131 | DEN | 95% (344 of 364 days) | 12 | 8 | 0 | -445 / 75 / 106 / 130 | 0 / 0 |
+| LGA-DEN-LAX:UA0721+UA1330 | DEN | 97% (353 of 363 days) | 2 | 8 | 0 | -398 / 191 / 226 / 260 | 1 / 0 |
+| LGA-DEN-LAX:UA1000+UA1330 | DEN | 91% (252 of 278 days) | 22 | 4 | 0 | -235 / 47 / 77 / 103 | 0 / 0 |
+| LGA-DEN-LAX:UA1000+UA1555 | DEN | 97% (270 of 277 days) | 3 | 4 | 0 | -97 / 187 / 218 / 251 | 1 / 0 |
+| LGA-DEN-LAX:UA1225+UA1555 | DEN | 88% (321 of 364 days) | 37 | 4 | 2 | -1345 / 43 / 78 / 110 | 0 / 0 |
+| LGA-DEN-LAX:UA1225+UA1740 | DEN | 97% (352 of 364 days) | 5 | 5 | 2 | -1310 / 150 / 188 / 243 | 0 / 0 |
+| LGA-DEN-LAX:UA1520+UA1937 | DEN | 88% (271 of 308 days) | 25 | 5 | 7 | -1019 / 52 / 98 / 136 | 56 / 0 |
+| LGA-DEN-LAX:UA1520+UA2117 | DEN | 95% (307 of 323 days) | 3 | 6 | 7 | -848 / 147 / 200 / 246 | 41 / 0 |
+| LGA-DEN-LAX:UA1658+UA2117 | DEN | 88% (274 of 310 days) | 26 | 7 | 3 | -1004 / 49 / 102 / 144 | 28 / 0 |
+| LGA-DFW-LAX:AA0703+AA1311 | DFW | 93% (298 of 321 days) | 6 | 16 | 1 | -791 / 157 / 193 / 244 | 4 / 0 |
+| LGA-DFW-LAX:AA0815+AA1311 | DFW | 84% (294 of 348 days) | 30 | 22 | 2 | -1402 / 55 / 128 / 172 | 4 / 0 |
+| LGA-DFW-LAX:AA1045+AA1642 | DFW | 91% (240 of 265 days) | 11 | 14 | 0 | -378 / 122 / 184 / 245 | 66 / 0 |
+| LGA-DFW-LAX:AA1045+AA1735 | DFW | 93% (222 of 239 days) | 5 | 12 | 0 | -418 / 188 / 239 / 281 | 92 / 0 |
+| LGA-DFW-LAX:AA1325+AA1735 | DFW | 88% (260 of 296 days) | 23 | 11 | 2 | -354 / 49 / 106 / 173 | 49 / 0 |
+| LGA-DFW-LAX:AA1500+AA2100 | DFW | 86% (221 of 257 days) | 16 | 17 | 3 | -199 / 103 / 183 / 241 | 73 / 0 |
+| LGA-DFW-LAX:AA1605+AA2100 | DFW | 83% (212 of 255 days) | 27 | 14 | 2 | -1051 / 36 / 120 / 177 | 74 / 0 |
+| LGA-DFW-LAX:AA1701+AA2100 | DFW | 59% (151 of 257 days) | 81 | 21 | 4 | -283 / -16 / 65 / 120 | 67 / 0 |
+| LGA-DTW-LAX:DL0600+DL0831 | DTW | 70% (187 of 266 days) | 65 | 13 | 1 | -272 / 36 / 53 / 80 | 99 / 0 |
+| LGA-DTW-LAX:DL0925+DL1232 | DTW | 88% (310 of 352 days) | 30 | 12 | 0 | -235 / 49 / 83 / 112 | 12 / 0 |
+| LGA-DTW-LAX:DL1255+DL1600 | DTW | 81% (262 of 323 days) | 49 | 12 | 0 | -508 / 19 / 81 / 123 | 1 / 0 |
+| LGA-DTW-LAX:DL1255+DL1830 | DTW | 95% (305 of 322 days) | 4 | 13 | 0 | -315 / 173 / 226 / 265 | 2 / 0 |
+| LGA-DTW-LAX:DL1446+DL1830 | DTW | 88% (201 of 229 days) | 21 | 6 | 1 | -356 / 46 / 112 / 148 | 1 / 0 |
+| LGA-DTW-LAX:DL1700+DL2034 | DTW | 83% (293 of 351 days) | 41 | 16 | 1 | -319 / 25 / 101 / 151 | 1 / 0 |
+| LGA-IAD-LAX:UA0600+UA0825 | IAD | 81% (200 of 248 days) | 29 | 19 | 0 | -460 / 40 / 78 / 120 | 116 / 0 |
+| LGA-IAD-LAX:UA1026+UA1240 | IAD | 66% (239 of 364 days) | 107 | 18 | 0 | -424 / 12 / 56 / 89 | 0 / 0 |
+| LGA-IAD-LAX:UA1026+UA1523 | IAD | 93% (250 of 269 days) | 7 | 12 | 0 | -267 / 170 / 215 / 248 | 95 / 0 |
+| LGA-IAD-LAX:UA1455+UA1755 | IAD | 74% (267 of 362 days) | 68 | 24 | 3 | -1180 / -8 / 93 / 143 | 0 / 0 |
+| LGA-IAD-LAX:UA1929+UA2208 | IAD | 65% (189 of 293 days) | 69 | 35 | 0 | -796 / -41 / 78 / 112 | 66 / 0 |
+| LGA-IAH-LAX:UA0600+UA0950 | IAH | 87% (212 of 245 days) | 29 | 4 | 0 | -141 / 43 / 79 / 107 | 107 / 0 |
+| LGA-IAH-LAX:UA0600+UA1233 | IAH | 96% (339 of 352 days) | 3 | 10 | 0 | -281 / 180 / 225 / 259 | 0 / 0 |
+| LGA-IAH-LAX:UA0745+UA1233 | IAH | 95% (319 of 337 days) | 13 | 5 | 0 | -375 / 88 / 126 / 166 | 0 / 0 |
+| LGA-IAH-LAX:UA1000+UA1453 | IAH | 91% (304 of 335 days) | 18 | 9 | 4 | -572 / 67 / 115 / 146 | 14 / 0 |
+| LGA-IAH-LAX:UA1000+UA1630 | IAH | 94% (324 of 344 days) | 9 | 9 | 2 | -452 / 180 / 222 / 255 | 5 / 0 |
+| LGA-IAH-LAX:UA1229+UA1630 | IAH | 85% (264 of 310 days) | 42 | 3 | 1 | -337 / 35 / 73 / 111 | 5 / 0 |
+| LGA-IAH-LAX:UA1229+UA1838 | IAH | 97% (294 of 303 days) | 6 | 3 | 0 | -213 / 166 / 208 / 241 | 12 / 0 |
+| LGA-IAH-LAX:UA1400+UA1838 | IAH | 89% (291 of 328 days) | 27 | 8 | 2 | -306 / 53 / 106 / 147 | 14 / 0 |
+| LGA-IAH-LAX:UA1400+UA1950 | IAH | 94% (216 of 231 days) | 8 | 6 | 1 | -221 / 133 / 193 / 234 | 111 / 0 |
+| LGA-IAH-LAX:UA1400+UA2010 | IAH | 93% (214 of 230 days) | 7 | 7 | 2 | -207 / 129 / 195 / 255 | 112 / 0 |
+| LGA-MSP-LAX:DL0600+DL0915 | MSP | 89% (295 of 330 days) | 23 | 12 | 0 | -401 / 52 / 78 / 111 | 2 / 0 |
+| LGA-MSP-LAX:DL0600+DL1123 | MSP | 95% (316 of 332 days) | 3 | 13 | 0 | -260 / 174 / 214 / 246 | 0 / 0 |
+| LGA-MSP-LAX:DL0755+DL1123 | MSP | 90% (302 of 335 days) | 20 | 12 | 1 | -510 / 67 / 100 / 130 | 0 / 0 |
+| LGA-MSP-LAX:DL1459+DL1858 | MSP | 87% (230 of 264 days) | 26 | 7 | 1 | -326 / 41 / 109 / 168 | 100 / 0 |
+| LGA-MSP-LAX:DL1829+DL2159 | MSP | 80% (188 of 236 days) | 41 | 6 | 1 | -699 / 18 / 91 / 137 | 126 / 0 |
+| LGA-ORD-LAX:AA0716+AA1149 | ORD | 96% (240 of 250 days) | 2 | 7 | 1 | -74 / 141 / 195 / 253 | 97 / 0 |
+| LGA-ORD-LAX:AA1029+AA1520 | ORD | 94% (205 of 219 days) | 7 | 7 | 0 | -506 / 142 / 214 / 307 | 85 / 0 |
+| LGA-ORD-LAX:AA1200+AA1520 | ORD | 84% (219 of 262 days) | 28 | 14 | 1 | -519 / 23 / 100 / 190 | 100 / 0 |
+| LGA-ORD-LAX:AA1200+AA1700 | ORD | 91% (208 of 229 days) | 6 | 12 | 3 | -304 / 123 / 201 / 265 | 133 / 0 |
+| LGA-ORD-LAX:AA1415+AA1900 | ORD | 86% (234 of 273 days) | 16 | 20 | 3 | -303 / 99 / 198 / 281 | 81 / 0 |
+| LGA-ORD-LAX:AA1753+AA2055 | ORD | 68% (172 of 252 days) | 58 | 22 | 0 | -283 / -9 / 85 / 152 | 101 / 0 |
+| LGA-ORD-LAX:UA0610+UA0850 | ORD | 86% (301 of 349 days) | 36 | 12 | 0 | -296 / 43 / 67 / 96 | 0 / 0 |
+| LGA-ORD-LAX:UA0805+UA1300 | ORD | 94% (341 of 362 days) | 4 | 16 | 1 | -351 / 168 / 200 / 230 | 0 / 0 |
+| LGA-ORD-LAX:UA0910+UA1300 | ORD | 91% (284 of 312 days) | 11 | 16 | 1 | -241 / 95 / 133 / 165 | 0 / 0 |
+| LGA-ORD-LAX:UA0910+UA1435 | ORD | 93% (212 of 227 days) | 4 | 10 | 1 | -167 / 189 / 223 / 257 | 85 / 0 |
+| LGA-ORD-LAX:UA1015+UA1300 | ORD | 81% (285 of 353 days) | 57 | 10 | 1 | -376 / 33 / 77 / 107 | 0 / 0 |
+| LGA-ORD-LAX:UA1015+UA1435 | ORD | 94% (304 of 322 days) | 9 | 8 | 1 | -270 / 124 / 171 / 205 | 31 / 0 |
+| LGA-ORD-LAX:UA1015+UA1548 | ORD | 95% (298 of 314 days) | 5 | 8 | 3 | -210 / 203 / 249 / 290 | 39 / 0 |
+| LGA-ORD-LAX:UA1120+UA1435 | ORD | 88% (253 of 287 days) | 23 | 11 | 0 | -175 / 53 / 103 / 133 | 35 / 0 |
+| LGA-ORD-LAX:UA1120+UA1548 | ORD | 92% (297 of 322 days) | 9 | 14 | 2 | -115 / 132 / 176 / 234 | 0 / 0 |
+| LGA-ORD-LAX:UA1315+UA1548 | ORD | 66% (226 of 343 days) | 100 | 15 | 2 | -443 / -4 / 55 / 113 | 0 / 0 |
+| LGA-ORD-LAX:UA1315+UA1810 | ORD | 92% (307 of 335 days) | 14 | 14 | 0 | -365 / 138 / 200 / 273 | 8 / 0 |
+| LGA-ORD-LAX:UA1420+UA1810 | ORD | 87% (298 of 341 days) | 26 | 16 | 1 | -1058 / 59 / 137 / 201 | 13 / 0 |
+| LGA-ORD-LAX:UA1520+UA1810 | ORD | 61% (185 of 302 days) | 98 | 18 | 1 | -352 / -36 / 65 / 132 | 7 / 0 |
+| LGA-ORD-LAX:UA1520+UA2007 | ORD | 86% (267 of 309 days) | 21 | 19 | 2 | -239 / 72 / 178 / 220 | 0 / 0 |
+| LGA-ORD-LAX:UA1625+UA2007 | ORD | 78% (277 of 355 days) | 55 | 21 | 2 | -825 / 17 / 108 / 158 | 5 / 0 |
+| LGA-ORD-LAX:UA1715+UA2007 | ORD | 55% (173 of 316 days) | 119 | 22 | 2 | -882 / -89 / 51 / 96 | 0 / 0 |
+| LIH-HNL-OGG:AS0600+AS0726 | HNL | 79% (181 of 228 days) | 39 | 8 | 0 | -57 / 38 / 52 / 71 | 50 / 0 |
+| LIH-HNL-OGG:AS0600+AS0803 | HNL | 95% (264 of 278 days) | 3 | 11 | 0 | -26 / 75 / 87 / 100 | 0 / 0 |
+| LIH-HNL-OGG:AS0600+AS0853 | HNL | 97% (262 of 270 days) | 0 | 8 | 0 | 64 / 128 / 141 / 163 | 8 / 0 |
+| LIH-HNL-OGG:AS0600+AS1029 | HNL | 97% (244 of 251 days) | 0 | 7 | 0 | 155 / 213 / 229 / 250 | 27 / 0 |
+| LIH-HNL-OGG:AS0710+AS0853 | HNL | 93% (228 of 244 days) | 9 | 7 | 0 | 29 / 57 / 77 / 109 | 18 / 0 |
+| LIH-HNL-OGG:AS0710+AS1029 | HNL | 98% (256 of 262 days) | 0 | 6 | 0 | 110 / 143 / 180 / 205 | 0 / 0 |
+| LIH-HNL-OGG:AS0822+AS1029 | HNL | 95% (284 of 298 days) | 9 | 5 | 0 | -269 / 65 / 85 / 117 | 0 / 0 |
+| LIH-HNL-OGG:AS0822+AS1103 | HNL | 97% (213 of 220 days) | 2 | 5 | 0 | -221 / 95 / 119 / 142 | 78 / 0 |
+| LIH-HNL-OGG:AS0822+AS1128 | HNL | 97% (250 of 258 days) | 0 | 8 | 0 | 79 / 139 / 158 / 201 | 40 / 0 |
+| LIH-HNL-OGG:AS0822+AS1231 | HNL | 95% (283 of 297 days) | 1 | 13 | 0 | -118 / 197 / 218 / 237 | 1 / 0 |
+| LIH-HNL-OGG:AS0945+AS1128 | HNL | 89% (227 of 255 days) | 22 | 6 | 0 | -15 / 47 / 67 / 130 | 23 / 0 |
+| LIH-HNL-OGG:AS0945+AS1231 | HNL | 96% (265 of 277 days) | 0 | 12 | 0 | 46 / 110 / 132 / 157 | 1 / 0 |
+| LIH-HNL-OGG:AS0945+AS1301 | HNL | 96% (267 of 278 days) | 0 | 10 | 1 | 64 / 140 / 165 / 190 | 0 / 0 |
+| LIH-HNL-OGG:AS1157+AS1424 | HNL | 93% (244 of 262 days) | 2 | 14 | 2 | -17 / 86 / 110 / 131 | 30 / 0 |
+| LIH-HNL-OGG:AS1157+AS1545 | HNL | 93% (272 of 291 days) | 0 | 19 | 0 | 76 / 162 / 188 / 216 | 1 / 0 |
+| LIH-HNL-OGG:AS1157+AS1622 | HNL | 95% (271 of 286 days) | 0 | 15 | 0 | 111 / 205 / 225 / 248 | 6 / 0 |
+| LIH-HNL-OGG:AS1255+AS1424 | HNL | 70% (190 of 272 days) | 63 | 17 | 2 | -223 / 34 / 55 / 81 | 31 / 0 |
+| LIH-HNL-OGG:AS1255+AS1545 | HNL | 90% (271 of 302 days) | 8 | 23 | 0 | -66 / 111 / 131 / 164 | 1 / 0 |
+| LIH-HNL-OGG:AS1255+AS1622 | HNL | 92% (273 of 297 days) | 4 | 20 | 0 | -41 / 145 / 171 / 194 | 6 / 0 |
+| LIH-HNL-OGG:AS1255+AS1650 | HNL | 93% (248 of 268 days) | 3 | 16 | 1 | -58 / 170 / 197 / 234 | 35 / 0 |
+| LIH-HNL-OGG:AS1343+AS1545 | HNL | 89% (208 of 234 days) | 14 | 12 | 0 | -388 / 50 / 81 / 116 | 0 / 0 |
+| LIH-HNL-OGG:AS1343+AS1622 | HNL | 95% (216 of 228 days) | 6 | 6 | 0 | -387 / 89 / 124 / 146 | 6 / 0 |
+| LIH-HNL-OGG:AS1343+AS1650 | HNL | 95% (217 of 228 days) | 4 | 7 | 0 | -344 / 118 / 152 / 197 | 6 / 0 |
+| LIH-HNL-OGG:AS1545+AS1755 | HNL | 90% (199 of 220 days) | 13 | 8 | 0 | -95 / 56 / 87 / 125 | 49 / 0 |
+| LIH-HNL-OGG:AS1545+AS1932 | HNL | 97% (261 of 269 days) | 2 | 6 | 0 | 4 / 164 / 194 / 227 | 0 / 0 |
+| LIH-HNL-OGG:AS1612+AS1755 | HNL | 76% (194 of 254 days) | 45 | 15 | 0 | -44 / 35 / 60 / 88 | 49 / 0 |
+| LIH-HNL-OGG:AS1612+AS1932 | HNL | 94% (286 of 303 days) | 4 | 13 | 0 | -47 / 138 / 167 / 200 | 0 / 0 |
+| LIH-HNL-OGG:AS1652+AS1932 | HNL | 92% (231 of 251 days) | 5 | 15 | 0 | -81 / 91 / 122 / 142 | 0 / 0 |
+| LIH-HNL-OGG:AS1652+AS2102 | HNL | 92% (209 of 226 days) | 1 | 15 | 1 | -5 / 183 / 212 / 231 | 25 / 0 |
+| LIH-HNL-OGG:AS1734+AS1932 | HNL | 83% (202 of 243 days) | 25 | 16 | 0 | -72 / 43 / 83 / 110 | 0 / 0 |
+| LIH-HNL-OGG:AS1734+AS2102 | HNL | 92% (221 of 241 days) | 2 | 17 | 1 | -12 / 139 / 174 / 213 | 2 / 0 |
+| LIH-HNL-OGG:AS1824+AS2102 | HNL | 92% (222 of 240 days) | 4 | 12 | 2 | -48 / 104 / 137 / 168 | 3 / 0 |
+| LIH-HNL-OGG:WN0615+WN0805 | HNL | 97% (301 of 310 days) | 1 | 8 | 0 | 41 / 64 / 74 / 81 | 1 / 0 |
+| LIH-HNL-OGG:WN0615+WN1000 | HNL | 98% (302 of 309 days) | 1 | 6 | 0 | 19 / 175 / 185 / 196 | 2 / 0 |
+| LIH-HNL-OGG:WN0820+WN1000 | HNL | 93% (334 of 360 days) | 21 | 5 | 0 | -131 / 49 / 63 / 79 | 1 / 0 |
+| LIH-HNL-OGG:WN0820+WN1220 | HNL | 99% (356 of 361 days) | 1 | 4 | 0 | 4 / 194 / 214 / 236 | 0 / 0 |
+| LIH-HNL-OGG:WN1150+WN1400 | HNL | 93% (334 of 360 days) | 22 | 4 | 0 | -92 / 51 / 86 / 101 | 1 / 0 |
+| LIH-HNL-OGG:WN1150+WN1550 | HNL | 98% (351 of 360 days) | 2 | 7 | 0 | -11 / 182 / 199 / 212 | 1 / 0 |
+| LIH-HNL-OGG:WN1545+WN1725 | HNL | 92% (330 of 359 days) | 24 | 5 | 0 | -86 / 50 / 66 / 79 | 1 / 0 |
+| LIH-HNL-OGG:WN1910+WN2030 | HNL | 69% (248 of 358 days) | 106 | 4 | 0 | -70 / 36 / 50 / 71 | 0 / 0 |
+| OKC-ATL-LGA:DL0530+DL0930 | ATL | 78% (243 of 312 days) | 54 | 12 | 3 | -579 / 34 / 68 / 93 | 53 / 0 |
+| OKC-ATL-LGA:DL0530+DL1030 | ATL | 91% (319 of 349 days) | 9 | 17 | 4 | -530 / 92 / 128 / 159 | 16 / 0 |
+| OKC-ATL-LGA:DL0530+DL1130 | ATL | 93% (301 of 325 days) | 6 | 16 | 2 | -468 / 154 / 189 / 217 | 40 / 0 |
+| OKC-ATL-LGA:DL0530+DL1230 | ATL | 91% (226 of 247 days) | 3 | 13 | 5 | -402 / 215 / 245 / 278 | 118 / 0 |
+| OKC-ATL-LGA:DL0711+DL1230 | ATL | 90% (288 of 319 days) | 12 | 17 | 2 | -941 / 76 / 140 / 180 | 18 / 0 |
+| OKC-ATL-LGA:DL0711+DL1330 | ATL | 91% (277 of 303 days) | 8 | 14 | 4 | -904 / 123 / 200 / 249 | 34 / 0 |
+| OKC-ATL-LGA:DL1123+DL1700 | ATL | 89% (271 of 304 days) | 3 | 26 | 4 | -463 / 129 / 165 / 234 | 20 / 0 |
+| OKC-ATL-LGA:DL1123+DL1800 | ATL | 91% (200 of 220 days) | 0 | 15 | 5 | 77 / 197 / 234 / 319 | 104 / 0 |
+| OKC-CLT-LGA:AA0618+AA1140 | CLT | 89% (267 of 301 days) | 17 | 15 | 2 | -1635 / 64 / 111 / 214 | 15 / 0 |
+| OKC-CLT-LGA:AA0618+AA1311 | CLT | 92% (204 of 221 days) | 8 | 6 | 3 | -1543 / 159 / 215 / 271 | 95 / 0 |
+| OKC-DFW-LGA:AA0500+AA0711 | DFW | 87% (285 of 328 days) | 23 | 17 | 3 | -2003 / 54 / 86 / 132 | 1 / 0 |
+| OKC-DFW-LGA:AA0500+AA0814 | DFW | 91% (278 of 307 days) | 10 | 16 | 3 | -1952 / 115 / 142 / 175 | 22 / 0 |
+| OKC-DFW-LGA:AA0600+AA0814 | DFW | 81% (239 of 296 days) | 38 | 17 | 2 | -1589 / 37 / 70 / 111 | 62 / 0 |
+| OKC-DFW-LGA:AA0600+AA0930 | DFW | 87% (194 of 224 days) | 9 | 17 | 4 | -2176 / 103 / 141 / 193 | 134 / 0 |
+| OKC-DFW-LGA:AA0600+AA1037 | DFW | 92% (258 of 281 days) | 3 | 18 | 2 | -1346 / 163 / 214 / 280 | 77 / 0 |
+| OKC-DFW-LGA:AA0838+AA1140 | DFW | 93% (224 of 240 days) | 7 | 7 | 2 | -133 / 83 / 130 / 175 | 20 / 0 |
+| OKC-DFW-LGA:AA0838+AA1233 | DFW | 94% (221 of 234 days) | 2 | 9 | 2 | -3 / 146 / 187 / 251 | 26 / 0 |
+| OKC-DFW-LGA:AA1111+AA1336 | DFW | 84% (188 of 224 days) | 22 | 11 | 3 | -343 / 37 / 99 / 158 | 18 / 0 |
+| OKC-DFW-LGA:AA1111+AA1544 | DFW | 88% (197 of 225 days) | 5 | 19 | 4 | -204 / 163 / 222 / 290 | 17 / 0 |
+| OKC-DFW-LGA:AA1631+AA1916 | DFW | 79% (210 of 267 days) | 24 | 24 | 9 | -1145 / 41 / 108 / 164 | 2 / 0 |
+| OKC-IAH-LGA:UA0500+UA0805 | IAH | 93% (313 of 338 days) | 12 | 11 | 2 | -392 / 74 / 96 / 117 | 18 / 0 |
+| OKC-IAH-LGA:UA0500+UA0952 | IAH | 97% (296 of 306 days) | 1 | 7 | 2 | -190 / 190 / 213 / 266 | 50 / 0 |
+| OKC-IAH-LGA:UA0700+UA0952 | IAH | 89% (274 of 307 days) | 24 | 8 | 1 | -150 / 54 / 81 / 134 | 55 / 0 |
+| OKC-IAH-LGA:UA0700+UA1200 | IAH | 93% (327 of 351 days) | 5 | 12 | 7 | -125 / 179 / 209 / 282 | 11 / 0 |
+| OKC-IAH-LGA:UA0935+UA1200 | IAH | 81% (284 of 352 days) | 49 | 12 | 7 | -551 / 40 / 65 / 155 | 9 / 0 |
+| OKC-IAH-LGA:UA0935+UA1435 | IAH | 95% (271 of 284 days) | 1 | 8 | 4 | -230 / 184 / 217 / 296 | 77 / 0 |
+| OKC-IAH-LGA:UA1200+UA1435 | IAH | 83% (250 of 302 days) | 34 | 10 | 8 | -385 / 37 / 72 / 155 | 6 / 0 |
+| OKC-IAH-LGA:UA1200+UA1620 | IAH | 93% (281 of 301 days) | 5 | 9 | 6 | -291 / 150 / 181 / 269 | 7 / 0 |
+| OKC-IAH-LGA:UA1200+UA1716 | IAH | 93% (276 of 296 days) | 2 | 12 | 6 | -250 / 207 / 237 / 322 | 12 / 0 |
+| OKC-IAH-LGA:UA1345+UA1620 | IAH | 84% (299 of 356 days) | 45 | 7 | 5 | -363 / 39 / 74 / 156 | 6 / 0 |
+| OKC-IAH-LGA:UA1345+UA1716 | IAH | 93% (299 of 323 days) | 9 | 12 | 3 | -306 / 94 / 127 / 207 | 39 / 0 |
+| OKC-IAH-LGA:UA1345+UA1835 | IAH | 94% (330 of 351 days) | 7 | 9 | 5 | -225 / 172 / 208 / 278 | 11 / 0 |
+| OKC-MDW-LGA:WN0500+WN0950 | MDW | 94% (208 of 222 days) | 0 | 10 | 4 | 90 / 134 / 179 / 213 | 19 / 0 |
+| OKC-ORD-LGA:AA0714+AA1140 | ORD | 81% (252 of 311 days) | 40 | 19 | 0 | -563 / 36 / 127 / 222 | 29 / 0 |
+| OKC-ORD-LGA:UA0720+UA1100 | ORD | 88% (309 of 352 days) | 20 | 20 | 3 | -268 / 55 / 86 / 137 | 11 / 0 |
+| OKC-ORD-LGA:UA0720+UA1200 | ORD | 91% (290 of 318 days) | 12 | 13 | 3 | -207 / 125 / 152 / 215 | 45 / 0 |
+| OKC-ORD-LGA:UA0720+UA1300 | ORD | 92% (291 of 315 days) | 5 | 18 | 1 | -146 / 174 / 206 / 277 | 48 / 0 |
+| OKC-ORD-LGA:UA0943+UA1300 | ORD | 79% (183 of 233 days) | 34 | 14 | 2 | -179 / 32 / 92 / 159 | 110 / 0 |
+| OKC-ORD-LGA:UA0943+UA1400 | ORD | 87% (298 of 343 days) | 19 | 23 | 3 | -133 / 62 / 137 / 203 | 0 / 0 |
+| OKC-ORD-LGA:UA0943+UA1500 | ORD | 90% (291 of 323 days) | 4 | 25 | 3 | -31 / 129 / 206 / 311 | 20 / 0 |
+| RDU-ATL-SFO:DL0515+DL0820 | ATL | 94% (322 of 342 days) | 9 | 9 | 2 | -412 / 84 / 109 / 129 | 0 / 0 |
+| RDU-ATL-SFO:DL1115+DL1525 | ATL | 97% (280 of 289 days) | 0 | 8 | 1 | 74 / 132 / 180 / 229 | 76 / 0 |
+| RDU-ATL-SFO:DL1245+DL1525 | ATL | 91% (234 of 258 days) | 15 | 8 | 1 | -177 / 53 / 92 / 138 | 101 / 0 |
+| RDU-ATL-SFO:DL1353+DL1810 | ATL | 96% (244 of 255 days) | 6 | 4 | 1 | -260 / 132 / 175 / 230 | 12 / 0 |
+| RDU-CLT-SFO:AA0503+AA0935 | CLT | 97% (253 of 260 days) | 3 | 4 | 0 | -82 / 110 / 220 / 275 | 90 / 0 |
+| RDU-CLT-SFO:AA0700+AA0935 | CLT | 96% (228 of 237 days) | 6 | 3 | 0 | -128 / 61 / 93 / 158 | 41 / 0 |
+| RDU-DEN-SFO:UA0803+UA1121 | DEN | 97% (354 of 364 days) | 8 | 2 | 0 | -354 / 65 / 91 / 128 | 0 / 0 |
+| RDU-DEN-SFO:UA0803+UA1329 | DEN | 98% (358 of 364 days) | 4 | 2 | 0 | -232 / 189 / 216 / 280 | 0 / 0 |
+| RDU-DEN-SFO:UA1618+UA1925 | DEN | 88% (319 of 362 days) | 41 | 1 | 1 | -459 / 39 / 91 / 165 | 1 / 0 |
+| RDU-DEN-SFO:UA1618+UA2105 | DEN | 94% (340 of 360 days) | 16 | 2 | 2 | -364 / 139 / 179 / 239 | 3 / 0 |
+| RDU-DFW-SFO:AA0640+AA1126 | DFW | 94% (222 of 235 days) | 4 | 6 | 3 | -1289 / 129 / 172 / 241 | 3 / 0 |
+| RDU-DFW-SFO:AA0808+AA1126 | DFW | 90% (225 of 250 days) | 18 | 7 | 0 | -692 / 54 / 106 / 164 | 99 / 0 |
+| RDU-DFW-SFO:AA0808+AA1315 | DFW | 95% (302 of 319 days) | 9 | 7 | 1 | -611 / 130 / 203 / 287 | 30 / 0 |
+| RDU-DFW-SFO:AA1139+AA1730 | DFW | 96% (309 of 321 days) | 3 | 7 | 2 | -1658 / 188 / 240 / 318 | 41 / 0 |
+| RDU-DTW-SFO:DL0533+DL0830 | DTW | 94% (321 of 343 days) | 14 | 8 | 0 | -294 / 62 / 82 / 104 | 22 / 0 |
+| RDU-DTW-SFO:DL1300+DL1619 | DTW | 90% (316 of 350 days) | 28 | 6 | 0 | -261 / 54 / 101 / 152 | 15 / 0 |
+| RDU-IAD-SFO:UA0600+UA0830 | IAD | 94% (340 of 360 days) | 14 | 6 | 0 | -307 / 61 / 84 / 105 | 0 / 0 |
+| RDU-IAD-SFO:UA1035+UA1235 | IAD | 86% (315 of 365 days) | 46 | 4 | 0 | -381 / 42 / 66 / 104 | 0 / 0 |
+| RDU-IAD-SFO:UA1035+UA1447 | IAD | 98% (351 of 358 days) | 3 | 3 | 1 | -278 / 164 / 192 / 242 | 7 / 0 |
+| RDU-IAD-SFO:UA1502+UA1755 | IAD | 91% (332 of 364 days) | 22 | 9 | 1 | -1006 / 71 / 114 / 191 | 1 / 0 |
+| RDU-IAD-SFO:UA1502+UA1840 | IAD | 96% (228 of 237 days) | 5 | 3 | 1 | -185 / 111 / 184 / 269 | 128 / 0 |
+| RDU-IAD-SFO:UA1950+UA2210 | IAD | 81% (251 of 309 days) | 51 | 6 | 1 | -1018 / 16 / 75 / 104 | 18 / 0 |
+| RDU-IAH-SFO:UA0630+UA0950 | IAH | 96% (349 of 364 days) | 8 | 7 | 0 | -568 / 74 / 110 / 166 | 0 / 0 |
+| RDU-IAH-SFO:UA1300+UA1625 | IAH | 95% (273 of 286 days) | 10 | 3 | 0 | -84 / 67 / 108 / 161 | 47 / 0 |
+| RDU-IAH-SFO:UA1300+UA1805 | IAH | 98% (298 of 304 days) | 3 | 3 | 0 | -58 / 174 / 217 / 281 | 29 / 0 |
+| RDU-IAH-SFO:UA1651+UA2152 | IAH | 96% (240 of 249 days) | 5 | 4 | 0 | -236 / 133 / 174 / 208 | 84 / 0 |
+| RDU-MSP-SFO:DL0600+DL0905 | MSP | 92% (330 of 359 days) | 21 | 8 | 0 | -350 / 53 / 89 / 127 | 6 / 0 |
+| RDU-MSP-SFO:DL0600+DL1112 | MSP | 96% (344 of 359 days) | 7 | 8 | 0 | -209 / 159 / 212 / 258 | 6 / 0 |
+| RDU-ORD-SFO:UA0620+UA1035 | ORD | 97% (227 of 235 days) | 2 | 6 | 0 | -497 / 165 / 193 / 249 | 5 / 0 |
+| RDU-ORD-SFO:UA1000+UA1245 | ORD | 92% (269 of 291 days) | 18 | 4 | 0 | -433 / 61 / 88 / 130 | 47 / 0 |
+| RDU-ORD-SFO:UA1000+UA1432 | ORD | 96% (316 of 330 days) | 11 | 3 | 0 | -781 / 161 / 198 / 240 | 8 / 0 |
+| RDU-ORD-SFO:UA1315+UA1557 | ORD | 91% (233 of 257 days) | 20 | 4 | 0 | -1247 / 53 / 85 / 136 | 102 / 0 |
+| RDU-ORD-SFO:UA1315+UA1630 | ORD | 93% (287 of 310 days) | 16 | 5 | 2 | -996 / 64 / 110 / 191 | 49 / 0 |
+| RDU-ORD-SFO:UA1315+UA1820 | ORD | 95% (342 of 359 days) | 8 | 9 | 0 | -164 / 181 / 230 / 299 | 0 / 0 |
+| RDU-PHX-SFO:AA0702+AA1050 | PHX | 91% (264 of 289 days) | 20 | 5 | 0 | -223 / 50 / 99 / 210 | 55 / 0 |
+| RDU-SLC-SFO:DL0710+DL1110 | SLC | 92% (286 of 310 days) | 18 | 5 | 1 | -101 / 56 / 95 / 141 | 0 / 0 |
+| SAT-ATL-DCA:DL0520+DL0940 | ATL | 87% (264 of 304 days) | 32 | 7 | 1 | -269 / 44 / 63 / 102 | 61 / 0 |
+| SAT-ATL-DCA:DL0520+DL1100 | ATL | 94% (342 of 363 days) | 6 | 12 | 3 | -153 / 125 / 145 / 184 | 2 / 0 |
+| SAT-ATL-DCA:DL0630+DL1100 | ATL | 88% (305 of 348 days) | 30 | 11 | 2 | -684 / 45 / 74 / 102 | 2 / 0 |
+| SAT-ATL-DCA:DL0630+DL1310 | ATL | 96% (335 of 349 days) | 4 | 9 | 1 | -546 / 174 / 204 / 249 | 1 / 0 |
+| SAT-ATL-DCA:DL0800+DL1310 | ATL | 97% (333 of 345 days) | 5 | 7 | 0 | -445 / 100 / 123 / 163 | 1 / 0 |
+| SAT-ATL-DCA:DL1050+DL1530 | ATL | 88% (307 of 349 days) | 20 | 16 | 6 | -526 / 53 / 84 / 139 | 13 / 0 |
+| SAT-ATL-DCA:DL1050+DL1640 | ATL | 92% (317 of 346 days) | 3 | 21 | 5 | -402 / 124 / 159 / 217 | 16 / 0 |
+| SAT-ATL-DCA:DL1050+DL1755 | ATL | 91% (307 of 336 days) | 3 | 22 | 4 | -372 / 191 / 228 / 319 | 26 / 0 |
+| SAT-ATL-DCA:DL1337+DL1955 | ATL | 93% (209 of 224 days) | 4 | 9 | 2 | -141 / 146 / 188 / 246 | 6 / 0 |
+| SAT-ATL-DCA:DL1630+DL2159 | ATL | 89% (297 of 334 days) | 17 | 14 | 6 | -191 / 63 / 118 / 172 | 18 / 0 |
+| SAT-ATL-LGA:DL0520+DL0930 | ATL | 72% (236 of 327 days) | 79 | 10 | 2 | -236 / 33 / 54 / 81 | 38 / 0 |
+| SAT-ATL-LGA:DL0520+DL1030 | ATL | 92% (322 of 349 days) | 9 | 15 | 3 | -182 / 94 / 115 / 149 | 16 / 0 |
+| SAT-ATL-LGA:DL0520+DL1130 | ATL | 94% (305 of 325 days) | 6 | 13 | 1 | -154 / 156 / 177 / 207 | 40 / 0 |
+| SAT-ATL-LGA:DL0520+DL1230 | ATL | 94% (302 of 322 days) | 3 | 13 | 4 | -95 / 215 / 236 / 275 | 43 / 0 |
+| SAT-ATL-LGA:DL0630+DL1030 | ATL | 67% (151 of 225 days) | 63 | 10 | 1 | -683 / 27 / 53 / 84 | 125 / 0 |
+| SAT-ATL-LGA:DL0630+DL1130 | ATL | 93% (291 of 312 days) | 7 | 13 | 1 | -426 / 79 / 104 / 133 | 38 / 0 |
+| SAT-ATL-LGA:DL0630+DL1230 | ATL | 93% (311 of 336 days) | 4 | 17 | 4 | -579 / 139 / 167 / 198 | 14 / 0 |
+| SAT-ATL-LGA:DL0630+DL1330 | ATL | 94% (300 of 318 days) | 2 | 12 | 4 | -528 / 200 / 229 / 269 | 32 / 0 |
+| SAT-ATL-LGA:DL0800+DL1230 | ATL | 92% (304 of 332 days) | 13 | 12 | 3 | -443 / 64 / 84 / 114 | 14 / 0 |
+| SAT-ATL-LGA:DL0800+DL1330 | ATL | 94% (309 of 329 days) | 5 | 11 | 4 | -399 / 126 / 146 / 185 | 17 / 0 |
+| SAT-ATL-LGA:DL0800+DL1430 | ATL | 95% (300 of 317 days) | 2 | 14 | 1 | -326 / 189 / 217 / 275 | 29 / 0 |
+| SAT-ATL-LGA:DL1050+DL1530 | ATL | 83% (206 of 248 days) | 21 | 17 | 4 | -403 / 45 / 85 / 145 | 114 / 0 |
+| SAT-ATL-LGA:DL1050+DL1700 | ATL | 89% (294 of 332 days) | 4 | 28 | 6 | -454 / 132 / 171 / 245 | 30 / 0 |
+| SAT-ATL-LGA:DL1050+DL1800 | ATL | 90% (197 of 220 days) | 1 | 16 | 6 | -369 / 197 / 241 / 334 | 142 / 0 |
+| SAT-ATL-LGA:DL1337+DL1930 | ATL | 92% (212 of 230 days) | 5 | 13 | 0 | -36 / 118 / 162 / 229 | 0 / 0 |
+| SAT-ATL-LGA:DL1630+DL2130 | ATL | 91% (200 of 219 days) | 9 | 10 | 0 | -55 / 58 / 100 / 140 | 133 / 0 |
+| SAT-CLT-DCA:AA1747+AA2229 | CLT | 64% (161 of 250 days) | 73 | 16 | 0 | -313 / 10 / 60 / 137 | 10 / 0 |
+| SAT-CLT-LGA:AA0610+AA1140 | CLT | 90% (203 of 225 days) | 15 | 7 | 0 | -1366 / 49 / 107 / 188 | 4 / 0 |
+| SAT-DAL-DCA:WN1205+WN1700 | DAL | 95% (216 of 227 days) | 0 | 11 | 0 | 76 / 203 / 246 / 326 | 79 / 0 |
+| SAT-DCA-LGA:AA0620+AA1359 | DCA | 93% (229 of 246 days) | 3 | 14 | 0 | -1426 / 181 / 214 / 282 | 86 / 0 |
+| SAT-DFW-DCA:AA0500+AA0700 | DFW | 80% (269 of 335 days) | 55 | 9 | 2 | -947 / 36 / 56 / 86 | 2 / 0 |
+| SAT-DFW-DCA:AA0500+AA0840 | DFW | 91% (262 of 288 days) | 15 | 9 | 2 | -758 / 113 / 153 / 184 | 49 / 0 |
+| SAT-DFW-DCA:AA0600+AA0840 | DFW | 85% (269 of 316 days) | 28 | 16 | 3 | -210 / 45 / 86 / 117 | 49 / 0 |
+| SAT-DFW-DCA:AA0600+AA0957 | DFW | 93% (212 of 229 days) | 8 | 9 | 0 | -136 / 136 / 168 / 210 | 136 / 0 |
+| SAT-DFW-DCA:AA0700+AA0957 | DFW | 92% (209 of 228 days) | 11 | 8 | 0 | -335 / 75 / 113 / 152 | 135 / 0 |
+| SAT-DFW-DCA:AA0805+AA1224 | DFW | 94% (342 of 364 days) | 3 | 17 | 2 | -359 / 131 / 182 / 232 | 1 / 0 |
+| SAT-DFW-DCA:AA0927+AA1224 | DFW | 86% (311 of 362 days) | 36 | 13 | 2 | -923 / 43 / 108 / 168 | 1 / 0 |
+| SAT-DFW-DCA:AA1033+AA1456 | DFW | 93% (287 of 308 days) | 5 | 10 | 6 | -1101 / 148 / 190 / 248 | 44 / 0 |
+| SAT-DFW-DCA:AA1241+AA1456 | DFW | 69% (159 of 230 days) | 61 | 7 | 3 | -515 / 10 / 67 / 125 | 1 / 0 |
+| SAT-DFW-DCA:AA1241+AA1715 | DFW | 93% (213 of 230 days) | 4 | 12 | 1 | -380 / 152 / 210 / 278 | 1 / 0 |
+| SAT-DFW-DCA:AA1343+AA1715 | DFW | 91% (230 of 253 days) | 10 | 9 | 4 | -318 / 87 / 150 / 212 | 4 / 0 |
+| SAT-DFW-DCA:AA1500+AA1715 | DFW | 74% (257 of 349 days) | 71 | 18 | 3 | -344 / 3 / 76 / 132 | 10 / 0 |
+| SAT-DFW-DCA:AA1500+AA1858 | DFW | 91% (327 of 358 days) | 16 | 15 | 0 | -251 / 121 / 178 / 235 | 1 / 0 |
+| SAT-DFW-DCA:AA1628+AA1858 | DFW | 75% (271 of 359 days) | 69 | 19 | 0 | -402 / -6 / 77 / 136 | 1 / 0 |
+| SAT-DFW-LGA:AA0500+AA0711 | DFW | 84% (283 of 336 days) | 32 | 16 | 5 | -950 / 44 / 77 / 112 | 1 / 0 |
+| SAT-DFW-LGA:AA0500+AA0814 | DFW | 91% (278 of 307 days) | 12 | 15 | 2 | -771 / 102 / 133 / 166 | 30 / 0 |
+| SAT-DFW-LGA:AA0500+AA0930 | DFW | 89% (199 of 223 days) | 5 | 15 | 4 | -826 / 169 / 204 / 246 | 114 / 0 |
+| SAT-DFW-LGA:AA0600+AA0814 | DFW | 75% (249 of 330 days) | 59 | 19 | 3 | -230 / 37 / 62 / 94 | 35 / 0 |
+| SAT-DFW-LGA:AA0600+AA0930 | DFW | 89% (200 of 224 days) | 6 | 15 | 3 | -164 / 104 / 135 / 181 | 141 / 0 |
+| SAT-DFW-LGA:AA0600+AA1037 | DFW | 93% (261 of 282 days) | 2 | 18 | 1 | -102 / 187 / 210 / 266 | 83 / 0 |
+| SAT-DFW-LGA:AA0700+AA0930 | DFW | 81% (182 of 224 days) | 25 | 14 | 3 | -158 / 41 / 79 / 125 | 139 / 0 |
+| SAT-DFW-LGA:AA0700+AA1037 | DFW | 91% (256 of 280 days) | 6 | 17 | 1 | -134 / 128 / 157 / 206 | 83 / 0 |
+| SAT-DFW-LGA:AA0700+AA1140 | DFW | 92% (300 of 325 days) | 7 | 17 | 1 | -82 / 184 / 219 / 270 | 38 / 0 |
+| SAT-DFW-LGA:AA0805+AA1037 | DFW | 87% (245 of 282 days) | 20 | 16 | 1 | -263 / 47 / 80 / 132 | 83 / 0 |
+| SAT-DFW-LGA:AA0805+AA1140 | DFW | 91% (297 of 326 days) | 11 | 16 | 2 | -423 / 106 / 143 / 201 | 39 / 0 |
+| SAT-DFW-LGA:AA0805+AA1233 | DFW | 93% (300 of 324 days) | 3 | 18 | 3 | -353 / 165 / 200 / 267 | 41 / 0 |
+| SAT-DFW-LGA:AA0927+AA1140 | DFW | 76% (220 of 288 days) | 53 | 12 | 3 | -571 / 8 / 71 / 125 | 75 / 0 |
+| SAT-DFW-LGA:AA0927+AA1233 | DFW | 88% (284 of 322 days) | 19 | 15 | 4 | -946 / 75 / 122 / 186 | 41 / 0 |
+| SAT-DFW-LGA:AA0927+AA1336 | DFW | 90% (301 of 333 days) | 13 | 13 | 6 | -865 / 130 / 192 / 268 | 30 / 0 |
+| SAT-DFW-LGA:AA1033+AA1336 | DFW | 89% (292 of 328 days) | 16 | 15 | 5 | -1197 / 66 / 115 / 196 | 24 / 0 |
+| SAT-DFW-LGA:AA1033+AA1444 | DFW | 91% (268 of 295 days) | 8 | 14 | 5 | -1086 / 136 / 179 / 265 | 57 / 0 |
+| SAT-DFW-LGA:AA1033+AA1544 | DFW | 90% (300 of 334 days) | 3 | 27 | 4 | -1088 / 205 / 239 / 323 | 18 / 0 |
+| SAT-DFW-LGA:AA1128+AA1336 | DFW | 78% (174 of 222 days) | 34 | 11 | 3 | -1199 / 33 / 68 / 169 | 22 / 0 |
+| SAT-DFW-LGA:AA1128+AA1544 | DFW | 92% (216 of 236 days) | 2 | 16 | 2 | -1053 / 153 / 190 / 263 | 8 / 0 |
+| SAT-DFW-LGA:AA1241+AA1544 | DFW | 85% (188 of 220 days) | 12 | 16 | 4 | -437 / 62 / 115 / 184 | 11 / 0 |
+| SAT-DFW-LGA:AA1500+AA1916 | DFW | 85% (299 of 353 days) | 14 | 29 | 11 | -233 / 130 / 194 / 247 | 6 / 0 |
+| SAT-DFW-LGA:AA1628+AA1916 | DFW | 75% (267 of 356 days) | 44 | 34 | 11 | -343 / 25 / 91 / 151 | 4 / 0 |
+| SAT-DTW-DCA:DL0515+DL1003 | DTW | 80% (280 of 352 days) | 61 | 10 | 1 | -288 / 37 / 58 / 81 | 5 / 0 |
+| SAT-DTW-DCA:DL1600+DL2128 | DTW | 88% (289 of 328 days) | 26 | 11 | 2 | -285 / 47 / 87 / 135 | 0 / 0 |
+| SAT-DTW-LGA:DL0515+DL1005 | DTW | 80% (285 of 357 days) | 59 | 12 | 1 | -273 / 39 / 58 / 89 | 0 / 0 |
+| SAT-DTW-LGA:DL0515+DL1215 | DTW | 96% (221 of 230 days) | 1 | 7 | 1 | -153 / 174 / 192 / 223 | 127 / 0 |
+| SAT-DTW-LGA:DL1600+DL2150 | DTW | 85% (280 of 328 days) | 22 | 23 | 3 | -254 / 50 / 113 / 169 | 0 / 0 |
+| SAT-IAD-LGA:UA0705+UA1240 | IAD | 93% (302 of 326 days) | 6 | 17 | 1 | -210 / 64 / 88 / 143 | 3 / 0 |
+| SAT-IAD-LGA:UA1210+UA1710 | IAD | 62% (213 of 341 days) | 92 | 33 | 3 | -546 / 33 / 54 / 123 | 20 / 0 |
+| SAT-IAH-DCA:UA0530+UA0735 | IAH | 93% (331 of 355 days) | 17 | 5 | 2 | -275 / 58 / 73 / 96 | 2 / 0 |
+| SAT-IAH-DCA:UA0530+UA0947 | IAH | 95% (287 of 301 days) | 8 | 3 | 3 | -136 / 181 / 203 / 233 | 56 / 0 |
+| SAT-IAH-DCA:UA0740+UA0947 | IAH | 82% (250 of 306 days) | 50 | 2 | 4 | -313 / 38 / 63 / 87 | 59 / 0 |
+| SAT-IAH-DCA:UA0740+UA1200 | IAH | 96% (350 of 363 days) | 6 | 3 | 4 | -171 / 176 / 198 / 222 | 2 / 0 |
+| SAT-IAH-DCA:UA0945+UA1200 | IAH | 91% (330 of 363 days) | 23 | 7 | 3 | -60 / 53 / 77 / 104 | 2 / 0 |
+| SAT-IAH-DCA:UA0945+UA1440 | IAH | 96% (264 of 276 days) | 0 | 7 | 5 | 56 / 205 / 231 / 283 | 89 / 0 |
+| SAT-IAH-DCA:UA1143+UA1440 | IAH | 95% (282 of 298 days) | 8 | 3 | 5 | -349 / 86 / 118 / 165 | 60 / 0 |
+| SAT-IAH-DCA:UA1415+UA1655 | IAH | 92% (333 of 361 days) | 21 | 4 | 3 | -1067 / 65 / 101 / 180 | 3 / 1 |
+| SAT-IAH-DCA:UA1415+UA1805 | IAH | 97% (351 of 363 days) | 8 | 3 | 1 | -997 / 141 / 177 / 228 | 2 / 0 |
+| SAT-IAH-DCA:UA1614+UA1805 | IAH | 69% (250 of 363 days) | 109 | 3 | 1 | -239 / 21 / 56 / 106 | 2 / 0 |
+| SAT-IAH-DCA:UA1614+UA1950 | IAH | 95% (321 of 337 days) | 8 | 5 | 3 | -34 / 123 / 161 / 204 | 28 / 0 |
+| SAT-IAH-DCA:UA1759+UA1950 | IAH | 64% (215 of 337 days) | 114 | 5 | 3 | -246 / 16 / 52 / 94 | 27 / 0 |
+| SAT-IAH-LGA:UA0530+UA0805 | IAH | 93% (313 of 336 days) | 11 | 10 | 2 | -251 / 82 / 97 / 118 | 21 / 0 |
+| SAT-IAH-LGA:UA0530+UA0952 | IAH | 95% (286 of 302 days) | 6 | 8 | 2 | -89 / 193 / 212 / 271 | 55 / 0 |
+| SAT-IAH-LGA:UA0740+UA0952 | IAH | 89% (275 of 310 days) | 25 | 7 | 3 | -290 / 48 / 75 / 127 | 55 / 0 |
+| SAT-IAH-LGA:UA0740+UA1200 | IAH | 93% (329 of 354 days) | 8 | 9 | 8 | -173 / 177 / 201 / 276 | 11 / 0 |
+| SAT-IAH-LGA:UA0945+UA1200 | IAH | 88% (312 of 354 days) | 22 | 13 | 7 | -106 / 52 / 79 / 155 | 11 / 0 |
+| SAT-IAH-LGA:UA0945+UA1435 | IAH | 94% (315 of 335 days) | 0 | 14 | 6 | 107 / 207 / 234 / 314 | 30 / 0 |
+| SAT-IAH-LGA:UA1143+UA1435 | IAH | 93% (306 of 330 days) | 7 | 10 | 7 | -279 / 88 / 118 / 195 | 28 / 0 |
+| SAT-IAH-LGA:UA1143+UA1620 | IAH | 96% (336 of 351 days) | 1 | 8 | 6 | -3 / 203 / 229 / 304 | 7 / 0 |
+| SAT-IAH-LGA:UA1415+UA1620 | IAH | 84% (300 of 358 days) | 45 | 8 | 5 | -1068 / 41 / 72 / 145 | 7 / 0 |
+| SAT-IAH-LGA:UA1415+UA1716 | IAH | 91% (296 of 324 days) | 12 | 13 | 3 | -1029 / 94 / 127 / 208 | 41 / 0 |
+| SAT-IAH-LGA:UA1415+UA1835 | IAH | 95% (334 of 353 days) | 4 | 10 | 5 | -933 / 172 / 208 / 273 | 12 / 0 |
+| SAT-IAH-LGA:UA1614+UA1835 | IAH | 88% (309 of 353 days) | 29 | 10 | 5 | -112 / 49 / 86 / 155 | 12 / 0 |
+| SAT-MSP-DCA:DL0625+DL1025 | MSP | 87% (312 of 360 days) | 36 | 10 | 2 | -185 / 44 / 81 / 117 | 4 / 1 |
+| SAT-MSP-DCA:DL1430+DL1835 | MSP | 87% (239 of 276 days) | 29 | 7 | 1 | -858 / 44 / 84 / 155 | 69 / 0 |
+| SAT-MSP-DCA:DL1430+DL2009 | MSP | 95% (323 of 340 days) | 5 | 11 | 1 | -734 / 133 / 177 / 226 | 5 / 0 |
+| SAT-ORD-DCA:UA0640+UA1115 | ORD | 93% (325 of 350 days) | 9 | 13 | 3 | -462 / 76 / 100 / 150 | 1 / 0 |
+| SAT-ORD-DCA:UA0640+UA1240 | ORD | 95% (277 of 293 days) | 3 | 7 | 6 | -427 / 159 / 187 / 242 | 58 / 0 |
+| SAT-ORD-DCA:UA1400+UA1800 | ORD | 86% (313 of 363 days) | 31 | 13 | 6 | -591 / 48 / 89 / 181 | 1 / 0 |
+| SAT-ORD-DCA:UA1400+UA1945 | ORD | 92% (326 of 355 days) | 10 | 17 | 2 | -276 / 145 / 188 / 284 | 9 / 0 |
+| SAT-ORD-LGA:AA0607+AA1140 | ORD | 91% (201 of 222 days) | 5 | 16 | 0 | -235 / 110 / 161 / 220 | 4 / 0 |
+| SAT-ORD-LGA:UA0640+UA1100 | ORD | 89% (304 of 342 days) | 14 | 21 | 3 | -497 / 60 / 86 / 144 | 9 / 0 |
+| SAT-ORD-LGA:UA0640+UA1200 | ORD | 94% (287 of 306 days) | 4 | 11 | 4 | -440 / 124 / 150 / 222 | 45 / 0 |
+| SAT-ORD-LGA:UA0640+UA1300 | ORD | 92% (281 of 305 days) | 2 | 19 | 3 | -350 / 178 / 208 / 266 | 46 / 0 |
+| SAT-ORD-LGA:UA1400+UA1800 | ORD | 82% (289 of 354 days) | 39 | 22 | 4 | -416 / 38 / 85 / 194 | 10 / 0 |
+| SAT-ORD-LGA:UA1400+UA1830 | ORD | 87% (292 of 337 days) | 17 | 25 | 3 | -565 / 65 / 120 / 241 | 27 / 0 |
+| SAT-ORD-LGA:UA1400+UA2000 | ORD | 87% (288 of 332 days) | 9 | 30 | 5 | -345 / 156 / 203 / 288 | 32 / 0 |
+| XNA-ATL-LGA:DL0600+DL0930 | ATL | 35% (109 of 309 days) | 187 | 10 | 3 | -593 / 17 / 39 / 59 | 53 / 0 |
+| XNA-ATL-LGA:DL0600+DL1030 | ATL | 90% (312 of 348 days) | 16 | 16 | 4 | -583 / 78 / 100 / 126 | 14 / 0 |
+| XNA-ATL-LGA:DL0600+DL1130 | ATL | 92% (295 of 322 days) | 12 | 13 | 2 | -472 / 139 / 161 / 187 | 40 / 0 |
+| XNA-ATL-LGA:DL0600+DL1230 | ATL | 91% (301 of 332 days) | 11 | 15 | 5 | -378 / 198 / 221 / 255 | 30 / 0 |
+| XNA-ATL-LGA:DL0715+DL1130 | ATL | 89% (288 of 325 days) | 25 | 12 | 0 | -365 / 60 / 94 / 122 | 39 / 0 |
+| XNA-ATL-LGA:DL0715+DL1230 | ATL | 91% (317 of 350 days) | 14 | 16 | 3 | -270 / 120 / 155 / 192 | 14 / 0 |
+| XNA-ATL-LGA:DL0715+DL1330 | ATL | 94% (310 of 331 days) | 6 | 11 | 4 | -169 / 179 / 214 / 251 | 33 / 0 |
+| XNA-ATL-LGA:DL0830+DL1230 | ATL | 85% (192 of 227 days) | 24 | 8 | 3 | -568 / 31 / 81 / 121 | 5 / 0 |
+| XNA-ATL-LGA:DL0830+DL1330 | ATL | 89% (202 of 227 days) | 14 | 8 | 3 | -524 / 68 / 145 / 179 | 5 / 0 |
+| XNA-ATL-LGA:DL0950+DL1330 | ATL | 73% (243 of 331 days) | 72 | 12 | 4 | -583 / 30 / 64 / 98 | 18 / 0 |
+| XNA-ATL-LGA:DL0950+DL1430 | ATL | 91% (292 of 320 days) | 11 | 16 | 1 | -515 / 92 / 131 / 174 | 29 / 0 |
+| XNA-ATL-LGA:DL0950+DL1530 | ATL | 93% (234 of 251 days) | 4 | 10 | 3 | -442 / 146 / 186 / 246 | 98 / 0 |
+| XNA-ATL-LGA:DL1202+DL1700 | ATL | 87% (216 of 247 days) | 10 | 16 | 5 | -116 / 75 / 136 / 211 | 13 / 1 |
+| XNA-ATL-LGA:DL1527+DL1930 | ATL | 77% (181 of 234 days) | 43 | 7 | 3 | -203 / 21 / 79 / 159 | 32 / 0 |
+| XNA-ATL-LGA:DL1527+DL2030 | ATL | 90% (218 of 241 days) | 10 | 11 | 2 | -76 / 103 / 157 / 217 | 25 / 0 |
+| XNA-CLT-LGA:AA0851+AA1311 | CLT | 91% (218 of 240 days) | 15 | 3 | 4 | -133 / 52 / 84 / 146 | 96 / 0 |
+| XNA-CLT-LGA:AA1140+AA1626 | CLT | 88% (237 of 269 days) | 14 | 13 | 5 | -1395 / 69 / 109 / 189 | 15 / 0 |
+| XNA-CLT-LGA:AA1140+AA1759 | CLT | 93% (251 of 271 days) | 3 | 15 | 2 | -1353 / 157 / 204 / 281 | 13 / 0 |
+| XNA-DCA-LGA:AA0700+AA1359 | DCA | 96% (265 of 277 days) | 1 | 11 | 0 | 20 / 189 / 222 / 318 | 84 / 0 |
+| XNA-DFW-LGA:AA0500+AA0711 | DFW | 75% (174 of 232 days) | 46 | 8 | 4 | -212 / 32 / 69 / 108 | 1 / 0 |
+| XNA-DFW-LGA:AA0610+AA0930 | DFW | 86% (192 of 223 days) | 12 | 16 | 3 | -1534 / 87 / 117 / 163 | 137 / 0 |
+| XNA-DFW-LGA:AA0610+AA1037 | DFW | 90% (250 of 278 days) | 10 | 17 | 1 | -458 / 162 / 192 / 252 | 82 / 0 |
+| XNA-DFW-LGA:AA0735+AA1037 | DFW | 89% (249 of 281 days) | 15 | 15 | 2 | -631 / 67 / 108 / 164 | 83 / 0 |
+| XNA-DFW-LGA:AA0735+AA1140 | DFW | 91% (297 of 326 days) | 13 | 13 | 3 | -564 / 111 / 167 / 215 | 38 / 0 |
+| XNA-DFW-LGA:AA0735+AA1233 | DFW | 92% (296 of 323 days) | 9 | 15 | 3 | -488 / 176 / 222 / 288 | 41 / 0 |
+| XNA-DFW-LGA:AA0900+AA1140 | DFW | 85% (256 of 300 days) | 29 | 13 | 2 | -471 / 40 / 85 / 129 | 32 / 0 |
+| XNA-DFW-LGA:AA0900+AA1233 | DFW | 88% (266 of 301 days) | 15 | 17 | 3 | -383 / 97 / 142 / 202 | 31 / 0 |
+| XNA-DFW-LGA:AA0900+AA1336 | DFW | 91% (275 of 302 days) | 7 | 15 | 5 | -349 / 168 / 206 / 274 | 30 / 0 |
+| XNA-DFW-LGA:AA1027+AA1336 | DFW | 91% (298 of 327 days) | 9 | 14 | 6 | -514 / 77 / 124 / 198 | 30 / 0 |
+| XNA-DFW-LGA:AA1027+AA1444 | DFW | 93% (278 of 299 days) | 3 | 13 | 5 | -333 / 140 / 188 / 264 | 58 / 0 |
+| XNA-DFW-LGA:AA1027+AA1544 | DFW | 89% (246 of 275 days) | 4 | 21 | 4 | -272 / 206 / 240 / 326 | 82 / 0 |
+| XNA-DFW-LGA:AA1216+AA1444 | DFW | 79% (225 of 286 days) | 42 | 16 | 3 | -351 / 33 / 82 / 154 | 24 / 0 |
+| XNA-DFW-LGA:AA1216+AA1544 | DFW | 88% (260 of 297 days) | 12 | 22 | 3 | -298 / 94 / 141 / 221 | 13 / 0 |
+| XNA-DFW-LGA:AA1216+AA1649 | DFW | 88% (204 of 233 days) | 5 | 19 | 5 | -227 / 152 / 214 / 293 | 77 / 0 |
+| XNA-DFW-LGA:AA1427+AA1649 | DFW | 75% (191 of 256 days) | 41 | 18 | 6 | -300 / 33 / 68 / 141 | 98 / 0 |
+| XNA-DFW-LGA:AA1427+AA1916 | DFW | 87% (304 of 348 days) | 6 | 28 | 10 | -209 / 179 / 216 / 282 | 6 / 0 |
+| XNA-DFW-LGA:AA1614+AA1916 | DFW | 82% (235 of 287 days) | 20 | 23 | 9 | -192 / 62 / 108 / 172 | 4 / 0 |
+| XNA-ORD-LGA:AA0705+AA1140 | ORD | 90% (200 of 222 days) | 12 | 9 | 1 | -668 / 87 / 156 / 204 | 4 / 0 |
+| XNA-ORD-LGA:UA0745+UA1100 | ORD | 86% (305 of 353 days) | 24 | 22 | 2 | -382 / 56 / 90 / 145 | 7 / 0 |
+| XNA-ORD-LGA:UA0745+UA1200 | ORD | 92% (291 of 315 days) | 7 | 14 | 3 | -380 / 123 / 154 / 224 | 45 / 0 |
+| XNA-ORD-LGA:UA0745+UA1300 | ORD | 92% (290 of 316 days) | 4 | 21 | 1 | -319 / 174 / 211 / 272 | 44 / 0 |
+| XNA-ORD-LGA:UA1119+UA1400 | ORD | 46% (142 of 306 days) | 134 | 24 | 6 | -249 / -26 / 45 / 100 | 37 / 0 |
+| XNA-ORD-LGA:UA1119+UA1500 | ORD | 80% (260 of 325 days) | 33 | 25 | 7 | -289 / 37 / 106 / 205 | 18 / 0 |
+| XNA-ORD-LGA:UA1119+UA1600 | ORD | 84% (275 of 327 days) | 17 | 29 | 6 | -223 / 107 / 170 / 253 | 16 / 0 |
+| XNA-ORD-LGA:UA1119+UA1700 | ORD | 88% (270 of 307 days) | 11 | 23 | 3 | -166 / 162 / 227 / 307 | 36 / 0 |
+| XNA-ORD-LGA:UA1503+UA1800 | ORD | 69% (240 of 348 days) | 72 | 31 | 5 | -956 / -12 / 68 / 167 | 10 / 0 |
+| XNA-ORD-LGA:UA1503+UA1830 | ORD | 77% (259 of 337 days) | 42 | 34 | 2 | -954 / 25 / 95 / 206 | 21 / 0 |
+| XNA-ORD-LGA:UA1503+UA2000 | ORD | 84% (292 of 348 days) | 16 | 35 | 5 | -735 / 102 / 182 / 259 | 10 / 0 |
 
 ## Attribution
 

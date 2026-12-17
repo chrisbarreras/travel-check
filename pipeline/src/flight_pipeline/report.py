@@ -691,6 +691,26 @@ def finding_json(finding: Finding) -> str:
     return json.dumps(finding.model_dump(mode="json"), indent=2, sort_keys=True) + "\n"
 
 
+def _periods(finding: Finding) -> str:
+    """The period of each source: one sentence when they share it, else each its own (ADR-0020)."""
+    ontime = f"{finding.ontime_period_start} to {finding.ontime_period_end}"
+    t100 = f"{finding.t100_period_start} to {finding.t100_period_end}"
+    q = finding.db1b_quarters
+    quarters = f"{q[0]} to {q[-1]}" if q else "none"
+    start = finding.ontime_period_start
+    first_quarter = f"{start.year}-{(start.month + 2) // 3}"
+    if t100 == ontime and (not q or q[0] == first_quarter):
+        return (
+            f"Data period: {ontime} for every source: on-time flights, T-100 passengers and "
+            f"DB1B sold routings (DB1B quarters {quarters})."
+        )
+    return (
+        f"Data period: {ontime} for on-time flights, which every result counts. The other "
+        f"sources are published later and choose only what is analyzed: T-100 passengers "
+        f"{t100}, DB1B sold routings (DB1B quarters {quarters})."
+    )
+
+
 def render_summary(
     finding: Finding,
     sections: Sequence[str],
@@ -724,14 +744,7 @@ def render_summary(
     kept = ", ".join(f"{k}: {v:,}" for k, v in dq if k in failures) or "none"
     parts = [
         f"# {title}",
-        f"Data period: {finding.ontime_period_start} to {finding.ontime_period_end} for every "
-        "source: on-time flights, T-100 passengers and DB1B sold routings (DB1B quarters "
-        + (
-            f"{finding.db1b_quarters[0]} to {finding.db1b_quarters[-1]}"
-            if finding.db1b_quarters
-            else "none"
-        )
-        + ").",
+        _periods(finding),
         "Sold routings come from DB1B, a 10% sample of airline tickets. "
         f"{pct(finding.db1b_unknown_airline_share, 1)} of the sampled one-connection "
         "passengers had a leg with no recorded selling airline and were not counted. "
