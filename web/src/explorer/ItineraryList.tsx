@@ -1,14 +1,20 @@
 import type { Definition as DefinitionRecord, ShowcaseItinerary } from "@contract";
 import { Definition } from "../components/Definition";
 import { itineraryName } from "../components/ItineraryCard";
-import { arrivalDayOffset, duration, flightNumbers, localTime, rateText } from "../format";
+import {
+  arrivalDayOffset,
+  dayOffsetText,
+  duration,
+  flightNumbers,
+  localTime,
+  rateText,
+} from "../format";
 
 /** "12:38 pm to 7:13 pm, local times", with the arrival day when it differs. */
 export function timesText(itinerary: ShowcaseItinerary): string {
   const dep = localTime(itinerary.schedule.dep_local_min).text;
   const arr = localTime(itinerary.schedule.arr_local_min).text;
-  const offset = arrivalDayOffset(itinerary.schedule);
-  const day = offset === 0 ? "" : ` ${offset > 0 ? "+" : "−"}${String(Math.abs(offset))} day`;
+  const day = dayOffsetText(arrivalDayOffset(itinerary.schedule));
   return `${dep} to ${arr}${day}, local times`;
 }
 

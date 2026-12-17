@@ -274,7 +274,7 @@ A two-stop trip is three recurring flights through two connecting airports. Each
 - **Which connection failed.** Each failed day is counted once: at the first connection if it failed, otherwise at the second. The worked days and the two counts add up to the paired days. A cancelled middle flight breaks both connections and is counted at the first.
 - **Each connection alone.** Its own share of the same days. It is never below the trip's rate, and the two must not be combined.
 - **Minimums.** No rate below 30 paired days for a trip or a connection, or below 20 for a month. Days on which a flight's actual times are missing are left out, and their number is shown.
-- **A date in the period.** The page says whether the three flights were scheduled to connect that day. When a flight's actual times are missing, or the trip ends after the data, it says so instead of calling the flights unconnected. A month without a counted day says "no days counted".
+- **A date in the period.** The page says whether the three flights were scheduled to connect that day. When a flight's actual times are missing, or part of the trip is outside the data period, it says so instead of calling the flights unconnected. A month without a counted day says "no days counted".
 - **Separate lists.** One-stop and two-stop results are never ranked or compared with each other. Two-stop trips are listed by rate, highest first, then by more paired days.
 - **Parameters.** They are published in the database's metadata as `two_stop` (decisions D24 and D37).
 - **Checked.** The counts of a sample of at least 200 trips are recounted from the flight data by separate code. For every trip, the sums and the limits above are checked. [`test_two_stop.py`]

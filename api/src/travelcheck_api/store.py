@@ -196,13 +196,15 @@ class Store:
                 elif mask_has(bytes(excluded), day):
                     on_date = "not_counted"
                 elif mask_has(bytes(open_days), day):
-                    on_date = "after_data"
+                    on_date = "outside_data"
                 else:
                     on_date = "not_connected"
-                # A flight that leaves after the data ends says nothing about its number.
+                # A flight dated outside the period says nothing about its number.
                 days = (day, day + int(offset2), day + int(offset3))
                 numbers = all(
-                    mask_has(s.day_mask, d) for s, d in zip(legs, days, strict=True) if d < n_days
+                    mask_has(s.day_mask, d)
+                    for s, d in zip(legs, days, strict=True)
+                    if 0 <= d < n_days
                 )
             out.append(
                 TripMatch(

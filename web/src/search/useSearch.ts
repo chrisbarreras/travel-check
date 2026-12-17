@@ -63,12 +63,15 @@ export function mergeAirports(
 /** The covered airports, loaded on first use (`load`), with the examples as the fallback. */
 export function useSearchAirports(index: ShowcaseIndex): {
   airports: SearchLoad<SearchAirport[]>;
+  /** The one-stop airports are there, but those of two-stop trips could not be loaded. */
+  twoStopMissing: boolean;
   load: () => void;
   /** Loads the list again after it was unavailable (FR-014). */
   retry: () => void;
 } {
   const source = useDataSource();
   const [state, setState] = useState<SearchLoad<SearchAirport[]>>({ state: "idle" });
+  const [twoStopMissing, setTwoStopMissing] = useState(false);
   const started = useRef(false);
   const mounted = useRef(true);
   useEffect(
@@ -103,6 +106,7 @@ export function useSearchAirports(index: ShowcaseIndex): {
         }
         if (!mounted.current) return;
         if (result.ok) {
+          setTwoStopMissing(two?.ok === false);
           setState({
             state: "ready",
             value: mergeAirports(result.value.airports, two?.ok ? two.value.airports : []),
@@ -119,7 +123,7 @@ export function useSearchAirports(index: ShowcaseIndex): {
     started.current = false;
     load();
   }, [load]);
-  return { airports: state, load, retry };
+  return { airports: state, twoStopMissing, load, retry };
 }
 
 export type LookupLoad =

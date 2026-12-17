@@ -46,6 +46,8 @@ MONTH_MIN_DAYS = 20
 SOLD_FILE = "sold_two_stop.parquet"
 TWO_STOP_TABLES = ("two_stop_trips", "two_stop_slots")
 _SCALE = 1_000_000
+# Days whose trip is partly outside the period: nothing is known about them.
+_OUTSIDE = "schedule IN ('start_of_period', 'end_of_period')"
 
 
 def parameters_for(
@@ -198,6 +200,17 @@ def build_days(
         FROM j
         """
     )
+    # Across the date line a later flight can be dated before the first one (from Guam). On the
+    # first days of the period that flight is not in the data, so nothing is known of the trip.
+    con.execute(
+        f"""
+        UPDATE _ts_days SET schedule = 'start_of_period'
+        FROM (SELECT trip_id AS t, min(date_diff('day', service_date, least(date2, date3))) AS back
+              FROM _ts_days WHERE schedule = 'connects' GROUP BY trip_id HAVING back < 0)
+        WHERE trip_id = t AND schedule = 'not_connecting'
+          AND date_diff('day', DATE '{period[0]}', service_date) + back < 0
+        """
+    )
     for t in ("_ts_match", "_ts_slack", "_ts_outcome", "_inst", "_ts_conn"):
         con.execute(f"DROP TABLE IF EXISTS {t}")
 
@@ -207,7 +220,7 @@ class TripRow:
     """A covered trip with its search keys: the slots, the days after the first flight's date
     on which the second and third usually leave, and three kinds of days of the first flight:
     paired; connecting but left out (a flight's actual times are missing); and those whose trip
-    ends after the period, so that nothing is known about them."""
+    is partly outside the period, so that nothing is known about them."""
 
     trip: TwoStopTrip
     slots: tuple[str, str, str]
@@ -245,7 +258,7 @@ def build_trips(
         CREATE OR REPLACE TEMP TABLE _ts_ok AS
         SELECT trip_id FROM (
             SELECT trip_id, count(*) FILTER (WHERE schedule = 'connects') AS connect,
-                   {n_days} - count(*) FILTER (WHERE schedule = 'end_of_period') AS eligible
+                   {n_days} - count(*) FILTER (WHERE {_OUTSIDE}) AS eligible
             FROM _ts_days GROUP BY trip_id
         )
         WHERE connect > 0 AND eligible > 0
@@ -264,7 +277,7 @@ def build_trips(
     }
     keys = _period_months(period)
     rows = con.execute(
-        """
+        f"""
         SELECT t.trip_id, t.origin, t.stop1, t.stop2, t.dest, t.sold_passengers,
                t.slot1, t.slot2, t.slot3, t.min_conn1, t.min_conn2,
                count(*) FILTER (WHERE d.paired),
@@ -278,7 +291,7 @@ def build_trips(
                list(date_diff('day', $1::DATE, d.service_date))
                    FILTER (WHERE d.schedule = 'connects' AND NOT d.paired),
                list(date_diff('day', $1::DATE, d.service_date))
-                   FILTER (WHERE d.schedule = 'end_of_period')
+                   FILTER (WHERE {_OUTSIDE})
         FROM _ts_cand t JOIN _ts_ok USING (trip_id) JOIN _ts_days d USING (trip_id)
         GROUP BY ALL ORDER BY t.trip_id
         """,
@@ -289,7 +302,7 @@ def build_trips(
         trip_id, origin, stop1, stop2, dest, sold_pax = r[:6]
         trip_slots = (str(r[6]), str(r[7]), str(r[8]))
         n, worked, c1, c2, cancelled, diverted, quality = (int(x) for x in r[11:18])
-        local, (lay1, lay2, travel), offsets = usual[str(trip_id)]
+        local, (lay1, lay2, travel), offsets, arr_day = usual[str(trip_id)]
         ok = n >= params.min_sample_days
 
         def rate(count: int, n: int = n, ok: bool = ok) -> float | None:
@@ -330,6 +343,7 @@ def build_trips(
                 ),
             ],
             travel_min=travel,
+            arr_day_offset=arr_day,
             sold_passengers=int(sold_pax),
             status="ok" if ok else "insufficient_data",
             rate=rate(worked),
@@ -376,20 +390,24 @@ def _months(con: duckdb.DuckDBPyConnection) -> dict[tuple[str, str], tuple[int, 
     }
 
 
-Usual = tuple[tuple[int, ...], tuple[int, int, int], tuple[int, int]]
+Usual = tuple[tuple[int, ...], tuple[int, int, int], tuple[int, int], int]
 
 
 def _usual_schedules(con: duckdb.DuckDBPyConnection, flights: str) -> dict[str, Usual]:
     """The most frequent complete schedule over a trip's connecting days, ties to the earliest
-    (research R4): six local times, (layover 1, layover 2, travel) in minutes, and the days
-    after the first flight's date on which the second and third leave."""
-    # Local clock times: each flight-day's own, found by its exact scheduled instants.
+    (research R4): six local times, (layover 1, layover 2, travel) in minutes, the days after
+    the first flight's date on which the second and third leave, and those until the arrival."""
+    # Local clock times: each flight-day's own, found by its exact scheduled instants. The local
+    # date of arrival follows from the airport's clock difference to UTC, within 12 hours.
     con.execute(
         f"""
         CREATE OR REPLACE TEMP TABLE _ts_local AS
         SELECT DISTINCT ON (origin, dest, sched_dep_utc, sched_arr_utc)
                origin, dest, sched_dep_utc AS dep, sched_arr_utc AS arr,
-               sched_dep_local_min AS dep_local, sched_arr_local_min AS arr_local
+               sched_dep_local_min AS dep_local, sched_arr_local_min AS arr_local,
+               CAST(sched_arr_utc + to_minutes(
+                   (sched_arr_local_min - date_part('hour', sched_arr_utc) * 60
+                    - date_part('minute', sched_arr_utc) + 2160) % 1440 - 720) AS DATE) AS arr_date
         FROM {flights}
         ORDER BY ALL
         """
@@ -404,6 +422,7 @@ def _usual_schedules(con: duckdb.DuckDBPyConnection, flights: str) -> dict[str, 
                    CAST((epoch(d.arr3) - epoch(d.dep1)) // 60 AS INTEGER) AS travel,
                    date_diff('day', d.service_date, d.date2) AS o2,
                    date_diff('day', d.service_date, d.date3) AS o3,
+                   date_diff('day', d.service_date, c.arr_date) AS o4,
                    count(*) AS n
             FROM _ts_days d
             JOIN _ts_ok USING (trip_id)
@@ -419,7 +438,8 @@ def _usual_schedules(con: duckdb.DuckDBPyConnection, flights: str) -> dict[str, 
         )
         SELECT * EXCLUDE (n) FROM s
         QUALIFY row_number() OVER (
-            PARTITION BY trip_id ORDER BY n DESC, d1, a1, d2, a2, d3, a3, lay1, lay2, travel, o2, o3
+            PARTITION BY trip_id
+            ORDER BY n DESC, d1, a1, d2, a2, d3, a3, lay1, lay2, travel, o2, o3, o4
         ) = 1
         """
     ).fetchall()
@@ -429,6 +449,7 @@ def _usual_schedules(con: duckdb.DuckDBPyConnection, flights: str) -> dict[str, 
             tuple(int(x) for x in r[1:7]),
             (int(r[7]), int(r[8]), int(r[9])),
             (int(r[10]), int(r[11])),
+            int(r[12]),
         )
         for r in rows
     }

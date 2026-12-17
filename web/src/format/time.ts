@@ -38,6 +38,12 @@ export function arrivalDayOffset(schedule: {
   return Math.floor((atOriginClock + clockDifference) / 1440);
 }
 
+/** " +1 day" after an arrival's clock time, or nothing on the day of departure. */
+export function dayOffsetText(offset: number): string {
+  const n = Math.abs(offset);
+  return offset === 0 ? "" : ` ${offset > 0 ? "+" : "−"}${String(n)} ${n === 1 ? "day" : "days"}`;
+}
+
 /** "1 h 39 min", "45 min" or "1 h". */
 export function duration(minutes: number): string {
   const hours = Math.floor(minutes / 60);

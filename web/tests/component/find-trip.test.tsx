@@ -874,7 +874,7 @@ describe("trips with two stops (specs/010)", () => {
       /the connection at SEA \(1 h 30 min on schedule, 45 min needed\) failed on 3 more days, when the one at ATL had worked/,
     );
     expect(region).toHaveTextContent(
-      /3 days with a cancelled flight and 1 day with a diverted one/,
+      /These include 3 days with a cancelled flight and 1 day with a diverted flight\./,
     );
     expect(region).toHaveTextContent(/1 more day not counted/);
     expect(within(region).getByText(/What “the whole trip worked” means/)).toBeVisible();
@@ -960,7 +960,7 @@ describe("trips with two stops (specs/010)", () => {
     await user.click(screen.getByRole("button", { name: "Find" }));
     expect(
       await screen.findByText(
-        "Not known for Mon, Jun 30, 2025: the trip ends after the data period.",
+        "Not known for Mon, Jun 30, 2025: part of the trip is outside the data period.",
       ),
     ).toBeVisible();
     expect(findTrip()).not.toHaveTextContent(/did not connect/);
@@ -973,6 +973,11 @@ describe("trips with two stops (specs/010)", () => {
     expect(await screen.findByText("History for March 2025: no days counted.")).toBeVisible();
     const march = screen.getByRole("row", { name: /March 2025/, hidden: true });
     expect(march).toHaveTextContent("March 2025no days counted0");
+    // July has 25 days, but the trip is below the minimum sample: no outcome anywhere.
+    const july = screen.getByRole("row", { name: /July 2024/, hidden: true });
+    expect(july).toHaveTextContent("July 2024insufficient data25");
+    // The last flight leaves after midnight.
+    expect(findTrip()).toHaveTextContent(/6:00 pm to 2:30 am \+1 day, local times/);
     expect(findTrip()).not.toHaveTextContent(/no flights|did not operate/);
   });
 
@@ -1096,8 +1101,69 @@ describe("trips with two stops (specs/010)", () => {
     expect(
       await screen.findByRole("region", { name: /Little Rock \(LIT\) to Boston/ }),
     ).toBeVisible();
-    expect(findTrip()).not.toHaveTextContent(/two stops could not/);
     vi.restoreAllMocks();
+  });
+
+  it("says when the airports of two-stop trips are missing, and Retry brings them", async () => {
+    let calls = 0;
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const good = search();
+    open(
+      "/",
+      search({
+        twoStopAirports: () => {
+          calls += 1;
+          return calls === 1 || !good.twoStopAirports
+            ? Promise.resolve({
+                ok: false,
+                error: { kind: "unavailable", file: "", detail: "HTTP 429" },
+              })
+            : good.twoStopAirports();
+        },
+      }),
+    );
+    const user = userEvent.setup();
+    await screen.findByRole("region", { name: "Find a trip" });
+    await user.type(screen.getByRole("combobox", { name: "From" }), "Little Rock");
+    await within(screen.getByRole("listbox", { name: "From suggestions" })).findAllByRole("option");
+    await user.keyboard("{Enter}");
+    expect(
+      await screen.findByText(/Trips with two stops could not be loaded, so only/),
+    ).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Retry" }));
+    // The airport chosen before now knows its two-stop arrivals.
+    expect(await screen.findByText(/, and 1 more only a trip with two stops\./)).toBeVisible();
+    expect(screen.queryByText(/could not be loaded/)).toBeNull();
+    vi.restoreAllMocks();
+  });
+
+  it("looks up and shows a trip in which one number flies twice (D44)", async () => {
+    const asked: string[] = [];
+    const base = apiFixture("two-stop/lookup/DL8201,DL8202,DL8203.json") as TwoStopLookup;
+    const [first, second, third] = base.records;
+    if (!first || !second || !third) throw new Error("three records");
+    open(
+      "/",
+      search({
+        twoStopLookup: (flights) => {
+          asked.push(flights.join());
+          // DL8201 flies both the first and the second leg.
+          return Promise.resolve({
+            ok: true,
+            value: {
+              ...base,
+              flights: [first.flight, first.flight, third.flight],
+              records: [first, { ...second, flight: first.flight }, third],
+            },
+          });
+        },
+      }),
+    );
+    await paste("DL8201, DL8201, DL8203");
+    const record = await screen.findByRole("region", { name: "DL 8201: its own record" });
+    expect(record).toHaveTextContent(/LIT .* ATL/);
+    expect(record).toHaveTextContent(/ATL .* SEA/);
+    expect(asked).toEqual(["DL8201,DL8201,DL8203"]);
   });
 
   it("offers Retry when a pair's two-stop trips cannot be loaded", async () => {

@@ -11,7 +11,7 @@ import type {
 import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { Definition } from "../components/Definition";
 import { useDataSource } from "../data";
-import { duration, localTime, percentOf, periodText } from "../format";
+import { dayOffsetText, duration, localTime, percentOf, periodText } from "../format";
 import { airlineName } from "../format/airlines";
 import { FlightRecordsView } from "./fallbacks";
 import type { Flight } from "./parse";
@@ -40,7 +40,7 @@ function onDate(date: string, m: TwoStopMatch): string {
   const connected = {
     connected: `The flights connected on ${day}, on schedule`,
     not_counted: `The flights were scheduled to connect on ${day}, but that day is not counted: a flight’s actual times are missing`,
-    after_data: `Not known for ${day}: the trip ends after the data period`,
+    outside_data: `Not known for ${day}: part of the trip is outside the data period`,
     not_connected: `The flights did not connect on ${day}`,
   }[m.on_date ?? "not_connected"];
   return m.numbers_on_date
@@ -69,6 +69,10 @@ function TripDetails({ trip: t, cutoff }: { trip: TwoStopTrip; cutoff: number })
   const n = t.paired_days;
   const alone = (count: number) =>
     ` This connection alone worked on ${String(percentOf(count, n))}%.`;
+  const disrupted = [
+    ...(t.cancelled_days > 0 ? [`${days(t.cancelled_days)} with a cancelled flight`] : []),
+    ...(t.diverted_days > 0 ? [`${days(t.diverted_days)} with a diverted flight`] : []),
+  ];
   const needed = (c: TwoStopTrip["connections"][number]) =>
     `${duration(c.layover_min)} on schedule, ${duration(c.min_connection_min + cutoff)} needed`;
   return (
@@ -90,12 +94,7 @@ function TripDetails({ trip: t, cutoff }: { trip: TwoStopTrip; cutoff: number })
               {alone(second.count_feasible)}
             </li>
           </ul>
-          {t.cancelled_days + t.diverted_days > 0 ? (
-            <p>
-              These include {days(t.cancelled_days)} with a cancelled flight
-              {t.diverted_days > 0 ? ` and ${days(t.diverted_days)} with a diverted one` : ""}.
-            </p>
-          ) : null}
+          {disrupted.length > 0 ? <p>These include {disrupted.join(" and ")}.</p> : null}
         </>
       )}
       {t.excluded_quality > 0 ? (
@@ -117,7 +116,7 @@ function TripDetails({ trip: t, cutoff }: { trip: TwoStopTrip; cutoff: number })
               <td>
                 {m.paired_days === 0
                   ? NO_DAYS
-                  : m.rate === null
+                  : m.rate === null || t.rate === null
                     ? "insufficient data"
                     : `${String(percentOf(m.count_worked, m.paired_days))}%`}
               </td>
@@ -154,8 +153,8 @@ function TripCard({
       </span>
       {children}
       <span>
-        {localTime(first.dep_local_min).text} to {localTime(last.arr_local_min).text}, local times ·{" "}
-        {duration(t.travel_min)} in all
+        {localTime(first.dep_local_min).text} to {localTime(last.arr_local_min).text}
+        {dayOffsetText(t.arr_day_offset)}, local times · {duration(t.travel_min)} in all
       </span>
       <span>
         Layovers:{" "}
@@ -293,9 +292,9 @@ export function ConnectionOffers({
       {[
         { pair: [a, b], on: date },
         { pair: [b, c], on: null },
-      ].map(({ pair, on }) => (
+      ].map(({ pair, on }, k) => (
         <button
-          key={pair.map(spaced).join()}
+          key={k} // the same number can fly twice, so the numbers are no key
           type="button"
           className="link-button"
           onClick={() => {
@@ -326,7 +325,9 @@ export function TwoStopResult({
       <>
         <div className="lookup-message" role="alert">
           {lookup.flights
-            .filter((f) => !f.in_data)
+            .filter(
+              (f, k, all) => !f.in_data && all.findIndex((g) => spaced(g) === spaced(f)) === k,
+            )
             .map((f) => (
               <p key={spaced(f)}>
                 {spaced(f)} {notInData(period)}

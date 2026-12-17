@@ -611,6 +611,8 @@ class TwoStopTrip(_Model):
     legs: Annotated[list[TwoStopLeg], Field(min_length=3, max_length=3)]
     connections: Annotated[list[TwoStopConnection], Field(min_length=2, max_length=2)]
     travel_min: Annotated[int, Field(ge=1)]
+    # Days from the local date of departure to that of arrival; from Guam it can be 0 or less.
+    arr_day_offset: Annotated[int, Field(ge=-1, le=3)]
     sold_passengers: Annotated[int, Field(ge=1)]
     status: Literal["ok", "insufficient_data"]
     rate: Share | None
@@ -695,9 +697,9 @@ class TwoStopRoute(_Model):
 
 
 # What the data says about a trip on one day of the period: it was scheduled to connect and is
-# counted; it was, but a flight's actual times are missing; a later flight leaves after the
-# data ends, so nothing is known; or the flights were not scheduled to connect.
-TwoStopDay = Literal["connected", "not_counted", "after_data", "not_connected"]
+# counted; it was, but a flight's actual times are missing; a later flight is dated outside the
+# period, so nothing is known; or the flights were not scheduled to connect.
+TwoStopDay = Literal["connected", "not_counted", "outside_data", "not_connected"]
 
 
 class TwoStopMatch(_Model):

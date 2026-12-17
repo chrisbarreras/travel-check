@@ -19,14 +19,24 @@ function recordText(r: FlightRecord, period: string): string {
 }
 
 /** One flight's own record on each leg (US2): this flight, not the connection. */
-export function FlightRecordView({ records, period }: { records: FlightRecords; period: string }) {
-  const code = `${records.flight.airline} ${String(records.flight.number)}`;
-  if (records.legs.length === 0) return null;
+function FlightRecordView({
+  code,
+  legs,
+  total,
+  period,
+}: {
+  code: string;
+  legs: readonly FlightRecord[];
+  /** The legs flown under this number; `legs` can be fewer. */
+  total: number;
+  period: string;
+}) {
+  if (legs.length === 0) return null;
   return (
     <section className="flight-record" aria-label={`${code}: its own record`}>
       <h4>{code}: this flight’s own record, not the connection</h4>
       <ul>
-        {records.legs.map((r) => (
+        {legs.map((r) => (
           <li key={`${r.origin}-${r.dest}`}>
             <span>{leg(r)}</span>
             <span>{recordText(r, period)}</span>
@@ -45,9 +55,9 @@ export function FlightRecordView({ records, period }: { records: FlightRecords; 
           </li>
         ))}
       </ul>
-      {records.total_legs > records.legs.length ? (
+      {total > legs.length ? (
         <p className="muted">
-          Showing {records.legs.length} of the {records.total_legs} legs flown under this number.
+          Showing {legs.length} of the {total} legs flown under this number.
         </p>
       ) : null}
     </section>
@@ -63,6 +73,16 @@ export function FlightRecordsView({
   period: string;
 }) {
   if (!records.some((r) => r.legs.length > 0)) return null;
+  // A number that flies twice in one trip has one record, with the legs of both.
+  const byNumber = new Map<string, { legs: FlightRecord[]; total: number }>();
+  for (const r of records) {
+    const code = `${r.flight.airline} ${String(r.flight.number)}`;
+    const legs = byNumber.get(code)?.legs ?? [];
+    const more = r.legs.filter(
+      (l) => !legs.some((x) => x.origin === l.origin && x.dest === l.dest),
+    );
+    byNumber.set(code, { legs: [...legs, ...more], total: r.total_legs });
+  }
   return (
     <div className="flight-records">
       <h3 className="results-heading">Each flight’s own record</h3>
@@ -70,12 +90,8 @@ export function FlightRecordsView({
         summary="What “on time” means"
         definition={{ key: "flight_on_time", methodology_anchor: ON_TIME_ANCHOR, text: ON_TIME }}
       />
-      {records.map((r) => (
-        <FlightRecordView
-          key={`${r.flight.airline}${String(r.flight.number)}`}
-          records={r}
-          period={period}
-        />
+      {[...byNumber].map(([code, { legs, total }]) => (
+        <FlightRecordView key={code} code={code} legs={legs} total={total} period={period} />
       ))}
     </div>
   );

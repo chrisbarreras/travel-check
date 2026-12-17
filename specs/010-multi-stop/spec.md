@@ -76,7 +76,8 @@ A visitor chooses two airports. Below the one-stop itineraries, or instead of th
 
 - **The trip passes midnight at a stop:** the matching uses exact instants, as for one stop, so the next day's flight is matched.
 - **The middle flight is cancelled:** both connections fail. The day is counted once, at the first.
-- **The end of the period falls inside a trip:** the day is left out, as for one stop.
+- **The trip is partly outside the period:** the day is left out, as for one stop. This happens on the last days and, for trips from Guam across the date line, on the first.
+- **One flight number flies two of the flights:** the trip is found when the three numbers are written as a list or in a link.
 - **A flight with a data-quality problem:** the day is left out and counted as excluded.
 - **Both stops at the same airport, or a return to the origin:** never a trip.
 - **The data service is asleep, unreachable or the device is offline:** two-stop trips are not among the saved examples. The page says that they need the data service, and offers Retry.

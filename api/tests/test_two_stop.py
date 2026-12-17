@@ -88,7 +88,7 @@ def test_a_trip_that_ends_after_the_data_is_not_called_unconnected(client: TestC
     """The third flight leaves after midnight, so nothing is known about the last day's trip."""
     got = look(client, "DL8231,DL8232,DL8233", "2025-06-30")
     [m] = got.matches
-    assert (got.outcome, m.on_date, m.numbers_on_date) == ("found", "after_data", True)
+    assert (got.outcome, m.on_date, m.numbers_on_date) == ("found", "outside_data", True)
 
 
 def test_a_number_used_for_some_days(client: TestClient) -> None:

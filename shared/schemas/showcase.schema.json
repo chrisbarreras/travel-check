@@ -2624,7 +2624,7 @@
               "enum": [
                 "connected",
                 "not_counted",
-                "after_data",
+                "outside_data",
                 "not_connected"
               ],
               "type": "string"
@@ -2768,6 +2768,11 @@
     "TwoStopTrip": {
       "additionalProperties": false,
       "properties": {
+        "arr_day_offset": {
+          "maximum": 3,
+          "minimum": -1,
+          "type": "integer"
+        },
         "cancelled_days": {
           "minimum": 0,
           "type": "integer"
@@ -2852,6 +2857,7 @@
         "legs",
         "connections",
         "travel_min",
+        "arr_day_offset",
         "sold_passengers",
         "status",
         "rate",

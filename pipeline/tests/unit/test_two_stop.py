@@ -71,11 +71,13 @@ def flight(
     airline: str = "DL",
     late_dep: int = 0,
     late_arr: int = 0,
+    dep_local: int | None = None,
+    arr_local: int | None = None,
     cancelled: bool = False,
     diverted: bool = False,
     quality: str = "ok",
 ) -> tuple[Any, ...]:
-    """Minutes after midnight; ``arr`` may pass 1440."""
+    """Minutes after midnight; ``arr`` may pass 1440. Clocks show UTC unless given."""
     midnight = dt.datetime.combine(START + dt.timedelta(days=day), dt.time())
 
     def at(minute: int) -> dt.datetime:
@@ -90,8 +92,8 @@ def flight(
         dest,
         at(dep),
         at(arr),
-        dep % 1440,
-        arr % 1440,
+        dep % 1440 if dep_local is None else dep_local,
+        arr % 1440 if arr_local is None else arr_local,
         None if gone else at(dep + late_dep),
         None if gone or diverted else at(arr + late_arr),
         cancelled,
@@ -201,6 +203,7 @@ def test_usual_schedule_and_numbers() -> None:
     assert [c.layover_min for c in t.connections] == [60, 90]
     assert t.travel_min == 720
     assert row.day_offsets == (0, 0)
+    assert t.arr_day_offset == 0
 
 
 def test_a_stop_overnight_matches_the_next_day_and_leaves_out_the_last_day() -> None:
@@ -211,10 +214,27 @@ def test_a_stop_overnight_matches_the_next_day_and_leaves_out_the_last_day() -> 
         rows.append(flight(d, 3, "DTW", "ANC", 120, 400))  # 02:00 the next day
     [row] = trips(rows)
     assert row.day_offsets == (0, 1)
+    assert row.trip.arr_day_offset == 1
     assert row.trip.connections[1].layover_min == 90
     # The last day's third flight is after the period: left out, not a failure.
     assert (row.trip.paired_days, row.trip.count_worked) == (DAYS - 1, DAYS - 1)
     assert (mask_offsets(row.excluded_mask), mask_offsets(row.open_mask)) == ([], [DAYS - 1])
+
+
+def test_a_trip_across_the_date_line_is_not_known_on_the_first_day() -> None:
+    """From Guam (UTC+10) at 6:00, to Honolulu (UTC-10) at 18:00 the day before. The second
+    flight is dated the day before the first, so on the first day it is not in the data."""
+    rows: list[tuple[Any, ...]] = []
+    for d in range(DAYS):
+        rows.append(flight(d, 1, "GUM", "HNL", -240, 240, dep_local=360, arr_local=1080))
+        rows.append(flight(d, 2, "HNL", "SFO", 1800, 2100, dep_local=1200, arr_local=240))
+        rows.append(flight(d, 3, "SFO", "ANC", 750, 1030, dep_local=330, arr_local=550))
+    [row] = trips(rows, sold=[("GUM", "HNL", "SFO", "ANC", "DL", "DL", "DL", 12)])
+    assert row.day_offsets == (-1, 0)
+    assert (row.trip.travel_min, row.trip.arr_day_offset) == (1270, 0)
+    assert (row.trip.paired_days, row.trip.count_worked) == (DAYS - 1, DAYS - 1)
+    assert mask_offsets(row.paired_mask) == list(range(1, DAYS))
+    assert (mask_offsets(row.excluded_mask), mask_offsets(row.open_mask)) == ([], [0])
 
 
 def test_the_recurrence_rule_applies_to_the_whole_trip() -> None:

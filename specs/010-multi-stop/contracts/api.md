@@ -14,7 +14,7 @@ Three read-only endpoints. Errors, caching, request limits and the data version 
 
 | `outcome` | When |
 |---|---|
-| `found` | Trips used these numbers. With a date in the period, at least one of them was scheduled to connect that day, or ends after the data, so that this is not known |
+| `found` | Trips used these numbers. With a date in the period, at least one of them was scheduled to connect that day, or is partly outside the data, so that this is not known |
 | `not_on_date` | Trips used these numbers, but none was scheduled to connect that day |
 | `no_covered_trip` | All three numbers are in the data, but no covered trip used them |
 | `number_not_in_data` | One or more numbers are not in the data, and no trip was found |
@@ -27,7 +27,7 @@ Each match's `on_date`, for a date in the period:
 |---|---|
 | `connected` | Was scheduled to connect, and is counted |
 | `not_counted` | Was scheduled to connect, but a flight's actual times are missing |
-| `after_data` | A later flight leaves after the data ends, so nothing is known |
+| `outside_data` | A later flight is dated after the data ends or, from Guam, before it starts, so nothing is known |
 | `not_connected` | Was not scheduled to connect |
 
 **Errors:** 400 for anything but three readable flight numbers, an unreadable date or pair; 429 and 503 as elsewhere.

@@ -885,7 +885,7 @@ export interface TwoStopMatch {
    */
   number_shares: [number, number, number];
   numbers_on_date: boolean | null;
-  on_date: ("connected" | "not_counted" | "after_data" | "not_connected") | null;
+  on_date: ("connected" | "not_counted" | "outside_data" | "not_connected") | null;
   trip: TwoStopTrip;
 }
 /**
@@ -893,6 +893,7 @@ export interface TwoStopMatch {
  * via the `definition` "TwoStopTrip".
  */
 export interface TwoStopTrip {
+  arr_day_offset: number;
   cancelled_days: number;
   /**
    * @minItems 2

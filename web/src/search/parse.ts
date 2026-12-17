@@ -100,7 +100,7 @@ function iso(year: number, month: number, day: number): string | null {
 const monthNumber = (name: string): number =>
   MONTHS.indexOf(name.toLowerCase().slice(0, 3) as (typeof MONTHS)[number]) + 1;
 
-type DateFind = Found<{ iso: string | null; problem: string | null }>;
+type DateFind = Found<{ raw: string; iso: string | null; problem: string | null }>;
 
 function dates(text: string): DateFind[] {
   const out: DateFind[] = [];
@@ -113,6 +113,7 @@ function dates(text: string): DateFind[] {
     out.push({
       at,
       value: {
+        raw,
         iso: value,
         problem: problem ?? (value === null ? `"${raw}" is not a date` : null),
       },
@@ -148,9 +149,31 @@ function dates(text: string): DateFind[] {
   return out.sort((x, y) => x.at - y.at);
 }
 
-function assemble(found: Flight[], date: string | null, problems: string[]): TripQuery {
+/** Whether the text is only flight numbers and dates, with separators or a word between. */
+function isBareList(text: string, found: readonly DateFind[]): boolean {
+  let rest = text;
+  for (const d of found) rest = rest.replace(d.value.raw, " ");
+  rest = rest
+    .replace(NAME_RE, " ")
+    .replace(CODE_RE, (all, code: string) => (KNOWN_CODES.has(code.toUpperCase()) ? " " : all));
+  return !/[a-z0-9]/i.test(rest.replace(/\b(?:then|and|on|flights?)\b/gi, " "));
+}
+
+/**
+ * `listed`: the flights were written as a list, not found in a longer text. Then two or three
+ * are taken as written, because one number can fly twice in a trip (D44). In a longer text a
+ * repeated number is mostly the same flight mentioned again, so each is taken once.
+ */
+function assemble(
+  found: Flight[],
+  date: string | null,
+  problems: string[],
+  listed: boolean,
+): TripQuery {
+  const asWritten = listed && found.length <= MAX_FLIGHTS;
   const seen = new Set<string>();
   const unique = found.filter((f) => {
+    if (asWritten) return true;
     const c = flightCode(f);
     if (seen.has(c)) return false;
     seen.add(c);
@@ -184,7 +207,7 @@ export function parseTrip(text: string): TripQuery {
   const first = found[0];
   const date = first?.value.iso ?? null;
   const problems = first?.value.problem ? [first.value.problem] : [];
-  return assemble(flights, date, problems);
+  return assemble(flights, date, problems, isBareList(text, found));
 }
 
 /** Reads `?flights=DL988,DL1497&date=2025-03-14`. */
@@ -217,7 +240,7 @@ export function parseCheckLink(search: string): TripQuery {
       );
     } else if (date === null) problems.push(`"${rawDate}" is not a date such as 2025-03-14`);
   }
-  return assemble(flights, date, problems);
+  return assemble(flights, date, problems, true);
 }
 
 /** The link for a query: `?flights=DL988,DL1497&date=2025-03-14`. */

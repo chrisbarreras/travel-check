@@ -44,11 +44,15 @@ export function Browse({
   index: ShowcaseIndex;
   onOpen: (routeId: string, itineraryId: string) => void;
 }) {
-  const { airports, load, retry } = useSearchAirports(index);
-  const [from, setFrom] = useState<SearchAirport | null>(null);
-  const [to, setTo] = useState<SearchAirport | null>(null);
+  const { airports, twoStopMissing, load, retry } = useSearchAirports(index);
+  const [chosenFrom, setFrom] = useState<SearchAirport | null>(null);
+  const [chosenTo, setTo] = useState<SearchAirport | null>(null);
   const loaded = airports.state === "ready" || airports.state === "examples";
   const list = loaded ? airports.value : [];
+  // After a Retry the list can know more about the chosen airports.
+  const current = (a: SearchAirport | null) => list.find((x) => x.code === a?.code) ?? a;
+  const from = current(chosenFrom);
+  const to = current(chosenTo);
   // FR-001: only airports with a covered itinerary in that direction.
   const departures = list.filter((a) => arrivalsOf(a).size > 0);
   const reached = new Set((from ? [from] : list).flatMap((o) => [...arrivalsOf(o)]));
@@ -69,7 +73,11 @@ export function Browse({
                 : "Only the example routes are available here."}
           </p>
         ) : null}
-        {airports.state === "examples" && airports.reason !== "no_service" ? (
+        {airports.state === "ready" && twoStopMissing ? (
+          <p>Trips with two stops could not be loaded, so only one-stop itineraries are offered.</p>
+        ) : null}
+        {(airports.state === "examples" && airports.reason !== "no_service") ||
+        (airports.state === "ready" && twoStopMissing) ? (
           <p className="route-status-actions">
             <button type="button" className="retry" onClick={retry}>
               Retry

@@ -10,7 +10,7 @@ One row per sold routing: `origin`, `stop1`, `stop2`, `dest`, `airline1`, `airli
 
 | Table | Columns |
 |---|---|
-| `two_stop_trips` | `itinerary_id` (key), `route_id`, `slot1` to `slot3`, `offset2` and `offset3` (days after the first flight's date on which the second and third usually leave), `rate`, `paired_days`, `paired_mask`, `excluded_mask` (connecting days left out because actual times are missing) and `open_mask` (days whose trip ends after the data), each with one bit per day of the period, `document` (`TwoStopTrip` as JSON) |
+| `two_stop_trips` | `itinerary_id` (key), `route_id`, `slot1` to `slot3`, `offset2` and `offset3` (days after the first flight's date on which the second and third usually leave), `rate`, `paired_days`, `paired_mask`, `excluded_mask` (connecting days left out because actual times are missing) and `open_mask` (days whose trip is partly outside the period), each with one bit per day of the period, `document` (`TwoStopTrip` as JSON) |
 | `two_stop_slots` | `airline`, `number`, `slot_id`, `share` (of the slot's days with this number), `day_mask` |
 
 Airports that only these trips serve are added to `airports`. The rules are in the metadata as `meta.two_stop` (`TwoStopParameters`).
@@ -28,6 +28,7 @@ Airports that only these trips serve are added to `airports`. The rules are in t
 | `legs` | Exactly 3 `TwoStopLeg`s: airports, airline, usual `flight_number`, `share_of_days`, usual local times. Each leaves from where the one before arrives; the four airports differ |
 | `connections` | Exactly 2 `TwoStopConnection`s: `airport`, `layover_min`, `min_connection_min`, `count_feasible` and `rate` (this connection alone), `failed_here` (days that failed here first) |
 | `travel_min` | First departure to last arrival in the usual schedule |
+| `arr_day_offset` | Days from the local date of departure to that of arrival |
 | `sold_passengers` | From the routing |
 | `status`, `rate` | `ok` with a rate from 30 paired days, otherwise `insufficient_data` without one. The connections' rates follow the same rule |
 | `paired_days`, `count_worked` | `count_worked` + both `failed_here` = `paired_days` |

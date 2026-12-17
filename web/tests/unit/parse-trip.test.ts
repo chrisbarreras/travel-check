@@ -64,6 +64,20 @@ describe("flight numbers", () => {
     expect(got.extra).toEqual([]);
   });
 
+  it("keeps a number that flies twice when the flights are written as a list (D44)", () => {
+    const through = ["UA708", "UA708", "UA564"];
+    expect(codes("UA708, UA708, UA564")).toEqual(through);
+    expect(codes("UA 708 then United 708 and UA 564 on Mar 14, 2025")).toEqual(through);
+    const link = parseCheckLink("?flights=UA708,UA708,UA564&date=2025-03-14");
+    expect(link.flights.map(flightCode)).toEqual(through);
+    expect(checkLink(link)).toBe("?flights=UA708,UA708,UA564&date=2025-03-14");
+    // In a longer text the number is mostly the same flight mentioned again.
+    expect(codes("Your flight DL988 is confirmed. DL988 departs at 10:45, then DL1497.")).toEqual([
+      "DL988",
+      "DL1497",
+    ]);
+  });
+
   it("reads four flights as two there and two back, and more as a trip of three (D42)", () => {
     const four = parseTrip("DL1 DL2 DL3 DL4");
     expect(four.flights.map(flightCode)).toEqual(["DL1", "DL2"]);
