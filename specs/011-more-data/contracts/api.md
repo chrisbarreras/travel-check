@@ -15,6 +15,8 @@ These are the states of the two-stop lookup ([010's contract](../../010-multi-st
 
 `outcome` is `found` when at least one match is `connected`, `not_counted` or `outside_data` that day, and `not_on_date` when every match is `not_connected`.
 
+`not_on_date` speaks for the covered itineraries, not always for the asked flights. When `numbers_on_date` is false for every match, the numbers were on other flights that day, or did not all fly, and may have connected there: a client must not say that they did not.
+
 ## Why two flights are not covered
 
 `not_covered` of the same answer ([008's data model](../../008-coverage-fallbacks/data-model.md)) changes in two ways, because there is no list of analyzed hubs any more (FR-011):

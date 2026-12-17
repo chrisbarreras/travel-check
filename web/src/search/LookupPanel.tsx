@@ -20,6 +20,7 @@ import {
   notInData,
   shareText,
   smallSampleText,
+  notOnDateText,
   tripDayText,
 } from "./text";
 import { ConnectionOffers, TwoStopResult } from "./TwoStop";
@@ -232,7 +233,6 @@ function LookupView({
         <>
           <ServiceResults
             lookup={lookup.value}
-            query={query}
             onOpen={onOpen}
             records={
               <FlightRecordsView
@@ -338,12 +338,10 @@ function matchTitle(m: LookupMatch): string {
 
 function ServiceResults({
   lookup,
-  query,
   onOpen,
   records,
 }: {
   lookup: Lookup;
-  query: TripQuery;
   onOpen: (routeId: string, itineraryId: string) => void;
   /** The flights' own records: before any long list they would be lost under. */
   records: ReactNode;
@@ -433,10 +431,11 @@ function ServiceResults({
       return (
         <div className="lookup-message">
           <p role="alert">
-            {names.length === 2
-              ? "These flights were not scheduled to connect"
-              : "No itinerary that uses this flight was scheduled to connect"}{" "}
-            on {query.date ? dayText(query.date) : "that day"}. The result over the whole period:
+            {notOnDateText(
+              lookup.date ?? "",
+              names.length,
+              lookup.matches.some((m) => m.numbers_on_date),
+            )}
           </p>
           {one ? records : null}
           {one && lookup.records[0]?.legs.length ? (

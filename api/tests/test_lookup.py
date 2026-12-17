@@ -126,6 +126,14 @@ def test_not_on_date(client: TestClient) -> None:
     assert day_before.outcome == "found"
 
 
+def test_a_day_on_which_the_numbers_flew_no_covered_trip(client: TestClient) -> None:
+    """specs/011 review round 4: the matches did not connect, and none had the numbers that day.
+    The page needs both to avoid saying that the asked flights did not connect."""
+    got = get(client, flights="DL8101,DL8102", date="2025-02-17")
+    assert got.outcome == "not_on_date"
+    assert [(m.on_date, m.numbers_on_date) for m in got.matches] == [("not_connected", False)]
+
+
 def test_a_day_without_actual_times_was_still_scheduled(client: TestClient) -> None:
     """specs/011 FR-009: the day is not counted, which is not "did not connect"."""
     for flights in ("DL8001,DL8002", "DL8001", "DL8002"):

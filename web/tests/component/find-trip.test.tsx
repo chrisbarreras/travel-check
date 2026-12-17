@@ -268,8 +268,22 @@ describe("paste flight numbers (US2)", () => {
     open("/");
     await paste("DL8001 DL8002 2025-04-27");
     expect(
-      await screen.findByText(/scheduled to connect on Sun, Apr 27, 2025\. The result over/),
+      await screen.findByText(
+        /^These flights were not scheduled to connect on Sun, Apr 27, 2025\. The result over/,
+      ),
     ).toBeInTheDocument();
+  });
+
+  it("does not deny a connection when the numbers were on other flights (specs/011 round 4)", async () => {
+    open("/");
+    await paste("DL8101 DL8102 2025-02-17");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      /^On Mon, Feb 17, 2025, these flight numbers were not both on the flights of a covered itinerary, so whether they connected that day is not known here\. The result over the whole period:$/,
+    );
+    expect(findTrip()).not.toHaveTextContent(/These flights were not scheduled to connect/);
+    expect(findTrip()).toHaveTextContent(
+      /The numbers asked for were not on these flights that day/,
+    );
   });
 
   it("says when a day was scheduled but is not counted (specs/011 FR-009)", async () => {
@@ -344,7 +358,9 @@ describe("review round 1", () => {
     open("/");
     await paste("DL8002 2025-04-27");
     expect(
-      await screen.findByText(/scheduled to connect on Sun, Apr 27, 2025\. The result over/),
+      await screen.findByText(
+        /^No covered itinerary that uses this flight was scheduled to connect on Sun, Apr 27, 2025\. The result over/,
+      ),
     ).toBeInTheDocument();
   });
 
@@ -937,9 +953,10 @@ describe("trips with two stops (specs/010)", () => {
     await user.click(screen.getByRole("button", { name: "Find" }));
     expect(
       await screen.findByText(
-        /These flights were not scheduled to connect as a trip on Mon, Jul 8, 2024/,
+        /^On Mon, Jul 8, 2024, these flight numbers were not all on the flights of a covered trip, so whether they connected that day is not known here\. The result over/,
       ),
     ).toBeVisible();
+    expect(findTrip()).not.toHaveTextContent(/These flights were not scheduled to connect/);
     await user.clear(box);
     await user.type(box, "DL8201 DL8202 DL8203 2026-03-14");
     await user.click(screen.getByRole("button", { name: "Find" }));

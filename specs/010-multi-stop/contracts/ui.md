@@ -33,7 +33,7 @@ After the cards: what "the whole trip worked" means, with a link to the methodol
 | State | What is shown |
 |---|---|
 | Found, other order | "These flights are flown in another order: …" |
-| Not on the date | An alert, then the result over the whole period |
+| Not on the date | An alert, then the result over the whole period. The alert says that the flights were not scheduled to connect as a trip that day only when a match has `numbers_on_date`; otherwise, that the numbers were not all on a covered trip's flights, so it is not known |
 | No covered trip | An alert with the usual reasons, that the two connections' rates do not give the trip's, both connections as buttons, the records. No rate of a trip or connection |
 | Number not in the data | The existing message for that number, both connections as buttons, the records |
 | Waking | The existing message |

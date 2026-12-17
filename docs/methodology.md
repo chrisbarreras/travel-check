@@ -230,9 +230,9 @@ Search adds no statistic. Every rate it shows is the itinerary's own full-period
   - the flights were scheduled to connect, and the day is counted;
   - they were scheduled to connect, but the day is not counted, because a flight's recorded times are missing or inconsistent (see Data quality);
   - part of the trip is outside the data period, so the day is not known;
-  - they were not scheduled to connect.
+  - they were not scheduled to connect: at least one did not fly, or the time between them was under the minimum connection time or over 4 hours.
 
-  How a single day went is not shown here. When no itinerary was scheduled to connect, the full-period result is shown, labelled. Outside the period, the page shows the result for the same calendar month of the period, labelled as history for that month, never as a forecast. A month below the minimum sample shows "insufficient data" with its count.
+  How a single day went is not shown here. When no itinerary was scheduled to connect, the full-period result is shown, labelled. If the asked numbers were also not on any of these itineraries' flights that day, the page says that it does not know whether they connected: they may have flown at other times. Outside the period, the page shows the result for the same calendar month of the period, labelled as history for that month, never as a forecast. A month below the minimum sample shows "insufficient data" with its count.
 - **Browse order.** Itineraries on a pair are listed by full-period rate, highest first, then by more paired days; insufficient data last. A minimum-rate filter excludes itineraries with insufficient data and says how many it hides. Time of day is the scheduled local departure: morning before 12:00, afternoon 12:00–17:59, evening 18:00 or later.
 - **Checked.** Every row of the search index is compared with its route document. A lookup of each itinerary's most common numbers finds that itinerary, checked over all 195,364 (`api/scripts/lookup_coverage.py`).
 

@@ -59,21 +59,23 @@ Every input is pinned by checksum in [config/phase0.toml](config/phase0.toml), s
 
 ## Build the Phase 1 showcase data
 
-The same data and pipeline, with [config/phase1.toml](config/phase1.toml) (the default). Generating the TypeScript types also needs Node.js 20 or later.
+The same pipeline on newer data: on-time records from November 2025 to October 2026, the ticket sample from July 2024 to June 2025, and passenger counts from September 2025 to August 2026. All are pinned in [config/phase1.toml](config/phase1.toml) (the default). Generating the TypeScript types also needs Node.js 20 or later.
 
 ```bash
 cd pipeline
-uv run flight-pipeline run --no-acquire    # every stage: curate, insights, publish, then serve (about 1 hour, then 6 hours for serve)
+uv run flight-pipeline run                # download, then every stage: curate, insights, publish, serve (about 1 hour, then 6 hours for serve)
 uv run flight-pipeline schemas            # JSON Schema and TypeScript types into shared/
 uv run flight-pipeline verify             # rerun and compare every output byte for byte
 uv run flight-pipeline schemas --check    # what CI runs: fails when shared/ is stale
 ```
 
+When the raw files are already in place, `run --no-acquire` skips the download.
+
 The explorer reads `site-data/showcase/`; the data contract is [contracts/outputs.md](specs/002-showcase-data-pipeline/contracts/outputs.md), and every published definition links to [docs/methodology.md](docs/methodology.md#phase-1-showcase-data-feature-002-showcase-data-pipeline). Details: [quickstart](specs/002-showcase-data-pipeline/quickstart.md).
 
 ## Run the API
 
-The API serves the database the pipeline's `serve` stage writes (every built itinerary; about 6 hours on 16 cores). Its tests use a small database built from fixed example files in this repository, so they need neither the raw data nor the private dataset.
+The API serves the database the pipeline's `serve` stage writes (every built itinerary; about 6 hours on 16 cores). `run`, above, ends with that stage; `serve` alone needs its earlier stages' outputs. Its tests use a small database built from fixed example files in this repository, so they need neither the raw data nor the private dataset.
 
 ```bash
 cd pipeline && uv run flight-pipeline serve      # writes data/derived/phase1/api/travelcheck.duckdb

@@ -16,10 +16,10 @@ import { airlineName } from "../format/airlines";
 import { FlightRecordsView } from "./fallbacks";
 import type { Flight } from "./parse";
 import {
-  dayText,
   historyText,
   monthName,
   notInData,
+  notOnDateText,
   shareText,
   tripDayText,
   TWO_STOP_ANCHOR,
@@ -376,8 +376,11 @@ export function TwoStopResult({
       ) : null}
       {lookup.outcome === "not_on_date" && lookup.date ? (
         <p role="alert">
-          These flights were not scheduled to connect as a trip on {dayText(lookup.date)}. The
-          result over the whole period:
+          {notOnDateText(
+            lookup.date,
+            3,
+            lookup.matches.some((m) => m.numbers_on_date),
+          )}
         </p>
       ) : null}
       {lookup.total_matches > lookup.matches.length ? (

@@ -74,6 +74,24 @@ export const tripDayText = (date: string, state: TripDay): string => {
 };
 
 /**
+ * The message for a day on which no covered trip with the asked numbers was scheduled to connect.
+ * Only when the numbers were on a covered trip's flights that day (`numbersKnown`) does that
+ * speak for the asked flights: otherwise they flew at other times, where they may well have
+ * connected (specs/011 review round 4). One number only asks about covered itineraries.
+ */
+export function notOnDateText(date: string, flights: number, numbersKnown: boolean): string {
+  const day = dayText(date);
+  const trip = flights > 2 ? "trip" : "itinerary";
+  const said =
+    flights === 1
+      ? `No covered itinerary that uses this flight was scheduled to connect on ${day}.`
+      : numbersKnown
+        ? `These flights were not scheduled to connect${flights > 2 ? " as a trip" : ""} on ${day}.`
+        : `On ${day}, these flight numbers were not ${flights > 2 ? "all" : "both"} on the flights of a covered ${trip}, so whether they connected that day is not known here.`;
+  return `${said} The result over the whole period:`;
+}
+
+/**
  * Small-sample feedback (specs/008 FR-008, constitution I): counts, labelled as too few for a
  * rate, with the plain-language range. Never a percentage. `what` is "worked" or "arrived
  * on time".

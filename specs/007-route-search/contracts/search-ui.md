@@ -33,7 +33,7 @@ These are unit-tested without a browser.
 | `number_not_in_data` | "<number> is not in the U.S. on-time data for July 2024 to June 2025. This happens with another airline's codeshare number, flights outside the U.S., flights newer than the data, and airlines that do not report. Try the number of the airline that operates the flight." |
 | Regional operator code | "<code> is an operating airline. Look up the number shown by the airline that sells the flight, for example Delta or United." |
 | `no_covered_connection` | "Both flights are in the data, but they do not form a covered one-stop itinerary." Then the list of itineraries using either flight |
-| `not_on_date` | "These flights did not connect on <date>. The result over the whole period:" then the result labelled "Jul 2024 – Jun 2025" |
+| `not_on_date` | "These flights were not scheduled to connect on <date>. The result over the whole period:" then the result labelled with the period. When no match has `numbers_on_date`: "On <date>, these flight numbers were not both on the flights of a covered itinerary, so whether they connected that day is not known here." One number: "No covered itinerary that uses this flight was scheduled to connect on <date>." (specs/011 review round 4) |
 | Date outside the period | "History for March 2025: worked on 82% of 22 days." (whole percent with the sample, as every rate on the site; aligned in review round 2) or "insufficient data (9 days)". Never "will" or "expected". The full-period result beside it is labelled |
 | Swapped | "The flights were in reverse order; showing <origin> → <dest>." |
 | One number, many matches | "<total> itineraries use DL988. Showing the 50 most reliable. Add the connecting flight or a date to narrow it." |

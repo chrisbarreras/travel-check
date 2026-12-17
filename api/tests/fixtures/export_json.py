@@ -40,6 +40,7 @@ LOOKUPS = [
     "DL8001,DL8002@2025-04-27",
     "DL8001,DL8002@2025-05-02",
     "DL8101,DL8102@2025-06-30",
+    "DL8101,DL8102@2025-02-17",  # specs/011 round 4: the numbers flew no covered trip that day
     "DL1565",
     "DL4444,DL557",
     "AF3584,DL557",

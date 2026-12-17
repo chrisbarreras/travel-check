@@ -44,3 +44,14 @@ Every rate, count and day compared with the reviewer's own recount agreed (653 o
 | A link with the same unknown number twice gave its message twice | NIT | Fixed, with a component test |
 
 Found while fixing it: the "+1 day" beside arrival times had the same fault on the site, for the 6 trips that touch Guam. Fixed, with unit tests.
+
+## Round 4 (2026-12-17): CHANGES REQUIRED
+
+No wrong rate, count or stored day: 618 one-stop trips recounted, and the day of the second flight checked on all 182,143 connecting days.
+
+| Finding | Severity | Answer |
+|---|---|---|
+| For a date on which the asked numbers were on no covered trip's flights, the page said that the flights "were not scheduled to connect". Some had connected, at other times | BLOCKING | Fixed (D59): it now says that this is not known. The firm sentence stays only when the numbers were on a covered trip's flights that day. Component and API tests, for one and two stops |
+| The README said that the current build uses "the same data" as Phase 0, with a command that fails on a fresh copy. Two quickstarts had the old period or command | BLOCKING | Fixed in all three: the current periods, and `run` with its download |
+
+Checked against the flight records with 18,000 random lookups by date: 56 answers with the firm sentence, none contradicted; 3,009 answers "not known", of which 145 had really connected.
