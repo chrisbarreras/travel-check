@@ -41,3 +41,13 @@ In the pull request's checks, one of two browser runs of the same commit failed:
 | A list of four flights with one number in both directions lost a flight | NIT | Fixed with D44 |
 
 Also added: a component test that a pair without two-stop trips shows nothing about them (US2, scenario 3). The reviewer measured 107 ms for the older benchmark group "no covered connection", above the 100 ms limit. Repeated twice with nothing else running, its 95th percentile is 97 ms and 95 ms; feature 008 recorded 95 ms. This feature does not change that query.
+
+## Round 4 (2026-12-16): CHANGES REQUIRED
+
+| Finding | Severity | Answer |
+|---|---|---|
+| For a past date the page said "The flights connected on …, on schedule", also when a flight was cancelled or the connection was missed that day | BLOCKING | Fixed: "were scheduled to connect on …. Whether they did that day is not shown here" (D46), and "were not scheduled to connect". Component test on a day on which the trip failed |
+| One number flying twice was lost when each flight was written as name and code | NIT | Fixed: at most two ways of writing are one mention. Unit test |
+| `validation.md` described the state after round 2 | NIT | Updated |
+
+The one-stop lookup (feature 007) says "Connected on …" with the same weakness. FR-010 keeps its answers unchanged here, so it is fixed in `more-data` with the other one-stop points of round 1.

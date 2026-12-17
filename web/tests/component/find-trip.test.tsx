@@ -895,7 +895,7 @@ describe("trips with two stops (specs/010)", () => {
     const user = await paste("DL8201 DL8202 DL8203 2024-07-12");
     expect(
       await screen.findByText(
-        /The flights connected on Fri, Jul 12, 2024, on schedule\. The numbers asked for were not/,
+        /The flights were scheduled to connect on Fri, Jul 12, 2024\..* The numbers asked for were not/,
       ),
     ).toBeVisible();
     const box = screen.getByLabelText(/Flight numbers, or text/);
@@ -903,7 +903,9 @@ describe("trips with two stops (specs/010)", () => {
     await user.type(box, "DL8201 DL8202 DL8203 2024-07-08");
     await user.click(screen.getByRole("button", { name: "Find" }));
     expect(
-      await screen.findByText(/These flights did not connect as a trip on Mon, Jul 8, 2024/),
+      await screen.findByText(
+        /These flights were not scheduled to connect as a trip on Mon, Jul 8, 2024/,
+      ),
     ).toBeVisible();
     await user.clear(box);
     await user.type(box, "DL8201 DL8202 DL8203 2026-03-14");
@@ -912,6 +914,17 @@ describe("trips with two stops (specs/010)", () => {
       await screen.findByText("History for March 2025: worked on 100% of 31 days."),
     ).toBeVisible();
     expect(findTrip()).not.toHaveTextContent(/will |expected|forecast/i);
+  });
+
+  it("does not say that a trip worked on a day on which it failed", async () => {
+    open("/");
+    await paste("DL8201 DL8202 DL8203 2024-07-01"); // connected on schedule, and missed
+    expect(
+      await screen.findByText(
+        "The flights were scheduled to connect on Mon, Jul 1, 2024. Whether they did that day is not shown here.",
+      ),
+    ).toBeVisible();
+    expect(findTrip()).not.toHaveTextContent(/flights connected on/);
   });
 
   it("never combines two connections: no figure, and each one as its own lookup (FR-004)", async () => {
@@ -980,7 +993,7 @@ describe("trips with two stops (specs/010)", () => {
         "Not known for Mon, Jun 30, 2025: part of the trip is outside the data period.",
       ),
     ).toBeVisible();
-    expect(findTrip()).not.toHaveTextContent(/did not connect/);
+    expect(findTrip()).not.toHaveTextContent(/not scheduled to connect/);
   });
 
   it("does not say that there were no flights in a month without counted days", async () => {

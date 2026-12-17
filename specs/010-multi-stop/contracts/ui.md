@@ -22,7 +22,7 @@ A list item, not a button: it does not open the explorer.
 
 1. Title: "LIT to ANC: Delta via ATL and SEA".
 2. "the whole trip worked on 98% of 363 days, Jul 2024 – Jun 2025", or "insufficient data (25 days, …)".
-3. With a date: the same month's history, or whether the flights connected that day, or why that is not known, and whether they had these numbers.
+3. With a date: the same month's history, or whether the flights were scheduled to connect that day (never how the day went: the text says that this is not shown, D46), or why that is not known, and whether they had these numbers.
 4. Usual times, with "+1 day" for an arrival on a later date, total time, both layovers, flight numbers.
 5. "Connections and months", closed at first: for each connection the scheduled and the needed time, the days it failed and its own share; cancellations and diversions; days not counted; and a table by month. A month without counted days says "no days counted". Below 30 days, no outcome: only the days not counted, and the table with each month's number of days.
 

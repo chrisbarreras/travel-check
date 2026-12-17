@@ -166,13 +166,17 @@ function mentions(text: string): Flight[] {
     ...codeFlights(text).map((f) => ({ ...f, form: "code" })),
     ...nameFlights(text).map((f) => ({ ...f, form: "name" })),
   ].sort((a, b) => a.at - b.at);
-  return all
-    .filter((f, k) => {
-      const before = all[k - 1];
-      const same = before && flightCode(before.value) === flightCode(f.value);
-      return !(same && (before.form !== f.form || text[f.at - 1] === "("));
-    })
-    .map((f) => f.value);
+  const kept: { value: Flight; form: string; repeated: boolean }[] = [];
+  for (const f of all) {
+    const last = kept.at(-1);
+    const again = f.form !== last?.form || text[f.at - 1] === "(";
+    if (last && !last.repeated && flightCode(last.value) === flightCode(f.value) && again) {
+      last.repeated = true; // a third mention is the next flight
+    } else {
+      kept.push({ value: f.value, form: f.form, repeated: false });
+    }
+  }
+  return kept.map((f) => f.value);
 }
 
 const distinct = (flights: readonly Flight[]): Flight[] =>

@@ -55,7 +55,7 @@ A visitor pastes a booking with three flights, or opens a link with three flight
 2. **Given** that trip, **When** its details are opened, **Then** the page shows on how many days the first connection failed, on how many the second failed after the first had worked, each connection's own share of days, and the results by month.
 3. **Given** three flights in another order than flown, **When** they are looked up, **Then** the trip is found and the page says that the order was different.
 4. **Given** three flights that are in the data but form no covered trip, **When** they are looked up, **Then** the page says so and why that happens, shows each flight's own record, and offers each connection as its own lookup. No combined figure is shown.
-5. **Given** a date in the period, **When** the trip is looked up, **Then** each match says whether it connected that day, or why that is not known, and whether the flights had these numbers that day. **Given** a date outside it, **Then** the same calendar month's history is shown, labelled as history.
+5. **Given** a date in the period, **When** the trip is looked up, **Then** each match says whether it was scheduled to connect that day, or why that is not known, and whether the flights had these numbers that day. **Given** a date outside it, **Then** the same calendar month's history is shown, labelled as history.
 6. **Given** a text with exactly four flight numbers, **When** it is read, **Then** the first two are looked up and the other two are offered together. **Given** a text with five or more, **Then** the first three are looked up and the rest are offered.
 
 ### User Story 2 - Browse two-stop trips between two airports (Priority: P2)

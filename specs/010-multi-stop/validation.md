@@ -1,12 +1,12 @@
 # Validation: Trips with Two Stops
 
-Run on 2026-12-16, after the fixes of review round 2.
+Run on 2026-12-16, after the fixes of review round 4.
 
 | Check | Result |
 |---|---|
-| Pipeline tests | 737 passed on the code of round 2 (run by its reviewer). After its fixes: the unit tests of the changed modules passed; CI runs the whole suite |
+| Pipeline tests | The whole suite passed in the pull request's CI on 68b298e (round 3). Round 4 changed only the page, its tests and documents |
 | API tests | 234 passed; pyright clean |
-| Unit and component tests (web) | 1,461 passed |
+| Unit and component tests (web) | 1,462 passed |
 | Browser tests in the pinned container | 211 passed, with the new screenshot of three flights that are no covered trip |
 | First view | Scripts 128 KB and data 22.5 KB compressed (budget 150 KB each); offline copy 674.5 KB (800) |
 | Lighthouse | Passed in the pull request's CI (limits: performance 0.90, accessibility 1.00). On the development computer the medians fail on both this branch and `main`, because of a long task that Chrome does not attribute to any script |

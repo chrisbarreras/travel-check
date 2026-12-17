@@ -34,21 +34,22 @@ function tripRate(t: TwoStopTrip, period: string): string {
     : `the whole trip worked on ${String(percentOf(t.count_worked, t.paired_days))}% of ${days(t.paired_days)}, ${period}`;
 }
 
-/** What happened on the asked day: the trip and the numbers apart, as for one stop. */
+/** Whether the flights were scheduled to connect on the asked day, and under these numbers. The
+ * service does not say how the day went, and neither may this text (constitution I). */
 function onDate(date: string, m: TwoStopMatch): string {
   const day = dayText(date);
   const connected = {
-    connected: `The flights connected on ${day}, on schedule`,
+    connected: `The flights were scheduled to connect on ${day}. Whether they did that day is not shown here`,
     not_counted: `The flights were scheduled to connect on ${day}, but that day is not counted: a flight’s actual times are missing`,
     outside_data: `Not known for ${day}: part of the trip is outside the data period`,
-    not_connected: `The flights did not connect on ${day}`,
+    not_connected: `The flights were not scheduled to connect on ${day}`,
   }[m.on_date ?? "not_connected"];
   return m.numbers_on_date
     ? `${connected}.`
     : `${connected}. The numbers asked for were not on all of these flights that day.`;
 }
 
-// Either the flights did not connect that month, or their actual times are missing.
+// Either the flights were not scheduled to connect that month, or their actual times are missing.
 const NO_DAYS = "no days counted";
 
 /** A month's rate, or null below the minimum sample of the month or of the whole trip. */
@@ -371,8 +372,8 @@ export function TwoStopResult({
       ) : null}
       {lookup.outcome === "not_on_date" && lookup.date ? (
         <p role="alert">
-          These flights did not connect as a trip on {dayText(lookup.date)}. The result over the
-          whole period:
+          These flights were not scheduled to connect as a trip on {dayText(lookup.date)}. The
+          result over the whole period:
         </p>
       ) : null}
       {lookup.total_matches > lookup.matches.length ? (

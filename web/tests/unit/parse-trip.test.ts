@@ -85,7 +85,12 @@ describe("flight numbers", () => {
     expect(codes("Delta 988 (DL988), Delta 1497")).toEqual(["DL988", "DL1497"]);
     expect(codes("DL988 (DL988), DL1497")).toEqual(["DL988", "DL1497"]);
     expect(codes("DL988 DL988")).toEqual(["DL988"]);
-    expect(codes("Delta 988 (DL988), Delta 988, Delta 1497")).toEqual(["DL988", "DL1497"]);
+    expect(codes("Delta 988 (DL988), Delta 988, Delta 1497")).toEqual(["DL988", "DL988", "DL1497"]);
+    expect(codes("Delta 988 (DL 988), Delta 988 (DL 988), Delta 520 (DL 520)")).toEqual([
+      "DL988",
+      "DL988",
+      "DL520",
+    ]);
   });
 
   it("reads a list of four in which one number flies both ways as two and two (D44)", () => {
