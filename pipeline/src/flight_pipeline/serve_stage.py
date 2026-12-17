@@ -11,6 +11,7 @@ come out identical (FR-004).
 
 from __future__ import annotations
 
+import datetime as dt
 import json
 import subprocess
 import time
@@ -313,20 +314,7 @@ def _batch_documents(
             route_doc(route, shared.airports, shared.version, showcase=showcase is not None)
         )
     rows = sum(len(v) for v in daily.values())
-    offset = f"date_diff('day', DATE '{period[0]}', s.service_date)"
-    others = cast(
-        "list[OtherDays]",
-        con.execute(
-            f"SELECT itinerary_id, coalesce(list({offset} ORDER BY s.service_date) "
-            "FILTER (WHERE s.status = 'quality'), []), "
-            f"coalesce(list({offset} ORDER BY s.service_date) "
-            "FILTER (WHERE s.status = 'end_of_period'), []) "
-            "FROM _b_slack s JOIN _b_days d USING (itinerary_id, service_date) "
-            "WHERE s.status = 'end_of_period' "
-            "OR (s.status = 'quality' AND d.match_status = 'connects') "
-            "GROUP BY itinerary_id ORDER BY itinerary_id"
-        ).fetchall(),
-    )
+    others = other_days_of(con, "_b_slack", "_b_days", period[0])
     for table in (
         "_b_it",
         "_b_it_days",
@@ -338,6 +326,28 @@ def _batch_documents(
     ):
         con.execute(f"DROP TABLE IF EXISTS {table}")
     return docs, rows, others
+
+
+def other_days_of(
+    con: duckdb.DuckDBPyConnection, slack: str, days: str, start: dt.date
+) -> list[OtherDays]:
+    """Each itinerary's days that no document holds (specs/011 FR-009), as offsets from
+    ``start``: scheduled to connect but not counted, and reaching outside the data. Days on
+    which the flights were not scheduled to connect are in neither list."""
+    offset = f"date_diff('day', DATE '{start}', s.service_date)"
+    return cast(
+        "list[OtherDays]",
+        con.execute(
+            f"SELECT itinerary_id, coalesce(list({offset} ORDER BY s.service_date) "
+            "FILTER (WHERE s.status = 'quality'), []), "
+            f"coalesce(list({offset} ORDER BY s.service_date) "
+            "FILTER (WHERE s.status = 'end_of_period'), []) "
+            f"FROM {slack} s JOIN {days} d USING (itinerary_id, service_date) "
+            "WHERE s.status = 'end_of_period' "
+            "OR (s.status = 'quality' AND d.match_status = 'connects') "
+            "GROUP BY itinerary_id ORDER BY itinerary_id"
+        ).fetchall(),
+    )
 
 
 def check_showcase_route(route: RouteFile, published: RouteFile) -> None:

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime as dt
 import json
 from pathlib import Path
 
@@ -11,7 +12,7 @@ import pytest
 from flight_pipeline.api_models import ApiRoute
 from flight_pipeline.cli import main
 from flight_pipeline.serve import DATABASE_NAME, content_digest, read_document, read_meta
-from flight_pipeline.serve_stage import plan_batches
+from flight_pipeline.serve_stage import other_days_of, plan_batches
 from flight_pipeline.showcase.models import RouteFile
 from flight_pipeline.showcase.publish import stable_bytes
 
@@ -44,6 +45,21 @@ def test_plan_batches_covers_every_origin_once() -> None:
     assert plan_batches([], 3) == []
     with pytest.raises(ValueError, match="at least 1"):
         plan_batches(["A"], 0)
+
+
+def test_other_days_tells_the_kinds_apart() -> None:
+    con = duckdb.connect()
+    con.execute(
+        "CREATE TABLE d AS SELECT 'X' AS itinerary_id, DATE '2025-11-01' + k AS service_date, "
+        "slack AS status, match AS match_status FROM (VALUES "
+        "(0, 'end_of_period', 'end_of_period'), (1, 'paired', 'connects'), "
+        "(2, 'quality', 'connects'), (3, 'quality', 'not_connecting'), "
+        "(4, 'not_connecting', 'not_connecting'), (9, 'end_of_period', 'end_of_period')"
+        ") t(k, slack, match) UNION ALL "
+        "SELECT 'Y', DATE '2025-11-01', 'paired', 'connects'"
+    )
+    got = other_days_of(con, "(SELECT * EXCLUDE (match_status) FROM d)", "d", dt.date(2025, 11, 1))
+    assert got == [("X", [2], [0, 9])]
 
 
 def test_every_built_itinerary_is_served_once(served: Path) -> None:
@@ -89,7 +105,6 @@ def test_days_that_are_not_counted_are_kept_apart(served: Path) -> None:
         assert not set(it.daily.day_offset) & set(not_counted + outside)
         assert not set(not_counted) & set(outside)
     assert {tuple(r[1]) for r in rows if r[1]} == {(100,)}  # synthetic.NO_TIMES
-    assert any(r[2] for r in rows)
 
 
 def test_showcase_routes_match_the_published_files(served: Path) -> None:
