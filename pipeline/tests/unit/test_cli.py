@@ -27,16 +27,18 @@ def make_config(tmp_path: Path, **replacements: str) -> Path:
         'reports_dir = "reports/phase1"', f'reports_dir = "{(tmp_path / "reports").as_posix()}"'
     )
     text = text.replace(
-        'manual_file = "data/raw/t100/t100_segment.csv"',
+        'manual_file = "data/raw/t100/t100_segment_2025-09_to_2026-08.csv"',
         f'manual_file = "{(tmp_path / "raw" / "t100" / "t100_segment.csv").as_posix()}"',
     )
     text = text.replace(
         'url_pattern = "https://www.transtats.bts.gov/PREZIP/On_Time_Marketing_Carrier_On_Time_Performance_Beginning_January_2018_{year}_{month}.zip"',
         'url_pattern = "https://example.test/{year}_{month}.zip"',
     )
-    # The fixtures are from 2025-12 to 2026-01: a quarter-aligned period that contains them.
-    text = text.replace('start = "2024-07"', 'start = "2025-10"')
-    text = text.replace('end   = "2025-06"', 'end   = "2026-09"')
+    # The fixtures are from 2025-12 to 2026-01; the ticket fixtures are of these quarters.
+    text = text.replace(
+        'quarters = ["2024-3", "2024-4", "2025-1", "2025-2"]',
+        'quarters = ["2025-4", "2026-1", "2026-2", "2026-3"]',
+    )
     for old, new in replacements.items():
         text = text.replace(old, new)
     path = tmp_path / "config" / "phase1.toml"

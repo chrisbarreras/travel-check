@@ -9,7 +9,7 @@ from urllib.parse import parse_qs
 import httpx
 import pytest
 
-from flight_pipeline.config import T100SourceConfig
+from flight_pipeline.config import Period, T100SourceConfig
 from flight_pipeline.providers.base import AcquisitionError, ChecksumError
 from flight_pipeline.providers.bts_t100 import FORM_URL, BtsT100Provider
 
@@ -60,7 +60,11 @@ MONTHS = [(2025, 12), (2026, 1)]
 
 
 def provider(tmp_path: Path, server: FormServer, checksum: str = "") -> BtsT100Provider:
-    cfg = T100SourceConfig(manual_file="data/raw/t100/t100_segment.csv", checksum=checksum)
+    cfg = T100SourceConfig(
+        period=Period(start="2025-02", end="2026-01"),
+        manual_file="data/raw/t100/t100_segment.csv",
+        checksum=checksum,
+    )
     return BtsT100Provider(cfg, tmp_path / cfg.manual_file, MONTHS, server.client())
 
 

@@ -360,6 +360,9 @@ def database(tmp_path: Path) -> tuple[Path, duckdb.DuckDBPyConnection]:
     con = duckdb.connect(str(path))
     con.execute("CREATE TABLE meta (schema_version VARCHAR, document VARCHAR)")
     con.execute("CREATE TABLE routes (route_id VARCHAR, document_sha256 VARCHAR)")
+    con.execute(
+        "CREATE TABLE other_days (itinerary_id VARCHAR, not_counted INTEGER[], outside INTEGER[])"
+    )
     con.execute("INSERT INTO meta VALUES ('1.3.0', ?)", [meta.model_dump_json()])
     con.execute(
         "CREATE TABLE airports (code VARCHAR PRIMARY KEY, name VARCHAR, city VARCHAR, "

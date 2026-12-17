@@ -89,14 +89,14 @@ def cmd_acquire(cfg: Config, months: list[tuple[int, int]], client: httpx.Client
     raw = cfg.path(cfg.paths.raw_dir)
     progress(f"acquire: on-time data for {len(months)} month(s)")
     files: list[SourceFile] = BtsOnTimeProvider(cfg.sources.ontime, raw, client).acquire(months)
-    quarters = cfg.period.quarters()
+    quarters = cfg.sources.db1b.quarter_list()
     progress(f"acquire: DB1B Market data for {len(quarters)} quarter(s)")
     files += BtsDb1bProvider(cfg.sources.db1b, raw, client).acquire(quarters)
     progress("acquire: T-100 passenger data")
     t100 = BtsT100Provider(
         cfg.sources.t100,
         cfg.path(cfg.sources.t100.manual_file),
-        cfg.period.months(),
+        cfg.sources.t100.period.months(),
         client,
     ).acquire()
     files.append(t100)
@@ -125,7 +125,7 @@ def cmd_prepare(cfg: Config, months: list[tuple[int, int]]) -> str:
         raise StageError(f"T-100 file missing: {t100_csv}; run `acquire` first")
     db1b = [
         (quarter_key(y, q), raw / "db1b" / f"{quarter_key(y, q)}.zip")
-        for y, q in cfg.period.quarters()
+        for y, q in cfg.sources.db1b.quarter_list()
     ]
     missing = [str(p) for _, p in db1b if not p.exists()]
     if missing:
@@ -159,7 +159,7 @@ def cmd_prepare(cfg: Config, months: list[tuple[int, int]]) -> str:
         list(FlightRecord.model_fields),  # total order, even for conflicting copies
     )
     progress("prepare: passenger data")
-    load_passengers(con, t100_csv, cfg.period.months(), "passengers")
+    load_passengers(con, t100_csv, cfg.sources.t100.period.months(), "passengers")
     n_pax = write_table(
         con,
         "passengers",
@@ -322,7 +322,7 @@ def cmd_serve_search(cfg: Config, *, validate: bool, sample: int | None) -> str:
     counts = build(
         path,
         con,
-        params=parameters_for(cfg.itineraries, cfg.feasibility.min_sample_days),
+        params=parameters_for(cfg),
         progress=progress,
     )
     from flight_pipeline.serve_stage import add_two_stop

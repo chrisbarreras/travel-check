@@ -34,7 +34,7 @@ from flight_pipeline.showcase.publish import stable_bytes
 # 1.1.0 adds the search tables (specs/007-route-search data-model.md); 1.2.0 the flight
 # records and hub pools (specs/008-coverage-fallbacks data-model.md); 1.3.0 the trips with two
 # stops (specs/010-multi-stop data-model.md).
-SCHEMA_VERSION = "1.3.0"
+SCHEMA_VERSION = "1.4.0"
 DATABASE_NAME = "api/travelcheck.duckdb"
 
 
@@ -104,7 +104,13 @@ _TABLES = (
     "CREATE TABLE routes (route_id VARCHAR PRIMARY KEY, origin VARCHAR, dest VARCHAR, "
     "itinerary_count INTEGER, showcase BOOLEAN, hubs VARCHAR[], document_gz BLOB, "
     "document_bytes BIGINT, document_sha256 VARCHAR)",
+    # Days that are in no document (specs/011 FR-009), as offsets in the period: scheduled to
+    # connect but not counted, and reaching outside the data. Only itineraries that have some.
+    "CREATE TABLE other_days (itinerary_id VARCHAR PRIMARY KEY, not_counted INTEGER[], "
+    "outside INTEGER[])",
 )
+
+OtherDays = tuple[str, list[int], list[int]]
 
 
 class DatabaseWriter:
@@ -146,6 +152,10 @@ class DatabaseWriter:
             self.routes += 1
             self.document_bytes += r[7]
             self.largest = max(self.largest, (r[7], r[0]))
+
+    def add_other_days(self, rows: Sequence[OtherDays]) -> None:
+        if rows:
+            self._con.executemany("INSERT INTO other_days VALUES (?, ?, ?)", list(rows))
 
     def finish(self, meta: ServeMeta, airports: Sequence[AirportInfo]) -> str:
         """Write the airports and meta, close, move into place; returns the content digest."""
@@ -205,6 +215,8 @@ def content_digest(path: Path) -> str:
             "SELECT route_id, document_sha256 FROM routes ORDER BY route_id"
         ).fetchall():
             digest.update(f"{route_id}:{sha}\n".encode())
+        for row in con.execute("SELECT * FROM other_days ORDER BY itinerary_id").fetchall():
+            digest.update(repr(row).encode())
         # The search tables (specs/007 data-model.md), in key order.
         tables = {
             str(t) for (t,) in con.execute("SELECT table_name FROM duckdb_tables()").fetchall()
@@ -353,6 +365,7 @@ def search_problems(
         SEARCH_COLUMNS,
         SEARCH_TABLES,
         mask_count,
+        other_days,
         period_days,
         search_row,
     )
@@ -370,6 +383,7 @@ def search_problems(
         fetched = con.execute(f"{select} WHERE list_contains(?, route_id)", [list(route_ids)])
         fetched = fetched.fetchall()
     rows = {str(r[0]): r for r in fetched}
+    others = other_days(con)
     seen = 0
     for k, route_id in enumerate(route_ids):
         if search_sample is not None and route_id not in showcase_ids and k % search_sample:
@@ -384,7 +398,8 @@ def search_problems(
             if row is None:
                 out.append(f"{it.itinerary_id}: no search row")
                 continue
-            want = search_row(it, route_id, str(row[5]), str(row[6]), n_days)
+            other = others.get(it.itinerary_id, ([], []))
+            want = search_row(it, route_id, str(row[5]), str(row[6]), n_days, *other)
             got = dict(zip(SEARCH_COLUMNS, row, strict=True))
             got["paired_mask"] = bytes(got["paired_mask"])
             if got != want.__dict__:

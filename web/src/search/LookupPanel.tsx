@@ -20,6 +20,7 @@ import {
   notInData,
   shareText,
   smallSampleText,
+  tripDayText,
 } from "./text";
 import { ConnectionOffers, TwoStopResult } from "./TwoStop";
 import { type LookupLoad, useLookup } from "./useSearch";
@@ -427,9 +428,10 @@ function ServiceResults({
       return (
         <div className="lookup-message">
           <p role="alert">
-            {names.length === 2 ? "These flights" : "This flight's itineraries"} did not operate as
-            a connection on {query.date ? dayText(query.date) : "that day"}. The result over the
-            whole period:
+            {names.length === 2
+              ? "These flights were not scheduled to connect"
+              : "No itinerary that uses this flight was scheduled to connect"}{" "}
+            on {query.date ? dayText(query.date) : "that day"}. The result over the whole period:
           </p>
           {one ? records : null}
           {one && lookup.records[0]?.legs.length ? (
@@ -465,12 +467,9 @@ function ServiceResults({
   }
 }
 
-/** What happened on the asked day (review round 1): the connection and the numbers apart. */
+/** What is known about the asked day: the connection and the numbers apart. */
 export function onDateText(date: string, m: LookupMatch): string {
-  const day = dayText(date);
-  const connected = m.connected_on_date
-    ? `Connected on ${day}`
-    : `Did not operate as a connection on ${day}`;
+  const connected = tripDayText(date, m.on_date ?? "not_connected");
   return m.numbers_on_date
     ? `${connected}.`
     : `${connected}. The numbers asked for were not on these flights that day.`;
@@ -514,7 +513,7 @@ function MatchList({
                 <span>{historyText(lookup.history_month, m.month)}</span>
               ) : null}
               {m.small_sample ? <span>{smallSampleText("Worked", m.small_sample)}.</span> : null}
-              {!plain && lookup.date && m.connected_on_date !== null ? (
+              {!plain && lookup.date && m.on_date !== null ? (
                 <span>{onDateText(lookup.date, m)}</span>
               ) : null}
               <span>

@@ -246,12 +246,16 @@ _OFFSET_SQL = """(((f.arr_local - (hour(f.sched_arr) * 60 + minute(f.sched_arr))
                      + 1440 + 720) % 1440) - 720"""
 
 
-def _status_sql(end: dt.date) -> str:
-    """The day's matching status (rule 4), from ``out_dep``, ``latest`` and ``offset_min``."""
+def _status_sql(start: dt.date, end: dt.date) -> str:
+    """The day's matching status (rule 4), from ``out_dep``, ``earliest``, ``latest`` and
+    ``offset_min``. ``end_of_period``: the window reaches outside the data, so nothing is
+    known. Across the date line it can also begin before the first day (from Guam)."""
     return f"""
         CASE WHEN out_dep IS NOT NULL AND out_dep <= latest THEN 'connects'
              WHEN CAST(latest + to_minutes(CAST(offset_min AS INTEGER)) AS DATE)
                   > DATE '{end}' THEN 'end_of_period'
+             WHEN CAST(earliest + to_minutes(CAST(offset_min AS INTEGER)) AS DATE)
+                  < DATE '{start}' THEN 'end_of_period'
              ELSE 'not_connecting' END"""
 
 
@@ -317,7 +321,7 @@ def _lean_agg_hub(
     con.execute(
         f"""
         CREATE OR REPLACE TEMP TABLE _lean_s AS
-        SELECT cand_key, in_dep, in_arr, out_dep, out_arr, {_status_sql(end)} AS status
+        SELECT cand_key, in_dep, in_arr, out_dep, out_arr, {_status_sql(start, end)} AS status
         FROM _lean_m
         """
     )
@@ -366,7 +370,7 @@ def _match_hub(
         """
     )
     con.execute(
-        f"CREATE OR REPLACE TEMP TABLE _match AS SELECT *, {_status_sql(end)} AS status "
+        f"CREATE OR REPLACE TEMP TABLE _match AS SELECT *, {_status_sql(start, end)} AS status "
         "FROM _match_m"
     )
     for t in ("_match_inb", "_match_m"):

@@ -72,6 +72,26 @@ def test_thin_itineraries_carry_counts_and_no_rate(served: Path) -> None:
                 assert not it.faster_alternatives
 
 
+def test_days_that_are_not_counted_are_kept_apart(served: Path) -> None:
+    """specs/011 FR-009: scheduled but not counted, and reaching outside the data. Both agree
+    with the documents' own counts of left-out days, and neither is ever a counted day."""
+    con = duckdb.connect(str(served / "derived" / DATABASE_NAME), read_only=True)
+    rows = con.execute(
+        "SELECT itinerary_id, not_counted, outside FROM search_itineraries"
+    ).fetchall()
+    con.close()
+    its = {i.itinerary_id: i for d in documents(served).values() for i in d.route.itineraries}
+    assert {r[0] for r in rows} == set(its)
+    for itinerary_id, not_counted, outside in rows:
+        it = its[itinerary_id]
+        assert len(outside) == it.excluded_days.end_of_period
+        assert len(not_counted) <= it.excluded_days.quality
+        assert not set(it.daily.day_offset) & set(not_counted + outside)
+        assert not set(not_counted) & set(outside)
+    assert {tuple(r[1]) for r in rows if r[1]} == {(100,)}  # synthetic.NO_TIMES
+    assert any(r[2] for r in rows)
+
+
 def test_showcase_routes_match_the_published_files(served: Path) -> None:
     docs = documents(served)
     published = {

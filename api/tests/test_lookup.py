@@ -6,6 +6,8 @@ Fixture facts (tests/fixtures/build_fixture.py):
   insufficient data). The real one's inbound flew as DL2565 for its first 30 days.
 - DL8101 then DL8102 (SJC-LGA) has an outbound that leaves the day after the inbound.
 - DL8001 then DL8002 (MCO-BOS) also flew on days 300-309 without connecting.
+- On day 305 they were scheduled to connect, but actual times are missing.
+- DL8101 also flies on the last day; its outbound would leave after the period.
 - DL4444 is in the data on no covered slot; AF3584 is not in the data at all.
 """
 
@@ -48,7 +50,7 @@ def test_two_numbers_without_a_date(client: TestClient) -> None:
         ("outbound", "DL557"),
     ]
     assert real.legs[0].share_of_days < 1  # the number changed for 30 days
-    assert real.connected_on_date is None
+    assert real.on_date is None
     assert real.month is None
     assert [f.in_data for f in got.flights] == [True, True]
 
@@ -68,7 +70,7 @@ def test_matches_by_the_days_actual_number(client: TestClient) -> None:
     early = get(client, flights="DL2565,DL557", date="2024-07-03")
     assert early.outcome == "found"
     assert ids(early) == [REAL]
-    assert early.matches[0].connected_on_date is True
+    assert early.matches[0].on_date == "connected"
     assert early.matches[0].numbers_on_date is True
     # On those days the real itinerary did not fly DL1565: the copies that did are matched.
     assert REAL not in ids(get(client, flights="DL1565,DL557", date="2024-07-03"))
@@ -84,7 +86,7 @@ def test_an_old_number_after_the_change_does_not_deny_the_connection(client: Tes
     [m] = got.matches
     assert m.itinerary_id == REAL
     assert m.numbers_on_date is False
-    assert m.connected_on_date is True
+    assert m.on_date == "connected"
 
 
 def test_reversed_order_is_found_and_labelled(client: TestClient) -> None:
@@ -97,23 +99,47 @@ def test_reversed_order_is_found_and_labelled(client: TestClient) -> None:
 def test_overnight_outbound(client: TestClient) -> None:
     got = get(client, flights="DL8101,DL8102", date="2024-07-01")
     assert got.outcome == "found"
-    assert got.matches[0].connected_on_date is True
+    assert got.matches[0].on_date == "connected"
     assert got.matches[0].numbers_on_date is True
     assert got.matches[0].route_id == "SJC-LGA"
     # The outbound flight on 2 July belongs to the connection that left on 1 July.
     out = get(client, flights="DL8102", date="2024-07-02")
-    assert out.matches[0].connected_on_date is True
+    assert out.matches[0].on_date == "connected"
     assert out.matches[0].numbers_on_date is True
 
 
 def test_not_on_date(client: TestClient) -> None:
     got = get(client, flights="DL8001,DL8002", date="2025-04-27")  # day 300
     assert got.outcome == "not_on_date"
-    assert [m.connected_on_date for m in got.matches] == [False]
+    assert [m.on_date for m in got.matches] == ["not_connected"]
     assert [m.numbers_on_date for m in got.matches] == [True]
     assert got.matches[0].result.paired_days == 300
     day_before = get(client, flights="DL8001,DL8002", date="2025-04-26")
     assert day_before.outcome == "found"
+
+
+def test_a_day_without_actual_times_was_still_scheduled(client: TestClient) -> None:
+    """specs/011 FR-009: the day is not counted, which is not "did not connect"."""
+    for flights in ("DL8001,DL8002", "DL8001", "DL8002"):
+        got = get(client, flights=flights, date="2025-05-02")  # day 305
+        assert got.outcome == "found"
+        assert [m.on_date for m in got.matches] == ["not_counted"]
+
+
+@pytest.mark.parametrize("flights", ["DL8101,DL8102", "DL8101"])
+def test_a_day_that_ends_after_the_data_is_not_known(client: TestClient, flights: str) -> None:
+    got = get(client, flights=flights, date="2025-06-30")
+    assert got.outcome == "found"
+    assert [m.on_date for m in got.matches] == ["outside_data"]
+    # The outbound's number on 1 July 2025 is not in the data: nothing is said about it.
+    assert [m.numbers_on_date for m in got.matches] == [True]
+
+
+def test_a_day_that_begins_before_the_data_is_not_known(client: TestClient) -> None:
+    """DL8102 on the first day belongs to a connection that left the day before."""
+    got = get(client, flights="DL8102", date="2024-07-01")
+    assert got.outcome == "found"
+    assert [m.on_date for m in got.matches] == ["outside_data"]
 
 
 def test_date_outside_the_period_gives_the_same_month(client: TestClient) -> None:
@@ -123,7 +149,7 @@ def test_date_outside_the_period_gives_the_same_month(client: TestClient) -> Non
     for m in got.matches:
         assert m.month is not None
         assert m.month.month == "2025-03"
-        assert m.connected_on_date is None
+        assert m.on_date is None
         if m.month.status != "ok":
             assert m.month.rate is None
     early = get(client, flights="DL1565,DL557", date="2019-08-01")
@@ -215,6 +241,6 @@ def test_one_number_on_a_day_without_a_connection(client: TestClient, flights: s
     connection, which did not happen; never to the day before's."""
     got = get(client, flights=flights, date="2025-04-27")
     assert got.outcome == "not_on_date"
-    assert [m.connected_on_date for m in got.matches] == [False]
+    assert [m.on_date for m in got.matches] == ["not_connected"]
     before = get(client, flights=flights, date="2025-04-26")
     assert before.outcome == "found"

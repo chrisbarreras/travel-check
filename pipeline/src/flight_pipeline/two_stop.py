@@ -34,15 +34,13 @@ from flight_pipeline.api_models import (
     TwoStopParameters,
     TwoStopTrip,
 )
-from flight_pipeline.config import Feasibility, Itineraries
+from flight_pipeline.config import Config, Itineraries
 from flight_pipeline.feasibility import classify, daily_slack, flight_instances
 from flight_pipeline.itineraries import match_connections
 from flight_pipeline.serve import ServeMeta
 from flight_pipeline.serve_search import day_mask, insert_rows, mask_count, period_days
 from flight_pipeline.showcase.models import AirportInfo, DataPeriod
 
-MIN_SOLD_PASSENGERS = 10
-MONTH_MIN_DAYS = 20
 SOLD_FILE = "sold_two_stop.parquet"
 TWO_STOP_TABLES = ("two_stop_trips", "two_stop_slots")
 _SCALE = 1_000_000
@@ -50,15 +48,13 @@ _SCALE = 1_000_000
 _OUTSIDE = "schedule IN ('start_of_period', 'end_of_period')"
 
 
-def parameters_for(
-    rules: Itineraries, feasibility: Feasibility, month_min_days: int = MONTH_MIN_DAYS
-) -> TwoStopParameters:
+def parameters_for(cfg: Config) -> TwoStopParameters:
     return TwoStopParameters(
-        min_sold_passengers=MIN_SOLD_PASSENGERS,
-        recurrence_threshold=rules.recurrence_threshold,
-        min_sample_days=feasibility.min_sample_days,
-        month_min_days=month_min_days,
-        boarding_cutoff_min=feasibility.boarding_cutoff_min,
+        min_sold_passengers=cfg.two_stop.min_sold_passengers,
+        recurrence_threshold=cfg.itineraries.recurrence_threshold,
+        min_sample_days=cfg.feasibility.min_sample_days,
+        month_min_days=cfg.insights.monthly_min_sample,
+        boarding_cutoff_min=cfg.feasibility.boarding_cutoff_min,
     )
 
 
@@ -71,7 +67,11 @@ def _slot_part(slot: str) -> str:
 
 
 def build_candidates(
-    con: duckdb.DuckDBPyConnection, slots: str, sold: str, rules: Itineraries
+    con: duckdb.DuckDBPyConnection,
+    slots: str,
+    sold: str,
+    rules: Itineraries,
+    min_sold_passengers: int,
 ) -> None:
     """``_ts_cand`` (one row per slot triple of a sold routing) and ``_ts_conn`` (the distinct
     connections they use, as ``match_connections`` reads them)."""
@@ -125,7 +125,7 @@ def build_candidates(
                 AND a.marketing_airline = r.airline1
         JOIN s b ON b.origin = r.stop1 AND b.dest = r.stop2 AND b.marketing_airline = r.airline2
         JOIN s c ON c.origin = r.stop2 AND c.dest = r.dest AND c.marketing_airline = r.airline3
-        WHERE r.passengers >= {MIN_SOLD_PASSENGERS}
+        WHERE r.passengers >= {int(min_sold_passengers)}
           AND r.origin <> r.stop2 AND r.origin <> r.dest AND r.stop1 <> r.dest
         """
     )
@@ -243,7 +243,7 @@ def build_trips(
     """Every covered two-stop trip, sorted by id."""
     span = (period.start, period.end)
     n_days = period_days(period)
-    build_candidates(con, slots, sold, rules)
+    build_candidates(con, slots, sold, rules, params.min_sold_passengers)
     build_days(
         con,
         flights=flights,

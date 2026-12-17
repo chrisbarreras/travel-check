@@ -351,7 +351,7 @@ class HubPool(_Model):
 NotCoveredReason = Literal[
     "no_meeting_airport",
     "returns_to_origin",
-    "hub_not_analyzed",
+    "no_covered_connections_there",
     "airlines_not_paired",
     "leaves_before_arrival",
     "layover_outside_limits",
@@ -366,7 +366,6 @@ class UncoveredPair(_Model):
     first: FlightRecord
     second: FlightRecord
     hub: Iata | None
-    analyzed_hubs: list[Iata]
     layover_min: NonNegInt | None
     # How long before the first flight's arrival the second usually leaves (review round 3).
     leaves_early_min: Annotated[int, Field(ge=1, lt=720)] | None
@@ -388,13 +387,15 @@ class UncoveredPair(_Model):
             raise ValueError("leaves_early_min is set exactly for leaves_before_arrival")
         if (self.layover_min is None) != (self.reason == "no_meeting_airport" or early):
             raise ValueError("layover_min is set exactly when there is a layover at the hub")
-        if self.analyzed_hubs != sorted(set(self.analyzed_hubs)):
-            raise ValueError("analyzed_hubs must be sorted and unique")
-        if self.reason == "hub_not_analyzed" and self.hub in self.analyzed_hubs:
-            raise ValueError("hub_not_analyzed needs a hub outside analyzed_hubs")
         if (self.hub_pool is not None) != (self.reason == "not_sold_or_rare"):
             raise ValueError("hub_pool is set exactly for not_sold_or_rare")
         return self
+
+
+# What is known about a trip on one past day (specs/010, specs/011 FR-009): scheduled to
+# connect and counted; scheduled but not counted (actual times missing); part of it outside
+# the data; not scheduled to connect. Never whether it worked.
+TripDay = Literal["connected", "not_counted", "outside_data", "not_connected"]
 
 
 class LookupMatch(_Model):
@@ -412,9 +413,9 @@ class LookupMatch(_Model):
     layover_min: NonNegInt
     result: Rate
     legs: list[MatchedLeg]
-    # With a date in the period: whether the itinerary connected that day (its paired days),
-    # and whether its flights carried the asked numbers that day (review round 1).
-    connected_on_date: bool | None
+    # With a date in the period: what is known about that day, and whether the flights
+    # carried the asked numbers.
+    on_date: TripDay | None
     numbers_on_date: bool | None
     month: MonthRate | None
     # From the small-sample floor up to the minimum sample (specs/008).
@@ -492,14 +493,16 @@ class Lookup(_Model):
         if self.total_matches < len(self.matches):
             raise ValueError("total_matches must count every match")
         for m in self.matches + self.using_either:
-            if (m.connected_on_date is not None) != (self.date_in_period is True):
-                raise ValueError("connected_on_date is set exactly for a date in the period")
+            if (m.on_date is not None) != (self.date_in_period is True):
+                raise ValueError("on_date is set exactly for a date in the period")
             if (m.numbers_on_date is not None) != (self.date_in_period is True):
                 raise ValueError("numbers_on_date is set exactly for a date in the period")
             if (m.month is not None) != (self.date_in_period is False):
                 raise ValueError("month is set exactly for a date outside the period")
-        if self.outcome == "not_on_date" and any(m.connected_on_date for m in self.matches):
-            raise ValueError("not_on_date matches did not connect that day")
+        if self.outcome == "not_on_date" and any(
+            m.on_date != "not_connected" for m in self.matches
+        ):
+            raise ValueError("not_on_date matches were not scheduled to connect that day")
         if [r.flight for r in self.records] != self.flights:
             raise ValueError("records must follow flights")
         if self.not_covered is not None and (
@@ -699,7 +702,6 @@ class TwoStopRoute(_Model):
 # What the data says about a trip on one day of the period: it was scheduled to connect and is
 # counted; it was, but a flight's actual times are missing; a later flight is dated outside the
 # period, so nothing is known; or the flights were not scheduled to connect.
-TwoStopDay = Literal["connected", "not_counted", "outside_data", "not_connected"]
 
 
 class TwoStopMatch(_Model):
@@ -708,7 +710,7 @@ class TwoStopMatch(_Model):
     number_shares: Annotated[
         list[Annotated[float, Field(gt=0.0, le=1.0)]], Field(min_length=3, max_length=3)
     ]
-    on_date: TwoStopDay | None
+    on_date: TripDay | None
     numbers_on_date: bool | None
 
 

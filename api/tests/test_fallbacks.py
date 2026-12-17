@@ -47,14 +47,12 @@ def test_no_meeting_airport(client: TestClient) -> None:
     assert len(got.alternatives) <= 5
 
 
-def test_hub_not_analyzed(client: TestClient) -> None:
+def test_no_covered_connections_there(client: TestClient) -> None:
     nc = get(client, "DL7011,DL7012").not_covered
     assert nc is not None
-    assert nc.reason == "hub_not_analyzed"
+    assert nc.reason == "no_covered_connections_there"
     assert nc.hub == "MEM"
     assert nc.layover_min == 60
-    assert "MEM" not in nc.analyzed_hubs
-    assert "ATL" in nc.analyzed_hubs
 
 
 def test_layover_outside_limits(client: TestClient) -> None:
@@ -264,7 +262,7 @@ def test_alternatives_say_nothing_about_the_day(client: TestClient, date: str) -
     got = get(client, "DL7001,DL7002", date)
     assert got.alternatives
     for m in got.alternatives:
-        assert m.connected_on_date is None
+        assert m.on_date is None
         assert m.numbers_on_date is None
         assert (m.month is not None) == (date == "2026-03-14")
     # Records and the reason are full-period: the same as without a date.

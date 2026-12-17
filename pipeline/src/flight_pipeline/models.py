@@ -469,7 +469,7 @@ class CurationMeta(_Model):
 
 
 class AirlineCoverage(_Model):
-    """Itineraries built through the selected hubs, and sampled DB1B passengers on sold
+    """Itineraries built through any connecting airport, and sampled DB1B passengers on sold
     same-airline routings through them, per marketing airline."""
 
     airline: Airline
@@ -554,7 +554,8 @@ class HubSelectionMeta(_Model):
     """derived hub_selection.json."""
 
     pool: list[str]
-    selected: list[str]
+    selected: list[str]  # the main hubs, described in the report; they limit nothing
+    connecting: list[str]  # every airport with a sold routing: trips are built through these
     unmet_constraints: list[str]
     median_weather_share: Share
 

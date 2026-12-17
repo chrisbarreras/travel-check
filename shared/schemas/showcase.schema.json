@@ -1281,16 +1281,6 @@
           "minimum": 0,
           "type": "integer"
         },
-        "connected_on_date": {
-          "anyOf": [
-            {
-              "type": "boolean"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
         "dep_local_min": {
           "maximum": 1439,
           "minimum": 0,
@@ -1338,6 +1328,22 @@
             }
           ]
         },
+        "on_date": {
+          "anyOf": [
+            {
+              "enum": [
+                "connected",
+                "not_counted",
+                "outside_data",
+                "not_connected"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "origin": {
           "pattern": "^[A-Z0-9]{3}$",
           "type": "string"
@@ -1373,7 +1379,7 @@
         "layover_min",
         "result",
         "legs",
-        "connected_on_date",
+        "on_date",
         "numbers_on_date",
         "month",
         "small_sample"
@@ -2875,13 +2881,6 @@
       "additionalProperties": false,
       "description": "Why two flights in the data form no covered itinerary, with the facts (D22).",
       "properties": {
-        "analyzed_hubs": {
-          "items": {
-            "pattern": "^[A-Z0-9]{3}$",
-            "type": "string"
-          },
-          "type": "array"
-        },
         "first": {
           "$ref": "#/$defs/FlightRecord"
         },
@@ -2941,7 +2940,7 @@
           "enum": [
             "no_meeting_airport",
             "returns_to_origin",
-            "hub_not_analyzed",
+            "no_covered_connections_there",
             "airlines_not_paired",
             "leaves_before_arrival",
             "layover_outside_limits",
@@ -2958,7 +2957,6 @@
         "first",
         "second",
         "hub",
-        "analyzed_hubs",
         "layover_min",
         "leaves_early_min",
         "min_connection_min",

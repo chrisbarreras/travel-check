@@ -15,7 +15,15 @@ import { dayOffsetText, duration, localTime, percentOf, periodText } from "../fo
 import { airlineName } from "../format/airlines";
 import { FlightRecordsView } from "./fallbacks";
 import type { Flight } from "./parse";
-import { dayText, historyText, monthName, notInData, shareText, TWO_STOP_ANCHOR } from "./text";
+import {
+  dayText,
+  historyText,
+  monthName,
+  notInData,
+  shareText,
+  tripDayText,
+  TWO_STOP_ANCHOR,
+} from "./text";
 import { type Missing, missingReason } from "./useSearch";
 
 const days = (n: number) => `${String(n)} ${n === 1 ? "day" : "days"}`;
@@ -34,16 +42,9 @@ function tripRate(t: TwoStopTrip, period: string): string {
     : `the whole trip worked on ${String(percentOf(t.count_worked, t.paired_days))}% of ${days(t.paired_days)}, ${period}`;
 }
 
-/** Whether the flights were scheduled to connect on the asked day, and under these numbers. The
- * service does not say how the day went, and neither may this text (constitution I). */
+/** Whether the flights were scheduled to connect on the asked day, and under these numbers. */
 function onDate(date: string, m: TwoStopMatch): string {
-  const day = dayText(date);
-  const connected = {
-    connected: `The flights were scheduled to connect on ${day}. Whether they did that day is not shown here`,
-    not_counted: `The flights were scheduled to connect on ${day}, but that day is not counted: a flight’s actual times are missing`,
-    outside_data: `Not known for ${day}: part of the trip is outside the data period`,
-    not_connected: `The flights were not scheduled to connect on ${day}`,
-  }[m.on_date ?? "not_connected"];
+  const connected = tripDayText(date, m.on_date ?? "not_connected");
   return m.numbers_on_date
     ? `${connected}.`
     : `${connected}. The numbers asked for were not on all of these flights that day.`;

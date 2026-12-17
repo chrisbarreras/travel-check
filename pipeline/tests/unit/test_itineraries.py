@@ -18,7 +18,11 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from flight_pipeline.config import Itineraries
-from flight_pipeline.itineraries import bounds_allow, build_itineraries
+from flight_pipeline.itineraries import (
+    _status_sql,  # pyright: ignore[reportPrivateUsage]
+    bounds_allow,
+    build_itineraries,
+)
 from flight_pipeline.models import Itinerary, OdExclusions, validate_table
 from flight_pipeline.prepare.db1b import load_sold_routings
 from flight_pipeline.prepare.normalize import normalize_ontime
@@ -135,6 +139,29 @@ def test_end_of_period_day_is_excluded_not_counted(con: duckdb.DuckDBPyConnectio
         "SELECT connect_share, eligible_days FROM itineraries "
         "WHERE itinerary_id = 'CMH-ORD-PHX:AA2200+AA0030'"
     ).fetchone() == (1.0, 9)
+
+
+@pytest.mark.parametrize(
+    ("earliest", "latest", "out_dep", "status"),
+    [
+        ("2026-01-05 01:00", "2026-01-05 04:00", "2026-01-05 02:00", "connects"),
+        # Across the date line the connection is on the local day before the data begin.
+        ("2026-01-04 22:00", "2026-01-05 01:00", None, "end_of_period"),
+        ("2026-01-04 22:00", "2026-01-05 01:00", "2026-01-05 00:30", "connects"),
+        ("2026-01-05 00:00", "2026-01-05 03:00", "2026-01-05 09:00", "not_connecting"),
+        ("2026-01-14 20:00", "2026-01-14 23:00", None, "not_connecting"),
+        ("2026-01-14 22:00", "2026-01-15 01:00", None, "end_of_period"),
+    ],
+)
+def test_a_window_outside_the_data_is_not_known(
+    earliest: str, latest: str, out_dep: str | None, status: str
+) -> None:
+    row = duckdb.execute(
+        f"SELECT {_status_sql(*PERIOD)} FROM (SELECT ?::TIMESTAMP AS earliest, "
+        "?::TIMESTAMP AS latest, ?::TIMESTAMP AS out_dep, 0 AS offset_min)",
+        [earliest, latest, out_dep],
+    ).fetchone()
+    assert row == (status,)
 
 
 def test_same_operator_different_marketing_airlines_never_paired(

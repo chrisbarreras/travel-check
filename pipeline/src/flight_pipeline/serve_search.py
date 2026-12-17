@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import gzip
 import json
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from dataclasses import astuple, dataclass, fields
 from pathlib import Path
 from typing import Any
@@ -138,10 +138,29 @@ class SearchRow:
     month_paired: list[int]
     month_rate: list[float | None]
     paired_mask: bytes
+    not_counted: list[int]
+    outside: list[int]
+
+
+def other_days(con: duckdb.DuckDBPyConnection) -> dict[str, tuple[list[int], list[int]]]:
+    """Each itinerary's days that are scheduled but not counted, and those reaching outside
+    the data (specs/011 FR-009)."""
+    return {
+        str(i): ([int(d) for d in a], [int(d) for d in b])
+        for i, a, b in con.execute(
+            "SELECT itinerary_id, not_counted, outside FROM other_days"
+        ).fetchall()
+    }
 
 
 def search_row(
-    it: ShowcaseItinerary, route_id: str, slot_in: str, slot_out: str, n_days: int
+    it: ShowcaseItinerary,
+    route_id: str,
+    slot_in: str,
+    slot_out: str,
+    n_days: int,
+    not_counted: Sequence[int] = (),
+    outside: Sequence[int] = (),
 ) -> SearchRow:
     origin, dest = route_id.split("-")
     return SearchRow(
@@ -168,6 +187,8 @@ def search_row(
         month_paired=[m.paired_days for m in it.monthly],
         month_rate=[m.rate for m in it.monthly],
         paired_mask=day_mask(it.daily.day_offset, n_days),
+        not_counted=list(not_counted),
+        outside=list(outside),
     )
 
 
@@ -180,7 +201,8 @@ _DDL = (
     "airline VARCHAR, airline_out VARCHAR, dep_local_min INTEGER, arr_local_min INTEGER, "
     "layover_min INTEGER, hub_arr_local_min INTEGER, out_day_offset INTEGER, status VARCHAR, "
     "rate DOUBLE, paired_days INTEGER, count_feasible INTEGER, month_keys VARCHAR[], "
-    "month_status VARCHAR[], month_paired INTEGER[], month_rate DOUBLE[], paired_mask BLOB)",
+    "month_status VARCHAR[], month_paired INTEGER[], month_rate DOUBLE[], paired_mask BLOB, "
+    "not_counted INTEGER[], outside INTEGER[])",
     # specs/008-coverage-fallbacks research R1, R2
     "CREATE TABLE flight_records (airline VARCHAR, number INTEGER, origin VARCHAR, "
     "dest VARCHAR, scheduled_days INTEGER, on_time INTEGER, cancelled INTEGER, "
@@ -355,6 +377,7 @@ def build(
                 f"SELECT itinerary_id, inbound_slot, outbound_slot FROM {itineraries}"
             ).fetchall()
         }
+        others = other_days(con)
         search: list[tuple[Any, ...]] = []
         route_ids = [
             str(r)
@@ -369,7 +392,8 @@ def build(
                 if it.itinerary_id not in slot_of:
                     raise ValueError(f"{it.itinerary_id}: not in the itineraries table")
                 s_in, s_out = slot_of[it.itinerary_id]
-                search.append(astuple(search_row(it, route_id, s_in, s_out, n_days)))
+                other = others.get(it.itinerary_id, ([], []))
+                search.append(astuple(search_row(it, route_id, s_in, s_out, n_days, *other)))
             if progress is not None and n % 2000 == 0:
                 progress(f"serve-search: {n}/{len(route_ids)} routes read")
         search.sort(key=lambda r: r[0])

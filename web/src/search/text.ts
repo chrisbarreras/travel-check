@@ -1,5 +1,7 @@
 // Wording for search results (specs/007-route-search contracts/search-ui.md). Pure.
-import type { MonthRate } from "@contract";
+import type { LookupMatch, MonthRate } from "@contract";
+
+type TripDay = NonNullable<LookupMatch["on_date"]>;
 import { percentOf } from "../format";
 
 const MONTH_NAMES = [
@@ -31,7 +33,7 @@ const days = (n: number) => `${String(n)} ${n === 1 ? "day" : "days"}`;
 export function historyText(key: string, month: MonthRate | null | undefined): string {
   const head = `History for ${monthName(key)}:`;
   if (!month || month.status === "no_flights" || month.paired_days === 0) {
-    return `${head} it did not operate as a connection that month.`;
+    return `${head} no days counted that month.`;
   }
   if (month.status !== "ok" || month.rate === null) {
     return `${head} insufficient data (${days(month.paired_days)}).`;
@@ -58,6 +60,18 @@ export function notInData(period: string): string {
 }
 
 export const ACCEPTED_FORMS = "Use forms like DL 988, DL988 or Delta 988, one to three flights.";
+
+/** What is known about a trip on one past day. The service does not say how the day went, and
+ * neither may this text (constitution I; specs/011 FR-009, FR-010). */
+export const tripDayText = (date: string, state: TripDay): string => {
+  const day = dayText(date);
+  return {
+    connected: `The flights were scheduled to connect on ${day}. Whether they did that day is not shown here`,
+    not_counted: `The flights were scheduled to connect on ${day}, but that day is not counted: a flight’s actual times are missing`,
+    outside_data: `Not known for ${day}: part of the trip is outside the data period`,
+    not_connected: `The flights were not scheduled to connect on ${day}`,
+  }[state];
+};
 
 /**
  * Small-sample feedback (specs/008 FR-008, constitution I): counts, labelled as too few for a

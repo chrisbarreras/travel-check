@@ -82,6 +82,9 @@ def test_search_row_copies_the_document() -> None:
     assert row.month_paired == [40, 5, 0]
     assert row.month_rate == [0.75, None, None]
     assert row.paired_mask == day_mask(range(40), 365)
+    assert (row.not_counted, row.outside) == ([], [])
+    with_days = search_row(it, "LIT-LGA", "SIN", "SOUT", 365, [41], [364])
+    assert (with_days.not_counted, with_days.outside) == ([41], [364])
 
 
 def test_search_row_insufficient_data() -> None:

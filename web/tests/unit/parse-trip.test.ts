@@ -163,6 +163,12 @@ describe("the check link (FR-011)", () => {
     expect(checkLink(parseTrip("DL988"))).toBe("?flights=DL988");
   });
 
+  it("keeps two equal numbers as two flights (specs/011 FR-012)", () => {
+    const link = parseCheckLink("?flights=UA708,UA708");
+    expect(link.flights.map(flightCode)).toEqual(["UA708", "UA708"]);
+    expect(checkLink(link)).toBe("?flights=UA708,UA708");
+  });
+
   it("reads lower case and spaces", () => {
     expect(parseCheckLink("?flights=dl988,%20dl1497").flights.map(flightCode)).toEqual([
       "DL988",

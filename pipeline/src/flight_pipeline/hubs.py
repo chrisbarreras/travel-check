@@ -153,6 +153,19 @@ def candidate_metrics(
     return out
 
 
+def connecting_airports(
+    con: duckdb.DuckDBPyConnection, sold: str, min_passengers: int
+) -> list[str]:
+    """Every airport with a routing at the sold minimum: one-stop trips are built through
+    these (ADR-0020). The selected hubs only describe the network."""
+    return [
+        str(h)
+        for (h,) in con.execute(
+            f"SELECT DISTINCT hub FROM {sold} WHERE passengers >= ? ORDER BY hub", [min_passengers]
+        ).fetchall()
+    ]
+
+
 def count_eligible(
     con: duckdb.DuckDBPyConnection, itineraries: str, pool: Sequence[str]
 ) -> dict[str, int]:

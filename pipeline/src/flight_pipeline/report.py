@@ -149,7 +149,7 @@ def airline_section(rows: Sequence[AirlineCoverage], *, recurrence_threshold: fl
     return "\n\n".join(
         [
             "## Airlines covered",
-            "Itineraries through the selected hubs by marketing airline (inbound flight), "
+            "Itineraries through any connecting airport by marketing airline (inbound flight), "
             "next to the sampled DB1B passengers on sold routings through the same hubs with "
             "one airline on both legs.",
             table(
@@ -195,7 +195,7 @@ def od_section(
     parts = [
         "## Origin/destination pairs",
         "Pairs are chosen from the data: candidates have at least two qualifying itineraries "
-        "through the selected hubs and are ranked by their number of comparable itinerary "
+        "through any connecting airport and are ranked by their number of comparable itinerary "
         "pairs (same origin and destination, scheduled travel time and departure time close "
         "together).",
         body,

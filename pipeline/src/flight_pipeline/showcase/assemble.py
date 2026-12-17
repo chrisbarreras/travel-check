@@ -93,7 +93,7 @@ def data_period(cfg: Config) -> DataPeriod:
     return DataPeriod(
         start=cfg.period.dates()[0],
         end=cfg.period.dates()[1],
-        db1b_quarters=[f"{y}-{q}" for y, q in cfg.period.quarters()],
+        db1b_quarters=list(cfg.sources.db1b.quarters),
     )
 
 
@@ -396,7 +396,7 @@ def slot_times(
 def sold_same_airline(
     con: duckdb.DuckDBPyConnection, sold: str, hubs: Sequence[str]
 ) -> dict[str, int]:
-    """Sampled DB1B passengers on sold same-airline routings through the selected hubs."""
+    """Sampled DB1B passengers on sold same-airline routings through any connecting airport."""
     if not hubs:
         return {}
     listed = ", ".join(f"'{h}'" for h in hubs)
@@ -410,7 +410,7 @@ def sold_same_airline(
 def routings_at_minimum(
     con: duckdb.DuckDBPyConnection, sold: str, hubs: Sequence[str], minimum: int
 ) -> dict[str, int]:
-    """Sold same-airline routings through the selected hubs with at least ``minimum``
+    """Sold same-airline routings through any connecting airport with at least ``minimum``
     sampled passengers, per airline (the sold-routing rule, ADR-0013)."""
     if not hubs:
         return {}

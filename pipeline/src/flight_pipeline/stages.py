@@ -36,6 +36,7 @@ from flight_pipeline.hubs import (
     assign_roles,
     candidate_metrics,
     candidate_pool,
+    connecting_airports,
     count_eligible,
     select_hubs,
 )
@@ -232,6 +233,9 @@ def stage_select_hubs(con: duckdb.DuckDBPyConnection, cfg: Config) -> str:
         {
             "pool": pool,
             "selected": result.selected,
+            "connecting": connecting_airports(
+                con, "sold_routings", cfg.itineraries.min_sold_passengers
+            ),
             "unmet_constraints": result.unmet,
             "median_weather_share": round(result.median_weather_share, 6),
         },
@@ -242,10 +246,10 @@ def stage_select_hubs(con: duckdb.DuckDBPyConnection, cfg: Config) -> str:
 
 
 def stage_build(con: duckdb.DuckDBPyConnection, cfg: Config) -> str:
-    """Itineraries through the selected hubs and the origin/destination pair selection."""
+    """Itineraries through every connecting airport and the origin/destination pair selection."""
     load_flights(con, cfg)
     hub_meta = read_json(derived(cfg, "hub_selection.json"), HubSelectionMeta)
-    hubs, pool = hub_meta["selected"], hub_meta["pool"]
+    hubs, pool = hub_meta["connecting"], hub_meta["pool"]
     load_slots(con, cfg)
     nonstop_medians(con, "flights", cfg.period.dates(), "nonstop")
     write_table(con, "nonstop", derived(cfg, "nonstop.parquet"), NonstopMedian, ["origin", "dest"])
@@ -297,7 +301,7 @@ def stage_build(con: duckdb.DuckDBPyConnection, cfg: Config) -> str:
     n_it = con.execute("SELECT count(*) FROM itineraries").fetchone()
     note = f"; {'; '.join(shortfalls)}" if shortfalls else ""
     return (
-        f"built {n_it[0] if n_it else 0} itineraries through {len(hubs)} hubs; "
+        f"built {n_it[0] if n_it else 0} itineraries through {len(hubs)} connecting airports; "
         f"selected {len(chosen)} origin/destination pairs "
         f"({sum(r.regional_origin for r in chosen)} regional){note}"
     )
@@ -399,7 +403,7 @@ def stage_analyze(con: duckdb.DuckDBPyConnection, cfg: Config) -> str:
     """Daily outcomes and results for every scenario, comparable pairs with paired-bootstrap
     intervals, assumption-sensitivity flags and showcase examples."""
     load_flights(con, cfg)
-    hubs = read_json(derived(cfg, "hub_selection.json"), HubSelectionMeta)["selected"]
+    hubs = read_json(derived(cfg, "hub_selection.json"), HubSelectionMeta)["connecting"]
     od_rows = read_models(con, derived(cfg, "od_selection.parquet"), OdSelection)
     pairs = [(r.origin, r.dest) for r in od_rows if r.selected]
     read_table(con, derived(cfg, "itineraries.parquet"), "itineraries")
@@ -759,7 +763,7 @@ def stage_publish(con: duckdb.DuckDBPyConnection, cfg: Config, config_path: Path
         con, derived(cfg, "sensitivity_scenarios.parquet"), SensitivityScenario
     )
     nonstop = read_models(con, derived(cfg, "nonstop.parquet"), NonstopMedian)
-    hubs = read_json(derived(cfg, "hub_selection.json"), HubSelectionMeta)["selected"]
+    hubs = read_json(derived(cfg, "hub_selection.json"), HubSelectionMeta)["connecting"]
     for name in (
         "flights",
         "sold_routings",
@@ -1196,9 +1200,7 @@ def stage_report(
         else None
     )
     con.execute("CREATE OR REPLACE TEMP TABLE _sel_hubs (hub VARCHAR)")
-    con.executemany(
-        "INSERT INTO _sel_hubs VALUES (?)", [(s.airport,) for s in selection if s.selected]
-    )
+    con.executemany("INSERT INTO _sel_hubs VALUES (?)", [(h,) for h in hub_meta["connecting"]])
     coverage = airline_coverage(
         [i.airline_in for i in itineraries],
         {
@@ -1214,8 +1216,8 @@ def stage_report(
     finding = Finding(
         ontime_period_start=period_start,
         ontime_period_end=period_end,
-        t100_period_start=period_start,
-        t100_period_end=period_end,
+        t100_period_start=cfg.sources.t100.period.dates()[0],
+        t100_period_end=cfg.sources.t100.period.dates()[1],
         db1b_quarters=list(db1b["quarters"]),
         db1b_unknown_airline_share=float(db1b["unknown_airline_share"]),
         db1b_unmapped_airlines=unmapped,

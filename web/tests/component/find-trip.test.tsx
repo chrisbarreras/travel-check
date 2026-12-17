@@ -251,7 +251,23 @@ describe("paste flight numbers (US2)", () => {
     open("/");
     await paste("DL8001 DL8002 2025-04-27");
     expect(
-      await screen.findByText(/did not operate as a connection on Sun, Apr 27, 2025/),
+      await screen.findByText(/scheduled to connect on Sun, Apr 27, 2025\. The result over/),
+    ).toBeInTheDocument();
+  });
+
+  it("says when a day was scheduled but is not counted (specs/011 FR-009)", async () => {
+    open("/");
+    await paste("DL8001 DL8002 2025-05-02");
+    expect(
+      await screen.findByText(/scheduled to connect on Fri, May 2, 2025, but that day is not/),
+    ).toBeInTheDocument();
+  });
+
+  it("says when part of the day's trip is outside the data", async () => {
+    open("/");
+    await paste("DL8101 DL8102 2025-06-30");
+    expect(
+      await screen.findByText(/Not known for Mon, Jun 30, 2025: part of the trip is outside/),
     ).toBeInTheDocument();
   });
 
@@ -296,22 +312,22 @@ describe("paste flight numbers (US2)", () => {
 });
 
 describe("review round 1", () => {
-  it("says the itinerary connected under other numbers, never that it did not", async () => {
+  it("says the itinerary was scheduled under other numbers, never that it did not", async () => {
     open("/");
     await paste("DL2565 DL557 2024-09-15");
     expect(
       await screen.findByText(
-        /Connected on Sun, Sep 15, 2024\. The numbers asked for were not on these flights/,
+        /were scheduled to connect on Sun, Sep 15, 2024\. Whether they did that day is not shown here\. The numbers asked for were not on these flights/,
       ),
     ).toBeInTheDocument();
-    expect(findTrip()).not.toHaveTextContent(/did not operate as a connection/);
+    expect(findTrip()).not.toHaveTextContent(/not scheduled to connect/);
   });
 
   it("an outbound flight on a day without a connection is not credited to the day before", async () => {
     open("/");
     await paste("DL8002 2025-04-27");
     expect(
-      await screen.findByText(/did not operate as a connection on Sun, Apr 27, 2025/),
+      await screen.findByText(/scheduled to connect on Sun, Apr 27, 2025\. The result over/),
     ).toBeInTheDocument();
   });
 
@@ -412,11 +428,11 @@ describe("coverage fallbacks (specs/008)", () => {
     expect(screen.getByText(/Covered itineraries from LIT to LGA/)).toBeInTheDocument();
   });
 
-  it("says a hub is not analyzed", async () => {
+  it("says that no connection is covered at an airport", async () => {
     open("/");
     await paste("DL7011 DL7012");
     expect(
-      await screen.findByText(/meet at MEM, but connections there are not analyzed/),
+      await screen.findByText(/meet at MEM, but no connection there is covered/),
     ).toBeInTheDocument();
     expect(screen.queryByText(/Similar connections/)).toBeNull();
   });
@@ -632,7 +648,7 @@ describe("coverage fallbacks, review round 2 (specs/008)", () => {
     const heading = await screen.findByText(/Covered itineraries from LIT to LGA/);
     const list = heading.nextElementSibling;
     if (!(list instanceof HTMLElement)) throw new Error("the alternatives list");
-    expect(list).not.toHaveTextContent(/Connected on|Did not operate|numbers asked for/);
+    expect(list).not.toHaveTextContent(/scheduled to connect|numbers asked for/);
   });
 
   it("labels alternatives' month history outside the period, not as a forecast", async () => {

@@ -78,7 +78,7 @@ def test_committed_disruption_notes_load() -> None:
     cfg = load_config(CONFIG_PATH)
     notes = load_disruption_notes(NOTES_PATH, cfg.period.dates())
     ids = [n.note_id for n in notes]
-    assert "crowdstrike-2024-07" in ids
+    assert "faa-flight-reductions-2025-11" in ids
     assert [(n.start, n.note_id) for n in notes] == sorted((n.start, n.note_id) for n in notes)
     assert all(n.source_url.startswith("https://") for n in notes)
 

@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 import duckdb
-from flight_pipeline.api_models import AirportList, CoveredAirport, CoveredRoute, TwoStopDay
+from flight_pipeline.api_models import AirportList, CoveredAirport, CoveredRoute, TripDay
 from flight_pipeline.serve import ServeMeta, read_meta, validate_database
 from flight_pipeline.serve_search import SEARCH_COLUMNS, mask_has
 
@@ -34,7 +34,7 @@ class TripMatch:
 
     document: str
     shares: tuple[float, float, float]
-    on_date: TwoStopDay | None
+    on_date: TripDay | None
     numbers: bool
 
 
@@ -188,7 +188,7 @@ class Store:
         out: list[TripMatch] = []
         for document, s1, s2, s3, offset2, offset3, paired, excluded, open_days in rows:
             legs = (slots[0][s1], slots[1][s2], slots[2][s3])
-            on_date: TwoStopDay | None = None
+            on_date: TripDay | None = None
             numbers = False
             if day is not None:
                 if mask_has(bytes(paired), day):
@@ -244,7 +244,7 @@ class Store:
         )
         return (0, 0, 0) if row is None else (int(row[0]), int(row[1]), int(row[2]))
 
-    def analyzed_hubs(self) -> list[str]:
+    def connecting_airports(self) -> list[str]:
         if self._hubs is None:
             self._hubs = sorted(
                 str(h)

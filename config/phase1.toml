@@ -12,31 +12,34 @@ derived_dir = "data/derived/phase1"
 reports_dir = "reports/phase1"
 
 [period]
-# One period for every source (amendment 1, research R11): 12 months in whole quarters.
-start = "2024-07"                 # inclusive, YYYY-MM
-end   = "2025-06"
+# The on-time data's 12 months, so every rate's (specs/011-more-data, ADR-0020).
+start = "2025-11"                 # inclusive, YYYY-MM
+end   = "2026-10"
 
 [sources.ontime]
 url_pattern = "https://www.transtats.bts.gov/PREZIP/On_Time_Marketing_Carrier_On_Time_Performance_Beginning_January_2018_{year}_{month}.zip"
 overrides = {}                    # "YYYY-MM" = "full URL" for irregular file names
 
 [sources.ontime.checksums]
-# sha256 of each monthly zip, pinned after first download (task T083)
-"2024-07" = "b1b2dac29ad2d1e3bc52d5151ca43b1ee0d3e0e1c2a941b974f68bef3dd186ad"
-"2024-08" = "1ca5f66b20a55ab993e10f51ce8c652abd4f56336dc77e8c6b6e86e7c33c6b8e"
-"2024-09" = "c88adb575631d9a64def7b353916203cf4ca621ab08a5c72595320c9b2959558"
-"2024-10" = "163f6d93d0c4d2e7f6b5d78dfa35e68f462125de16dcb4fc34a80b897c7bf62b"
-"2024-11" = "e4fc261ea95a7e32d9d6bff8dc22eec53dca752f786f4edc13b5c27f48e88105"
-"2024-12" = "86b6fccb118ac9c8df435b9aeb674f1053873d48cf958248457d03557c263a3f"
-"2025-01" = "0feaabdbc9e4bd851ef717f342678cdcc5ea0822dd706359aab030bb1a5d1c24"
-"2025-02" = "080ad48e2826a6b4c3f39690f75a08dea9ad4e0831ff82958656cdb61693dd15"
-"2025-03" = "ad3f46a598bd529588bfcc004731b893b27999a681804a07a3841b2904d66d48"
-"2025-04" = "88b88ae1a9b49a03cb82c835481ac8dcf86ff2d378614655638889866767608f"
-"2025-05" = "261fb75b956abedca34a27db3ae7221437e1a2ce349b5ee9a49ec267d7555b29"
-"2025-06" = "0cb4038a49962ab92cba33f9840a8eec9671ef19a5afeedfa27998984476b609"
+# sha256 of each monthly zip, pinned after first download
+"2025-11" = "858ba018a0f4bea73b140a4052586b492c3790300f5726851593ab3161d26eba"
+"2025-12" = "5597d2d99bc2c2ca92bad7837effe853cac07126e9447498db7bbfb25b834522"
+"2026-01" = "120ee1cdf2f0958db9a59adb7c275d7ad15aa0910e4daeaf2f2ed70972d3673c"
+"2026-02" = "b4675446c9a7b4073299a9c893c64af0d364a44cb0e1483909457ceac70c582e"
+"2026-03" = "d606ae6cb912eed1757f13e5540a41a8efe753df68285d685c92eb1b6d804b78"
+"2026-04" = "b1562f00f7eec5bcb3bdd5061eae10b0622c8a895ac3f03fdb832bcf258a28c0"
+"2026-05" = "8937678dc8cd5140102a626825e64911833ce80bc3b44d81a83c805779d6d44e"
+"2026-06" = "8344497b06cc052f0122c90d012a2e78d4308a7b3eec3cc105ce9199f02c8960"
+"2026-07" = "aecb70ee3235499a9c3965a99aa8c15b92d1b93045474c5ac21415ee198555c0"
+"2026-08" = "d58c747bec1014eb70e0ad3236e1fb3a66c0697d5f1ba8a3007f6f8d8cbeeba4"
+"2026-09" = "50c9121a8334e4bd83d8470418fc9c0f621471ff15385d3e86e028a00eae3d2f"
+"2026-10" = "d517456a856e7fa7851cca0bed8ff91e4a9d8fb7fdc750dbc498c60b1f128f98"
 
 [sources.db1b]
 url_pattern = "https://www.transtats.bts.gov/PREZIP/Origin_and_Destination_Survey_DB1BMarket_{year}_{quarter}.zip"
+# The latest four published quarters. They only decide which routings are sold; no rate
+# comes from them.
+quarters = ["2024-3", "2024-4", "2025-1", "2025-2"]
 
 [sources.db1b.checksums]
 # "YYYY-Q" = sha256 of each quarterly zip, pinned after first download (task T083)
@@ -46,8 +49,10 @@ url_pattern = "https://www.transtats.bts.gov/PREZIP/Origin_and_Destination_Surve
 "2025-2" = "e137271888e48ff2b6eb404d0f2ea532b3266aba64362249b42d05858ad87db2"
 
 [sources.t100]
-manual_file = "data/raw/t100/t100_segment.csv"   # used when scripted download fails
-checksum = "35fc4d07c70740e6c7369602a6f5668118fa2605e3df9ec9f1d6928b55e4af1f"  # sha256 of the combined CSV (2024-07 to 2025-06)
+# The latest 12 months in hand. They only rank airports for the choice of examples.
+period = { start = "2025-09", end = "2026-08" }
+manual_file = "data/raw/t100/t100_segment_2025-09_to_2026-08.csv"   # used when scripted download fails
+checksum = "b86a1737b575db079523bfa433454ab0529bca5078991d33b1b727a10b0c2710"  # sha256 of the combined CSV
 
 [timezones]
 # "IATA" = { tz = "America/...", source = "..." } for airports missing from airportsdata
@@ -143,3 +148,13 @@ disruption_file = "config/disruption_notes.toml"
 # The API database of every built itinerary (specs/006-risk-api research R2, R3).
 batch_origins = 8                 # origin airports per batch: bounds memory
 max_database_mb = 1024            # the stage fails above this size
+
+[search]
+# The search answers (specs/008-coverage-fallbacks).
+small_sample_floor = 5            # days; below it no counts are shown
+on_time_minutes = 15              # on time = fewer minutes late than this
+pool_min_itineraries = 3          # similar connections at a hub
+pool_min_days = 30
+
+[two_stop]
+min_sold_passengers = 10          # sampled DB1B passengers on the two-stop routing

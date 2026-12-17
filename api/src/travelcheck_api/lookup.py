@@ -26,6 +26,7 @@ from flight_pipeline.api_models import (
     MatchedLeg,
     SearchParameters,
     TimeOfDay,
+    TripDay,
     UncoveredPair,
 )
 from flight_pipeline.fallbacks import (
@@ -115,7 +116,7 @@ class FallbackStore(SearchStore, RecordStore, Protocol):
     """The reads of specs/008-coverage-fallbacks."""
 
     def pool_for(self, hub: str, band: str, time_of_day: str) -> tuple[int, int, int]: ...
-    def analyzed_hubs(self) -> list[str]: ...
+    def connecting_airports(self) -> list[str]: ...
     def route_rows(
         self, route_id: str, limit: int | None = None, *, rated: bool = False
     ) -> tuple[list[dict[str, Any]], int]: ...
@@ -191,8 +192,13 @@ def _month(row: dict[str, Any], key: str) -> MonthRate:
     )
 
 
-def _connected(row: dict[str, Any], day: int) -> bool:
-    return day >= 0 and mask_has(bytes(row["paired_mask"]), day)
+def _on_date(row: dict[str, Any], day: int) -> TripDay:
+    """What is known about the trip whose first flight is dated ``day`` (FR-009)."""
+    if day < 0 or day in row["outside"]:
+        return "outside_data"
+    if mask_has(bytes(row["paired_mask"]), day):
+        return "connected"
+    return "not_counted" if day in row["not_counted"] else "not_connected"
 
 
 @dataclass
@@ -202,9 +208,9 @@ class Candidate:
     row: dict[str, Any]
     legs: list[MatchedLeg]
     # With a date in the period: the asked numbers flew on the itinerary's flights that day,
-    # and the itinerary connected that day (its paired days; review round 1).
+    # and what is known about the itinerary that day.
     numbers_on_date: bool = False
-    connected: bool = False
+    on_date: TripDay | None = None
 
 
 def _code(airline: str, number: int) -> str:
@@ -222,6 +228,7 @@ def _pair(
     outbound on its own day, ``out_day_offset`` later) and whether the itinerary connected."""
     ins = {s.slot_id: s for s in store.slots_for(*first)}
     outs = {s.slot_id: s for s in store.slots_for(*second)}
+    n_days = (store.meta.period.end - store.meta.period.start).days + 1
     found: list[Candidate] = []
     for row in store.itineraries_on("slot_in", sorted(ins)):
         s_out = outs.get(row["slot_out"])
@@ -238,10 +245,12 @@ def _pair(
             ],
         )
         if day is not None:
-            c.numbers_on_date = mask_has(s_in.day_mask, day) and mask_has(
-                s_out.day_mask, day + int(row["out_day_offset"])
+            out_day = day + int(row["out_day_offset"])
+            # A flight dated outside the period says nothing about its number.
+            c.numbers_on_date = mask_has(s_in.day_mask, day) and (
+                not 0 <= out_day < n_days or mask_has(s_out.day_mask, out_day)
             )
-            c.connected = _connected(row, day)
+            c.on_date = _on_date(row, day)
         found.append(c)
     return found
 
@@ -264,7 +273,7 @@ def _single(store: SearchStore, flight: tuple[str, int], day: int | None) -> lis
             if day is not None:
                 c.numbers_on_date = mask_has(slot.day_mask, day)
                 start = day if role == "inbound" else day - int(row["out_day_offset"])
-                c.connected = _connected(row, start)
+                c.on_date = _on_date(row, start)
             found.append(c)
     return found
 
@@ -285,7 +294,7 @@ def _match(c: Candidate, day: Day | None, params: SearchParameters) -> LookupMat
         layover_min=r["layover_min"],
         result=_rate(r),
         legs=c.legs,
-        connected_on_date=c.connected if dated else None,
+        on_date=c.on_date if dated else None,
         numbers_on_date=c.numbers_on_date if dated else None,
         month=_month(r, day.month) if day is not None and day.month is not None else None,
         small_sample=(
@@ -390,7 +399,9 @@ def _not_covered(
     """The reason, from every leg of both numbers (research R4, review round 2), and whether
     its legs are in reverse of the asked order. ``params`` are the published ones: the
     builder's limits and partner pairs."""
-    return not_covered_from_legs(first, second, store.analyzed_hubs(), _pool(store, params), params)
+    return not_covered_from_legs(
+        first, second, store.connecting_airports(), _pool(store, params), params
+    )
 
 
 def _alternatives(
@@ -423,9 +434,7 @@ def _alternatives(
     # No statements about the day for flights nobody asked about (review round 2): an
     # alternative carries its month history outside the period, and nothing inside it.
     matches = _ordered(out, day, params)
-    return [
-        m.model_copy(update={"connected_on_date": None, "numbers_on_date": None}) for m in matches
-    ], total
+    return [m.model_copy(update={"on_date": None, "numbers_on_date": None}) for m in matches], total
 
 
 def lookup(store: SearchStore, flights: list[tuple[str, int]], date: dt.date | None) -> Lookup:
@@ -454,11 +463,12 @@ def lookup(store: SearchStore, flights: list[tuple[str, int]], date: dt.date | N
     using: list[LookupMatch] = []
     if found:
         # With a date: the itineraries whose flights carried the asked numbers that day; if
-        # none did, every match, each saying so. Found when one of them connected that day.
+        # none did, every match, each saying so. Found unless none was scheduled to connect.
         chosen = found
         if index is not None:
             chosen = [c for c in found if c.numbers_on_date] or found
-            outcome = "found" if any(c.connected for c in chosen) else "not_on_date"
+            off = all(c.on_date == "not_connected" for c in chosen)
+            outcome = "not_on_date" if off else "found"
         else:
             outcome = "found"
         matches = _ordered(chosen, day, params)

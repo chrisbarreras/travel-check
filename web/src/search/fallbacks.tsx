@@ -126,8 +126,8 @@ const REASONS: Readonly<Record<UncoveredPair["reason"], (nc: UncoveredPair) => s
     `${nc.second.flight_number} flies back from ${nc.hub ?? ""} to ${nc.first.origin}, where ${nc.first.flight_number} started: that is a round trip, not a one-stop itinerary.`,
   airlines_not_paired: (nc) =>
     `These flights meet at ${nc.hub ?? ""}, but they are sold by different airlines that are not analyzed as partners (${nc.first.flight_number.slice(0, 2)} and ${nc.second.flight_number.slice(0, 2)}), so connections between them are not covered.`,
-  hub_not_analyzed: (nc) =>
-    `These flights meet at ${nc.hub ?? ""}, but connections there are not analyzed. The analyzed hubs are ${nc.analyzed_hubs.join(", ")}.`,
+  no_covered_connections_there: (nc) =>
+    `These flights meet at ${nc.hub ?? ""}, but no connection there is covered: none is both sold as one ticket often enough in the ticket sample and flown on enough days.`,
   leaves_before_arrival: (nc) =>
     `${nc.second.flight_number} leaves ${nc.hub ?? ""} at ${localTime(nc.second.dep_local_min).text}, ${duration(nc.leaves_early_min ?? 0)} before ${nc.first.flight_number} arrives at ${localTime(nc.first.arr_local_min).text} (usual times), so they do not connect.`,
   layover_outside_limits: (nc) =>

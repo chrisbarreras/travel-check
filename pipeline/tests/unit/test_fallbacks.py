@@ -179,14 +179,13 @@ def test_not_covered_no_meeting_airport() -> None:
     assert nc.layover_min is None
 
 
-def test_not_covered_hub_not_analyzed() -> None:
+def test_not_covered_no_covered_connections_there() -> None:
     nc = not_covered(
         _rec("DL1", "LIT", "MEM", 360, 500), _rec("DL2", "MEM", "LGA", 560, 800), HUBS, _pool
     )
-    assert nc.reason == "hub_not_analyzed"
+    assert nc.reason == "no_covered_connections_there"
     assert nc.hub == "MEM"
     assert nc.layover_min == 60
-    assert nc.analyzed_hubs == HUBS
 
 
 @pytest.mark.parametrize(("dep", "layover"), [(520, 20), (800, 300)])
@@ -248,25 +247,23 @@ def test_partner_pairs_need_the_partner_minimum() -> None:
 
 
 def test_parameters_come_from_the_configuration() -> None:
-    from types import SimpleNamespace
-
+    from flight_pipeline.config import load_config
     from flight_pipeline.fallbacks import parameters_for
 
-    p = parameters_for(
-        SimpleNamespace(
-            min_connection_default_min=35,
-            min_connection_partner_min=50,
-            max_layover_min=200,
-            partners=[["AS", "AA"]],
-            min_connection_by_hub={"ATL": 40},
-        ),
-        min_sample_days=40,
+    cfg = load_config(Path(__file__).resolve().parents[3] / "config" / "phase1.toml")
+    assert parameters_for(cfg) == PARAMETERS  # the committed values
+    changed = cfg.model_copy(
+        update={
+            "search": cfg.search.model_copy(update={"small_sample_floor": 7}),
+            "feasibility": cfg.feasibility.model_copy(update={"min_sample_days": 40}),
+            "itineraries": cfg.itineraries.model_copy(
+                update={"min_connection_by_hub": {"ATL": 40}, "max_layover_min": 200}
+            ),
+        }
     )
-    assert p.min_sample_days == 40
+    p = parameters_for(changed)
+    assert (p.small_sample_floor, p.min_sample_days, p.max_layover_min) == (7, 40, 200)
     assert p.min_connection_by_hub == {"ATL": 40}
-    assert (p.min_connection_min, p.min_connection_partner_min, p.max_layover_min) == (35, 50, 200)
-    assert p.partners == [["AA", "AS"]]
-    assert p.small_sample_floor == PARAMETERS.small_sample_floor
 
 
 def _flights_con(rows: Sequence[tuple[str, int, str, str, int, int, int, int | None, bool, bool]]):  # type: ignore[no-untyped-def]

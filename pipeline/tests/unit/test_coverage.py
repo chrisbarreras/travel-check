@@ -22,7 +22,7 @@ def test_major_network_without_itineraries_is_named_with_a_reason() -> None:
     rows = {r.airline: r for r in airline_coverage(["DL"], {"DL": 500, "WN": 300}, MAJORS)}
     assert "sells" in rows["WN"].note  # sold through the hubs, but no regular connection
     assert rows["UA"].itineraries == 0
-    assert "no sold" in rows["UA"].note  # nothing sold through the selected hubs
+    assert "no sold" in rows["UA"].note  # nothing sold through any connecting airport
     assert rows["DL"].note == ""
 
 
@@ -48,7 +48,7 @@ def test_subset_names_airlines_with_itineraries_elsewhere() -> None:
     }
     assert rows["F9"].itineraries == 0
     assert rows["F9"].note == (
-        "has 49 itineraries through the selected hubs, none on the curated showcase routes"
+        "has 49 itineraries through any connecting airport, none on the curated showcase routes"
     )
     assert "sells" in rows["WN"].note  # no itinerary anywhere: the analysis reason stands
     assert rows["DL"].note == ""
@@ -62,7 +62,7 @@ def test_airline_below_the_sold_minimum_says_so() -> None:
         )
     }
     assert rows["NZ"].note == (
-        "sells connections through the selected hubs, but no routing reaches the minimum of "
+        "sells connections through any connecting airport, but no routing reaches the minimum of "
         "30 sampled passengers"
     )
     assert "recur and connect regularly" in rows["WN"].note
