@@ -67,7 +67,7 @@ describe("flight numbers", () => {
   it("keeps a number that flies twice when the flights are written as a list (D44)", () => {
     const through = ["UA708", "UA708", "UA564"];
     expect(codes("UA708, UA708, UA564")).toEqual(through);
-    expect(codes("UA 708 then United 708 and UA 564 on Mar 14, 2025")).toEqual(through);
+    expect(codes("UA 708 then UA 708 and UA 564 on Mar 14, 2025")).toEqual(through);
     const link = parseCheckLink("?flights=UA708,UA708,UA564&date=2025-03-14");
     expect(link.flights.map(flightCode)).toEqual(through);
     expect(checkLink(link)).toBe("?flights=UA708,UA708,UA564&date=2025-03-14");
@@ -76,6 +76,25 @@ describe("flight numbers", () => {
       "DL988",
       "DL1497",
     ]);
+  });
+
+  it("reads one flight written as name and code as one flight", () => {
+    expect(codes("Delta 988 (DL988)")).toEqual(["DL988"]);
+    expect(codes("DL988 / Delta 988")).toEqual(["DL988"]);
+    expect(codes("Delta 988 (DL 988) on 2025-03-14")).toEqual(["DL988"]);
+    expect(codes("Delta 988 (DL988), Delta 1497")).toEqual(["DL988", "DL1497"]);
+    expect(codes("DL988 (DL988), DL1497")).toEqual(["DL988", "DL1497"]);
+    expect(codes("DL988 DL988")).toEqual(["DL988"]);
+    expect(codes("Delta 988 (DL988), Delta 988, Delta 1497")).toEqual(["DL988", "DL1497"]);
+  });
+
+  it("reads a list of four in which one number flies both ways as two and two (D44)", () => {
+    const got = parseTrip("DL988, DL1497, DL1497, DL990");
+    expect(got.flights.map(flightCode)).toEqual(["DL988", "DL1497"]);
+    expect(got.extra.map(flightCode)).toEqual(["DL1497", "DL990"]);
+    // The same two flights written twice are two flights.
+    const twice = parseTrip("DL988 DL1497 DL988 DL1497");
+    expect([twice.flights.length, twice.extra.length]).toEqual([2, 0]);
   });
 
   it("reads four flights as two there and two back, and more as a trip of three (D42)", () => {

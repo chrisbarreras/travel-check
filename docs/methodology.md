@@ -9,7 +9,7 @@ Every number the project reports has a written definition, a sample size and a d
 | Source | Used for | Period (Phase 0) |
 |---|---|---|
 | BTS **Marketing Carrier On-Time Performance** (monthly pre-zipped files) | every scheduled flight: marketing and operating airline, schedule, delays, cancellations, diversions, delay causes | July 2024 to June 2025 |
-| BTS **Airline Origin and Destination Survey, DB1B Market** (quarterly pre-zipped files) | which one-connection routings are actually sold, and by which airlines (a 10% ticket sample) | quarters 2024-3 to 2025-2 |
+| BTS **Airline Origin and Destination Survey, DB1B Market** (quarterly pre-zipped files) | which one-connection and two-connection routings are actually sold, and by which airlines (a 10% ticket sample) | quarters 2024-3 to 2025-2 |
 | BTS **T-100 Domestic Segment (U.S. Carriers)** | passengers boarded per airport, for the hub score only | July 2024 to June 2025 |
 | `airportsdata` (MIT) | IANA time zone of each airport; since feature 004, also the name, city and coordinates of each showcase airport for the explorer map | pinned package version; one override (PBI) in configuration |
 | `tzdata` (Apache 2.0) | time-zone rules | pinned package version; the pipeline never reads a system time-zone database, so the same rules apply on every operating system |
@@ -264,7 +264,7 @@ When a search finds no covered itinerary, the page says why and shows what the d
 A two-stop trip is three recurring flights through two connecting airports. Each of its two connections follows the one-stop rules above. The result is for the whole trip.
 
 - **Which trips are covered.** All of these must hold:
-  - The routing is sold: at least 10 sampled passengers over the period in DB1B, on tickets with exactly three flights, with the same selling airlines. That is about 100 real passengers. The minimum is lower than the 30 for one stop because two-stop passengers are spread over many more routings: 30 would cover 3.6% of them, 10 covers 17%. It shows only that the routing is really sold; how reliable a result is depends on its days.
+  - The routing is sold: at least 10 sampled passengers over the period in DB1B, on directional trips with exactly three flights (one way of a ticket), with the same selling airlines. That is about 100 real passengers. The minimum is lower than the 30 for one stop because two-stop passengers are spread over many more routings: 30 would cover 3.6% of them, 10 covers 17%. It shows only that the routing is really sold; how reliable a result is depends on its days.
   - Each connection is within the one-stop limits: the same airline or a listed partner pair, the minimum connection time, and a layover of at most 4 hours.
   - All three flights connect on at least 60% of the period's days.
 

@@ -696,6 +696,11 @@ main,
   cursor: pointer;
 }
 
+/* Choices side by side must not read as one. */
+p:not(.route-status-actions) > .link-button:has(+ .link-button) {
+  margin-right: 16px;
+}
+
 .failure-bar {
   display: flex;
   height: 16px;

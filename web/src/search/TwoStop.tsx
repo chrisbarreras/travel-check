@@ -51,16 +51,22 @@ function onDate(date: string, m: TwoStopMatch): string {
 // Either the flights did not connect that month, or their actual times are missing.
 const NO_DAYS = "no days counted";
 
-const history = (key: string, month: TwoStopMonth | undefined): string =>
-  month && month.paired_days > 0
-    ? historyText(key, {
-        month: month.month,
-        status: month.rate === null ? "insufficient_data" : "ok",
-        rate: month.rate,
-        paired_days: month.paired_days,
-        note_ids: [],
-      })
-    : `History for ${monthName(key)}: ${NO_DAYS}.`;
+/** A month's rate, or null below the minimum sample of the month or of the whole trip. */
+const monthRate = (t: TwoStopTrip, m: TwoStopMonth): number | null =>
+  t.rate === null ? null : m.rate;
+
+function history(key: string, t: TwoStopTrip): string {
+  const month = t.months.find((m) => m.month === key);
+  if (!month || month.paired_days === 0) return `History for ${monthName(key)}: ${NO_DAYS}.`;
+  const rate = monthRate(t, month);
+  return historyText(key, {
+    month: month.month,
+    status: rate === null ? "insufficient_data" : "ok",
+    rate,
+    paired_days: month.paired_days,
+    note_ids: [],
+  });
+}
 
 /** Where the trip's failed days were lost, and each month. Below the minimum sample only the
  * number of days is shown, without any outcome (constitution I). */
@@ -116,7 +122,7 @@ function TripDetails({ trip: t, cutoff }: { trip: TwoStopTrip; cutoff: number })
               <td>
                 {m.paired_days === 0
                   ? NO_DAYS
-                  : m.rate === null || t.rate === null
+                  : monthRate(t, m) === null
                     ? "insufficient data"
                     : `${String(percentOf(m.count_worked, m.paired_days))}%`}
               </td>
@@ -389,14 +395,7 @@ export function TwoStopResult({
               )
               .join("; ")}
           >
-            {lookup.history_month ? (
-              <span>
-                {history(
-                  lookup.history_month,
-                  m.trip.months.find((x) => x.month === lookup.history_month),
-                )}
-              </span>
-            ) : null}
+            {lookup.history_month ? <span>{history(lookup.history_month, m.trip)}</span> : null}
             {lookup.date && m.on_date !== null ? <span>{onDate(lookup.date, m)}</span> : null}
           </TripCard>
         ))}

@@ -57,6 +57,16 @@ test("a trip with two stops, opened, at 360 px (specs/010)", async ({ page }) =>
   await expect(find).toHaveScreenshot("search-two-stop-360.png");
 });
 
+test("three flights that are no covered trip at 360 px (specs/010)", async ({ page }) => {
+  await stubSearch(page);
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("./check/?flights=DL8201,DL8212,DL8203");
+  const find = page.getByRole("region", { name: "Find a trip" });
+  await expect(find.getByRole("button", { name: "DL 8212 and DL 8203" })).toBeVisible();
+  await settle(page);
+  await expect(find).toHaveScreenshot("search-two-stop-uncovered-360.png");
+});
+
 test("a pair that only two-stop trips serve at 1280 px (specs/010)", async ({ page }) => {
   await stubSearch(page);
   const uncovered = apiFixture("errors/not-covered-SEA-MIA.json");

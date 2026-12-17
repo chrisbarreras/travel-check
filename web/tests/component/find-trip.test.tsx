@@ -946,6 +946,23 @@ describe("trips with two stops (specs/010)", () => {
     expect(findTrip()).not.toHaveTextContent(/This connection alone|failed on|cancelled flight/);
   });
 
+  it("gives no rate for the date's month when the whole trip has too few days", async () => {
+    open("/");
+    await paste("DL8231 DL8232 DL8233 2026-07-14");
+    expect(await screen.findByText(/^History for July 2024: insufficient data/)).toBeVisible();
+    expect(findTrip()).not.toHaveTextContent(/worked on \d+%/);
+  });
+
+  it("shows nothing about two stops for a pair without such trips (US2)", async () => {
+    const asked = vi.fn();
+    open("/", search({ twoStopRoute: asked }));
+    await choose("Little Rock", "Bos");
+    const list = await screen.findByRole("region", { name: /Little Rock \(LIT\) to Boston/ });
+    expect(list).toBeVisible();
+    expect(asked).not.toHaveBeenCalled();
+    expect(screen.queryByRole("region", { name: /two stops/ })).toBeNull();
+  });
+
   it("does not say that flights did not connect when that is not known", async () => {
     open("/");
     const user = await paste("DL8201 DL8202 DL8203 2024-07-07");

@@ -159,35 +159,58 @@ function isBareList(text: string, found: readonly DateFind[]): boolean {
   return !/[a-z0-9]/i.test(rest.replace(/\b(?:then|and|on|flights?)\b/gi, " "));
 }
 
+/** The mentions of flights in order. One flight written twice in a row as name and code, or
+ * again in brackets ("Delta 988 (DL988)"), is one mention. */
+function mentions(text: string): Flight[] {
+  const all = [
+    ...codeFlights(text).map((f) => ({ ...f, form: "code" })),
+    ...nameFlights(text).map((f) => ({ ...f, form: "name" })),
+  ].sort((a, b) => a.at - b.at);
+  return all
+    .filter((f, k) => {
+      const before = all[k - 1];
+      const same = before && flightCode(before.value) === flightCode(f.value);
+      return !(same && (before.form !== f.form || text[f.at - 1] === "("));
+    })
+    .map((f) => f.value);
+}
+
+const distinct = (flights: readonly Flight[]): Flight[] =>
+  flights.filter((f, k) => flights.findIndex((g) => flightCode(g) === flightCode(f)) === k);
+
 /**
- * `listed`: the flights were written as a list, not found in a longer text. Then two or three
- * are taken as written, because one number can fly twice in a trip (D44). In a longer text a
- * repeated number is mostly the same flight mentioned again, so each is taken once.
+ * The flights to look up, and the others. A number can fly twice in one booking, so repeats in
+ * a list of exactly three or four flights are kept where they make sense (D44): three flights
+ * with two numbers are one trip, and four are two there and two back. Otherwise each number is
+ * taken once: in a longer text it is mostly the same flight mentioned again.
  */
+function split(flights: readonly Flight[], listed: boolean): [Flight[], Flight[]] {
+  const unique = distinct(flights);
+  if (listed && flights.length === MAX_FLIGHTS && unique.length === 2) return [[...flights], []];
+  const pairs = [flights.slice(0, 2), flights.slice(2)] as [Flight[], Flight[]];
+  if (listed && flights.length === 4 && unique.length === 3) {
+    if (pairs.every((p) => distinct(p).length === 2)) return pairs;
+  }
+  // Four flights are almost always one stop out and one stop back (decision D42).
+  const take = unique.length === 4 ? 2 : MAX_FLIGHTS;
+  return [unique.slice(0, take), unique.slice(take)];
+}
+
+/** `listed`: the flights were written as a list, not found in a longer text. */
 function assemble(
   found: Flight[],
   date: string | null,
   problems: string[],
   listed: boolean,
 ): TripQuery {
-  const asWritten = listed && found.length <= MAX_FLIGHTS;
-  const seen = new Set<string>();
-  const unique = found.filter((f) => {
-    if (asWritten) return true;
-    const c = flightCode(f);
-    if (seen.has(c)) return false;
-    seen.add(c);
-    return true;
-  });
-  const operators = [...new Set(unique.map((f) => f.airline))].filter((c) =>
+  const [flights, extra] = split(found, listed);
+  const operators = [...new Set(found.map((f) => f.airline))].filter((c) =>
     REGIONAL_OPERATORS.has(c),
   );
-  // Four flights are almost always one stop out and one stop back (decision D42).
-  const take = unique.length === 4 ? 2 : MAX_FLIGHTS;
   return {
-    flights: unique.slice(0, take),
+    flights,
     date,
-    extra: unique.slice(take),
+    extra,
     problems: [
       ...problems,
       ...operators.map(
@@ -200,14 +223,11 @@ function assemble(
 
 /** Reads free text: the flight numbers in order, and the first date. */
 export function parseTrip(text: string): TripQuery {
-  const flights = [...codeFlights(text), ...nameFlights(text)]
-    .sort((a, b) => a.at - b.at)
-    .map((f) => f.value);
   const found = dates(text);
   const first = found[0];
   const date = first?.value.iso ?? null;
   const problems = first?.value.problem ? [first.value.problem] : [];
-  return assemble(flights, date, problems, isBareList(text, found));
+  return assemble(mentions(text), date, problems, isBareList(text, found));
 }
 
 /** Reads `?flights=DL988,DL1497&date=2025-03-14`. */

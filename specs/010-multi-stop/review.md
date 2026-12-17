@@ -29,3 +29,15 @@ Found while trying real trips before this round's fixes: a 46-minute layover tha
 | A month could show a rate inside a trip with insufficient data | NIT | Fixed. Component test |
 
 In the pull request's checks, one of two browser runs of the same commit failed: 21 pixels of rounded corners differed by one step of 255. The screenshot tests now ignore differences that small (D45).
+
+## Round 3 (2026-12-16): CHANGES REQUIRED
+
+| Finding | Severity | Answer |
+|---|---|---|
+| "Delta 988 (DL988)", one flight written as name and code, was read as two flights. Round 2's fix for repeated numbers caused it | BLOCKING | Fixed: a name with its code is one mention, and a repeat is kept only where it makes a trip of three flights or a there-and-back of four (D44, rewritten). Unit tests |
+| With a date, the history line gave a month's rate for a trip with insufficient data | SHOULD-FIX | Fixed: no month has a rate below the trip's minimum sample. Component test with a date in the month that has the days |
+| Two choices side by side ("DL 8201 and DL 8212DL 8212 and DL 8203") read as one | SHOULD-FIX | Fixed: space between them. The state has a screenshot test now |
+| The methodology did not say that "exactly three flights" means one way of a ticket | NIT | Fixed. The table of sources names two-connection routings too |
+| A list of four flights with one number in both directions lost a flight | NIT | Fixed with D44 |
+
+Also added: a component test that a pair without two-stop trips shows nothing about them (US2, scenario 3). The reviewer measured 107 ms for the older benchmark group "no covered connection", above the 100 ms limit. Repeated twice with nothing else running, its 95th percentile is 97 ms and 95 ms; feature 008 recorded 95 ms. This feature does not change that query.

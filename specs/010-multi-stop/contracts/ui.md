@@ -12,7 +12,7 @@ All in "Find a trip". Words follow the existing style: what happened, over which
 | 5 or 6 | The first three | The others together |
 | 7 or more | The first three | Each of the others on its own |
 
-**A repeated number** (D44): two or three flights written as a list, or in a link, are taken as written, because one number can fly twice in a trip. In a longer text each number is taken once.
+**A repeated number** (D44) is kept in a list or link of exactly three flights, and in a list of four whose halves each have two different numbers, because one number can fly twice in a booking. A name with its code, "Delta 988 (DL988)", is one mention. In a longer text each number is taken once.
 
 The date read is the first flights' date. The offered flights are looked up without it, and their buttons say "(any date)" (D43). The same holds for the second connection of an uncovered trip.
 
