@@ -5,7 +5,7 @@
       "numberOfRuns": 3,
       "settings": {
         "onlyCategories": ["performance", "accessibility"],
-        "chromeFlags": "--no-sandbox --headless=new"
+        "chromeFlags": "--no-sandbox --headless=new --disable-gpu"
       },
       "url": [
         "http://localhost/index.html",
