@@ -140,7 +140,7 @@ def add_trips(database: Path, period: DataPeriod) -> None:
     )
     insert_rows(con, "sold", list(SOLD))
     build_slots(con, "flights", (period.start, period.end), 30, "slots")
-    params = parameters_for(cfg.itineraries, cfg.feasibility)
+    params = parameters_for(cfg)
     trips = build_trips(
         con,
         flights="flights",

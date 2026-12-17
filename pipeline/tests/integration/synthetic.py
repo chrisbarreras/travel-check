@@ -36,6 +36,9 @@ Design (so the expected results follow from the design, not from the pipeline):
   them. The second bank's layover is the 30-minute minimum, so its connections are tight and
   mostly fail. Six outbound banks (the first two connect) keep the hubs the busiest
   airports, so the candidate pool is still the 8 hubs.
+- Missing times (specs/011 FR-009): DL's OMA-MSP flight has no actual times on day 100, and an
+  arrival time that disagrees with its duration on day 102. Its connections on both days are
+  scheduled but not counted.
 - Two stops (specs/010): DL flies BOS-ICT daily, on time, 90 minutes after its first ATL-BOS
   flight arrives, and CMH-ATL-BOS-ICT is sold. The only two-stop trip; with CMH-ATL the only
   flight that can be late, every failure is at ATL.
@@ -91,6 +94,8 @@ START = dt.date(2024, 7, 1)
 QUARTERS = ((2024, 3), (2024, 4), (2025, 1), (2025, 2))
 UNSOLD = ("UA", "DEN", "BOS")  # sold below the minimum
 DAYS = 365
+NO_TIMES = ("DL", "MSP", "OMA", 100)  # operated, actual times missing: not counted
+BAD_CLOCK = ("DL", "MSP", "OMA", 102)  # its times disagree with each other: not counted
 IN_BLOCK, OUT_BLOCK, LAYOVER = 100, 150, 90
 BANK_OFFSETS_MIN = (0, 120, 300, 480, 660, 900)  # the first two connect (max 240)
 NONSTOP_ORIGINS = ("CMH", "TUL")
@@ -170,6 +175,10 @@ def write_year(raw_dir: Path, seed: int = 7) -> None:
                             kw = {"dep_delay": late, "weather": late}
                         else:
                             kw = {"dep_delay": rng.randint(-5, 5)}
+                        if (airline, hub, origin, i) == NO_TIMES:
+                            kw = {"dep_delay": None}
+                        if (airline, hub, origin, i) == BAD_CLOCK:
+                            kw = {"dep_delay": 0, "arr_time_override": "0001"}
                         row = fmt.Row(
                             "synthetic",
                             day,

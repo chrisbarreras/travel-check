@@ -3,7 +3,7 @@
 Fixture flights (tests/fixtures/build_fixture.py FALLBACK_SLOTS), each flying 40 days from
 the period's first day and arriving 30 minutes late on every fifth day of the year:
 - DL7001 LIT-ATL and DL7002 SEA-LGA: no meeting airport;
-- DL7011 LIT-MEM and DL7012 MEM-LGA: MEM is not an analyzed hub;
+- DL7011 LIT-MEM and DL7012 MEM-LGA: no connection at MEM is covered;
 - DL7021 and DL7022 at ATL with a 15-minute layover;
 - DL7031 LIT-ATL 08:00 and DL7032 ATL-BOS 09:00: within limits, never built;
 - DL7041 on two legs; DL7051 on 10 days.
@@ -47,14 +47,25 @@ def test_no_meeting_airport(client: TestClient) -> None:
     assert len(got.alternatives) <= 5
 
 
-def test_hub_not_analyzed(client: TestClient) -> None:
+def test_no_covered_connections_there(client: TestClient) -> None:
     nc = get(client, "DL7011,DL7012").not_covered
     assert nc is not None
-    assert nc.reason == "hub_not_analyzed"
+    assert nc.reason == "no_covered_connections_there"
     assert nc.hub == "MEM"
     assert nc.layover_min == 60
-    assert "MEM" not in nc.analyzed_hubs
-    assert "ATL" in nc.analyzed_hubs
+
+
+def test_the_reasons_speak_for_one_stop_trips_only(client: TestClient) -> None:
+    """specs/011 review round 5: both pairs are flown by a covered two-stop trip, so the page's
+    texts for these reasons may only deny one-stop trips."""
+    r = client.get("/v1/two-stop/lookup", params={"flights": "DL8201,DL8202,DL8203"})
+    assert r.json()["outcome"] == "found"
+    reasons = []
+    for flights in ("DL8201,DL8202", "DL8202,DL8203"):
+        nc = get(client, flights).not_covered
+        assert nc is not None
+        reasons.append((nc.reason, nc.hub))
+    assert reasons == [("not_sold_or_rare", "ATL"), ("no_covered_connections_there", "SEA")]
 
 
 def test_layover_outside_limits(client: TestClient) -> None:
@@ -74,7 +85,7 @@ def test_not_sold_or_rare_with_a_recounted_hub_pool(client: TestClient, fixture_
     assert pool is not None
     assert (pool.hub, pool.band, pool.time_of_day) == ("ATL", "60_89", "morning")
     con = duckdb.connect(
-        str(fixture_db), read_only=True, config={"memory_limit": "256MB", "threads": 1}
+        str(fixture_db), read_only=True, config={"memory_limit": "128MB", "threads": 1}
     )
     rows = con.execute(
         "SELECT layover_min, hub_arr_local_min, paired_days, count_feasible "
@@ -264,7 +275,7 @@ def test_alternatives_say_nothing_about_the_day(client: TestClient, date: str) -
     got = get(client, "DL7001,DL7002", date)
     assert got.alternatives
     for m in got.alternatives:
-        assert m.connected_on_date is None
+        assert m.on_date is None
         assert m.numbers_on_date is None
         assert (m.month is not None) == (date == "2026-03-14")
     # Records and the reason are full-period: the same as without a date.

@@ -20,6 +20,8 @@ import {
   notInData,
   shareText,
   smallSampleText,
+  notOnDateText,
+  tripDayText,
 } from "./text";
 import { ConnectionOffers, TwoStopResult } from "./TwoStop";
 import { type LookupLoad, useLookup } from "./useSearch";
@@ -92,7 +94,7 @@ export function LookupPanel({
           id={`${id}-text`}
           rows={3}
           value={text}
-          placeholder="For example: DL 988, DL 1497 on Mar 14, 2025"
+          placeholder="For example: DL 988, DL 1497 on Mar 18, 2026"
           onChange={(e) => {
             setText(e.target.value);
           }}
@@ -231,7 +233,6 @@ function LookupView({
         <>
           <ServiceResults
             lookup={lookup.value}
-            query={query}
             onOpen={onOpen}
             records={
               <FlightRecordsView
@@ -298,7 +299,7 @@ function ExampleResults({
           {lookup.complete ? null : (
             <p>Not every example route could be loaded, so there may be more matches.</p>
           )}
-          {lookup.value.swapped ? <p>The flights were in reverse order.</p> : null}
+          {lookup.value.swapped ? <p>These flights are covered in the other order.</p> : null}
           <h3 className="results-heading">
             Example routes{lookup.complete ? " (always available)" : ""}
           </h3>
@@ -337,12 +338,10 @@ function matchTitle(m: LookupMatch): string {
 
 function ServiceResults({
   lookup,
-  query,
   onOpen,
   records,
 }: {
   lookup: Lookup;
-  query: TripQuery;
   onOpen: (routeId: string, itineraryId: string) => void;
   /** The flights' own records: before any long list they would be lost under. */
   records: ReactNode;
@@ -350,13 +349,32 @@ function ServiceResults({
   const period = periodText(lookup.period);
   const one = lookup.flights.length === 1;
   const names = lookup.flights.map((f) => `${f.airline} ${String(f.number)}`);
+  const otherOrder =
+    lookup.swapped && lookup.matches[0] ? (
+      <p>
+        These flights are covered in the other order; showing {lookup.matches[0].origin} to{" "}
+        {lookup.matches[0].dest}.
+      </p>
+    ) : null;
+  const shortened =
+    one && lookup.total_matches > lookup.matches.length ? (
+      <p>
+        {lookup.total_matches} itineraries use {names[0]}. Showing the {lookup.matches.length} most
+        reliable. Add the connecting flight{lookup.date ? "" : " or a date"} to narrow it.
+      </p>
+    ) : null;
   switch (lookup.outcome) {
     case "number_not_in_data":
       return (
         <>
           <div className="lookup-message" role="alert">
             {lookup.flights
-              .filter((f) => !f.in_data)
+              .filter(
+                // A link can name one number twice (specs/011 FR-012): said once.
+                (f, i, all) =>
+                  !f.in_data &&
+                  all.findIndex((g) => g.airline === f.airline && g.number === f.number) === i,
+              )
               .map((f) => (
                 <p key={`${f.airline}${String(f.number)}`}>
                   {f.airline} {f.number} {notInData(period)}
@@ -426,11 +444,9 @@ function ServiceResults({
     case "not_on_date":
       return (
         <div className="lookup-message">
-          <p role="alert">
-            {names.length === 2 ? "These flights" : "This flight's itineraries"} did not operate as
-            a connection on {query.date ? dayText(query.date) : "that day"}. The result over the
-            whole period:
-          </p>
+          {otherOrder}
+          <p role="alert">{notOnDateText(lookup.date ?? "", names.length)}</p>
+          {shortened}
           {one ? records : null}
           {one && lookup.records[0]?.legs.length ? (
             <h3 className="results-heading">Covered itineraries that use {names[0]}</h3>
@@ -442,18 +458,8 @@ function ServiceResults({
     case "found":
       return (
         <div className="lookup-message">
-          {lookup.swapped ? (
-            <p>
-              The flights were in reverse order; showing {lookup.matches[0]?.origin ?? ""} to{" "}
-              {lookup.matches[0]?.dest ?? ""}.
-            </p>
-          ) : null}
-          {lookup.flights.length === 1 && lookup.total_matches > lookup.matches.length ? (
-            <p>
-              {lookup.total_matches} itineraries use {names[0]}. Showing the {lookup.matches.length}{" "}
-              most reliable. Add the connecting flight or a date to narrow it.
-            </p>
-          ) : null}
+          {otherOrder}
+          {shortened}
           {one ? records : null}
           {one && lookup.records[0]?.legs.length ? (
             <h3 className="results-heading">Covered itineraries that use {names[0]}</h3>
@@ -465,15 +471,12 @@ function ServiceResults({
   }
 }
 
-/** What happened on the asked day (review round 1): the connection and the numbers apart. */
+/** What is known about the asked day: the connection and the numbers apart. */
 export function onDateText(date: string, m: LookupMatch): string {
-  const day = dayText(date);
-  const connected = m.connected_on_date
-    ? `Connected on ${day}`
-    : `Did not operate as a connection on ${day}`;
+  const connected = tripDayText(date, m.on_date ?? "not_connected");
   return m.numbers_on_date
     ? `${connected}.`
-    : `${connected}. The numbers asked for were not on these flights that day.`;
+    : `${connected}. ${m.legs.length > 1 ? "The numbers asked for were not both" : "The number asked for was not"} on its flights that day.`;
 }
 
 function MatchList({
@@ -514,7 +517,7 @@ function MatchList({
                 <span>{historyText(lookup.history_month, m.month)}</span>
               ) : null}
               {m.small_sample ? <span>{smallSampleText("Worked", m.small_sample)}.</span> : null}
-              {!plain && lookup.date && m.connected_on_date !== null ? (
+              {!plain && lookup.date && m.on_date !== null ? (
                 <span>{onDateText(lookup.date, m)}</span>
               ) : null}
               <span>

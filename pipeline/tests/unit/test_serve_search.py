@@ -82,6 +82,9 @@ def test_search_row_copies_the_document() -> None:
     assert row.month_paired == [40, 5, 0]
     assert row.month_rate == [0.75, None, None]
     assert row.paired_mask == day_mask(range(40), 365)
+    assert (row.not_counted, row.outside) == ([], [])
+    with_days = search_row(it, "LIT-LGA", "SIN", "SOUT", 365, [41], [364])
+    assert (with_days.not_counted, with_days.outside) == ([41], [364])
 
 
 def test_search_row_insufficient_data() -> None:
@@ -139,3 +142,29 @@ def test_outbound_day_offset(
     from flight_pipeline.serve_search import outbound_day_offset
 
     assert outbound_day_offset(_schedule(dep, inbound, hub_arr, layover)) == offset
+
+
+def test_outbound_day_offset_across_the_date_line() -> None:
+    """specs/011 FR-009: UA200 leaves Guam at 07:10 and lands in Honolulu at 18:30 the day
+    before, so the next flight there is dated the day before too. Honolulu's 20 hours behind
+    look like 4 ahead on the clock."""
+    from flight_pipeline.serve_search import date_line_days, outbound_day_offset
+    from flight_pipeline.showcase.models import AirportInfo
+
+    airports = [
+        AirportInfo(code=code, name=code, city=code, lat=20.0, lon=lon)
+        for code, lon in (("GUM", 144.8), ("SPN", 145.7), ("HNL", -157.9), ("LAX", -118.4))
+    ]
+    assert date_line_days("GUM", "HNL", airports) == -1
+    assert date_line_days("HNL", "GUM", airports) == 1
+    assert date_line_days("SPN", "GUM", airports) == 0
+    assert date_line_days("LAX", "HNL", airports) == 0
+    with pytest.raises(KeyError):
+        date_line_days("GUM", "ZZZ", airports)
+    # 440 minutes in the air: 21:10 UTC to 04:30 UTC.
+    assert outbound_day_offset(_schedule(430, 440, 1110, 100), -1) == -1
+    # Honolulu to Guam: 14:25, 8 hours, 18:25 the next day, then a flight at 20:00.
+    assert outbound_day_offset(_schedule(865, 480, 1105, 95), 1) == 1
+    it = itinerary("GUM-HNL-LAX:X", "HNL", paired=40, feasible=30)
+    plain = search_row(it, "GUM-LAX", "A", "B", 365).out_day_offset
+    assert search_row(it, "GUM-LAX", "A", "B", 365, date_line=-1).out_day_offset == plain - 1

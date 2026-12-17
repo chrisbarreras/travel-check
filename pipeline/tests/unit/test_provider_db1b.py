@@ -15,7 +15,8 @@ URL = "https://example.test/PREZIP/DB1BMarket_2025_2.zip"
 
 
 def provider(tmp_path: Path, server: Server, checksums: dict[str, str] | None = None):
-    cfg = Db1bSourceConfig(url_pattern=PATTERN, checksums=checksums or {})
+    quarters = ["2024-3", "2024-4", "2025-1", "2025-2"]
+    cfg = Db1bSourceConfig(url_pattern=PATTERN, quarters=quarters, checksums=checksums or {})
     return BtsDb1bProvider(cfg, tmp_path / "raw", server.client())
 
 

@@ -109,8 +109,8 @@ for (const width of [360, 1280]) {
     );
     await page.setViewportSize({ width, height: 900 });
     for (const [search, text] of [
-      ["./?route=LGA-LIT", "Only the other direction is covered"],
-      ["./?route=SEA-MIA", "This route is not covered"],
+      ["./?route=LGA-LIT", "Only the other direction has covered one-stop itineraries"],
+      ["./?route=SEA-MIA", "No one-stop itinerary on this route is covered"],
     ] as const) {
       await page.goto(search);
       await expect(page.getByRole("alert")).toContainText(text);
@@ -181,7 +181,7 @@ for (const width of [360, 1280]) {
     ["not in the data", "AF3584 DL557"],
     ["no covered connection", "DL4444 DL557"],
     ["unreadable", "nothing here"],
-    ["did not connect that day", "DL8001 DL8002 2025-04-27"],
+    ["no covered trip that day", "DL8001 DL8002 2025-04-27"],
     ["not covered, with the hub figure and records (specs/008)", "DL7031 DL7032"],
     ["a thin flight record (specs/008)", "DL7051"],
   ] as const) {

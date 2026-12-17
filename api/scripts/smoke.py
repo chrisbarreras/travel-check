@@ -33,7 +33,6 @@ from flight_pipeline.api_models import (
 )
 
 LOCK = Path(__file__).resolve().parents[1] / "data.lock.json"
-SHOWCASE_ROUTE = "LIT-LGA"
 
 
 class SmokeError(RuntimeError):
@@ -96,8 +95,12 @@ def run(
     other = next((r.route_id for r in routes.routes if not r.showcase), None)
     if other is None:
         raise SmokeError("no route outside the showcase is listed")
+    # Whichever example comes first: the examples change with the data.
+    example = next((r.route_id for r in routes.routes if r.showcase), None)
+    if example is None:
+        raise SmokeError("no showcase route is listed")
     first_id, numbers = "", ""
-    for route_id in (SHOWCASE_ROUTE, other):
+    for route_id in (example, other):
         body, t = timed(client, f"/v1/routes/{route_id}")
         api = ApiRoute.model_validate(body)
         if api.data_version != expected or api.route.route_id != route_id:
@@ -105,7 +108,7 @@ def run(
         lines.append(
             f"/v1/routes/{route_id}: {len(api.route.itineraries)} itineraries in {t * 1000:.0f} ms"
         )
-        if route_id == SHOWCASE_ROUTE:
+        if route_id == example:
             first = api.route.itineraries[0]
             first_id = first.itinerary_id
             numbers = ",".join(leg.flight_number for leg in first.find.legs)
@@ -125,10 +128,10 @@ def run(
     if Lookup.model_validate(body).outcome != "number_not_in_data":
         raise SmokeError("/v1/lookup ZZ9999: expected number_not_in_data")
     lines.append(f"/v1/lookup?flights=ZZ9999: not in the data, in {t * 1000:.0f} ms")
-    # Coverage must agree with the route list, whatever the data holds: the fixture covers
-    # LIT-LGA in one direction only, the published data in both.
+    # Coverage must agree with the route list, whatever the data holds: a route may be covered
+    # in one direction only, or in both.
     listed = {r.route_id for r in routes.routes}
-    origin, dest = SHOWCASE_ROUTE.split("-")
+    origin, dest = example.split("-")
     body, t = timed(client, f"/v1/coverage/{dest}-{origin}")
     pair = PairCoverage.model_validate(body)
     if (pair.covered, pair.reverse_covered) != (f"{dest}-{origin}" in listed, True):

@@ -179,7 +179,8 @@ DEFINITIONS: dict[str, tuple[str, str]] = {
     ),
     "sold_passengers": (
         "Sampled DB1B passengers on this routing (both airlines, through this hub) in the "
-        "data period, shared by the itineraries on the routing.",
+        "ticket sample's own period, which is older than the on-time data's, shared by the "
+        "itineraries on the routing.",
         "sold-routings",
     ),
     "disruption_note": (

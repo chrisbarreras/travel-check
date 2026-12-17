@@ -1,6 +1,6 @@
 import type { Definition as DefinitionRecord, ShowcaseItinerary } from "@contract";
 import { Definition } from "../components/Definition";
-import { itineraryName } from "../components/ItineraryCard";
+import { itineraryName, tripEnds } from "../components/ItineraryCard";
 import {
   arrivalDayOffset,
   dayOffsetText,
@@ -14,7 +14,7 @@ import {
 export function timesText(itinerary: ShowcaseItinerary): string {
   const dep = localTime(itinerary.schedule.dep_local_min).text;
   const arr = localTime(itinerary.schedule.arr_local_min).text;
-  const day = dayOffsetText(arrivalDayOffset(itinerary.schedule));
+  const day = dayOffsetText(arrivalDayOffset(itinerary.schedule, ...tripEnds(itinerary)));
   return `${dep} to ${arr}${day}, local times`;
 }
 

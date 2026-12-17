@@ -228,14 +228,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             return error(
                 404,
                 "reverse_covered",
-                f"Only the other direction, {reverse}, is covered in the data period.",
+                f"Only the other direction, {reverse}, has covered one-stop itineraries "
+                "in the data period.",
                 reverse_route_id=reverse,
             )
         p = store.meta.period
         return error(
             404,
             "not_covered",
-            f"This route is not covered in the data period ({p.start:%B %Y} to {p.end:%B %Y}).",
+            "No one-stop itinerary on this route is covered in the data period "
+            f"({p.start:%B %Y} to {p.end:%B %Y}).",
         )
 
     def json_bytes(request: Request, body: bytes | None, gz: bytes | None, etag: str) -> Response:

@@ -16,7 +16,7 @@ def airline_coverage(
     min_sold_passengers: int | None = None,
 ) -> list[AirlineCoverage]:
     """Per marketing airline: itineraries (by inbound airline) and sampled DB1B passengers
-    on sold same-airline routings through the selected hubs. Every major network appears;
+    on sold same-airline routings through any connecting airport. Every major network appears;
     one without itineraries carries a plain-language reason. When ``itinerary_airlines`` is
     a subset (the curated showcase), ``analysis_itineraries`` gives each airline's count in
     the whole analysis, so that an airline with itineraries but none in the subset says so.
@@ -33,7 +33,7 @@ def airline_coverage(
         overall = (analysis_itineraries or {}).get(a, 0)
         if n == 0 and overall > 0:
             note = (
-                f"has {overall:,} itineraries through the selected hubs, none on the curated "
+                f"has {overall:,} itineraries through any connecting airport, none on the curated "
                 "showcase routes"
             )
         elif (
@@ -43,15 +43,15 @@ def airline_coverage(
             and routings_at_minimum.get(a, 0) == 0
         ):
             note = (
-                "sells connections through the selected hubs, but no routing reaches the "
+                "sells connections through any connecting airport, but no routing reaches the "
                 f"minimum of {min_sold_passengers} sampled passengers"
             )
         elif n == 0 and sold > 0:
             note = (
-                "sells connections through the selected hubs, but none of its schedules "
+                "sells connections through any connecting airport, but none of its schedules "
                 "recur and connect regularly within the layover limits"
             )
         elif n == 0:
-            note = "no sold connections through the selected hubs"
+            note = "no sold connections through any connecting airport"
         rows.append(AirlineCoverage(airline=a, itineraries=n, sold_passengers=sold, note=note))
     return sorted(rows, key=lambda r: (-r.sold_passengers, -r.itineraries, r.airline))

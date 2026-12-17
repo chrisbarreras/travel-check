@@ -66,6 +66,18 @@ def test_all_outputs_written(finished: Path) -> None:
         assert (finished / "reports" / name).exists(), name
 
 
+def test_trips_are_built_through_every_connecting_airport(finished: Path) -> None:
+    """Five hubs are selected, but all eight sell connections (specs/011 FR-005)."""
+    meta = json.loads((finished / "derived" / "hub_selection.json").read_text(encoding="utf-8"))
+    assert len(meta["selected"]) == 5
+    assert len(meta["connecting"]) == 8
+    itineraries = (finished / "derived" / "itineraries.parquet").as_posix()
+    hubs = duckdb.connect().execute(
+        f"SELECT DISTINCT hub FROM read_parquet('{itineraries}') ORDER BY hub"
+    )
+    assert [h for (h,) in hubs.fetchall()] == meta["connecting"]
+
+
 def test_hub_selection_follows_design(finished: Path) -> None:
     f = finding(finished)
     hubs = {h.airport: h.reason for h in f.hubs}

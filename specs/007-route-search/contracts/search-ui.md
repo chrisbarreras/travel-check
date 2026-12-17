@@ -30,13 +30,13 @@ These are unit-tested without a browser.
 |---|---|
 | Read | "Read: DL 988, DL 1497 · Fri 14 Mar 2025". The numbers and date that were used |
 | Extra numbers | "Used the first two flight numbers. Also found: UA 12, UA 845" (each a button that runs a lookup with it) |
-| `number_not_in_data` | "<number> is not in the U.S. on-time data for July 2024 to June 2025. This happens with another airline's codeshare number, flights outside the U.S., flights newer than the data, and airlines that do not report. Try the number of the airline that operates the flight." |
+| `number_not_in_data` | "<number> is not in the U.S. on-time data for <period>. This happens with another airline's codeshare number, flights outside the U.S., flights newer than the data, and airlines that do not report. Try the number of the airline that operates the flight." |
 | Regional operator code | "<code> is an operating airline. Look up the number shown by the airline that sells the flight, for example Delta or United." |
 | `no_covered_connection` | "Both flights are in the data, but they do not form a covered one-stop itinerary." Then the list of itineraries using either flight |
-| `not_on_date` | "These flights did not connect on <date>. The result over the whole period:" then the result labelled "Jul 2024 – Jun 2025" |
+| `not_on_date` | "No covered one-stop itinerary with these flight numbers was scheduled to connect on <date>. Whether the flights connected in another way is not known here. The result over the whole period:" then the result labelled with the period. With one number, without the second sentence. Never that "these flights" did not connect: a number can fly several legs a day (specs/011 review rounds 4 to 6) |
 | Date outside the period | "History for March 2025: worked on 82% of 22 days." (whole percent with the sample, as every rate on the site; aligned in review round 2) or "insufficient data (9 days)". Never "will" or "expected". The full-period result beside it is labelled |
-| Swapped | "The flights were in reverse order; showing <origin> → <dest>." |
-| One number, many matches | "<total> itineraries use DL988. Showing the 50 most reliable. Add the connecting flight or a date to narrow it." |
+| Swapped | "These flights are covered in the other order; showing <origin> to <dest>." For every outcome with matches (specs/011 review round 6) |
+| One number, many matches | "<total> itineraries use DL988. Showing the 50 most reliable. Add the connecting flight or a date to narrow it." Also for `not_on_date`. With a date given, without "or a date" |
 | Unreadable | "No flight number found. Use forms like DL 988, DL988 or Delta 988." |
 | Waking | "Waking the data service, this can take up to a minute." |
 | Unavailable | "Search is unavailable right now." with Retry. Showcase results follow, headed "Example routes (always available)" |

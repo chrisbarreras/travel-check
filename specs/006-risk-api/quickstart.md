@@ -4,7 +4,7 @@
 
 ## 1. Build the API database (owner's machine, full data)
 
-Requires the Phase 1 derived data (`flight-pipeline run --no-acquire`).
+Requires the Phase 1 derived data. `uv run flight-pipeline run` downloads the sources, builds it and ends with `serve`; add `--no-acquire` when the raw files are already in place.
 
 ```bash
 cd pipeline

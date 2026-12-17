@@ -18,7 +18,7 @@ uv run flight-pipeline serve-search
 uv run flight-pipeline serve-search --validate
 ```
 
-Expected: `two_stop_trips` is 10,289, and "API database valid". The check reads every trip through its model (SC-002) and recounts at least 200 trips from the flight data with separate code (SC-001).
+Expected: `two_stop_trips` is the count in `measurements` of `api/data.lock.json`, and "API database valid". The check reads every trip through its model (SC-002) and recounts at least 200 trips from the flight data with separate code (SC-001).
 
 ## 3. Speed (SC-003)
 

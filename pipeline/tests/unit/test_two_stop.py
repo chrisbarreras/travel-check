@@ -20,6 +20,7 @@ connection works from 45 minutes of actual time.
 from __future__ import annotations
 
 import datetime as dt
+import zipfile
 from pathlib import Path
 from typing import Any
 
@@ -28,9 +29,11 @@ import pytest
 from pydantic import ValidationError
 
 from flight_pipeline.api_models import DataVersion, TwoStopParameters, TwoStopTrip
+from flight_pipeline.config import Config, Period, load_config
 from flight_pipeline.prepare.db1b import load_sold_two_stop
 from flight_pipeline.serve import ServeMeta, content_digest
 from flight_pipeline.serve_search import mask_offsets
+from flight_pipeline.serve_stage import add_two_stop
 from flight_pipeline.showcase.models import AirportInfo, Assumptions, DataPeriod
 from flight_pipeline.slots import build_slots
 from flight_pipeline.two_stop import (
@@ -334,7 +337,7 @@ def test_sold_routings_from_the_ticket_sample(tmp_path: Path) -> None:
 # --- In the API database --------------------------------------------------------------------
 
 
-def database(tmp_path: Path) -> tuple[Path, duckdb.DuckDBPyConnection]:
+def database(tmp_path: Path, period: DataPeriod = PERIOD) -> tuple[Path, duckdb.DuckDBPyConnection]:
     """A database with only what the two-stop step needs, and the trip above added to it."""
     path = tmp_path / "api.duckdb"
     meta = ServeMeta(
@@ -343,7 +346,7 @@ def database(tmp_path: Path) -> tuple[Path, duckdb.DuckDBPyConnection]:
             code_version="1", git_commit="a" * 40, config_sha256="b" * 64, notes_sha256="c" * 64
         ),
         built_at="2026-12-16T00:00:00+00:00",
-        period=PERIOD,
+        period=period,
         assumptions=Assumptions(
             min_connection_default_min=30,
             min_connection_partner_min=45,
@@ -360,6 +363,9 @@ def database(tmp_path: Path) -> tuple[Path, duckdb.DuckDBPyConnection]:
     con = duckdb.connect(str(path))
     con.execute("CREATE TABLE meta (schema_version VARCHAR, document VARCHAR)")
     con.execute("CREATE TABLE routes (route_id VARCHAR, document_sha256 VARCHAR)")
+    con.execute(
+        "CREATE TABLE other_days (itinerary_id VARCHAR, not_counted INTEGER[], outside INTEGER[])"
+    )
     con.execute("INSERT INTO meta VALUES ('1.3.0', ?)", [meta.model_dump_json()])
     con.execute(
         "CREATE TABLE airports (code VARCHAR PRIMARY KEY, name VARCHAR, city VARCHAR, "
@@ -393,6 +399,67 @@ def test_the_stored_trips_are_valid_and_match_a_recount(tmp_path: Path) -> None:
     again = trips_in(duckdb.connect(), main_trip())
     add_to_database(path, source, again, PARAMS, airports)
     assert content_digest(path) == before  # repeatable; a known airport keeps its name
+
+
+def test_a_changed_sold_minimum_takes_effect_without_deleting_files(tmp_path: Path) -> None:
+    """specs/011 FR-008: the file of sold routings is written once and holds them all; the
+    configured minimum applies when the trips are built."""
+    raw = tmp_path / "raw" / "db1b"
+    raw.mkdir(parents=True)
+    with zipfile.ZipFile(raw / "2025-1.zip", "w") as z:
+        z.writestr(
+            "market.csv",
+            "MktCoupons,Year,Quarter,AirportGroup,TkCarrierGroup,Passengers\n"
+            "3.00,2025,1,LIT:ATL:DTW:ANC,DL:DL:DL,7.00\n",
+        )
+    base = load_config(Path(__file__).parents[3] / "config" / "phase1.toml")
+
+    def configured(minimum: int) -> Config:
+        return base.model_copy(
+            update={
+                "paths": base.paths.model_copy(
+                    update={
+                        "raw_dir": str(tmp_path / "raw"),
+                        "derived_dir": str(tmp_path / "derived"),
+                    }
+                ),
+                "period": Period(start="2025-03", end="2026-02"),
+                "sources": base.sources.model_copy(
+                    update={"db1b": base.sources.db1b.model_copy(update={"quarters": ["2025-1"]})}
+                ),
+                "two_stop": base.two_stop.model_copy(update={"min_sold_passengers": minimum}),
+            }
+        )
+
+    year = PERIOD.model_copy(update={"end": dt.date(2026, 2, 28)})
+    path, _ = database(tmp_path, year)
+    con = duckdb.connect()
+    con.execute(f"CREATE TABLE flights ({COLUMNS})")
+    con.executemany(
+        f"INSERT INTO flights VALUES ({', '.join('?' * 14)})",
+        [
+            row
+            for d in range(365)
+            for row in (
+                flight(d, 1, "LIT", "ATL", 480, 600),
+                flight(d, 2, "ATL", "DTW", 660, 780),
+                flight(d, 3, "DTW", "ANC", 870, 1290),
+            )
+        ],
+    )
+    build_slots(con, "flights", (year.start, year.end), 30, "slots")
+
+    def built(minimum: int) -> list[str]:
+        add_two_stop(con, configured(minimum), path, None)
+        with duckdb.connect(str(path), read_only=True) as db:
+            return [
+                str(i) for (i,) in db.execute("SELECT itinerary_id FROM two_stop_trips").fetchall()
+            ]
+
+    assert built(10) == []
+    written = (tmp_path / "derived" / "sold_two_stop.parquet").read_bytes()
+    assert built(7) == ["LIT-ATL-DTW-ANC:DL0800+DL1100+DL1430"]
+    assert (tmp_path / "derived" / "sold_two_stop.parquet").read_bytes() == written
 
 
 def test_the_recount_finds_a_wrong_count(tmp_path: Path) -> None:

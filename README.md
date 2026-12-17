@@ -14,9 +14,9 @@ A map-first explorer that compares how reliable flight itineraries are, using re
 - **Explorer core (complete):** all 12 showcase routes in three linked views, a map of curved paths through each hub, an itinerary list and a timeline, with the selection in the address so any view can be linked ([spec](specs/004-explorer-core/spec.md)).
 - **Explorer insights (complete):** a transfer-time slider that recomputes each rate in the browser from the published daily data, a reliability meter, failure bar and monthly view with disruption notes, traveler-insight panels (faster alternatives, better connecting flight, buffer), a "Find this itinerary" link, and a "How the numbers work" page ([spec](specs/005-explorer-insights/spec.md)).
 
-**Phase 2, the API and search, is in progress.**
-- **Risk API:** a read-only API over every built one-stop itinerary (146,444 on 24,297 origin/destination pairs), precomputed by the pipeline in the Phase 1 shape. The explorer opens any covered route by its address, `?route=ORIGIN-DEST`. The showcase routes stay instant from the static files while the free-tier API wakes ([spec](specs/006-risk-api/spec.md), [ADR-0017](docs/adr/0017-static-plus-api.md)).
-- **Route search:** "Find a trip" above the explorer. Browse every covered itinerary between two airports, with filters for airline, hub, departure time, minimum feasibility and date, or paste flight numbers from a booking or confirmation email. A lookup has a shareable link, for example `/check?flights=DL988,DL1497&date=2025-03-14`. Numbers that are not in the data, flights that do not connect, and dates outside the data period are each named plainly, never guessed. Pasted text stays in the browser ([spec](specs/007-route-search/spec.md)).
+**Phase 2, the API and search, is complete** except the custom domain and Google Play.
+- **Risk API:** a read-only API over every built one-stop itinerary (195,364 on 28,404 origin/destination pairs, through 95 connecting airports), precomputed by the pipeline in the Phase 1 shape. The explorer opens any covered route by its address, `?route=ORIGIN-DEST`. The showcase routes stay instant from the static files while the free-tier API wakes ([spec](specs/006-risk-api/spec.md), [ADR-0017](docs/adr/0017-static-plus-api.md)).
+- **Route search:** "Find a trip" above the explorer. Browse every covered itinerary between two airports, with filters for airline, hub, departure time, minimum feasibility and date, or paste flight numbers from a booking or confirmation email. A lookup has a shareable link, for example `/check?flights=DL988,DL1497&date=2026-03-18`. Numbers that are not in the data, flights that do not connect, and dates outside the data period are each named plainly, never guessed. Pasted text stays in the browser ([spec](specs/007-route-search/spec.md)).
 - **Coverage fallbacks:** when two flights are not a covered itinerary, the page says why. It shows:
   - each flight's own on-time record;
   - how similar connections at that hub worked, labelled as not these flights;
@@ -29,12 +29,13 @@ A map-first explorer that compares how reliable flight itineraries are, using re
   - On an iPhone, use Share → Add to Home Screen. Sharing text to the app is not supported there.
 
   The custom domain and Google Play are prepared for the owner ([guide](docs/app-release.md), [spec](specs/009-installable-app/spec.md)).
-- **Trips with two stops:** paste three flight numbers, or choose two airports, to see on what share of days the whole trip worked and which connection failed more often. It covers 10,289 sold trips on 2,388 pairs. The rate is counted day by day over all three flights, never by multiplying two rates ([spec](specs/010-multi-stop/spec.md)).
-- **Next:** more hubs and a longer period (`more-data`). See the [roadmap](docs/roadmap.md) and the [Phase 2 decision log](specs/phase2-decisions.md).
+- **Trips with two stops:** paste three flight numbers, or choose two airports, to see on what share of days the whole trip worked and which connection failed more often. It covers 7,729 sold trips on 2,004 pairs. The rate is counted day by day over all three flights, never by multiplying two rates ([spec](specs/010-multi-stop/spec.md)).
+- **Newer data:** results cover the latest 12 months of flights, and connections at any airport where they are sold, not only at 7 large hubs. The ticket sample that decides which trips are sold is published later and keeps its own, stated period ([spec](specs/011-more-data/spec.md), [ADR-0020](docs/adr/0020-each-source-its-own-period.md)).
+- **Next:** the custom domain and Google Play. See the [roadmap](docs/roadmap.md) and the [Phase 2 decision log](specs/phase2-decisions.md).
 
 ## How the numbers work
 
-- **Data:** U.S. Bureau of Transportation Statistics on-time records for every scheduled flight, July 2024 to June 2025, and the DB1B ticket sample for which one-stop routings are actually sold.
+- **Data:** U.S. Bureau of Transportation Statistics on-time records for every scheduled flight, November 2025 to October 2026, and the DB1B ticket sample (July 2024 to June 2025, the latest published) for which routings are actually sold.
 - **Itinerary:** an airline's one-stop routing identified by its schedule (route and departure-time window), so it survives flight renumbering.
 - **"Worked":** on each day both flights were scheduled to connect, the actual time from the inbound flight's gate arrival to the outbound flight's gate departure was at least the transfer time (by default the published minimum connection time) plus a 15-minute boarding cutoff. A cancelled or diverted leg counts as not working.
 - **Rate:** the share of those days that worked, always shown with its number of days and period. Fewer than 30 days shows "insufficient data", not a rate.
@@ -46,7 +47,10 @@ Full definitions: the site's "How the numbers work" page and [docs/methodology.m
 
 Requires [uv](https://docs.astral.sh/uv/) (it installs Python 3.13) and about 6 GB of disk space (each DB1B quarter is extracted to about 2 GB while it is processed, then deleted).
 
+The Phase 0 code and results are frozen at the tag `phase0-final`; the current code no longer reads its configuration.
+
 ```bash
+git checkout phase0-final                                # back to the current code: git checkout main
 cd pipeline
 uv sync
 uv run pytest                                            # unit and end-to-end tests, no network
@@ -58,21 +62,23 @@ Every input is pinned by checksum in [config/phase0.toml](config/phase0.toml), s
 
 ## Build the Phase 1 showcase data
 
-The same data and pipeline, with [config/phase1.toml](config/phase1.toml) (the default). Generating the TypeScript types also needs Node.js 20 or later.
+The same pipeline on newer data: on-time records from November 2025 to October 2026, the ticket sample from July 2024 to June 2025, and passenger counts from September 2025 to August 2026. All are pinned in [config/phase1.toml](config/phase1.toml) (the default). Generating the TypeScript types also needs Node.js 20 or later.
 
 ```bash
 cd pipeline
-uv run flight-pipeline run --no-acquire    # every stage: curate, insights, publish, then serve (about 90 min more)
+uv run flight-pipeline run                # download, then every stage: curate, insights, publish, serve (about 1 hour, then 6 hours for serve)
 uv run flight-pipeline schemas            # JSON Schema and TypeScript types into shared/
 uv run flight-pipeline verify             # rerun and compare every output byte for byte
 uv run flight-pipeline schemas --check    # what CI runs: fails when shared/ is stale
 ```
 
+When the raw files are already in place, `run --no-acquire` skips the download.
+
 The explorer reads `site-data/showcase/`; the data contract is [contracts/outputs.md](specs/002-showcase-data-pipeline/contracts/outputs.md), and every published definition links to [docs/methodology.md](docs/methodology.md#phase-1-showcase-data-feature-002-showcase-data-pipeline). Details: [quickstart](specs/002-showcase-data-pipeline/quickstart.md).
 
 ## Run the API
 
-The API serves the database the pipeline's `serve` stage writes (every built itinerary; about an hour on 16 cores). Its tests use a small database built from the public showcase files, so they need neither the raw data nor the private dataset.
+The API serves the database the pipeline's `serve` stage writes (every built itinerary; about 6 hours on 16 cores). `run`, above, ends with that stage; `serve` alone needs its earlier stages' outputs. Its tests use a small database built from fixed example files in this repository, so they need neither the raw data nor the private dataset.
 
 ```bash
 cd pipeline && uv run flight-pipeline serve      # writes data/derived/phase1/api/travelcheck.duckdb

@@ -79,15 +79,17 @@ export function RouteStatus({
     case "not_covered":
       return (
         <section className="route-status" role="alert">
-          <h3>This route is not covered</h3>
-          <p>{state.message ?? "This route is not covered in the data period."}</p>
+          <h3>No one-stop itinerary on this route is covered</h3>
+          <p>
+            {state.message ?? "No one-stop itinerary on this route is covered in the data period."}
+          </p>
           <p className="route-status-actions">{back}</p>
         </section>
       );
     case "reverse_covered":
       return (
         <section className="route-status" role="alert">
-          <h3>Only the other direction is covered</h3>
+          <h3>Only the other direction has covered one-stop itineraries</h3>
           <p className="route-status-actions">
             <button
               type="button"

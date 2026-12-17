@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime as dt
 import json
 from pathlib import Path
 
@@ -11,7 +12,7 @@ import pytest
 from flight_pipeline.api_models import ApiRoute
 from flight_pipeline.cli import main
 from flight_pipeline.serve import DATABASE_NAME, content_digest, read_document, read_meta
-from flight_pipeline.serve_stage import plan_batches
+from flight_pipeline.serve_stage import other_days_of, plan_batches
 from flight_pipeline.showcase.models import RouteFile
 from flight_pipeline.showcase.publish import stable_bytes
 
@@ -46,6 +47,21 @@ def test_plan_batches_covers_every_origin_once() -> None:
         plan_batches(["A"], 0)
 
 
+def test_other_days_tells_the_kinds_apart() -> None:
+    con = duckdb.connect()
+    con.execute(
+        "CREATE TABLE d AS SELECT 'X' AS itinerary_id, DATE '2025-11-01' + k AS service_date, "
+        "slack AS status, match AS match_status FROM (VALUES "
+        "(0, 'end_of_period', 'end_of_period'), (1, 'paired', 'connects'), "
+        "(2, 'quality', 'connects'), (3, 'quality', 'not_connecting'), "
+        "(4, 'not_connecting', 'not_connecting'), (9, 'end_of_period', 'end_of_period')"
+        ") t(k, slack, match) UNION ALL "
+        "SELECT 'Y', DATE '2025-11-01', 'paired', 'connects'"
+    )
+    got = other_days_of(con, "(SELECT * EXCLUDE (match_status) FROM d)", "d", dt.date(2025, 11, 1))
+    assert got == [("X", [2], [0, 9])]
+
+
 def test_every_built_itinerary_is_served_once(served: Path) -> None:
     con = duckdb.connect()
     built = {
@@ -70,6 +86,25 @@ def test_thin_itineraries_carry_counts_and_no_rate(served: Path) -> None:
                 assert it.result.rate is None
                 assert it.result.paired_days < 30
                 assert not it.faster_alternatives
+
+
+def test_days_that_are_not_counted_are_kept_apart(served: Path) -> None:
+    """specs/011 FR-009: scheduled but not counted, and reaching outside the data. Both agree
+    with the documents' own counts of left-out days, and neither is ever a counted day."""
+    con = duckdb.connect(str(served / "derived" / DATABASE_NAME), read_only=True)
+    rows = con.execute(
+        "SELECT itinerary_id, not_counted, outside FROM search_itineraries"
+    ).fetchall()
+    con.close()
+    its = {i.itinerary_id: i for d in documents(served).values() for i in d.route.itineraries}
+    assert {r[0] for r in rows} == set(its)
+    for itinerary_id, not_counted, outside in rows:
+        it = its[itinerary_id]
+        assert len(outside) == it.excluded_days.end_of_period
+        assert len(not_counted) <= it.excluded_days.quality
+        assert not set(it.daily.day_offset) & set(not_counted + outside)
+        assert not set(not_counted) & set(outside)
+    assert {tuple(r[1]) for r in rows if r[1]} == {(100, 102)}  # synthetic.NO_TIMES, BAD_CLOCK
 
 
 def test_showcase_routes_match_the_published_files(served: Path) -> None:

@@ -102,7 +102,7 @@ class BtsT100Provider:
                 self._target.unlink(missing_ok=True)
             raise
         return SourceFile(
-            name="t100",
+            name=self._cfg.source_name,
             path=self._target,
             sha256=sha,
             url=FORM_URL,

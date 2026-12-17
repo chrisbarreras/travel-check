@@ -1,5 +1,7 @@
 // Wording for search results (specs/007-route-search contracts/search-ui.md). Pure.
-import type { MonthRate } from "@contract";
+import type { LookupMatch, MonthRate } from "@contract";
+
+type TripDay = NonNullable<LookupMatch["on_date"]>;
 import { percentOf } from "../format";
 
 const MONTH_NAMES = [
@@ -31,7 +33,7 @@ const days = (n: number) => `${String(n)} ${n === 1 ? "day" : "days"}`;
 export function historyText(key: string, month: MonthRate | null | undefined): string {
   const head = `History for ${monthName(key)}:`;
   if (!month || month.status === "no_flights" || month.paired_days === 0) {
-    return `${head} it did not operate as a connection that month.`;
+    return `${head} no days counted that month.`;
   }
   if (month.status !== "ok" || month.rate === null) {
     return `${head} insufficient data (${days(month.paired_days)}).`;
@@ -58,6 +60,33 @@ export function notInData(period: string): string {
 }
 
 export const ACCEPTED_FORMS = "Use forms like DL 988, DL988 or Delta 988, one to three flights.";
+
+/** What is known about a trip on one past day. The service does not say how the day went, and
+ * neither may this text (constitution I; specs/011 FR-009, FR-010). */
+export const tripDayText = (date: string, state: TripDay): string => {
+  const day = dayText(date);
+  return {
+    connected: `This trip was scheduled to connect on ${day}. Whether it did that day is not shown here`,
+    not_counted: `This trip was scheduled to connect on ${day}, but that day is not counted: a flight’s recorded times are missing or inconsistent`,
+    outside_data: `Not known for ${day}: part of the trip is outside the data period`,
+    not_connected: `This trip was not scheduled to connect on ${day}`,
+  }[state];
+};
+
+/**
+ * The message for a day on which no covered trip with the asked numbers was scheduled to connect.
+ * It speaks of covered trips only: a number can fly several legs a day, so the asked flights may
+ * have connected elsewhere, and the data here cannot tell (specs/011 review rounds 4 to 6).
+ */
+export function notOnDateText(date: string, flights: number): string {
+  const said =
+    flights === 1
+      ? "No covered one-stop itinerary with this flight number"
+      : `No covered ${flights > 2 ? "trip with two stops" : "one-stop itinerary"} with these flight numbers`;
+  const unknown =
+    flights === 1 ? "" : " Whether the flights connected in another way is not known here.";
+  return `${said} was scheduled to connect on ${dayText(date)}.${unknown} The result over the whole period:`;
+}
 
 /**
  * Small-sample feedback (specs/008 FR-008, constitution I): counts, labelled as too few for a

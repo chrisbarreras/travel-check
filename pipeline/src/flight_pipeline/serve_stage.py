@@ -11,12 +11,13 @@ come out identical (FR-004).
 
 from __future__ import annotations
 
+import datetime as dt
 import json
 import subprocess
 import time
 from collections.abc import Mapping, Sequence
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import duckdb
 from pydantic import BaseModel
@@ -47,6 +48,7 @@ from flight_pipeline.serve import (
     DATABASE_NAME,
     SCHEMA_VERSION,
     DatabaseWriter,
+    OtherDays,
     RouteDoc,
     ServeMeta,
     content_digest,
@@ -173,8 +175,9 @@ def _batch_documents(
     hubs: Sequence[str],
     origins: Sequence[str],
     shared: _Shared,
-) -> tuple[list[RouteDoc], int]:
-    """Every route document for routes from ``origins``; also the batch's daily rows."""
+) -> tuple[list[RouteDoc], int, list[OtherDays]]:
+    """Every route document for routes from ``origins``; also the batch's daily rows, and the
+    days no document holds (specs/011 FR-009)."""
     listed = ", ".join(f"'{o}'" for o in origins)
     pairs = [
         (str(o), str(d))
@@ -184,7 +187,7 @@ def _batch_documents(
         ).fetchall()
     ]
     if not pairs:
-        return [], 0
+        return [], 0, []
     period = cfg.period.dates()
     build_itineraries(
         con,
@@ -311,6 +314,7 @@ def _batch_documents(
             route_doc(route, shared.airports, shared.version, showcase=showcase is not None)
         )
     rows = sum(len(v) for v in daily.values())
+    others = other_days_of(con, "_b_slack", "_b_days", period[0])
     for table in (
         "_b_it",
         "_b_it_days",
@@ -321,7 +325,29 @@ def _batch_documents(
         "_b_days",
     ):
         con.execute(f"DROP TABLE IF EXISTS {table}")
-    return docs, rows
+    return docs, rows, others
+
+
+def other_days_of(
+    con: duckdb.DuckDBPyConnection, slack: str, days: str, start: dt.date
+) -> list[OtherDays]:
+    """Each itinerary's days that no document holds (specs/011 FR-009), as offsets from
+    ``start``: scheduled to connect but not counted, and reaching outside the data. Days on
+    which the flights were not scheduled to connect are in neither list."""
+    offset = f"date_diff('day', DATE '{start}', s.service_date)"
+    return cast(
+        "list[OtherDays]",
+        con.execute(
+            f"SELECT itinerary_id, coalesce(list({offset} ORDER BY s.service_date) "
+            "FILTER (WHERE s.status = 'quality'), []), "
+            f"coalesce(list({offset} ORDER BY s.service_date) "
+            "FILTER (WHERE s.status = 'end_of_period'), []) "
+            f"FROM {slack} s JOIN {days} d USING (itinerary_id, service_date) "
+            "WHERE s.status = 'end_of_period' "
+            "OR (s.status = 'quality' AND d.match_status = 'connects') "
+            "GROUP BY itinerary_id ORDER BY itinerary_id"
+        ).fetchall(),
+    )
 
 
 def check_showcase_route(route: RouteFile, published: RouteFile) -> None:
@@ -362,7 +388,8 @@ def add_two_stop(con: duckdb.DuckDBPyConnection, cfg: Config, path: Path, progre
     if not sold.exists():
         raw = cfg.path(cfg.paths.raw_dir) / "db1b"
         zips = [
-            (quarter_key(y, q), raw / f"{quarter_key(y, q)}.zip") for y, q in cfg.period.quarters()
+            (quarter_key(y, q), raw / f"{quarter_key(y, q)}.zip")
+            for y, q in cfg.sources.db1b.quarter_list()
         ]
         missing = [str(p) for _, p in zips if not p.exists()]
         if missing:
@@ -373,14 +400,12 @@ def add_two_stop(con: duckdb.DuckDBPyConnection, cfg: Config, path: Path, progre
             con,
             extracted_csvs(zips, derived(cfg, "db1b_extract")),
             cfg.itineraries.carrier_map,
-            two_stop.MIN_SOLD_PASSENGERS,
+            1,  # the minimum applies when trips are built, so a change of it takes effect
             "sold_two_stop",
         )
         write_table(con, "sold_two_stop", sold, SoldTwoStop, list(SoldTwoStop.model_fields))
     read_table(con, sold, "sold_two_stop")
-    params = two_stop.parameters_for(
-        cfg.itineraries, cfg.feasibility, cfg.insights.monthly_min_sample
-    )
+    params = two_stop.parameters_for(cfg)
     trips = two_stop.build_trips(
         con,
         flights="flights",
@@ -412,7 +437,7 @@ def stage_serve(
     load_flights(con, cfg)
     load_slots(con, cfg)
     read_table(con, derived(cfg, "itineraries.parquet"), "itineraries")
-    hubs = read_json(derived(cfg, "hub_selection.json"), HubSelectionMeta)["selected"]
+    hubs = read_json(derived(cfg, "hub_selection.json"), HubSelectionMeta)["connecting"]
     flight_instances(con, "flights")
     codes = {
         str(c)
@@ -430,8 +455,9 @@ def stage_serve(
     itineraries = 0
     try:
         for n, batch in enumerate(batches, 1):
-            docs, rows = _batch_documents(con, cfg, hubs, batch, shared)
+            docs, rows, others = _batch_documents(con, cfg, hubs, batch, shared)
             writer.add(docs)
+            writer.add_other_days(others)
             peak_rows = max(peak_rows, rows)
             days += rows
             itineraries += sum(d.itinerary_count for d in docs)
@@ -468,7 +494,7 @@ def stage_serve(
     serve_search.build(
         path,
         con,
-        params=parameters_for(cfg.itineraries, cfg.feasibility.min_sample_days),
+        params=parameters_for(cfg),
         progress=progress,
     )
     add_two_stop(con, cfg, path, progress)

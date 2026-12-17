@@ -1,6 +1,6 @@
 """Origin/destination pair ranking and selection (FR-025, FR-018).
 
-Candidates are pairs with at least two qualifying itineraries through the selected hubs,
+Candidates are pairs with at least two qualifying itineraries through any connecting airport,
 ranked by their number of comparable itinerary pairs (FR-026), then origin, then destination.
 The highest-ranked are taken up to the configured count, subject to: at least the configured
 share have a regional (non-hub) origin, and at most the configured number of pairs per main

@@ -7,7 +7,7 @@ The constitution's Principles I (statistical honesty) and V (accessible and clea
 ## Principles
 
 1. **One question per screen.** "How often did this connection work, and is there a better one?" Everything else is secondary.
-2. **Every number explains itself.** A rate always comes with its sample size and period ("Worked 93% of 314 days, Jul 2024 – Jun 2025"). Wording is historical: "worked on X% of days", never "X% chance" or "will make it".
+2. **Every number explains itself.** A rate always comes with its sample size and period ("Worked 93% of 314 days, Nov 2025 – Oct 2026"). Wording is historical: "worked on X% of days", never "X% chance" or "will make it".
 3. **Never color alone.** Every state that matters (reliability, tight layover, selection, failure type) is also shown by text, shape, pattern or position.
 4. **Advice only from evidence.** A suggestion (faster alternative, better connecting flight, time of day) appears only when the data for that route supports it, with its interval or count shown; otherwise the panel says there is none.
 5. **Calm, dense, readable.** A light, neutral ground, one accent, generous spacing; no gradients, decorative imagery or emoji.
@@ -62,7 +62,7 @@ Both fonts are SIL Open Font License, served from Google Fonts or self-hosted.
 - **Badges:** pill with icon and text, for example "Tight layover" (scheduled layover below minimum connection time plus boarding cutoff).
 - **Insight panels**, each with a heading (the icons are deferred: the headings carry the meaning): *Faster, just as reliable*; *Better connecting flight*; *Buffer you needed*; *Why it didn't work*; *By month*; *About this itinerary* (connecting days, sold-routing note, how to read the number). A panel with nothing to suggest says so plainly.
 - **Failure bar:** too little time (solid), cancelled (striped), diverted (light), always with the counts in text.
-- **Month chart:** 12 bars, each labelled with its value; months with no flights show a dash. Known events (for example the July 2024 CrowdStrike outage) appear as a separate note, never inside the measured values.
+- **Month chart:** 12 bars, each labelled with its value; months with no flights show a dash. Known events (for example the February 2026 blizzard in New York) appear as a separate note, never inside the measured values.
 - **Small-sample note:** below the minimum sample, instead of a rate: "Didn't work on 4 of the 7 days we saw. Too few days to give a rate; it could be roughly between 3 and 8 in 10 days." Muted styling with an info icon, never a meter, badge or percentage, and never in rankings, comparisons or suggestions (constitution, Principle I). Below the small-sample floor, only "insufficient data".
 - **"Find this itinerary":** a primary link button that opens a prefilled search in a new tab, with a note that prices come from that site and the app neither sees nor stores them.
 - **Offline notice:** the header's notice style, below the header text, in a live region that is always on the page. It names what works and what needs a connection
@@ -93,6 +93,6 @@ Both fonts are SIL Open Font License, served from Google Fonts or self-hosted.
 ## Wording
 
 - "Connection feasibility" in methodology text; "worked on X% of days" in the interface.
-- Always the period and sample: "of 314 days, Jul 2024 – Jun 2025".
+- Always the period and sample: "of 314 days, Nov 2025 – Oct 2026".
 - No passenger-outcome language ("passengers missed", "chance of making"); the report's forbidden-wording list applies to the interface too.
 - Suggestions state their evidence: "60 min shorter; worked on 97% vs 95% of days (difference −1 to +5 points, 95% CI)".

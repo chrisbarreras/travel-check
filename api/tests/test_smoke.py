@@ -18,7 +18,7 @@ def version(client: TestClient) -> DataVersion:
 def test_smoke_passes_on_a_healthy_service(client: TestClient) -> None:
     lines = run(client, version(client))
     assert lines[0].startswith("health ok")
-    assert any("LIT-LGA" in line for line in lines)
+    assert any("/v1/routes/COS-LGA" in line for line in lines)  # the first showcase route
     # health, the list, a showcase route, one outside it, airports and two lookups
     # and the coverage of the reverse pair (specs/008), and the two-stop airports, a pair
     # and a lookup (specs/010)

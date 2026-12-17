@@ -6,9 +6,16 @@ import { defineConfig, type Plugin } from "vite";
 import { dataVersion, pwa } from "./build/pwa.ts";
 
 const contract = fileURLToPath(new URL("../shared/types/showcase.ts", import.meta.url));
-const showcase = fileURLToPath(new URL("../site-data/showcase", import.meta.url));
+// `TEST_DATA=1` builds with the tests' fixed examples instead of the published ones, which
+// change with every data refresh (specs/011 D53). scripts/check-data-copy.mjs reads it too.
+const showcase = fileURLToPath(
+  new URL(
+    process.env.TEST_DATA === "1" ? "../shared/test-cases/showcase" : "../site-data/showcase",
+    import.meta.url,
+  ),
+);
 
-/** Copies the committed showcase files into the build unchanged (FR-016; research R4). */
+/** Copies the showcase files into the build unchanged (FR-016; research R4). */
 function copyShowcase(): Plugin {
   let outDir = "dist";
   return {

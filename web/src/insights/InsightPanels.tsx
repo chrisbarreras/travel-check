@@ -11,6 +11,7 @@ import {
   localTime,
   percentOf,
   points,
+  quartersText,
   rateText,
 } from "../format";
 import { findUrl } from "./find";
@@ -223,7 +224,8 @@ export function InsightPanels({
           </>
         )}
         <p>
-          {itinerary.sold.passengers} sampled passengers flew this routing in {period}, shared by{" "}
+          {itinerary.sold.passengers} sampled passengers flew this routing in{" "}
+          {quartersText(index.period.db1b_quarters)}, the latest ticket sample, shared by{" "}
           {itinerary.sold.routing_itineraries} itineraries on it.
         </p>
         <Definition summary="What the schedule changes are" definition={def("schedule_change")} />

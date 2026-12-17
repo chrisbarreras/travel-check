@@ -135,7 +135,7 @@ test.describe("coverage fallbacks (specs/008)", () => {
     await stubSearch(page);
     await page.goto("./check/?flights=DL7031,DL7032");
     const find = findTrip(page);
-    await expect(find.getByText(/not a covered itinerary/)).toBeVisible();
+    await expect(find.getByText(/not a covered one-stop itinerary/)).toBeVisible();
     await expect(find.getByText(/Similar connections at ATL, not these flights/)).toBeVisible();
     await expect(find.getByRole("region", { name: "DL 7031: its own record" })).toBeVisible();
     await expect(find.getByText(/Covered itineraries from LIT to BOS/)).toBeVisible();

@@ -1,6 +1,6 @@
 // "Find a trip" (specs/007-route-search US1 to US4, contracts/search-ui.md). The data service
 // is stood in for with responses the API itself wrote (tests/fixtures/api/).
-import { screen, waitFor, within } from "@testing-library/react";
+import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type {
@@ -135,7 +135,11 @@ describe("browse by airports (US1)", () => {
     await user.keyboard("{Enter}");
     await user.type(screen.getByRole("combobox", { name: "To" }), "Colorado");
     expect(await screen.findByText(/No one-stop itinerary from Little Rock/)).toBeInTheDocument();
-    expect(screen.getByText(/connected on too few days/)).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /when no one-stop trip between them is sold as one ticket often enough in the ticket sample, or when the flights connected on too few days to count\./,
+      ),
+    ).toBeInTheDocument();
   });
 
   it("opens a result in the explorer at its route address (FR-005)", async () => {
@@ -182,19 +186,22 @@ describe("browse with a date and a changed departure (review round 2)", () => {
     );
   });
 
-  it("a date in the period keeps the itineraries that connected that day", async () => {
+  it("a date in the period keeps the itineraries with a counted day then, and does not say they connected", async () => {
     const user = userEvent.setup();
     const results = await pair(user);
     const thin = LIT_BOS.route.itineraries.find((i) => i.result.status === "insufficient_data");
     const ok = LIT_BOS.route.itineraries.find((i) => i.result.status === "ok");
     if (!thin || !ok) throw new Error("fixture has both");
-    // Day 20 of the period: the rated itinerary connected, the thin one (10 days) did not.
+    // Day 20 of the period: the rated itinerary has a counted day, the thin one (10 days) does not.
     expect(ok.daily.day_offset).toContain(20);
     expect(thin.daily.day_offset).not.toContain(20);
     await user.type(within(results).getByLabelText("Date"), "2024-07-21");
     expect(
-      within(results).getByText(/Only itineraries that connected that day/),
+      within(results).getByText(
+        /Only itineraries that were scheduled to connect that day, and whose day is counted, are shown\. Whether they did is not shown here/,
+      ),
     ).toBeInTheDocument();
+    expect(results).not.toHaveTextContent(/connected that day/);
     expect(within(results).getAllByRole("listitem")).toHaveLength(1);
   });
 
@@ -231,6 +238,19 @@ describe("paste flight numbers (US2)", () => {
     expect(findTrip()).not.toHaveTextContent(/worked on/);
   });
 
+  it("names an unknown number once when a link has it twice (specs/011 FR-012)", async () => {
+    const base = lookupFixture("AF3584,DL557");
+    const unknown = { airline: "AF", number: 3584, in_data: false };
+    open(
+      "/check/?flights=AF3584,AF3584",
+      search({
+        lookup: () =>
+          Promise.resolve({ ok: true, value: { ...base, flights: [unknown, unknown] } }),
+      }),
+    );
+    expect(await screen.findAllByText(/AF 3584 is not in the U.S. on-time data/)).toHaveLength(1);
+  });
+
   it("says two flights do not connect and lists those using either", async () => {
     open("/");
     await paste("DL4444 DL557");
@@ -247,18 +267,80 @@ describe("paste flight numbers (US2)", () => {
     expect(findTrip()).not.toHaveTextContent(/will |expected|forecast/i);
   });
 
-  it("says when the flights did not connect that day", async () => {
+  it("speaks of the covered trip, not the flights, on a day without a connection", async () => {
     open("/");
     await paste("DL8001 DL8002 2025-04-27");
     expect(
-      await screen.findByText(/did not operate as a connection on Sun, Apr 27, 2025/),
+      await screen.findByText(
+        /^No covered one-stop itinerary with these flight numbers was scheduled to connect on Sun, Apr 27, 2025\. Whether the flights connected in another way is not known here\. The result over/,
+      ),
+    ).toBeInTheDocument();
+    expect(findTrip()).toHaveTextContent(/This trip was not scheduled to connect on Sun, Apr 27/);
+  });
+
+  it.each([
+    ["DL8002@2025-04-27", "DL8002 2025-04-27", "Add the connecting flight to narrow it."],
+    ["DL1565", "DL1565", "Add the connecting flight or a date to narrow it."],
+  ])("says when the list is shortened, for %s (specs/011 round 8)", async (name, text, advice) => {
+    const value = { ...lookupFixture(name), total_matches: 131 };
+    const shown = value.matches.length;
+    open("/", search({ lookup: () => Promise.resolve({ ok: true, value }) }));
+    await paste(text);
+    expect(
+      await screen.findByText(
+        (_, e) =>
+          e?.tagName === "P" &&
+          e.textContent.endsWith(`Showing the ${String(shown)} most reliable. ${advice}`) &&
+          e.textContent.startsWith("131 itineraries use DL"),
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("names the covered trip's order on a day without a connection (specs/011 round 6)", async () => {
+    open("/");
+    await paste("DL8002 DL8001 2025-04-27");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      /^No covered one-stop itinerary with these flight numbers was scheduled to connect/,
+    );
+    expect(
+      screen.getByText("These flights are covered in the other order; showing MCO to BOS."),
+    ).toBeInTheDocument();
+  });
+
+  it("does not deny a connection when the numbers were on other flights (specs/011 round 4)", async () => {
+    open("/");
+    await paste("DL8101 DL8102 2025-02-17");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      /^No covered one-stop itinerary with these flight numbers was scheduled to connect on Mon, Feb 17, 2025\. Whether the flights connected in another way is not known here\. The result over the whole period:$/,
+    );
+    expect(findTrip()).not.toHaveTextContent(/These flights were not scheduled to connect/);
+    expect(findTrip()).toHaveTextContent(
+      /The numbers asked for were not both on its flights that day/,
+    );
+  });
+
+  it("says when a day was scheduled but is not counted (specs/011 FR-009)", async () => {
+    open("/");
+    await paste("DL8001 DL8002 2025-05-02");
+    expect(
+      await screen.findByText(/scheduled to connect on Fri, May 2, 2025, but that day is not/),
+    ).toBeInTheDocument();
+  });
+
+  it("says when part of the day's trip is outside the data", async () => {
+    open("/");
+    await paste("DL8101 DL8102 2025-06-30");
+    expect(
+      await screen.findByText(/Not known for Mon, Jun 30, 2025: part of the trip is outside/),
     ).toBeInTheDocument();
   });
 
   it("notes swapped order", async () => {
     open("/");
     await paste("DL557 DL1565");
-    expect(await screen.findByText(/reverse order/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/covered in the other order; showing LIT to /),
+    ).toBeInTheDocument();
   });
 
   it("reads four flights as a trip there and back, and offers the way back together", async () => {
@@ -296,22 +378,24 @@ describe("paste flight numbers (US2)", () => {
 });
 
 describe("review round 1", () => {
-  it("says the itinerary connected under other numbers, never that it did not", async () => {
+  it("says the itinerary was scheduled under other numbers, never that it did not", async () => {
     open("/");
     await paste("DL2565 DL557 2024-09-15");
     expect(
       await screen.findByText(
-        /Connected on Sun, Sep 15, 2024\. The numbers asked for were not on these flights/,
+        /was scheduled to connect on Sun, Sep 15, 2024\. Whether it did that day is not shown here\. The numbers asked for were not both on its flights/,
       ),
     ).toBeInTheDocument();
-    expect(findTrip()).not.toHaveTextContent(/did not operate as a connection/);
+    expect(findTrip()).not.toHaveTextContent(/not scheduled to connect/);
   });
 
   it("an outbound flight on a day without a connection is not credited to the day before", async () => {
     open("/");
     await paste("DL8002 2025-04-27");
     expect(
-      await screen.findByText(/did not operate as a connection on Sun, Apr 27, 2025/),
+      await screen.findByText(
+        /^No covered one-stop itinerary with this flight number was scheduled to connect on Sun, Apr 27, 2025\. The result over/,
+      ),
     ).toBeInTheDocument();
   });
 
@@ -412,13 +496,32 @@ describe("coverage fallbacks (specs/008)", () => {
     expect(screen.getByText(/Covered itineraries from LIT to LGA/)).toBeInTheDocument();
   });
 
-  it("says a hub is not analyzed", async () => {
+  it("says that no connection is covered at an airport", async () => {
     open("/");
     await paste("DL7011 DL7012");
     expect(
-      await screen.findByText(/meet at MEM, but connections there are not analyzed/),
+      await screen.findByText(
+        /meet at MEM, but no one-stop itinerary that connects there is covered/,
+      ),
     ).toBeInTheDocument();
     expect(screen.queryByText(/Similar connections/)).toBeNull();
+  });
+
+  it("claims nothing about two-stop trips that use both flights (specs/011 round 5)", async () => {
+    // Both pairs are part of LIT-ATL-SEA-ANC, which is covered.
+    const pages = [
+      ["DL8202 DL8203", /meet at SEA, but no one-stop itinerary that connects there is covered/],
+      [
+        "DL8201 DL8202",
+        /not a covered one-stop itinerary: that trip, from LIT to SEA, is not sold/,
+      ],
+    ] as const;
+    for (const [flights, text] of pages) {
+      open("/");
+      await paste(flights);
+      expect(await screen.findByText(text)).toBeInTheDocument();
+      cleanup();
+    }
   });
 
   it("gives the layover limits", async () => {
@@ -501,7 +604,7 @@ describe("coverage fallbacks, review round 1 (specs/008)", () => {
     const swapped = await screen.findByText(
       /The flights were in reverse order: DL7031 comes first/,
     );
-    const reason = screen.getByText(/not a covered itinerary/);
+    const reason = screen.getByText(/not a covered one-stop itinerary/);
     expect(swapped.compareDocumentPosition(reason) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
@@ -632,7 +735,7 @@ describe("coverage fallbacks, review round 2 (specs/008)", () => {
     const heading = await screen.findByText(/Covered itineraries from LIT to LGA/);
     const list = heading.nextElementSibling;
     if (!(list instanceof HTMLElement)) throw new Error("the alternatives list");
-    expect(list).not.toHaveTextContent(/Connected on|Did not operate|numbers asked for/);
+    expect(list).not.toHaveTextContent(/scheduled to connect|numbers asked for/);
   });
 
   it("labels alternatives' month history outside the period, not as a forecast", async () => {
@@ -886,7 +989,9 @@ describe("trips with two stops (specs/010)", () => {
   it("says when the flights are flown in another order", async () => {
     open("/check/?flights=DL8203,DL8202,DL8201");
     expect(
-      await screen.findByText("These flights are flown in another order: DL8201, DL8202, DL8203."),
+      await screen.findByText(
+        "These flights are covered in another order: DL8201, DL8202, DL8203.",
+      ),
     ).toBeVisible();
   });
 
@@ -895,7 +1000,7 @@ describe("trips with two stops (specs/010)", () => {
     const user = await paste("DL8201 DL8202 DL8203 2024-07-12");
     expect(
       await screen.findByText(
-        /The flights were scheduled to connect on Fri, Jul 12, 2024\..* The numbers asked for were not/,
+        /This trip was scheduled to connect on Fri, Jul 12, 2024\..* The numbers asked for were not all/,
       ),
     ).toBeVisible();
     const box = screen.getByLabelText(/Flight numbers, or text/);
@@ -904,9 +1009,10 @@ describe("trips with two stops (specs/010)", () => {
     await user.click(screen.getByRole("button", { name: "Find" }));
     expect(
       await screen.findByText(
-        /These flights were not scheduled to connect as a trip on Mon, Jul 8, 2024/,
+        /^No covered trip with two stops with these flight numbers was scheduled to connect on Mon, Jul 8, 2024\. Whether the flights connected in another way is not known here\. The result over/,
       ),
     ).toBeVisible();
+    expect(findTrip()).not.toHaveTextContent(/These flights were not scheduled to connect/);
     await user.clear(box);
     await user.type(box, "DL8201 DL8202 DL8203 2026-03-14");
     await user.click(screen.getByRole("button", { name: "Find" }));
@@ -921,7 +1027,7 @@ describe("trips with two stops (specs/010)", () => {
     await paste("DL8201 DL8202 DL8203 2024-07-01"); // connected on schedule, and missed
     expect(
       await screen.findByText(
-        "The flights were scheduled to connect on Mon, Jul 1, 2024. Whether they did that day is not shown here.",
+        "This trip was scheduled to connect on Mon, Jul 1, 2024. Whether it did that day is not shown here.",
       ),
     ).toBeVisible();
     expect(findTrip()).not.toHaveTextContent(/flights connected on/);
@@ -981,7 +1087,7 @@ describe("trips with two stops (specs/010)", () => {
     const user = await paste("DL8201 DL8202 DL8203 2024-07-07");
     expect(
       await screen.findByText(
-        /were scheduled to connect on Sun, Jul 7, 2024, but that day is not counted: a flight’s/,
+        /was scheduled to connect on Sun, Jul 7, 2024, but that day is not counted: a flight’s recorded times are missing or inconsistent/,
       ),
     ).toBeVisible();
     const box = screen.getByLabelText(/Flight numbers, or text/);
@@ -1009,6 +1115,9 @@ describe("trips with two stops (specs/010)", () => {
     // The last flight leaves after midnight.
     expect(findTrip()).toHaveTextContent(/6:00 pm to 2:30 am \+1 day, local times/);
     expect(findTrip()).not.toHaveTextContent(/no flights|did not operate/);
+    expect(findTrip()).toHaveTextContent(
+      /days? not counted: a flight’s recorded times are missing or inconsistent\./,
+    );
   });
 
   it("keeps the date for the first connection only (D43)", async () => {

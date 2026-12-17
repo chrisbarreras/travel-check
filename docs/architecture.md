@@ -72,11 +72,14 @@ web/src/data/routed.ts: showcase routes from the static files at once;
   - **Tables:** `serve-search` also writes `two_stop_trips` (one JSON document per trip, with a paired-day mask) and `two_stop_slots` (the numbers each flight flew under) in schema 1.3.0. `pipeline/src/flight_pipeline/two_stop.py` runs each connection through the one-stop matching and joins the two on the middle flight's day.
   - **Endpoints:** `/v1/two-stop/lookup?flights=…&date=…`, `/v1/two-stop/routes/{pair}` and `/v1/two-stop/airports` ([contract](../specs/010-multi-stop/contracts/api.md)). The one-stop endpoints are unchanged.
   - **On the page:** `web/src/search/TwoStop.tsx`, in "Find a trip" only. The explorer, the map and the offline copy stay one-stop.
+- **Newer data (feature `011-more-data`).**
+  - **Tables:** `serve` also writes `other_days` in schema 1.4.0: each one-stop trip's days that were scheduled but not counted, and those partly outside the data. A lookup with a date answers one of four states from it ([contract](../specs/011-more-data/contracts/api.md)).
+  - **Test data:** tests use a fixed copy of example files in `shared/test-cases/showcase/`, so new data does not change them. The published files have their own checks (`web/tests/published/`, D53).
 
 ## Installed app and offline copy (Phase 2, feature `009-installable-app`)
 
 The rules are in the [contract](../specs/009-installable-app/contracts/worker.md), the reasons in [ADR-0019](adr/0019-own-service-worker.md):
-- **Build:** `web/build/pwa.ts` runs after the other build steps. It lists the files of the offline copy with their checksums (about 670 KB compressed: the page, the 12 example routes, the map's code), and bundles `web/src/sw/` into `sw.js` with that list.
+- **Build:** `web/build/pwa.ts` runs after the other build steps. It lists the files of the offline copy with their checksums (about 685 KB compressed: the page, the 12 example routes, the map's code), and bundles `web/src/sw/` into `sw.js` with that list.
 - **In the browser:** `web/src/app/register.ts` registers the worker after the page has loaded. The worker saves all files or none. Online, pages still come from the site; the copy is used when the site is unreachable, fails, or is silent for 4 seconds.
 - **Same build only:** data files are requested as `…json?v=<data version>`, so a page never reads saved data of another build. The worker answers such addresses from any build's copy: after a deploy, the new page works offline while the old worker still runs.
 - **Offline answers:** when the browser reports no network, the API client answers `offline` at once instead of waiting for the service to wake. The page says what needs a connection.
@@ -92,7 +95,7 @@ The rules are in the [contract](../specs/009-installable-app/contracts/worker.md
 | `web` | `web-browser` | Playwright e2e, visual, axe (WCAG 2.2 AA) and keyboard tests, in the pinned `mcr.microsoft.com/playwright:v1.65.0-noble` image |
 | `web` | `web-lighthouse` | Lighthouse CI, median of 3 mobile runs: performance ≥ 0.90, accessibility 1.00, LCP ≤ 2.5 s, CLS ≤ 0.1 |
 | `web` | `web-deploy` | On `main` only, after the three web jobs: build for `/travel-check/`, or for the domain's root once `SITE_DOMAIN` is set (with `VITE_API_BASE` from the variable `API_BASE`), deploy to GitHub Pages, smoke-check the live page, also offline |
-| `api` | `api-checks` | ruff, pyright, pytest on a fixture database built from the public showcase files, OpenAPI and transfer-expectation files up to date, image build and probe |
+| `api` | `api-checks` | ruff, pyright, pytest on a fixture database built from the fixed example files, OpenAPI and transfer-expectation files up to date, image build and probe |
 | `api` | `api-deploy` | On `main` only (push or manual run), in two stages as the owner's secrets appear: with `DATA_REPO_TOKEN`, the private database and private image; with `RENDER_DEPLOY_HOOK` and `API_BASE` too, the Render deploy hook and the smoke check of the live API |
 
 **Merge blocking** ([ADR-0015](adr/0015-static-hosting-github-pages.md)): a ruleset on `main` requires a pull request and the checks `checks`, `web-checks`, `web-browser`, `web-lighthouse` and (since feature 006) `api-checks`, and blocks force pushes and deletion. It was set up once with the GitHub CLI:

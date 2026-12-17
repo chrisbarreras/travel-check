@@ -159,7 +159,9 @@ test.describe("links (US2, SC-003)", () => {
 
   test("a malformed route is told plainly it is not covered (FR-018)", async ({ page }) => {
     await page.goto("./?route=ZZZYYY&itinerary=x");
-    await expect(page.getByRole("alert")).toContainText("This route is not covered");
+    await expect(page.getByRole("alert")).toContainText(
+      "No one-stop itinerary on this route is covered",
+    );
     await expect(page.getByRole("heading", { name: "Route not recognized" })).toBeVisible();
   });
 

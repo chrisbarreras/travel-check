@@ -8,7 +8,7 @@ Three read-only endpoints. Errors, caching, request limits and the data version 
 | `GET /v1/two-stop/routes/LIT-ANC` | `TwoStopRoute`. A pair without trips: 200 with an empty list |
 | `GET /v1/two-stop/airports` | `AirportList`: the airports of two-stop trips, each with the arrivals it reaches with two stops |
 
-**Lookup order:** the asked order first; when it finds nothing, the other orders. `travel_order` then gives the order flown.
+**Lookup order:** the asked order first; when it finds nothing, the other orders. With a date, the first order in which a covered trip flew under these numbers that day (specs/011 review round 6). `travel_order` then gives the order flown.
 
 **Outcomes**
 
@@ -26,7 +26,7 @@ Each match's `on_date`, for a date in the period:
 | `on_date` | The trip on that day |
 |---|---|
 | `connected` | Was scheduled to connect, and is counted |
-| `not_counted` | Was scheduled to connect, but a flight's actual times are missing |
+| `not_counted` | Was scheduled to connect, but a flight's recorded times are missing or inconsistent |
 | `outside_data` | A later flight is dated after the data ends or, from Guam, before it starts, so nothing is known |
 | `not_connected` | Was not scheduled to connect |
 

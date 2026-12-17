@@ -5,7 +5,7 @@ How to build, check and verify the showcase data. Contracts: [outputs](contracts
 ## Prerequisites
 
 - uv (installs Python 3.13) and Node.js 20 or later (for type generation only).
-- About 6 GB of free disk space: the same pinned BTS sources as Phase 0, July 2024 – June 2025.
+- About 6 GB of free disk space: the BTS sources pinned in `config/phase1.toml`. Since feature 011 they are newer than Phase 0's: on-time records from November 2025 to October 2026, the ticket sample from July 2024 to June 2025, and passenger counts from September 2025 to August 2026.
 
 ## Build
 

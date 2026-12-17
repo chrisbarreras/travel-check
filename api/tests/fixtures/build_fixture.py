@@ -1,9 +1,9 @@
 """The API test database (specs/006 research R10).
 
 Built with the pipeline's own writer from public data only:
-- the 12 committed showcase routes. LIT-LGA's document lists one itinerary more than its
-  file, as real showcase routes do: a file shows at most 12 of a route's itineraries, the
-  API every one (FR-004's subset rule, review round 1);
+- the 12 showcase routes of the tests' fixed examples. LIT-LGA's document lists one
+  itinerary more than its file, as real showcase routes do: a file shows at most 12 of a
+  route's itineraries, the API every one (FR-004's subset rule, review round 1);
 - synthetic routes outside the showcase, so the transfer-time cross-check covers at least
   20 routes (SC-003). LIT-BOS has an itinerary with enough days and one with too few; the
   others vary the daily series: all cancelled, diverted days, one day only, every day
@@ -44,7 +44,8 @@ from flight_pipeline.showcase.models import (
 from tests.fixtures import two_stop
 
 REPO = Path(__file__).resolve().parents[3]
-SHOWCASE = REPO / "site-data" / "showcase"
+# The tests' fixed examples, not the published ones (specs/011 D53).
+SHOWCASE = REPO / "shared" / "test-cases" / "showcase"
 FIXTURE = REPO / "api" / "data" / "travelcheck.duckdb"
 SYNTHETIC_ROUTE = "LIT-BOS"
 THIN_ITINERARY = "LIT-ATL-BOS:SYNTHETIC-THIN"
@@ -64,6 +65,14 @@ OVERNIGHT_NUMBERS = (("DL", 8101), ("DL", 8102))
 NOT_ON_DATE_ROUTE = "MCO-BOS"
 NOT_ON_DATE_NUMBERS = (("DL", 8001), ("DL", 8002))
 NOT_ON_DATE_FIRST_DAY = 300
+# specs/011 FR-009: on day 305 they were scheduled to connect, but actual times are missing;
+# DL8101 also flies on the last day, and its outbound would leave after the period.
+NOT_COUNTED_DAY = 305
+LAST_DAY = 364
+OTHER_DAYS: dict[str, tuple[list[int], list[int]]] = {
+    NOT_ON_DATE_ROUTE: ([NOT_COUNTED_DAY], []),
+    OVERNIGHT_ROUTE: ([], [LAST_DAY]),
+}
 # In the on-time data, on no slot of a covered itinerary.
 UNCOVERED_NUMBER = ("DL", 4444)
 # specs/008-coverage-fallbacks: (slot, airline, number, origin, dest, dep, arr, days).
@@ -72,7 +81,7 @@ FALLBACK_SLOTS = [
     # no meeting airport: DL7001 lands at ATL, DL7002 leaves from SEA
     ("FB-7001", "DL", 7001, "LIT", "ATL", 360, 480, FALLBACK_DAYS),
     ("FB-7002", "DL", 7002, "SEA", "LGA", 600, 1080, FALLBACK_DAYS),
-    # meeting at MEM, not an analyzed hub
+    # meeting at MEM, where no connection is covered
     ("FB-7011", "DL", 7011, "LIT", "MEM", 360, 450, FALLBACK_DAYS),
     ("FB-7012", "DL", 7012, "MEM", "LGA", 510, 720, FALLBACK_DAYS),
     # meeting at ATL with a 15-minute layover
@@ -306,6 +315,8 @@ def build(path: Path = FIXTURE) -> str:
             "duration_s": 0.0,
         },
     )
+    ids = {r.route_id: r.itineraries[0].itinerary_id for r in synthetic_routes(by_id)}
+    writer.add_other_days([(ids[r], *OTHER_DAYS[r]) for r in sorted(OTHER_DAYS)])
     used = sorted({c for d in docs for c in (d.origin, d.dest, *d.hubs)})
     writer.finish(meta, [airports[c] for c in used])
     documented = [r for r in routes if r.route_id != EXTENDED_SHOWCASE]
@@ -343,6 +354,15 @@ def search_source(
     con.execute(
         "UPDATE slots_days SET service_date = service_date + 1 WHERE slot_id LIKE ?",
         [f"{origin}-%-{dest}:SYNTHETIC:out"],
+    )
+    inbound = f"{origin}-%-{dest}:SYNTHETIC:in"
+    con.execute(
+        "UPDATE slots SET scheduled_days = scheduled_days + 1 WHERE slot_id LIKE ?", [inbound]
+    )
+    con.execute(
+        "INSERT INTO slots_days SELECT slot_id, ?::DATE + ?::INTEGER, ?, ? "
+        "FROM slots WHERE slot_id LIKE ?",
+        [period.start, LAST_DAY, *OVERNIGHT_NUMBERS[0], inbound],
     )
     origin, dest = NOT_ON_DATE_ROUTE.split("-")
     for leg, (airline, number) in zip(("in", "out"), NOT_ON_DATE_NUMBERS, strict=True):

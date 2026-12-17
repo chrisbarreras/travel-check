@@ -1,0 +1,131 @@
+{
+  "code_version": "0.1.0",
+  "config_sha256": "d16a5fb9d76b506f17372b21a53c8414526a2210b1e4ff9e6de65b8949e900a6",
+  "git_commit": "c3ce1fce22d2a03a26ccc8b1c6f6177f0bdfd901",
+  "notes_sha256": "6f71211762688725b6a44a423dcd2c79b7f215c2e75317cdf2e2007e122ece6a",
+  "outputs": {
+    "index.json": "70691edb113c7994668b4b8fdfe8e406e0699fdbb2766cf4471b8c1f72f70158",
+    "landing.json": "127b8aba346b4b5193ca7aca7413b2d39ee08840f296fae1ea85aa53cb2c3ff8",
+    "routes/COS-LGA.json": "e987da4d606566c67f11a0dce5d3ce3a088cf069b12f11a8769b379f2367b1e5",
+    "routes/HNL-BOS.json": "765507fd95b7247984ede41556f503cb7bbe0fc2a9c278357b1033039b2dff37",
+    "routes/IAH-LGA.json": "2b4798a7fb5479ace5830c47a2f5136d1bb08777bed7eb219af937e8152d7b7d",
+    "routes/IAH-SFO.json": "0f22188bc26befeac04513483f3c686aa3e2a7b77affe5b7b0439716131fbb34",
+    "routes/LAX-DCA.json": "b3264ca09776fec2f61db58d541dd3d4e864a309d50d8fd80f0077c451ddf66b",
+    "routes/LGA-LAX.json": "561288fc6d4512f69e11cb044f6cff4b566d7e10d48cf1ac7aa3f285fde38e2d",
+    "routes/LIT-LGA.json": "bebf7971cff6c76eef13d1fc3e8fe7ce61a7e593c3be74ec4f5ea9a4e3404f32",
+    "routes/MCO-LAS.json": "e0d515c493a938a4a6d0f223cb10a77bd741636e05f4b5bc4e63c643fc3981cb",
+    "routes/MCO-LAX.json": "7bd4f561209fddde6a05c7a758b6c198b90d31a834302ce986a06bc2b5a98f96",
+    "routes/SAT-LGA.json": "e111141db5d2c3c4a35292fdcd38658281fd2cd01ce863f001af94f99048d5f0",
+    "routes/SJC-ATL.json": "56587a96f3f3731b76ba0a8535748227d5cf5ac33ac0af8d499af96dbe601f27",
+    "routes/SMF-DFW.json": "4c99f122f52c5da129eaaa8d6bb4b1207256180345e048c486d1715c7c37f9c1"
+  },
+  "packages": {
+    "airportsdata": "20261123",
+    "duckdb": "2.0.1",
+    "flight-pipeline": "0.1.0",
+    "httpx": "0.28.1",
+    "numpy": "2.5.5",
+    "pydantic": "2.14.4",
+    "python": "3.13",
+    "tzdata": "2026.6"
+  },
+  "run": {
+    "machine": {
+      "cpu_count": 16,
+      "ram_gb": 15.4,
+      "thread_limit": null
+    },
+    "run_at": "2026-11-28T22:05:45+00:00",
+    "runtime_exceeded": null,
+    "runtime_limit_min": 30.0,
+    "runtime_measured_at": null,
+    "runtime_min": null
+  },
+  "sources": [
+    {
+      "name": "db1b/2024-3",
+      "pinned": true,
+      "sha256": "b67439c62446f8bc98dfdca72e1cd05a5727d92bd9ffd57e744d459094cc55cf"
+    },
+    {
+      "name": "db1b/2024-4",
+      "pinned": true,
+      "sha256": "e129d9f32abc0c920abfe485a109af95cb8862af80073ab17c400a3b0cc04145"
+    },
+    {
+      "name": "db1b/2025-1",
+      "pinned": true,
+      "sha256": "6541728831788264d4c7da33ba20eb69d1e65d3bf97f75c32ae79e7084725b41"
+    },
+    {
+      "name": "db1b/2025-2",
+      "pinned": true,
+      "sha256": "e137271888e48ff2b6eb404d0f2ea532b3266aba64362249b42d05858ad87db2"
+    },
+    {
+      "name": "ontime/2024-07",
+      "pinned": true,
+      "sha256": "b1b2dac29ad2d1e3bc52d5151ca43b1ee0d3e0e1c2a941b974f68bef3dd186ad"
+    },
+    {
+      "name": "ontime/2024-08",
+      "pinned": true,
+      "sha256": "1ca5f66b20a55ab993e10f51ce8c652abd4f56336dc77e8c6b6e86e7c33c6b8e"
+    },
+    {
+      "name": "ontime/2024-09",
+      "pinned": true,
+      "sha256": "c88adb575631d9a64def7b353916203cf4ca621ab08a5c72595320c9b2959558"
+    },
+    {
+      "name": "ontime/2024-10",
+      "pinned": true,
+      "sha256": "163f6d93d0c4d2e7f6b5d78dfa35e68f462125de16dcb4fc34a80b897c7bf62b"
+    },
+    {
+      "name": "ontime/2024-11",
+      "pinned": true,
+      "sha256": "e4fc261ea95a7e32d9d6bff8dc22eec53dca752f786f4edc13b5c27f48e88105"
+    },
+    {
+      "name": "ontime/2024-12",
+      "pinned": true,
+      "sha256": "86b6fccb118ac9c8df435b9aeb674f1053873d48cf958248457d03557c263a3f"
+    },
+    {
+      "name": "ontime/2025-01",
+      "pinned": true,
+      "sha256": "0feaabdbc9e4bd851ef717f342678cdcc5ea0822dd706359aab030bb1a5d1c24"
+    },
+    {
+      "name": "ontime/2025-02",
+      "pinned": true,
+      "sha256": "080ad48e2826a6b4c3f39690f75a08dea9ad4e0831ff82958656cdb61693dd15"
+    },
+    {
+      "name": "ontime/2025-03",
+      "pinned": true,
+      "sha256": "ad3f46a598bd529588bfcc004731b893b27999a681804a07a3841b2904d66d48"
+    },
+    {
+      "name": "ontime/2025-04",
+      "pinned": true,
+      "sha256": "88b88ae1a9b49a03cb82c835481ac8dcf86ff2d378614655638889866767608f"
+    },
+    {
+      "name": "ontime/2025-05",
+      "pinned": true,
+      "sha256": "261fb75b956abedca34a27db3ae7221437e1a2ce349b5ee9a49ec267d7555b29"
+    },
+    {
+      "name": "ontime/2025-06",
+      "pinned": true,
+      "sha256": "0cb4038a49962ab92cba33f9840a8eec9671ef19a5afeedfa27998984476b609"
+    },
+    {
+      "name": "t100",
+      "pinned": true,
+      "sha256": "35fc4d07c70740e6c7369602a6f5668118fa2605e3df9ec9f1d6928b55e4af1f"
+    }
+  ]
+}

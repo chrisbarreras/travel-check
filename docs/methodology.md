@@ -1,6 +1,6 @@
 # Methodology
 
-How the project turns public flight records into connection-feasibility numbers. The sections up to Known limitations describe the Phase 0 experiment (feature `001-bts-connection-experiment`); [Phase 1](#phase-1-showcase-data-feature-002-showcase-data-pipeline) describes what the showcase data changes and adds. Calibration and holdout testing are Phase 3.
+How the project turns public flight records into connection-feasibility numbers. The sections up to Known limitations describe the Phase 0 experiment (feature `001-bts-connection-experiment`); [Phase 1](#phase-1-showcase-data-feature-002-showcase-data-pipeline) describes what the showcase data changes and adds. The Phase 2 sections describe what the service adds; [the last one](#phase-2-newer-data-connections-at-any-airport-feature-011-more-data) gives **the periods of today's results**. Calibration and holdout testing are Phase 3.
 
 Every number the project reports has a written definition, a sample size and a data period (constitution, Principle I). The definitions below are the ones the code implements; the tests that check them are named in brackets.
 
@@ -14,7 +14,7 @@ Every number the project reports has a written definition, a sample size and a d
 | `airportsdata` (MIT) | IANA time zone of each airport; since feature 004, also the name, city and coordinates of each showcase airport for the explorer map | pinned package version; one override (PBI) in configuration |
 | `tzdata` (Apache 2.0) | time-zone rules | pinned package version; the pipeline never reads a system time-zone database, so the same rules apply on every operating system |
 
-All sources cover the same 12 months, in whole quarters (ADR-0013). DB1B is published about 15 months after a quarter ends, so it sets the period: July 2024 to June 2025 is the latest year for which all three sources exist.
+These are Phase 0's periods. The current results use newer ones, [given below](#phase-2-newer-data-connections-at-any-airport-feature-011-more-data). In Phase 0, all sources cover the same 12 months, in whole quarters (ADR-0013). DB1B is published about 15 months after a quarter ends, so it sets the period: July 2024 to June 2025 is the latest year for which all three sources exist.
 
 All inputs are pinned: every monthly and quarterly file and the T-100 extract have a SHA-256 checksum in `config/phase0.toml`, and `acquire` stops when a file doesn't match. Runs from files already in place (`run --no-acquire`, `verify`) don't re-check the extracted CSVs; a changed file there shows up as changed output hashes. The T-100 data is downloaded through the TranStats form by script; if that fails, a manual download is accepted only if it matches the pinned checksum.
 
@@ -113,7 +113,7 @@ One command rebuilds everything from the pinned configuration, and `verify` reru
 - Many comparisons are made (541 comparable pairs, each at 95%) with no multiple-comparison correction, so an individual example can be a chance result; the go decision rests on the number and spread of examples, and showcase pairs often share an itinerary.
 - Weather is measured only through weather-attributed delays and weather cancellations.
 - Sold routings come from DB1B, a 10% ticket sample. A routing sold rarely can fall below the 30-passenger minimum and be left out. DB1B identifies the selling airline per leg but not the flight, so every flight pair on a sold routing that meets the other rules qualifies, even if most passengers on that routing use other flights. DB1B fares are not used.
-- The analysis period (July 2024 to June 2025) is set by DB1B's publication lag, so it is older than the latest on-time data.
+- The analysis period (July 2024 to June 2025) is set by DB1B's publication lag, so it is older than the latest on-time data. (Since feature 011 each source has its own period.)
 - Itineraries are identified by flight number, and each flight must be scheduled on most days. Airlines that reassign flight numbers often are therefore missing: Southwest has no itinerary, and American is underrepresented. The report lists itineraries per airline next to the sold passengers through the selected hubs. (Phase 1 identifies itineraries by schedule slot instead.)
 - "Regional origin" for pair selection means any airport that is not a selected hub, so large airports such as LGA count as regional. (Phase 1 uses airports outside the candidate pool.)
 
@@ -129,7 +129,7 @@ Itineraries are identified by **schedule slots**, not flight numbers (ADR-0014, 
 2. A cluster with several flights on some day is split into ranked sub-slots; flights on other days go to the free sub-slot carrying their flight number, else the one with the nearest reference time.
 3. Schedule changes are joined, not split: each sub-slot is cut into runs at gaps longer than 7 days, and a run joins the run that starts at most 7 days after it ends and carries the same flight number across the boundary. A change and a change back (a winter schedule) is therefore one slot with both changes recorded. Each join is a schedule change.
 
-A slot's reference time is the lower median of its local departure minutes; its ID is `{airline}-{origin}-{dest}-{HHMM}`. An itinerary pairs an inbound slot with an outbound slot, with ID `{origin}-{hub}-{dest}:{airline}{HHMM}+{airline}{HHMM}`. An airline that gives the same flight a different number on different days (such as Southwest) now has itineraries. Departure minutes are clustered on the clock from 00:00 to 23:59, so a schedule that straddles midnight forms two slots (ADR-0014). Each slot must still be scheduled on most days, so an airline whose departure times vary by day of week or season has fewer: in the Phase 1 data, 5% of Southwest's slots meet the 60% recurrence threshold against 35–44% of American's, Delta's and United's, and Southwest has 117 itineraries through the selected hubs against 43,000–52,000 for each of the others.
+A slot's reference time is the lower median of its local departure minutes; its ID is `{airline}-{origin}-{dest}-{HHMM}`. An itinerary pairs an inbound slot with an outbound slot, with ID `{origin}-{hub}-{dest}:{airline}{HHMM}+{airline}{HHMM}`. An airline that gives the same flight a different number on different days (such as Southwest) now has itineraries. Departure minutes are clustered on the clock from 00:00 to 23:59, so a schedule that straddles midnight forms two slots (ADR-0014). Each slot must still be scheduled on most days, so an airline whose departure times vary by day of week or season has fewer: from November 2025 to October 2026, 5% of Southwest's slots meet the 60% recurrence threshold, against 25% of American's, 42% of United's and 47% of Delta's. Southwest has 1,452 itineraries, against 45,039, 65,732 and 78,605 for the others.
 
 The rules run in this order (research R2), with the candidates each removes counted per origin/destination pair:
 
@@ -158,7 +158,7 @@ The typical scheduled nonstop time of an airport pair is the median scheduled el
 
 ### Sold routings
 
-As in Phase 0: sampled DB1B passengers on the same origin, hub, destination and selling airlines, summed over the period. Several itineraries can share one routing; each reports the routing's passengers and how many itineraries share it.
+As in Phase 0: sampled DB1B passengers on the same origin, hub, destination and selling airlines, summed over the ticket sample's own quarters. Several itineraries can share one routing; each reports the routing's passengers and how many itineraries share it.
 
 ### Comparisons
 
@@ -211,11 +211,11 @@ Per itinerary: origin, destination, marketing airlines, and for each leg the fli
 
 ## Phase 2: every built itinerary (feature `006-risk-api`)
 
-The showcase covers 12 curated routes. The API covers every itinerary the pipeline builds under the Phase 1 rules: 146,444 itineraries on 24,297 origin/destination pairs, from 252 origins through 7 hubs, July 2024 to June 2025.
+The showcase covers 12 curated routes. The API covers every itinerary the pipeline builds under the Phase 1 rules: 195,364 itineraries on 28,404 origin/destination pairs, from 322 origins through 95 connecting airports, November 2025 to October 2026.
 
 - **The same method.** The `serve` stage runs the Phase 1 method unchanged on every pair, at the published assumptions: the daily matching, connection feasibility, failure types, monthly view, buffer, faster alternatives, connecting options and schedule warnings. It works in batches of origin airports, to bound memory. For every itinerary that a showcase file publishes, the stage checks that its values are identical, and it fails otherwise.
-- **Precomputed.** Every value is computed by the pipeline, including about 311,000 paired bootstrap intervals (10,000 resamples each, fixed seed, so they reproduce exactly). The API looks routes up; it computes no statistic except the rate at a requested transfer time. Since feature 008 it also derives presentation values from stored counts with the pipeline's own functions ([ADR-0018](adr/0018-presentation-values-in-the-api.md)): shares, small-sample ranges and the reasons below.
-- **Transfer time on request.** `GET /v1/routes/{route}/itineraries/{itinerary}/rate?transfer=N` counts the itinerary's paired days whose slack is at least N plus the boarding cutoff, by the rule in `shared/test-cases/slack-feasibility.json`. The pipeline, the API and the browser all pass those cases. `shared/test-cases/transfer-expectations.json` holds the API's answers for every itinerary of 24 routes (the 12 showcase routes and 12 synthetic ones from the API's test fixture) at 5 transfer times (15, 30, 45, 60 and 90 minutes), and the browser reproduces every one.
+- **Precomputed.** Every value is computed by the pipeline, including hundreds of thousands of paired bootstrap intervals (10,000 resamples each, fixed seed, so they reproduce exactly). The API looks routes up; it computes no statistic except the rate at a requested transfer time. Since feature 008 it also derives presentation values from stored counts with the pipeline's own functions ([ADR-0018](adr/0018-presentation-values-in-the-api.md)): shares, small-sample ranges and the reasons below.
+- **Transfer time on request.** `GET /v1/routes/{route}/itineraries/{itinerary}/rate?transfer=N` counts the itinerary's paired days whose slack is at least N plus the boarding cutoff, by the rule in `shared/test-cases/slack-feasibility.json`. The pipeline, the API and the browser all pass those cases. `shared/test-cases/transfer-expectations.json` holds the API's answers for every itinerary of 24 routes (the 12 example routes of the fixed test data and 12 synthetic ones from the API's test fixture) at 5 transfer times (15, 30, 45, 60 and 90 minutes), and the browser reproduces every one.
 - **Minimum sample.** As everywhere, an itinerary with fewer than 30 paired days shows "insufficient data" with its counts, and no rate, rank or comparison.
 - **One build.** Each API response carries the data version: the code version, the commit the data was built from, and the checksums of the configuration and the disruption notes. The explorer uses API data only when it equals the version of the static files, so definitions and assumptions never mix across builds.
 - **Coverage.** A route is covered when at least one itinerary was built for it. Routes are directional: LIT–LGA and LGA–LIT are separate, and the API says when only the other direction is covered. Airports missing from airportsdata are configured with their source (`[airports] overrides`, currently PBI).
@@ -225,10 +225,16 @@ The showcase covers 12 curated routes. The API covers every itinerary the pipeli
 Search adds no statistic. Every rate it shows is the itinerary's own full-period or monthly result, as computed above, with its sample and period.
 
 - **Flight numbers.** The on-time data records each flight under the airline that markets it and that airline's number, including regional flights sold under a mainline code. Numbers that other airlines sell on the same flight (codeshares) are not recorded. A number that is not in the data for the period is reported as such, with the usual reasons, and no result is shown.
-- **Matching numbers to itineraries.** An itinerary is a pair of recurring schedule slots (ADR-0014), and the flight number on a slot can change during the year. The search index records, for each number and slot, the days the slot flew under that number. Two numbers match an itinerary when its inbound slot carried the first and its outbound slot the second. Each match states the share of the slot's scheduled days that carried the number. Without a date, a number matches on any day of the period. When nothing matches in the order given, the reversed order is tried, and the result says so.
-- **Dates.** A date is the departure date of the first flight. Inside the period, each itinerary's outbound flight is taken on its own day: the inbound date plus the itinerary's usual outbound day offset (0, or 1 for an overnight connection), derived from its schedule. The page says, separately, whether the itinerary connected that day (its paired days) and whether its flights carried the asked numbers that day; itineraries that carried them are preferred. When none connected, the full-period result is shown, labelled. Outside the period, the page shows the result for the same calendar month of the period, labelled as history for that month, never as a forecast. A month below the minimum sample shows "insufficient data" with its count.
+- **Matching numbers to itineraries.** An itinerary is a pair of recurring schedule slots (ADR-0014), and the flight number on a slot can change during the year. The search index records, for each number and slot, the days the slot flew under that number. Two numbers match an itinerary when its inbound slot carried the first and its outbound slot the second. Each match states the share of the slot's scheduled days that carried the number. Without a date, a number matches on any day of the period. When nothing matches in the order given, the reversed order is tried, and the result says so. With a date, the order in which the numbers flew a covered itinerary that day is used. One number can also fly an itinerary's first flight in one season and its second in another: with a date, the flight it flew that day counts; without one, the flight it flew on the larger share of days.
+- **Dates.** A date is the departure date of the first flight. Inside the period, each itinerary's outbound flight is taken on its own day: the inbound date plus the itinerary's usual outbound day offset, derived from its schedule: 0, 1 for an overnight connection, or −1 from Guam, where the next flight leaves Honolulu on the date before. A known limit: 6 of the 195,364 itineraries begin with a San Francisco flight that left at 23:59 on 17 days and after midnight on the others, so their second flight's date is not always the same number of days later. A search for that second flight alone can be a day off about these 6 on 15 dates in April and May 2026. Their rates and a search for both flights are not affected. The page says, separately, what is known about the itinerary that day and whether its flights carried the asked numbers that day; itineraries that carried them are preferred. What is known is one of four things:
+  - the flights were scheduled to connect, and the day is counted;
+  - they were scheduled to connect, but the day is not counted, because a flight's recorded times are missing or inconsistent (see Data quality);
+  - part of the trip is outside the data period, so the day is not known;
+  - they were not scheduled to connect: at least one was not scheduled that day, or the time between them was under the minimum connection time or over 4 hours.
+
+  How a single day went is not shown here. When no itinerary was scheduled to connect, the full-period result is shown, labelled. This speaks of covered itineraries only: a number can fly several legs in a day, so the page adds that it does not know whether the flights connected in another way. Outside the period, the page shows the result for the same calendar month of the period, labelled as history for that month, never as a forecast. A month below the minimum sample shows "insufficient data" with its count.
 - **Browse order.** Itineraries on a pair are listed by full-period rate, highest first, then by more paired days; insufficient data last. A minimum-rate filter excludes itineraries with insufficient data and says how many it hides. Time of day is the scheduled local departure: morning before 12:00, afternoon 12:00–17:59, evening 18:00 or later.
-- **Checked.** Every row of the search index is compared with its route document. A lookup of each itinerary's most common numbers finds that itinerary, checked over all 146,444 (`api/scripts/lookup_coverage.py`).
+- **Checked.** Every row of the search index is compared with its route document. A lookup of each itinerary's most common numbers finds that itinerary, checked over all 195,364 (`api/scripts/lookup_coverage.py`).
 
 ## Phase 2: when an itinerary is not covered (feature `008-coverage-fallbacks`)
 
@@ -238,7 +244,7 @@ When a search finds no covered itinerary, the page says why and shows what the d
   - **Days counted:** scheduled days, less days with no reported arrival time although the flight was neither cancelled nor diverted.
   - **On time:** flights that arrived less than 15 minutes after the scheduled arrival. This is the U.S. DOT standard: arriving 15 minutes late is late (BTS `ArrDel15`). A cancelled or diverted flight is not on time.
   - **Rate:** the share on time, from 30 counted days. A number reused through the day is several legs, each with its own record.
-- **Why two flights are not covered.** A flight number usually flies several legs (6.4 on average), so the reason is chosen from every leg of both numbers, each at its usual times (the departure and arrival it was scheduled at together most often):
+- **Why two flights are not covered.** A flight number usually flies several legs (7.2 on average), so the reason is chosen from every leg of both numbers, each at its usual times (the departure and arrival it was scheduled at together most often):
   - legs that meet are preferred, in the asked order first and then reversed (the page says when the order was reversed);
   - among those, the reason closest to a connection wins, then the most combined days;
   - when no legs meet in either order, the legs each number flew on the most days are compared.
@@ -246,35 +252,37 @@ When a search finds no covered itinerary, the page says why and shows what the d
   The reasons follow the itinerary builder's own rules (the minimum connection time is the hub's own when the configuration sets one):
   1. they do not meet at an airport;
   2. the second flight returns to the first one's origin: a round trip, not a one-stop itinerary;
-  3. they meet at an airport that is not one of the 7 analyzed hubs;
+  3. they meet at an airport where no one-stop itinerary connects that is covered: none is both sold often enough and flown on enough days;
   4. they are sold by different airlines that are not a listed partner pair, which the builder never connects;
   5. the second flight usually leaves before the first arrives. Clock times wrap at midnight, so a gap of more than 12 hours is read as leaving that much earlier when the second flight leaves earlier by the clock, or the first lands after midnight (its arrival clock time is more than 12 hours before its departure). Overnight flights from Hawaii step back less, so they are described as a long wait instead; both statements are true;
   6. the usual layover is outside the analyzed limits: the minimum connection time (30 minutes, or 45 for partner airlines) to 4 hours;
-  7. otherwise, the connection is not sold as one ticket often enough in the DB1B sample, or did not connect on enough days.
+  7. otherwise, the one-stop trip is not sold as one ticket often enough in the DB1B sample, or the flights did not connect on enough days.
+
+  These reasons are about one-stop trips. The same two flights can still be part of a covered trip with two stops, which a lookup of all three flights finds.
 - **Similar connections at a hub.** A pooled share of days over every covered itinerary at the same hub, in the same layover band (under 45 minutes, 45–59, 60–89, 90–119, 2 hours or more) and with the inbound arrival in the same part of the day (morning before 12:00, afternoon, evening from 18:00). It is all their feasible days divided by all their paired days, and needs at least 3 itineraries and 30 paired days. Each itinerary's paired day is one scheduled connection, so the page gives the sample as scheduled connections, not days. It describes similar connections, not the flights asked about, and is never ranked against itineraries.
 - **Covered alternatives:** the covered itineraries between the first flight's origin and the second flight's destination, the most reliable first.
 - **Small samples.** From 5 observed days up to the 30-day minimum, the page gives counts, not a rate. For example: "worked on 8 of the 10 days we saw — too few days for a rate; roughly between 4 and 10 in 10 days".
   - The range is the 95% Wilson score interval, with the low end rounded down and the high end rounded up to whole tenths (`shared/test-cases/small-sample.json`).
   - It is never a percentage, never ranked, and never used in a filter or comparison (constitution I).
   - Below 5 days, only "insufficient data" and the count are shown, with no outcome: not even cancellations.
-- **Parameters.** The floor, the on-time threshold, the bands and the pooled minimums are set in the search step (`pipeline/src/flight_pipeline/fallbacks.py`). They are published with the data in the database's metadata (decision D24).
+- **Parameters.** The floor, the on-time threshold and the pooled minimums are set in the configuration (`[search]` in `config/phase1.toml`), the bands in `pipeline/src/flight_pipeline/fallbacks.py`. They are published with the data in the database's metadata (decision D24).
 
 ## Phase 2: trips with two stops (feature `010-multi-stop`)
 
 A two-stop trip is three recurring flights through two connecting airports. Each of its two connections follows the one-stop rules above. The result is for the whole trip.
 
 - **Which trips are covered.** All of these must hold:
-  - The routing is sold: at least 10 sampled passengers over the period in DB1B, on directional trips with exactly three flights (one way of a ticket), with the same selling airlines. That is about 100 real passengers. The minimum is lower than the 30 for one stop because two-stop passengers are spread over many more routings: 30 would cover 3.6% of them, 10 covers 17%. It shows only that the routing is really sold; how reliable a result is depends on its days.
+  - The routing is sold: at least 10 sampled passengers in DB1B over the ticket sample's own quarters, on directional trips with exactly three flights (one way of a ticket), with the same selling airlines. That is about 100 real passengers. The minimum is lower than the 30 for one stop because two-stop passengers are spread over many more routings: 30 would cover 3.6% of them, 10 covers 17%. It shows only that the routing is really sold; how reliable a result is depends on its days.
   - Each connection is within the one-stop limits: the same airline or a listed partner pair, the minimum connection time, and a layover of at most 4 hours.
   - All three flights connect on at least 60% of the period's days.
 
-  The connecting airports need not be among the 7 analyzed hubs.
+  The connecting airports can be any airports.
 - **"The whole trip worked".** On a given day, both connections worked by the one-stop rule, from the actual times of that day's three flights: none was cancelled or diverted, and each stop had the minimum connection time plus the 15-minute boarding cutoff. The rate is the share of those days among the days on which all three flights were scheduled to connect.
 - **Rates are never multiplied.** The two connections share the middle flight and often the same weather, so their failures are not independent. The trip is counted day by day.
 - **Which connection failed.** Each failed day is counted once: at the first connection if it failed, otherwise at the second. The worked days and the two counts add up to the paired days. A cancelled middle flight breaks both connections and is counted at the first.
 - **Each connection alone.** Its own share of the same days. It is never below the trip's rate, and the two must not be combined.
-- **Minimums.** No rate below 30 paired days for a trip or a connection, or below 20 for a month. Days on which a flight's actual times are missing are left out, and their number is shown.
-- **A date in the period.** The page says whether the three flights were scheduled to connect that day. When a flight's actual times are missing, or part of the trip is outside the data period, it says so instead of calling the flights unconnected. A month without a counted day says "no days counted".
+- **Minimums.** No rate below 30 paired days for a trip or a connection, or below 20 for a month. Days on which a flight's recorded times are missing or inconsistent are left out, and their number is shown.
+- **A date in the period.** The page says whether the three flights were scheduled to connect that day. When a flight's recorded times are missing or inconsistent, or part of the trip is outside the data period, it says so instead of calling the flights unconnected. A month without a counted day says "no days counted".
 - **Separate lists.** One-stop and two-stop results are never ranked or compared with each other. Two-stop trips are listed by rate, highest first, then by more paired days.
 - **Parameters.** They are published in the database's metadata as `two_stop` (decisions D24 and D37).
 - **Checked.** The counts of a sample of at least 200 trips are recounted from the flight data by separate code. For every trip, the sums and the limits above are checked. [`test_two_stop.py`]
@@ -284,3 +292,21 @@ A two-stop trip is three recurring flights through two connecting airports. Each
 **Offline figures.** Without a connection, the site shows the 12 example routes from a copy saved on the device. The copy holds the published files themselves, each checked by its checksum when it is saved. So every figure has the same definition, sample and period as online. The copy is of the last version the device saved, which can be older than the live site; the footer shows the date its data was built. An example route shows at most 12 of its itineraries offline: the others need the data service.
 
 **Pasted and shared text.** Text pasted into the box, or shared to the installed app, is read on the device. Only the flight numbers and the date are sent to the data service. The page's address holds only those too. Shared text is deleted from the device when the page has read it. The site cannot do this before its first visit on a device. So a share is sent to the site's host, which refuses it, in two cases: the app was installed from a store and never opened, or the browser's storage was cleared while the app stayed installed. Opening the app once prevents both. If the site has moved to a new address, text shared to an app installed from the old one is deleted unread.
+
+## Phase 2: newer data, connections at any airport (feature `011-more-data`)
+
+Each source has its own period, because each does different work ([ADR-0020](adr/0020-each-source-its-own-period.md)):
+
+| Source | Period | What it decides |
+|---|---|---|
+| On-time records | November 2025 to October 2026 | every result: rates, records, months and failures |
+| DB1B ticket sample | quarters 2024-3 to 2025-2 | only which routings are sold often enough to be included |
+| T-100 passengers | September 2025 to August 2026 | only the score of the main hubs, which the project's report describes |
+
+- **What the older ticket sample means.** It is published about 15 months after a quarter ends. A routing that has been sold only since July 2025 is missing until the sample catches up. A routing that airlines no longer sell as one ticket stays covered if its flights still connect on 60% of days. No rate is ever computed from the sample.
+- **Connections at any airport.** One-stop trips are built through every airport that has a routing with at least 30 sampled passengers. All other rules are unchanged: the 60% rule, the layover limits, the partner pairs and the 30-day minimum. The examples are chosen from the same trips, through every such airport, and the sensitivity checks run on them too. The hub score still names 7 main hubs, but only to describe them in the project's report: it decides no trip, no example and no rate.
+- **What that covers.** 195,364 one-stop trips on 28,404 pairs of airports (146,444 on 24,297 before this feature), and 7,729 two-stop trips on 2,004 pairs (10,289 on 2,388 before). Of the flights scheduled on 14 October 2026, 66% are known on 30 days or more; with the old period it was 34%.
+- **When an airline rebuilds its schedule**, trips that existed for only part of the year are not covered, because their flights connect on less than 60% of the period's days. American did this in January 2026 at Dallas/Fort Worth and Charlotte, and at Charlotte again in August and October: in those months a third or more of its departures moved to another time of day, against about a tenth in a usual month. Its trips through Dallas/Fort Worth fell from 43,760 to 26,576. Two-stop trips, which need three stable flights, fell for the same reason. The rule is kept: a trip that no longer exists is not worth finding, and a new one has too few days.
+- **An airline that stops flying** (Spirit, on 2 May 2026) has no covered trips, because its flights ran on less than 60% of the period's days. Its flights still have their own records.
+- **Days at the edges.** A day whose connection reaches past either end of the data is left out, not counted as a failure. Before this feature only the last days were treated so. Across the date line, from Guam, it also happens on the first day.
+- **Known disruptions.** Days with unusually many cancellations were listed from the data, and each event was then confirmed from an official source (`config/disruption_notes.toml`). The notes stand beside the values and change none.

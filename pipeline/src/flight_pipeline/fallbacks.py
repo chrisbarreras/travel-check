@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable, Iterable, Sequence
-from typing import Any
 
 from flight_pipeline.api_models import (
     FlightRecord,
@@ -23,7 +22,9 @@ from flight_pipeline.api_models import (
     TimeOfDay,
     UncoveredPair,
 )
+from flight_pipeline.config import Config
 
+# Defaults for code that has no configuration at hand; the published data carries its own.
 PARAMETERS = SearchParameters(
     small_sample_floor=5,
     min_sample_days=30,
@@ -39,18 +40,23 @@ PARAMETERS = SearchParameters(
 )
 
 
-def parameters_for(itineraries: Any, min_sample_days: int) -> SearchParameters:
-    """PARAMETERS with the itinerary builder's limits and partner pairs (``config
-    [itineraries]``) and the minimum sample (``config [feasibility]``), so the reasons and
-    the rates follow the same rules as the built itineraries (review rounds 1 and 3)."""
+def parameters_for(cfg: Config) -> SearchParameters:
+    """The published parameters, from the configuration: ``[search]``, and the itinerary
+    builder's own limits, partner pairs and minimum sample, so the reasons and the rates
+    follow the same rules as the built itineraries (specs/008, review rounds 1 and 3)."""
+    rules = cfg.itineraries
     return PARAMETERS.model_copy(
         update={
-            "min_sample_days": min_sample_days,
-            "min_connection_min": itineraries.min_connection_default_min,
-            "min_connection_partner_min": itineraries.min_connection_partner_min,
-            "max_layover_min": itineraries.max_layover_min,
-            "partners": [sorted(p) for p in itineraries.partners],
-            "min_connection_by_hub": dict(itineraries.min_connection_by_hub),
+            "small_sample_floor": cfg.search.small_sample_floor,
+            "on_time_minutes": cfg.search.on_time_minutes,
+            "pool_min_itineraries": cfg.search.pool_min_itineraries,
+            "pool_min_days": cfg.search.pool_min_days,
+            "min_sample_days": cfg.feasibility.min_sample_days,
+            "min_connection_min": rules.min_connection_default_min,
+            "min_connection_partner_min": rules.min_connection_partner_min,
+            "max_layover_min": rules.max_layover_min,
+            "partners": [sorted(p) for p in rules.partners],
+            "min_connection_by_hub": dict(rules.min_connection_by_hub),
         }
     )
 
@@ -207,11 +213,11 @@ def reason_of(
 ) -> tuple[NotCoveredReason, int | None, int]:
     """The first reason that applies to two legs (decisions D22, D25), with the layover and
     the minimum connection time that applies: no meeting airport; back to the origin (a
-    round trip); a hub that is not analyzed; airlines the builder never pairs; a second
-    flight that leaves before the first arrives; a layover outside the limits; otherwise
-    not sold or too rare. Clock times wrap at midnight, so a gap of more than 12 hours
-    forwards is read as the shorter gap backwards when the second flight leaves earlier by
-    the clock, or the first lands after midnight (review rounds 3 and 5)."""
+    round trip); an airport where no connection is covered; airlines the builder never
+    pairs; a second flight that leaves before the first arrives; a layover outside the
+    limits; otherwise not sold or too rare. Clock times wrap at midnight, so a gap of more
+    than 12 hours forwards is read as the shorter gap backwards when the second flight
+    leaves earlier by the clock, or the first lands after midnight (review rounds 3 and 5)."""
     if first.dest != second.origin:
         return "no_meeting_airport", None, params.min_connection_min
     hub = first.dest
@@ -219,7 +225,7 @@ def reason_of(
     if second.dest == first.origin:
         return "returns_to_origin", layover, params.min_connection_min
     if hub not in hubs:
-        return "hub_not_analyzed", layover, params.min_connection_min
+        return "no_covered_connections_there", layover, params.min_connection_min
     may, partner = paired(first.flight_number[:2], second.flight_number[:2], params)
     if not may:
         return "airlines_not_paired", layover, params.min_connection_min
@@ -240,13 +246,13 @@ def reason_of(
 def not_covered(
     first: FlightRecord,
     second: FlightRecord,
-    analyzed_hubs: Sequence[str],
+    connecting: Sequence[str],
     pool: PoolLookup,
     params: SearchParameters = PARAMETERS,
 ) -> UncoveredPair:
     """The reason for two given legs, with its facts and, for ``not_sold_or_rare``, the
     hub pool."""
-    hubs = sorted(set(analyzed_hubs))
+    hubs = sorted(set(connecting))
     reason, layover, minimum = reason_of(first, second, hubs, params)
     meets = reason != "no_meeting_airport"
     early = reason == "leaves_before_arrival"
@@ -260,7 +266,6 @@ def not_covered(
         first=first,
         second=second,
         hub=first.dest if meets else None,
-        analyzed_hubs=hubs,
         layover_min=None if early else layover,
         leaves_early_min=1440 - layover if early and layover is not None else None,
         min_connection_min=minimum,
@@ -275,7 +280,7 @@ _REASON_RANK: dict[str, int] = {
     "layover_outside_limits": 1,
     "leaves_before_arrival": 2,
     "airlines_not_paired": 3,
-    "hub_not_analyzed": 4,
+    "no_covered_connections_there": 4,
     "returns_to_origin": 5,
     "no_meeting_airport": 6,
 }
@@ -284,7 +289,7 @@ _REASON_RANK: dict[str, int] = {
 def not_covered_from_legs(
     first: Sequence[FlightRecord],
     second: Sequence[FlightRecord],
-    analyzed_hubs: Sequence[str],
+    connecting: Sequence[str],
     pool: PoolLookup,
     params: SearchParameters = PARAMETERS,
 ) -> tuple[UncoveredPair, bool]:
@@ -294,7 +299,7 @@ def not_covered_from_legs(
     most informative reason, then the most combined days, then the earliest departures.
     When no legs meet in either order, the usual legs are compared. Returns the reason and
     whether the legs are in reverse of the asked order."""
-    hubs = sorted(set(analyzed_hubs))
+    hubs = sorted(set(connecting))
     for swapped, (xs, ys) in ((False, (first, second)), (True, (second, first))):
         meeting = [(a, b) for a in xs for b in ys if a.dest == b.origin]
         if meeting:

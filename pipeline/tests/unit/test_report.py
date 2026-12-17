@@ -327,6 +327,22 @@ def test_summary_states_criteria_decision_and_attribution() -> None:
     assert "| Examples across at least 2 hubs | 2 | met |" in text
 
 
+def test_summary_states_the_period_of_each_source() -> None:
+    """ADR-0020: one sentence when the sources share a period, else each its own."""
+    from flight_pipeline.report import render_summary
+
+    f = finding([], (False, False))
+    own = render_summary(f, [])
+    assert "2025-10-01 to 2026-09-30 for on-time flights, which every result counts" in own
+    assert "T-100 passengers (2025-09-01 to 2026-08-31) only take part in the score" in own
+    assert "DB1B sold routings (DB1B quarters 2025-4 to 2026-3) decide only which" in own
+    assert "every source" not in own
+    same = {"t100_period_start": f.ontime_period_start, "t100_period_end": f.ontime_period_end}
+    assert "for every source" in render_summary(f.model_copy(update=same), [])
+    older = {**same, "db1b_quarters": ["2024-3", "2024-4", "2025-1", "2025-2"]}
+    assert "every source" not in render_summary(f.model_copy(update=older), [])
+
+
 def test_summary_json_round_trips_through_finding_model() -> None:
     from flight_pipeline.models import Finding
     from flight_pipeline.report import finding_json
@@ -436,6 +452,10 @@ def test_exclusions_section_counts_each_rule_per_pair() -> None:
     assert "| CMH-SAN | 40 | 20 | 9 | 5 | 2 | 4 |" in text
     assert "at least 30 sampled passengers" in text
     assert "60% of days" in text
+    # specs/011 FR-004, FR-005: any connecting airport, and the ticket sample's own period.
+    assert "through any connecting airport" in text
+    assert "selected hub" not in text
+    assert "in the ticket sample's own quarters" in text
 
 
 def test_summary_states_single_period_db1b_quarters_and_sample_note() -> None:

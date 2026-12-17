@@ -10,7 +10,8 @@ export interface BrowseFilters {
   times: readonly TimeOfDay[];
   /** A share from 0 to 1, or null for no minimum. */
   minRate: number | null;
-  /** ISO date, or null. Inside the period it keeps itineraries that connected that day. */
+  /** ISO date, or null. Inside the period it keeps itineraries with a counted day then
+   * (scheduled to connect, however it went). */
   date: string | null;
 }
 

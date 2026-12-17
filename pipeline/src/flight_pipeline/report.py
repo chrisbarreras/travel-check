@@ -149,7 +149,7 @@ def airline_section(rows: Sequence[AirlineCoverage], *, recurrence_threshold: fl
     return "\n\n".join(
         [
             "## Airlines covered",
-            "Itineraries through the selected hubs by marketing airline (inbound flight), "
+            "Itineraries through any connecting airport by marketing airline (inbound flight), "
             "next to the sampled DB1B passengers on sold routings through the same hubs with "
             "one airline on both legs.",
             table(
@@ -195,7 +195,7 @@ def od_section(
     parts = [
         "## Origin/destination pairs",
         "Pairs are chosen from the data: candidates have at least two qualifying itineraries "
-        "through the selected hubs and are ranked by their number of comparable itinerary "
+        "through any connecting airport and are ranked by their number of comparable itinerary "
         "pairs (same origin and destination, scheduled travel time and departure time close "
         "together).",
         body,
@@ -240,12 +240,12 @@ def exclusions_section(
             "## Itinerary rules applied",
             "For each selected pair, candidates are pairs of regular schedules (an airline's "
             "flights on a route at about the same time of day, whatever their flight numbers) "
-            "through a selected hub, sold by the same airline or a partner pair, each "
+            "through any connecting airport, sold by the same airline or a partner pair, each "
             "scheduled on most days. The rules then remove, in order: pairs whose times can "
             "never give a layover within the limits; a routing not sold, meaning DB1B does not "
             f"show at least {min_sold_passengers} sampled passengers on that routing and pair "
-            "of selling airlines over the period; pairs whose flights never connect within the "
-            "layover limits on any day; and flights that connect on fewer than "
+            "of selling airlines in the ticket sample's own quarters; pairs whose flights never "
+            "connect within the layover limits on any day; and flights that connect on fewer than "
             f"{round(recurrence_threshold * 100)}% of days in the period.",
             body,
         ]
@@ -691,6 +691,26 @@ def finding_json(finding: Finding) -> str:
     return json.dumps(finding.model_dump(mode="json"), indent=2, sort_keys=True) + "\n"
 
 
+def _periods(finding: Finding) -> str:
+    """The period of each source: one sentence when they share it, else each its own (ADR-0020)."""
+    ontime = f"{finding.ontime_period_start} to {finding.ontime_period_end}"
+    t100 = f"{finding.t100_period_start} to {finding.t100_period_end}"
+    q = finding.db1b_quarters
+    quarters = f"{q[0]} to {q[-1]}" if q else "none"
+    start = finding.ontime_period_start
+    first_quarter = f"{start.year}-{(start.month + 2) // 3}"
+    if t100 == ontime and (not q or q[0] == first_quarter):
+        return (
+            f"Data period: {ontime} for every source: on-time flights, T-100 passengers and "
+            f"DB1B sold routings (DB1B quarters {quarters})."
+        )
+    return (
+        f"Data period: {ontime} for on-time flights, which every result counts. DB1B sold "
+        f"routings (DB1B quarters {quarters}) decide only which connections are analyzed. "
+        f"T-100 passengers ({t100}) only take part in the score of the main hubs."
+    )
+
+
 def render_summary(
     finding: Finding,
     sections: Sequence[str],
@@ -724,14 +744,7 @@ def render_summary(
     kept = ", ".join(f"{k}: {v:,}" for k, v in dq if k in failures) or "none"
     parts = [
         f"# {title}",
-        f"Data period: {finding.ontime_period_start} to {finding.ontime_period_end} for every "
-        "source: on-time flights, T-100 passengers and DB1B sold routings (DB1B quarters "
-        + (
-            f"{finding.db1b_quarters[0]} to {finding.db1b_quarters[-1]}"
-            if finding.db1b_quarters
-            else "none"
-        )
-        + ").",
+        _periods(finding),
         "Sold routings come from DB1B, a 10% sample of airline tickets. "
         f"{pct(finding.db1b_unknown_airline_share, 1)} of the sampled one-connection "
         "passengers had a leg with no recorded selling airline and were not counted. "

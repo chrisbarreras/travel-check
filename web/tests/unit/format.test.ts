@@ -9,6 +9,7 @@ import {
   localTime,
   percentOf,
   periodText,
+  quartersText,
   points,
   rateText,
   signed,
@@ -129,9 +130,22 @@ describe("arrivalDayOffset (from clock times and travel time only)", () => {
     // 12:30 am, 4 h, five time zones west at 11:30 pm: the previous local day.
     [30, 1410, 240, -1],
   ])("dep %i, arr %i, travel %i → %i", (dep, arr, travel, expected) => {
-    expect(arrivalDayOffset({ dep_local_min: dep, arr_local_min: arr, travel_min: travel })).toBe(
-      expected,
-    );
+    const schedule = { dep_local_min: dep, arr_local_min: arr, travel_min: travel };
+    expect(arrivalDayOffset(schedule, "AAA", "BBB")).toBe(expected);
+  });
+
+  it.each([
+    // GUM 7:10 am → HNL 6:30 pm, 7 h 20 min: the day before.
+    ["GUM", "HNL", 430, 1110, 440, -1],
+    // GUM 7:10 am → LAX 6:03 am, 16 h 53 min: the same day.
+    ["GUM", "LAX", 430, 363, 1013, 0],
+    // IAH 9:45 am → GUM 6:05 pm, 17 h 20 min: the next day.
+    ["IAH", "GUM", 585, 1085, 1040, 1],
+    // GUM 8:00 pm → SPN 8:45 pm: no date line between them.
+    ["GUM", "SPN", 1200, 1245, 45, 0],
+  ])("%s to %s across the date line (specs/011)", (from, to, dep, arr, travel, expected) => {
+    const schedule = { dep_local_min: dep, arr_local_min: arr, travel_min: travel };
+    expect(arrivalDayOffset(schedule, from, to)).toBe(expected);
   });
 });
 
@@ -144,6 +158,18 @@ describe("duration", () => {
     [0, "0 min"],
   ])("%i minutes is %s", (minutes, text) => {
     expect(duration(minutes)).toBe(text);
+  });
+});
+
+describe("quartersText", () => {
+  it("names the first month of the first quarter and the last month of the last", () => {
+    expect(quartersText(["2024-3", "2024-4", "2025-1", "2025-2"])).toBe("Jul 2024 – Jun 2025");
+    expect(quartersText(["2025-4"])).toBe("Oct 2025 – Dec 2025");
+  });
+
+  it("refuses what is not a quarter", () => {
+    expect(() => quartersText([])).toThrow(RangeError);
+    expect(() => quartersText(["2024-5"])).toThrow(RangeError);
   });
 });
 

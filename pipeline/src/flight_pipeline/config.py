@@ -59,8 +59,8 @@ class Paths(_Strict):
 
 
 class Period(_Strict):
-    """One period for every source (amendment 1, research R11): exactly 12 months, in whole
-    quarters."""
+    """Exactly 12 months: every season once. ``[period]`` is the on-time data's, so every
+    rate's; the other sources have their own (ADR-0020)."""
 
     start: str
     end: str
@@ -73,20 +73,14 @@ class Period(_Strict):
         return v
 
     @model_validator(mode="after")
-    def _twelve_months_in_quarters(self) -> Period:
+    def _twelve_months(self) -> Period:
         n = len(_months_between(self.start, self.end))
         if n != 12:
             raise ValueError(f"period must be exactly 12 months, got {n}")
-        if _parse_month(self.start)[1] not in (1, 4, 7, 10):
-            raise ValueError("period must start and end on quarter boundaries")
         return self
 
     def months(self) -> list[tuple[int, int]]:
         return _months_between(self.start, self.end)
-
-    def quarters(self) -> list[tuple[int, int]]:
-        """(year, quarter) for each quarter in the period."""
-        return [(y, (m - 1) // 3 + 1) for y, m in self.months() if m in (1, 4, 7, 10)]
 
     def dates(self) -> tuple[dt.date, dt.date]:
         return _month_dates(self.months())
@@ -122,8 +116,27 @@ _QUARTER_RE = re.compile(r"^\d{4}-[1-4]$")
 
 
 class Db1bSourceConfig(_Strict):
+    """The ticket sample only decides which routings are sold. It is published about 15
+    months late, so it has its own four quarters (ADR-0020)."""
+
     url_pattern: str
+    quarters: list[str]
     checksums: dict[str, str]
+
+    @field_validator("quarters")
+    @classmethod
+    def _four_in_a_row(cls, v: list[str]) -> list[str]:
+        for key in v:
+            if not _QUARTER_RE.match(key):
+                raise ValueError(f"quarters must be YYYY-Q, got {key!r}")
+        n = [int(k[:4]) * 4 + int(k[5]) for k in v]
+        if len(n) != 4 or n != list(range(n[0], n[0] + 4)):
+            raise ValueError("quarters must be four in a row, in order")
+        return v
+
+    def quarter_list(self) -> list[tuple[int, int]]:
+        """(year, quarter) for each quarter."""
+        return [(int(k[:4]), int(k[5])) for k in self.quarters]
 
     @field_validator("url_pattern")
     @classmethod
@@ -143,8 +156,16 @@ class Db1bSourceConfig(_Strict):
 
 
 class T100SourceConfig(_Strict):
+    """Passenger counts, used only in the score of the main hubs that the report describes."""
+
+    period: Period
     manual_file: str
     checksum: str
+
+    @property
+    def source_name(self) -> str:
+        """The file's name in the manifests, with its period (specs/011 FR-004)."""
+        return f"t100/{self.period.start}_{self.period.end}"
 
 
 class Sources(_Strict):
@@ -361,6 +382,21 @@ class Serve(_Strict):
     max_database_mb: Annotated[int, Field(ge=1)]  # the stage fails above this size
 
 
+class Search(_Strict):
+    """The parameters of the search answers (specs/008, decision D24)."""
+
+    small_sample_floor: Annotated[int, Field(ge=1)]  # days: below it no counts are shown
+    on_time_minutes: Annotated[int, Field(ge=0)]  # on time: fewer minutes late than this
+    pool_min_itineraries: Annotated[int, Field(ge=1)]
+    pool_min_days: Annotated[int, Field(ge=1)]
+
+
+class TwoStop(_Strict):
+    """Trips with two stops (specs/010, decision D37)."""
+
+    min_sold_passengers: Annotated[int, Field(ge=1)]
+
+
 class Config(_Strict):
     seed: int
     paths: Paths
@@ -380,6 +416,8 @@ class Config(_Strict):
     insights: Insights
     notes: Notes
     serve: Serve
+    search: Search
+    two_stop: TwoStop
     repo_root: Path = Field(exclude=True)
 
     @model_validator(mode="after")

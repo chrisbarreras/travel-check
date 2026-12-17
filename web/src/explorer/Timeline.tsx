@@ -11,16 +11,20 @@ export function barTimes(it: ShowcaseItinerary, originCode: string, destCode: st
   const day = (offset: number) =>
     offset === 0 ? "" : ` ${offset > 0 ? "+" : "−"}${String(Math.abs(offset))} day`;
   // Days after the departure day, from clock times and the published durations only.
-  const hubArrDay = arrivalDayOffset({
-    dep_local_min: s.dep_local_min,
-    arr_local_min: s.hub_arr_local_min,
-    travel_min: s.inbound_min,
-  });
+  const hubArrDay = arrivalDayOffset(
+    {
+      dep_local_min: s.dep_local_min,
+      arr_local_min: s.hub_arr_local_min,
+      travel_min: s.inbound_min,
+    },
+    originCode,
+    it.hub,
+  );
   const hubDepDay = hubArrDay + (s.hub_arr_local_min + s.layover_min >= 1440 ? 1 : 0);
   return (
     `${t(s.dep_local_min)} ${originCode} → ` +
     `${t(s.hub_arr_local_min)}${day(hubArrDay)}–${t(s.hub_dep_local_min)}${day(hubDepDay)} ` +
-    `${it.hub} → ${t(s.arr_local_min)}${day(arrivalDayOffset(s))} ${destCode}`
+    `${it.hub} → ${t(s.arr_local_min)}${day(arrivalDayOffset(s, originCode, destCode))} ${destCode}`
   );
 }
 

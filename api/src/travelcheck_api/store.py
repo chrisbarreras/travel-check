@@ -8,9 +8,12 @@ from pathlib import Path
 from typing import Any
 
 import duckdb
-from flight_pipeline.api_models import AirportList, CoveredAirport, CoveredRoute, TwoStopDay
+from flight_pipeline.api_models import AirportList, CoveredAirport, CoveredRoute, TripDay
 from flight_pipeline.serve import ServeMeta, read_meta, validate_database
 from flight_pipeline.serve_search import SEARCH_COLUMNS, mask_has
+
+# What choosing and ranking itineraries needs, without their results.
+KEY_COLUMNS = ("itinerary_id", "slot_in", "slot_out", "rate", "paired_days")
 
 
 class StoreError(RuntimeError):
@@ -34,7 +37,7 @@ class TripMatch:
 
     document: str
     shares: tuple[float, float, float]
-    on_date: TwoStopDay | None
+    on_date: TripDay | None
     numbers: bool
 
 
@@ -64,8 +67,10 @@ class Store:
             raise StoreError("; ".join(problems))
         # One thread: a request is one lookup, and the free tier has a tenth of a CPU even
         # where the container reports the host's cores (review round 4).
+        # 128 MB of cache: with 256 MB the service peaked at 459 MB of the host's 512, and was
+        # no faster (specs/011 D54).
         con = duckdb.connect(
-            str(path), read_only=True, config={"memory_limit": "256MB", "threads": 1}
+            str(path), read_only=True, config={"memory_limit": "128MB", "threads": 1}
         )
         ids = frozenset(str(r) for (r,) in con.execute("SELECT route_id FROM routes").fetchall())
         return cls(path=path, meta=meta, _con=con, _ids=ids)
@@ -188,7 +193,7 @@ class Store:
         out: list[TripMatch] = []
         for document, s1, s2, s3, offset2, offset3, paired, excluded, open_days in rows:
             legs = (slots[0][s1], slots[1][s2], slots[2][s3])
-            on_date: TwoStopDay | None = None
+            on_date: TripDay | None = None
             numbers = False
             if day is not None:
                 if mask_has(bytes(paired), day):
@@ -244,7 +249,7 @@ class Store:
         )
         return (0, 0, 0) if row is None else (int(row[0]), int(row[1]), int(row[2]))
 
-    def analyzed_hubs(self) -> list[str]:
+    def connecting_airports(self) -> list[str]:
         if self._hubs is None:
             self._hubs = sorted(
                 str(h)
@@ -301,23 +306,36 @@ class Store:
 
         return hubs("origin", origin), hubs("dest", dest)
 
+    def keys_on(self, column: str, slot_ids: list[str]) -> list[dict[str, Any]]:
+        """``itineraries_on`` with only the columns that choose and rank (``KEY_COLUMNS``):
+        about a quarter of the time, for callers that show few of many rows (specs/011 D52)."""
+        return self._rows_on(KEY_COLUMNS, column, slot_ids)
+
+    def itineraries(self, ids: list[str]) -> list[dict[str, Any]]:
+        """The search rows of these itineraries."""
+        return self._rows_on(SEARCH_COLUMNS, "itinerary_id", ids)
+
     def itineraries_on(self, column: str, slot_ids: list[str]) -> list[dict[str, Any]]:
         """Search rows whose ``slot_in`` or ``slot_out`` is one of ``slot_ids``."""
-        if column not in ("slot_in", "slot_out"):
+        return self._rows_on(SEARCH_COLUMNS, column, slot_ids)
+
+    def _rows_on(
+        self, columns: tuple[str, ...], column: str, values: list[str]
+    ) -> list[dict[str, Any]]:
+        if column not in ("slot_in", "slot_out", "itinerary_id"):
             raise ValueError(column)
-        if not slot_ids:
+        if not values:
             return []
-        marks = ", ".join("?" * len(slot_ids))
+        marks = ", ".join("?" * len(values))
         rows = (
             self._con.cursor()
             .execute(
-                f"SELECT {', '.join(SEARCH_COLUMNS)} FROM search_itineraries "
-                f"WHERE {column} IN ({marks})",
-                slot_ids,
+                f"SELECT {', '.join(columns)} FROM search_itineraries WHERE {column} IN ({marks})",
+                values,
             )
             .fetchall()
         )
-        return [dict(zip(SEARCH_COLUMNS, r, strict=True)) for r in rows]
+        return [dict(zip(columns, r, strict=True)) for r in rows]
 
     def exists(self, route_id: str) -> bool:
         return route_id in self._ids

@@ -264,7 +264,9 @@ export function parseCheckLink(search: string): TripQuery {
       );
     } else if (date === null) problems.push(`"${rawDate}" is not a date such as 2025-03-14`);
   }
-  return assemble(flights, date, problems, true);
+  const query = assemble(flights, date, problems, true);
+  // Two equal numbers in a link are two flights under one number (specs/011 FR-012).
+  return flights.length === 2 ? { ...query, flights, extra: [] } : query;
 }
 
 /** The link for a query: `?flights=DL988,DL1497&date=2025-03-14`. */

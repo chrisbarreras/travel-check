@@ -1,7 +1,7 @@
 // "How the numbers work" (spec US4, FR-010): the method in plain language and every published
 // definition verbatim, at ?view=method.
 import type { ShowcaseIndex } from "@contract";
-import { periodText } from "../format";
+import { periodText, quartersText } from "../format";
 import { METHODOLOGY, REPOSITORY } from "../links";
 
 export function MethodView({ index }: { index: ShowcaseIndex }) {
@@ -20,6 +20,12 @@ export function MethodView({ index }: { index: ShowcaseIndex }) {
         was at least the minimum connection time ({a.min_connection_default_min} minutes, or{" "}
         {a.min_connection_partner_min} between partner airlines) plus a {a.boarding_cutoff_min}
         -minute boarding cutoff, and neither flight was cancelled or diverted.
+      </p>
+      <p>
+        Trips are covered when airlines sell them as one ticket and both flights usually ran. The
+        first part comes from the government&apos;s 10% sample of airline tickets for{" "}
+        {quartersText(index.period.db1b_quarters)}, the latest when the data was built: it is
+        published over a year later than flight records. No rate is computed from it.
       </p>
       <p>
         That is a historical frequency for the period, not a prediction, and not a count of

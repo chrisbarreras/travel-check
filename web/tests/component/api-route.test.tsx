@@ -69,7 +69,7 @@ describe("a route from the API (US1)", () => {
     );
     open("?route=LGA-LIT", api);
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent("Only the other direction is covered");
+    expect(alert).toHaveTextContent("Only the other direction has covered one-stop itineraries");
     await user.click(within(alert).getByRole("button", { name: "Open LIT to LGA" }));
     await screen.findByRole("region", { name: /Itineraries/ });
     // LIT-LGA is the landing route, whose address is the default (empty) one.
@@ -85,7 +85,8 @@ describe("a route from the API (US1)", () => {
           kind: "not_covered",
           file: "/v1/routes/SEA-MIA",
           detail: "x",
-          message: "This route is not covered in the data period (July 2024 to June 2025).",
+          message:
+            "No one-stop itinerary on this route is covered in the data period (July 2024 to June 2025).",
         },
       }),
     );

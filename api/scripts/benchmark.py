@@ -18,6 +18,7 @@ trip's usual numbers, which must find it, and 100 of three flights that form no 
 
 from __future__ import annotations
 
+import datetime as dt
 import json
 import random
 import statistics
@@ -28,6 +29,7 @@ from pathlib import Path
 
 import duckdb
 from fastapi.testclient import TestClient
+from flight_pipeline.serve import read_meta
 
 from travelcheck_api.app import create_app
 from travelcheck_api.settings import Limits, Settings
@@ -57,10 +59,12 @@ def search(db: Path, app_settings: Settings) -> int:
     pairs = [f"{a[0]}{a[1]},{b[0]}{b[1]}" for _, a, b in cases]
     singles = [p.split(",")[rng.randrange(2)] for p in pairs]
     missing = [f"ZZ{n}" for n in rng.sample(range(1, 10000), 50)]
+    period = read_meta(db).period
+    n_days = (period.end - period.start).days + 1
     # Dated lookups (a day in the period), and pairs that form no covered itinerary: the
     # latter run both one-number searches for the "using either flight" list (review round 1).
     dated = [
-        f"{p}&date=2025-{rng.randrange(1, 7):02d}-{rng.randrange(1, 29):02d}" for p in pairs[:100]
+        f"{p}&date={period.start + dt.timedelta(days=rng.randrange(n_days))}" for p in pairs[:100]
     ]
     unmatched = [f"{pairs[k].split(',')[0]},{pairs[k + 1].split(',')[1]}" for k in range(0, 100, 2)]
     # specs/008: pairs that are not covered, built to meet at an airport (records, reason,
@@ -100,7 +104,7 @@ def search(db: Path, app_settings: Settings) -> int:
 
 
 def two_stop(client: TestClient, db: Path, rng: random.Random) -> bool:
-    con = duckdb.connect(str(db), read_only=True, config={"threads": 1, "memory_limit": "256MB"})
+    con = duckdb.connect(str(db), read_only=True, config={"threads": 1, "memory_limit": "128MB"})
     rows = con.execute(
         "SELECT route_id, itinerary_id, document FROM two_stop_trips ORDER BY itinerary_id"
     ).fetchall()

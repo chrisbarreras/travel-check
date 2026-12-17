@@ -38,15 +38,21 @@ LOOKUPS = [
     "DL1565,DL557@2024-09-15",
     "DL1565,DL557@2026-03-14",
     "DL8001,DL8002@2025-04-27",
+    "DL8001,DL8002@2025-05-02",
+    "DL8101,DL8102@2025-06-30",
+    "DL8101,DL8102@2025-02-17",  # specs/011 round 4: the numbers flew no covered trip that day
     "DL1565",
     "DL4444,DL557",
     "AF3584,DL557",
     "DL2565,DL557@2024-09-15",
     "DL8002@2025-04-27",
+    "DL8002,DL8001@2025-04-27",  # specs/011 round 6: reversed, on a day without a connection
     # specs/008-coverage-fallbacks: one per not-covered reason, a number on two legs, a thin record
     "DL7001,DL7002",
     "DL7011,DL7012",
     "DL7021,DL7022",
+    "DL8201,DL8202",  # specs/011 round 5: both pairs are part of a covered two-stop trip
+    "DL8202,DL8203",
     "DL7031,DL7032",
     "DL7041",
     "DL7051",

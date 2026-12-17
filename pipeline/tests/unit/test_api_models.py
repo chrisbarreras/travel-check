@@ -20,7 +20,7 @@ from flight_pipeline.api_models import (
 from flight_pipeline.showcase.models import AirportInfo, DataPeriod, RouteFile
 
 REPO = Path(__file__).resolve().parents[3]
-SHOWCASE = REPO / "site-data" / "showcase"
+SHOWCASE = REPO / "shared" / "test-cases" / "showcase"
 SHA = "a" * 64
 VERSION: dict[str, Any] = {
     "code_version": "0.1.0",
@@ -299,7 +299,7 @@ def match(**over: Any) -> dict[str, Any]:
         "layover_min": 60,
         "result": RATE_OK,
         "legs": LEGS,
-        "connected_on_date": None,
+        "on_date": None,
         "numbers_on_date": None,
         "month": None,
         "small_sample": None,
@@ -401,7 +401,7 @@ def test_lookup_date_fields_agree() -> None:
         lookup(
             date="2025-03-14",
             date_in_period=True,
-            matches=[match(connected_on_date=True, numbers_on_date=True)],
+            matches=[match(on_date="connected", numbers_on_date=True)],
         )
     )
     Lookup.model_validate(
@@ -420,7 +420,7 @@ def test_lookup_date_fields_agree() -> None:
         Lookup.model_validate(
             lookup(date="2026-03-14", date_in_period=False, matches=[match(month=MONTH)])
         )
-    with pytest.raises(ValidationError, match="connected_on_date"):
+    with pytest.raises(ValidationError, match="on_date"):
         Lookup.model_validate(lookup(date="2025-03-14", date_in_period=True))
     with pytest.raises(ValidationError, match="month"):
         Lookup.model_validate(
@@ -428,7 +428,7 @@ def test_lookup_date_fields_agree() -> None:
         )
     with pytest.raises(ValidationError, match="numbers_on_date"):
         Lookup.model_validate(
-            lookup(date="2025-03-14", date_in_period=True, matches=[match(connected_on_date=True)])
+            lookup(date="2025-03-14", date_in_period=True, matches=[match(on_date="connected")])
         )
 
 
@@ -468,9 +468,18 @@ def test_lookup_outcomes_and_matches() -> None:
             outcome="not_on_date",
             date="2025-03-14",
             date_in_period=True,
-            matches=[match(connected_on_date=False, numbers_on_date=True)],
+            matches=[match(on_date="not_connected", numbers_on_date=True)],
         )
     )
+
+
+@pytest.mark.parametrize("state", ["connected", "not_counted", "outside_data"])
+def test_not_on_date_only_when_no_match_was_scheduled(state: str) -> None:
+    day = {"date": "2025-03-14", "date_in_period": True}
+    m = match(on_date=state, numbers_on_date=True)
+    Lookup.model_validate(lookup(**day, matches=[m]))
+    with pytest.raises(ValidationError, match="not_on_date"):
+        Lookup.model_validate(lookup(**day, outcome="not_on_date", matches=[m]))
 
 
 def test_lookup_total_and_cap() -> None:
@@ -590,7 +599,6 @@ def not_covered(**over: Any) -> dict[str, Any]:
         "first": record("DL988"),
         "second": record("DL1497", origin="ATL", dest="LGA", dep_local_min=560),
         "hub": "ATL",
-        "analyzed_hubs": ["ATL", "DFW"],
         "layover_min": 60,
         "leaves_early_min": None,
         "min_connection_min": 30,
@@ -610,8 +618,7 @@ def test_not_covered_reasons_and_facts() -> None:
     )
     with pytest.raises(ValidationError, match="no_meeting_airport"):
         UncoveredPair.model_validate(not_covered(second=apart))
-    with pytest.raises(ValidationError, match="hub_not_analyzed"):
-        UncoveredPair.model_validate(not_covered(reason="hub_not_analyzed", hub_pool=None))
+    UncoveredPair.model_validate(not_covered(reason="no_covered_connections_there", hub_pool=None))
     with pytest.raises(ValidationError, match="hub_pool"):
         UncoveredPair.model_validate(not_covered(reason="layover_outside_limits"))
     with pytest.raises(ValidationError, match="hub must be"):

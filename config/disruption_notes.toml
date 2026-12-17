@@ -1,49 +1,65 @@
 # Known disruption events, shown beside measured values and never used in any calculation
 # (specs/002-showcase-data-pipeline research R12). Every entry needs a date range inside the
 # data period, at least one airline or airport, a one-line text and an official https source
-# (DOT, FAA, NOAA/NWS/NHC). Entries were checked against their sources on 2026-11-25.
+# (DOT, FAA, NOAA/NWS/NHC, Federal Register). Sources were read on 2026-12-16, except the FAA
+# statement on LaGuardia, which refuses automated reading: its text was checked as quoted by a
+# search engine. Found by listing the days with unusually many cancellations.
 
 [[note]]
-id = "crowdstrike-2024-07"
-start = "2024-07-19"
-end = "2024-07-24"
-airlines = ["AA", "DL", "UA"]
-airports = []
-text = "A global IT outage (a faulty CrowdStrike update) disrupted U.S. airline operations from July 19, 2024; Delta's recovery took several days."
-source = "https://www.transportation.gov/briefing-room/2024-flight-cancellation-rate-below-pre-pandemic-levels-heading-labor-day-weekend"
-
-[[note]]
-id = "debby-2024-08"
-start = "2024-08-04"
-end = "2024-08-09"
+id = "faa-flight-reductions-2025-11"
+start = "2025-11-07"
+end = "2025-11-16"
 airlines = []
-airports = ["MCO", "TPA"]
-text = "Hurricane Debby made landfall in Florida's Big Bend and brought prolonged heavy rain to Florida and the Southeast."
-source = "https://www.nhc.noaa.gov/data/tcr/AL042024_Debby.pdf"
+airports = [
+    "ANC", "ATL", "BOS", "BWI", "CLT", "CVG", "DAL", "DCA", "DEN", "DFW",
+    "DTW", "EWR", "FLL", "HNL", "HOU", "IAD", "IAH", "IND", "JFK", "LAS",
+    "LAX", "LGA", "MCO", "MDW", "MEM", "MIA", "MSP", "OAK", "ONT", "ORD",
+    "PDX", "PHL", "PHX", "SAN", "SDF", "SEA", "SFO", "SLC", "TEB", "TPA",
+]
+text = "During the federal government shutdown, the FAA ordered airlines to cut scheduled domestic flights at 40 busy airports from November 7, 2025."
+source = "https://www.govinfo.gov/content/pkg/FR-2025-11-12/html/2025-19850.htm"
 
 [[note]]
-id = "helene-2024-09"
-start = "2024-09-26"
-end = "2024-09-27"
+id = "winter-storm-texas-2026-01"
+start = "2026-01-23"
+end = "2026-01-26"
 airlines = []
-airports = ["ATL", "CLT", "TPA"]
-text = "Hurricane Helene made landfall in Florida's Big Bend and moved inland across Georgia and the Carolinas."
-source = "https://www.nhc.noaa.gov/data/tcr/AL092024_Helene.pdf"
+airports = ["DAL", "DFW"]
+text = "A winter storm brought sleet, snow and freezing rain to North Texas; thousands of flights were canceled."
+source = "https://www.weather.gov/fwd/january2026"
 
 [[note]]
-id = "milton-2024-10"
-start = "2024-10-08"
-end = "2024-10-11"
+id = "winter-storm-new-york-2026-01"
+start = "2026-01-25"
+end = "2026-01-26"
 airlines = []
-airports = ["MCO", "TPA"]
-text = "Hurricane Milton crossed central Florida; Orlando and Tampa airports suspended operations."
-source = "https://www.nhc.noaa.gov/data/tcr/AL142024_Milton.pdf"
+airports = ["EWR", "JFK", "LGA"]
+text = "A major winter storm brought heavy snow and sleet to the New York area."
+source = "https://www.weather.gov/okx/20260125_26"
 
 [[note]]
-id = "newark-2025-04"
-start = "2025-04-28"
-end = "2025-05-12"
+id = "blizzard-new-york-2026-02"
+start = "2026-02-22"
+end = "2026-02-23"
 airlines = []
-airports = ["EWR"]
-text = "Telecommunications and equipment outages at the Philadelphia TRACON, which handles Newark traffic, led the FAA to slow and stop Newark arrivals and departures."
-source = "https://www.faa.gov/newsroom/faa-statements-newark-liberty-international-airport"
+airports = ["EWR", "JFK", "LGA"]
+text = "A blizzard hit the New York area."
+source = "https://www.weather.gov/okx/20260222_23"
+
+[[note]]
+id = "blizzard-minneapolis-2026-03"
+start = "2026-03-14"
+end = "2026-03-15"
+airlines = []
+airports = ["MSP"]
+text = "A winter storm and blizzard hit southern Minnesota, including Minneapolis."
+source = "https://www.weather.gov/mpx/MidMarchWinterStorm"
+
+[[note]]
+id = "laguardia-collision-2026-03"
+start = "2026-03-22"
+end = "2026-03-23"
+airlines = []
+airports = ["LGA"]
+text = "An arriving aircraft and a fire truck collided on a runway at LaGuardia late on March 22, 2026."
+source = "https://www.faa.gov/newsroom/statement-air-canada-express-incident-laguardia-airport-lga"

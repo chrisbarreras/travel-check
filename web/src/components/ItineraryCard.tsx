@@ -19,6 +19,12 @@ export function itineraryName(itinerary: ShowcaseItinerary): string {
   return `${airlines} via ${itinerary.hub}`;
 }
 
+/** Its origin and destination: an id starts with "LIT-ATL-LGA:". */
+export function tripEnds(itinerary: ShowcaseItinerary): [origin: string, dest: string] {
+  const id = itinerary.itinerary_id;
+  return [id.slice(0, 3), id.slice(8, 11)];
+}
+
 function Time({ minutes, dayOffset = 0 }: { minutes: number; dayOffset?: number }) {
   const { text } = localTime(minutes);
   return (
@@ -95,7 +101,7 @@ export function ItineraryCard({
           <dd>
             <Time
               minutes={itinerary.schedule.arr_local_min}
-              dayOffset={arrivalDayOffset(itinerary.schedule)}
+              dayOffset={arrivalDayOffset(itinerary.schedule, ...tripEnds(itinerary))}
             />{" "}
             local time
           </dd>

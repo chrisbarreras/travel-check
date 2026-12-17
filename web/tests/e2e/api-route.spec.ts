@@ -48,7 +48,9 @@ test.describe("a route from the API (US1)", () => {
       id === "LGA-LIT" ? { status: 404, body: REVERSE } : { status: 404, body: NOT_COVERED },
     );
     await page.goto("./?route=LGA-LIT");
-    await expect(page.getByRole("alert")).toContainText("Only the other direction is covered");
+    await expect(page.getByRole("alert")).toContainText(
+      "Only the other direction has covered one-stop itineraries",
+    );
     await page.goto("./?route=SEA-MIA");
     await expect(page.getByRole("alert")).toContainText("July 2024 to June 2025");
   });

@@ -26,7 +26,7 @@ from flight_pipeline.showcase.models import AirportInfo, DataPeriod, RouteFile, 
 from flight_pipeline.showcase.publish import stable_bytes
 
 REPO = Path(__file__).resolve().parents[3]
-SHOWCASE = REPO / "site-data" / "showcase"
+SHOWCASE = REPO / "shared" / "test-cases" / "showcase"
 CONTEXT = {"min_sample": 30}
 
 

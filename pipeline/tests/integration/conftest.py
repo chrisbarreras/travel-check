@@ -29,6 +29,14 @@ def make_config(root: Path, raw: Path) -> Path:
     for key, value in OVERRIDES.items():
         text, n = re.subn(rf"^{key} = .*$", f"{key} = {value}", text, flags=re.MULTILINE)
         assert n == 1, key
+    # The synthetic year keeps its own dates, for every source.
+    for old, new in (
+        ('start = "2025-11" ', 'start = "2024-07" '),
+        ('end   = "2026-10"', 'end   = "2025-06"'),
+        ('{ start = "2025-09", end = "2026-08" }', '{ start = "2024-07", end = "2025-06" }'),
+    ):
+        assert text.count(old) == 1, old
+        text = text.replace(old, new)
     text = text.replace('raw_dir = "data/raw"', f'raw_dir = "{raw.as_posix()}"')
     text = text.replace(
         'derived_dir = "data/derived/phase1"', f'derived_dir = "{(root / "derived").as_posix()}"'
@@ -37,7 +45,7 @@ def make_config(root: Path, raw: Path) -> Path:
         'reports_dir = "reports/phase1"', f'reports_dir = "{(root / "reports").as_posix()}"'
     )
     text = text.replace(
-        'manual_file = "data/raw/t100/t100_segment.csv"',
+        'manual_file = "data/raw/t100/t100_segment_2025-09_to_2026-08.csv"',
         f'manual_file = "{(raw / "t100" / "t100_segment.csv").as_posix()}"',
     )
     # The synthetic files are not the pinned BTS files.
@@ -54,7 +62,7 @@ def make_config(root: Path, raw: Path) -> Path:
     )
     path = root / "config" / "phase1.toml"
     path.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy(REPO / "config" / "disruption_notes.toml", path.parent)
+    shutil.copy(REPO / "pipeline" / "tests" / "fixtures" / "disruption_notes.toml", path.parent)
     path.write_text(text, encoding="utf-8")
     return path
 

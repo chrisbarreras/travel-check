@@ -178,7 +178,7 @@ test("the route messages work by keyboard, with a 3 px outline (specs/006 FR-023
   await stubApi(page, () => ({ status: 404, body: reverse }));
   await page.goto("./?route=LGA-LIT");
   const alert = page.getByRole("alert");
-  await expect(alert).toContainText("Only the other direction is covered");
+  await expect(alert).toContainText("Only the other direction has covered one-stop itineraries");
   const open = alert.getByRole("button", { name: "Open LIT to LGA" });
   await open.focus();
   expect((await focused(page))?.outline).toBe(3);

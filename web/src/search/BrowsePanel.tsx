@@ -157,8 +157,8 @@ function NotCovered({
     <>
       <p>
         No one-stop itinerary from {airportText(from)} to {airportText(to)} is covered in {period}.
-        That happens when no ticketed routing between them passes through one of the covered hubs,
-        or when the flights connected on too few days to count.
+        That happens when no one-stop trip between them is sold as one ticket often enough in the
+        ticket sample, or when the flights connected on too few days to count.
       </p>
       {facts?.reverse_covered ? (
         <p>
@@ -383,7 +383,7 @@ function BrowseResults({
           ? ` A minimum excludes the ${String(got.hiddenInsufficient)} with insufficient data.`
           : ""}
         {filters.date && history === null
-          ? " Only itineraries that connected that day are shown."
+          ? " Only itineraries that were scheduled to connect that day, and whose day is counted, are shown. Whether they did is not shown here."
           : ""}
       </p>
       {history !== null ? (

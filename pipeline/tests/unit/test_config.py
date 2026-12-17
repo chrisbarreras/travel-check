@@ -56,6 +56,8 @@ def test_every_contract_section_present() -> None:
         "insights",
         "notes",
         "serve",
+        "search",
+        "two_stop",
     }
 
 
@@ -79,6 +81,9 @@ def test_every_contract_section_present() -> None:
         ("itineraries", "min_sold_passengers", -1, "itineraries.min_sold_passengers"),
         ("itineraries", "carrier_map", {"US": "A"}, "carrier_map"),
         ("sources.db1b", "url_pattern", "https://example.org/{year}.zip", "quarter"),
+        ("sources.db1b", "quarters", ["2024-5"] * 4, "YYYY-Q"),
+        ("search", "small_sample_floor", 0, "search.small_sample_floor"),
+        ("two_stop", "min_sold_passengers", 0, "two_stop.min_sold_passengers"),
         ("sources.db1b", "checksums", {"2024-5": "0" * 64}, "YYYY-Q"),
         ("hubs", "spring_months", [3, 4], "each month"),
         ("hubs", "autumn_months", [9, 10, 11, 12], "each month"),
@@ -121,22 +126,32 @@ def test_timezone_override_accepted() -> None:
 def test_period_helpers() -> None:
     cfg = load_config(CONFIG_PATH)
     months = cfg.period.months()
-    assert months[0] == (2024, 7)
-    assert months[-1] == (2025, 6)
-    assert len(months) == 12
-    start, end = cfg.period.dates()
-    assert str(start) == "2024-07-01"
-    assert str(end) == "2025-06-30"
+    assert (months[0], months[-1], len(months)) == ((2025, 11), (2026, 10), 12)
+    assert [str(d) for d in cfg.period.dates()] == ["2025-11-01", "2026-10-31"]
     assert cfg.period.days() == 365
-    assert cfg.period.quarters() == [(2024, 3), (2024, 4), (2025, 1), (2025, 2)]
 
 
-@pytest.mark.parametrize(("start", "end"), [("2024-08", "2025-07"), ("2024-02", "2025-01")])
-def test_period_must_be_whole_quarters(start: str, end: str) -> None:
-    data = mutated("period", "start", start)
-    data["period"]["end"] = end
-    with pytest.raises(ConfigError, match="quarter"):
-        parse_config(data, REPO)
+def test_each_source_has_its_own_period() -> None:
+    """Tickets and passenger counts end earlier than the on-time data (ADR-0020)."""
+    cfg = load_config(CONFIG_PATH)
+    assert cfg.sources.db1b.quarter_list() == [(2024, 3), (2024, 4), (2025, 1), (2025, 2)]
+    assert len(cfg.sources.t100.period.months()) == 12
+    assert set(cfg.sources.db1b.checksums) == set(cfg.sources.db1b.quarters)
+    assert set(cfg.sources.ontime.checksums) == {f"{y}-{m:02d}" for y, m in cfg.period.months()}
+
+
+@pytest.mark.parametrize(
+    "quarters",
+    [
+        ["2024-3", "2024-4", "2025-1"],
+        ["2024-3", "2024-4", "2025-2", "2025-3"],
+        ["2025-2", "2025-1", "2024-4", "2024-3"],
+        [],
+    ],
+)
+def test_ticket_quarters_are_four_in_a_row(quarters: list[str]) -> None:
+    with pytest.raises(ConfigError, match="four in a row"):
+        parse_config(mutated("sources.db1b", "quarters", quarters), REPO)
 
 
 def test_period_has_one_start_and_end() -> None:

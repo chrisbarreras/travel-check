@@ -122,7 +122,7 @@ Every number in `slots_days`: 34,430 rows.
 | `slot_in`, `slot_out` | VARCHAR | ART-indexed |
 | `airline`, `airline_out` | VARCHAR | |
 | `dep_local_min`, `arr_local_min`, `layover_min` | INTEGER | from the document's `schedule` |
-| `out_day_offset` | INTEGER | days from the inbound flight's service date to the outbound's (0 or 1), from the usual schedule (review round 1) |
+| `out_day_offset` | INTEGER | days from the inbound flight's service date to the outbound's: 0, 1 overnight, or -1 from Guam across the date line (feature 011), from the usual schedule (review round 1) |
 | `status` | VARCHAR | the document's `result` |
 | `rate` | DOUBLE | NULL for insufficient data |
 | `paired_days`, `count_feasible` | INTEGER | the document's `result` |

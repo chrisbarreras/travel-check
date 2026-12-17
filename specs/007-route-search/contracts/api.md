@@ -21,6 +21,8 @@ Both new endpoints count against the "other requests" limit (120 a minute, 3,000
 
 ## `GET /v1/lookup`
 
+> `connected_on_date` was replaced by `on_date` in feature 011: see [its contract](../../011-more-data/contracts/api.md).
+
 | Parameter | Rules | On failure |
 |---|---|---|
 | `flights` | 1 or 2 comma-separated numbers, each `^[A-Z0-9]{2}[0-9]{1,4}$` after upper-casing and removing leading zeros from the number | 400 `bad_request`: "flights must be one or two flight numbers such as DL988" |
@@ -31,9 +33,9 @@ Both new endpoints count against the "other requests" limit (120 a minute, 3,000
 | Case | `outcome` | `matches` | Other fields |
 |---|---|---|---|
 | Two numbers on a covered itinerary, with no date or the date outside the period | `found` | the itineraries, with `legs` for both numbers | `month` set when the date is outside the period |
-| Two numbers, a date in the period, at least one match connected that day | `found` | those whose flights carried the numbers that day, or every match when none did (D18) | `connected_on_date` from the paired days; `numbers_on_date` per match |
-| Two numbers, a date in the period, no match connected that day | `not_on_date` | as above | `connected_on_date: false`; `numbers_on_date` per match |
-| Two numbers that form a covered itinerary only in reverse order | as above | the reversed matches | `swapped: true` |
+| Two numbers, a date in the period, at least one match was scheduled to connect that day | `found` | those whose flights carried the numbers that day, or every match when none did (D18) | `connected_on_date` from the paired days; `numbers_on_date` per match |
+| Two numbers, a date in the period, no match was scheduled to connect that day | `not_on_date` | as above | `connected_on_date: false`; `numbers_on_date` per match |
+| Two numbers that form a covered itinerary only in reverse order, or, with a date, that flew a covered one that day only in reverse order | as above | the reversed matches | `swapped: true` |
 | One number used by covered itineraries | `found` | at most 50, in either role | `total_matches` |
 | A number with `in_data` false and no matches | `number_not_in_data` | empty | |
 | All numbers in the data, no covered itinerary | `no_covered_connection` | empty | `using_either`: at most 50 |

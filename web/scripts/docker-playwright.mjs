@@ -31,6 +31,8 @@ const args = [
   "CI=1",
   "-e",
   "PLAYWRIGHT_DOCKER=1",
+  "-e",
+  "TEST_DATA=1",
   "-v",
   `${repo}:/work`,
   "-v",

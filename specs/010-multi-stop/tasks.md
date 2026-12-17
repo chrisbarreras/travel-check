@@ -33,4 +33,4 @@
 - [X] T013 Publish the database and commit `api/data.lock.json`
 - [X] T014 Docs: `docs/methodology.md` (FR-014), `docs/architecture.md`, `docs/roadmap.md`, `README.md`
 - [X] T015 `validation.md`; review rounds until APPROVE, recorded in `review.md`
-- [ ] T016 PR, merge when the checks pass, live check; record it
+- [X] T016 PR, merge when the checks pass, live check; record it

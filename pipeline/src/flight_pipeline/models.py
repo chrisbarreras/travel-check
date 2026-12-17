@@ -94,7 +94,7 @@ class PassengerTraffic(_Model):
 
 
 class SoldRouting(_Model):
-    """A one-connection routing sold in DB1B Market, summed over the period (FR-013a)."""
+    """A one-connection routing sold in DB1B Market, summed over its quarters (FR-013a)."""
 
     origin: Iata
     hub: Iata
@@ -105,7 +105,7 @@ class SoldRouting(_Model):
 
 
 class SoldTwoStop(_Model):
-    """A routing with two connections sold in DB1B Market, summed over the period (specs/010
+    """A routing with two connections sold in DB1B Market, summed over its quarters (specs/010
     FR-001)."""
 
     origin: Iata
@@ -469,7 +469,7 @@ class CurationMeta(_Model):
 
 
 class AirlineCoverage(_Model):
-    """Itineraries built through the selected hubs, and sampled DB1B passengers on sold
+    """Itineraries built through any connecting airport, and sampled DB1B passengers on sold
     same-airline routings through them, per marketing airline."""
 
     airline: Airline
@@ -554,7 +554,8 @@ class HubSelectionMeta(_Model):
     """derived hub_selection.json."""
 
     pool: list[str]
-    selected: list[str]
+    selected: list[str]  # the main hubs, described in the report; they limit nothing
+    connecting: list[str]  # every airport with a sold routing: trips are built through these
     unmet_constraints: list[str]
     median_weather_share: Share
 

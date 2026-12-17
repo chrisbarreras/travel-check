@@ -18,13 +18,14 @@ To change a decision, add a new ADR that supersedes the old one, and set the old
 | [0010](0010-url-selection-state.md) | The current selection lives in the URL | Accepted |
 | [0011](0011-airport-timezone-source.md) | Use the airportsdata package for airport time zones (supersedes the source in 0008) | Accepted |
 | [0012](0012-phase0-go-no-go.md) | Phase 0 go/no-go: GO | Accepted |
-| [0013](0013-sold-routings-and-connection-recurrence.md) | Itineraries must be sold routings (DB1B) that actually connect | Accepted; identity superseded by 0014 |
+| [0013](0013-sold-routings-and-connection-recurrence.md) | Itineraries must be sold routings (DB1B) that actually connect | Accepted; identity superseded by 0014, one period for all sources by 0020 |
 | [0014](0014-schedule-slot-itinerary-identity.md) | Identify itineraries by schedule slot; apply layover limits per day | Accepted |
 | [0015](0015-static-hosting-github-pages.md) | Host the static site on GitHub Pages; block merges with a ruleset | Accepted |
 | [0016](0016-plain-css-and-own-data-hook.md) | Plain CSS with design tokens and no data-fetching library, until a measured need | Accepted |
 | [0017](0017-static-plus-api.md) | Static files and an API together; every value precomputed; free hosting first; private derived data | Accepted; "every value precomputed" amended by 0018 |
 | [0018](0018-presentation-values-in-the-api.md) | The API may derive presentation values (shares, small-sample ranges, reasons) from stored counts with the pipeline's own functions | Accepted |
 | [0019](0019-own-service-worker.md) | A small service worker of our own; the site first, the saved copy as fallback | Accepted |
+| [0020](0020-each-source-its-own-period.md) | Each source has its own period; connections at any airport | Accepted |
 
 ## Template
 

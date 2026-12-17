@@ -616,7 +616,6 @@ export interface LookupMatch {
   airline: string;
   airline_out: string;
   arr_local_min: number;
-  connected_on_date: boolean | null;
   dep_local_min: number;
   dest: string;
   hub: string;
@@ -625,6 +624,7 @@ export interface LookupMatch {
   legs: MatchedLeg[];
   month: MonthRate | null;
   numbers_on_date: boolean | null;
+  on_date: ("connected" | "not_counted" | "outside_data" | "not_connected") | null;
   origin: string;
   result: Rate;
   route_id: string;
@@ -646,7 +646,6 @@ export interface MatchedLeg {
  * via the `definition` "UncoveredPair".
  */
 export interface UncoveredPair {
-  analyzed_hubs: string[];
   first: FlightRecord;
   hub: string | null;
   hub_pool: HubPool | null;
@@ -657,7 +656,7 @@ export interface UncoveredPair {
   reason:
     | "no_meeting_airport"
     | "returns_to_origin"
-    | "hub_not_analyzed"
+    | "no_covered_connections_there"
     | "airlines_not_paired"
     | "leaves_before_arrival"
     | "layover_outside_limits"
