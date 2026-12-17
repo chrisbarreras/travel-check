@@ -93,7 +93,7 @@ export function LookupPanel({
           id={`${id}-text`}
           rows={3}
           value={text}
-          placeholder="For example: DL 988, DL 1497 on Mar 14, 2025"
+          placeholder="For example: DL 988, DL 1497 on Mar 18, 2026"
           onChange={(e) => {
             setText(e.target.value);
           }}

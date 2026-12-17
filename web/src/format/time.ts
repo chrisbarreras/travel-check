@@ -72,6 +72,16 @@ export function periodText(period: DataPeriod): string {
   return `${monthYear(period.start)} – ${monthYear(period.end)}`;
 }
 
+/** Quarters such as "2024-3" to "2025-2", as months: "Jul 2024 – Jun 2025". */
+export function quartersText(quarters: readonly string[]): string {
+  const month = (quarter: string | undefined, end: boolean) => {
+    const match = /^(\d{4})-([1-4])$/.exec(quarter ?? "");
+    if (!match) throw new RangeError(`quartersText: invalid quarter ${String(quarter)}`);
+    return `${MONTHS[3 * Number(match[2]) - (end ? 1 : 3)] ?? ""} ${match[1] ?? ""}`;
+  };
+  return `${month(quarters[0], false)} – ${month(quarters.at(-1), true)}`;
+}
+
 /** The UTC calendar date of a timestamp such as "2026-11-26T21:10:45+00:00": "26 Nov 2026". */
 export function builtDate(timestamp: string): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})T\d{2}:\d{2}/.exec(timestamp);

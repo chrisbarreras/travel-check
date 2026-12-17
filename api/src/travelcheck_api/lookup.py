@@ -105,6 +105,8 @@ class SearchStore(Protocol):
 
     def in_data(self, airline: str, number: int) -> bool: ...
     def slots_for(self, airline: str, number: int) -> Sequence[Slot]: ...
+    def keys_on(self, column: str, slot_ids: list[str]) -> list[dict[str, Any]]: ...
+    def itineraries(self, ids: list[str]) -> list[dict[str, Any]]: ...
     def itineraries_on(self, column: str, slot_ids: list[str]) -> list[dict[str, Any]]: ...
 
 
@@ -125,7 +127,7 @@ class FallbackStore(SearchStore, RecordStore, Protocol):
 
 class _Cached:
     """One lookup's reads, each asked of the database once: a number's slots, and the
-    itineraries on a set of slots in one role (review round 1: a pair that forms no
+    itineraries' keys on a set of slots in one role (review round 1: a pair that forms no
     connection reads each number up to three times)."""
 
     def __init__(self, store: SearchStore) -> None:
@@ -143,11 +145,17 @@ class _Cached:
             self._slots[key] = self._store.slots_for(airline, number)
         return self._slots[key]
 
-    def itineraries_on(self, column: str, slot_ids: list[str]) -> list[dict[str, Any]]:
+    def keys_on(self, column: str, slot_ids: list[str]) -> list[dict[str, Any]]:
         key = (column, *sorted(slot_ids))
         if key not in self._rows:
-            self._rows[key] = self._store.itineraries_on(column, sorted(slot_ids))
+            self._rows[key] = self._store.keys_on(column, sorted(slot_ids))
         return self._rows[key]
+
+    def itineraries(self, ids: list[str]) -> list[dict[str, Any]]:
+        return self._store.itineraries(ids)
+
+    def itineraries_on(self, column: str, slot_ids: list[str]) -> list[dict[str, Any]]:
+        return self._store.itineraries_on(column, sorted(slot_ids))
 
 
 @dataclass(frozen=True)
@@ -229,12 +237,12 @@ def _pair(
     ins = {s.slot_id: s for s in store.slots_for(*first)}
     outs = {s.slot_id: s for s in store.slots_for(*second)}
     n_days = (store.meta.period.end - store.meta.period.start).days + 1
+    ids = [
+        k["itinerary_id"] for k in store.keys_on("slot_in", sorted(ins)) if k["slot_out"] in outs
+    ]
     found: list[Candidate] = []
-    for row in store.itineraries_on("slot_in", sorted(ins)):
-        s_out = outs.get(row["slot_out"])
-        if s_out is None:
-            continue
-        s_in = ins[row["slot_in"]]
+    for row in store.itineraries(sorted(ids)):
+        s_in, s_out = ins[row["slot_in"]], outs[row["slot_out"]]
         c = Candidate(
             row,
             [
@@ -255,15 +263,39 @@ def _pair(
     return found
 
 
-def _single(store: SearchStore, flight: tuple[str, int], day: int | None) -> list[Candidate]:
+def _best_using(store: SearchStore, flights: Sequence[tuple[str, int]]) -> list[dict[str, Any]]:
+    """The itineraries that used either flight in either role, the first
+    ``MAX_LOOKUP_MATCHES`` in feasibility order: ranked by their keys alone, so a number on
+    hundreds of itineraries reads only the rows it shows."""
+    keys: dict[str, dict[str, Any]] = {}
+    for flight in flights:
+        slots = sorted(s.slot_id for s in store.slots_for(*flight))
+        for column in ("slot_in", "slot_out"):
+            for k in store.keys_on(column, slots):
+                keys.setdefault(k["itinerary_id"], k)
+    best = sorted(keys.values(), key=_rank)[:MAX_LOOKUP_MATCHES]
+    return store.itineraries(sorted(k["itinerary_id"] for k in best))
+
+
+def _single(
+    store: SearchStore,
+    flight: tuple[str, int],
+    day: int | None,
+    rows: list[dict[str, Any]] | None = None,
+) -> list[Candidate]:
     """Itineraries that used ``flight`` in either role. With a day (that flight's own date),
     the connection it belongs to left that day for an inbound flight, or ``out_day_offset``
-    days earlier for an outbound one."""
+    days earlier for an outbound one. With ``rows``, only those itineraries."""
     slots = {s.slot_id: s for s in store.slots_for(*flight)}
     found: list[Candidate] = []
     seen: set[str] = set()
     for role, column in (("inbound", "slot_in"), ("outbound", "slot_out")):
-        for row in store.itineraries_on(column, sorted(slots)):
+        of_role = (
+            store.itineraries_on(column, sorted(slots))
+            if rows is None
+            else [r for r in rows if r[column] in slots]
+        )
+        for row in of_role:
             if row["itinerary_id"] in seen:
                 continue
             seen.add(row["itinerary_id"])
@@ -305,14 +337,14 @@ def _match(c: Candidate, day: Day | None, params: SearchParameters) -> LookupMat
     )
 
 
-def _row_key(c: Candidate) -> tuple[int, float, int, str]:
-    """``match_order_key`` on the stored row, before any model is built."""
-    rate = c.row["rate"]
+def _rank(row: dict[str, Any]) -> tuple[int, float, int, str]:
+    """``match_order_key`` on a stored row, before any model is built."""
+    rate = row["rate"]
     return (
         1 if rate is None else 0,
         -(rate if rate is not None else 0.0),
-        -c.row["paired_days"],
-        c.row["itinerary_id"],
+        -row["paired_days"],
+        row["itinerary_id"],
     )
 
 
@@ -321,7 +353,7 @@ def _ordered(
 ) -> list[LookupMatch]:
     """The first ``MAX_LOOKUP_MATCHES`` in feasibility order: rows are sorted first, so a
     number on many itineraries builds only the models it returns (review round 1)."""
-    top = sorted(cs, key=_row_key)[:MAX_LOOKUP_MATCHES]
+    top = sorted(cs, key=lambda c: _rank(c.row))[:MAX_LOOKUP_MATCHES]
     return [_match(c, day, params) for c in top]
 
 
@@ -482,8 +514,9 @@ def lookup(store: SearchStore, flights: list[tuple[str, int]], date: dt.date | N
             outcome = "no_covered_connection"
             if len(flights) == 2:
                 either: dict[str, Candidate] = {}
+                rows = _best_using(store, flights)
                 for f in flights:
-                    for c in _single(store, f, index):
+                    for c in _single(store, f, index, rows):
                         either.setdefault(c.row["itinerary_id"], c)
                 using = _ordered(list(either.values()), day, params)
                 nc, swapped = _not_covered(raw, recorded[0], recorded[1], params)

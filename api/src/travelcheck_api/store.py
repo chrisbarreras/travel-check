@@ -12,6 +12,9 @@ from flight_pipeline.api_models import AirportList, CoveredAirport, CoveredRoute
 from flight_pipeline.serve import ServeMeta, read_meta, validate_database
 from flight_pipeline.serve_search import SEARCH_COLUMNS, mask_has
 
+# What choosing and ranking itineraries needs, without their results.
+KEY_COLUMNS = ("itinerary_id", "slot_in", "slot_out", "rate", "paired_days")
+
 
 class StoreError(RuntimeError):
     """The database is missing or failed its startup checks."""
@@ -301,23 +304,36 @@ class Store:
 
         return hubs("origin", origin), hubs("dest", dest)
 
+    def keys_on(self, column: str, slot_ids: list[str]) -> list[dict[str, Any]]:
+        """``itineraries_on`` with only the columns that choose and rank (``KEY_COLUMNS``):
+        about a quarter of the time, for callers that show few of many rows (specs/011 D52)."""
+        return self._rows_on(KEY_COLUMNS, column, slot_ids)
+
+    def itineraries(self, ids: list[str]) -> list[dict[str, Any]]:
+        """The search rows of these itineraries."""
+        return self._rows_on(SEARCH_COLUMNS, "itinerary_id", ids)
+
     def itineraries_on(self, column: str, slot_ids: list[str]) -> list[dict[str, Any]]:
         """Search rows whose ``slot_in`` or ``slot_out`` is one of ``slot_ids``."""
-        if column not in ("slot_in", "slot_out"):
+        return self._rows_on(SEARCH_COLUMNS, column, slot_ids)
+
+    def _rows_on(
+        self, columns: tuple[str, ...], column: str, values: list[str]
+    ) -> list[dict[str, Any]]:
+        if column not in ("slot_in", "slot_out", "itinerary_id"):
             raise ValueError(column)
-        if not slot_ids:
+        if not values:
             return []
-        marks = ", ".join("?" * len(slot_ids))
+        marks = ", ".join("?" * len(values))
         rows = (
             self._con.cursor()
             .execute(
-                f"SELECT {', '.join(SEARCH_COLUMNS)} FROM search_itineraries "
-                f"WHERE {column} IN ({marks})",
-                slot_ids,
+                f"SELECT {', '.join(columns)} FROM search_itineraries WHERE {column} IN ({marks})",
+                values,
             )
             .fetchall()
         )
-        return [dict(zip(SEARCH_COLUMNS, r, strict=True)) for r in rows]
+        return [dict(zip(columns, r, strict=True)) for r in rows]
 
     def exists(self, route_id: str) -> bool:
         return route_id in self._ids

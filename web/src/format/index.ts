@@ -8,4 +8,5 @@ export {
   duration,
   localTime,
   periodText,
+  quartersText,
 } from "./time";
