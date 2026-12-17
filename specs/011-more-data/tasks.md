@@ -22,12 +22,12 @@
 
 - [x] T008 [US1] Disruption notes of the new period in `config/disruption_notes.toml` (FR-007)
 - [x] T009 [US1] Full run: prepare to publish, then `serve` (FR-013, FR-014)
-- [ ] T010 [US1] Check SC-001 to SC-005 on the full data
-- [ ] T011 [US1] Example-based tests, screenshots and the offline copy
+- [x] T010 [US1] Check SC-001 to SC-005 on the full data
+- [x] T011 [US1] Example-based tests, screenshots and the offline copy
 
 ## Phase 5: Documents and release
 
-- [ ] T012 ADR-0020, methodology, roadmap, README; no old period left (SC-006)
-- [ ] T013 Publish the database; lock file
+- [x] T012 ADR-0020, methodology, roadmap, README; no old period left (SC-006)
+- [x] T013 Publish the database; lock file
 - [ ] T014 `validation.md`; review rounds until APPROVE, recorded in `review.md`
 - [ ] T015 PR, merge when the checks pass, live check; phase summary for the owner

@@ -14,7 +14,7 @@ Every number the project reports has a written definition, a sample size and a d
 | `airportsdata` (MIT) | IANA time zone of each airport; since feature 004, also the name, city and coordinates of each showcase airport for the explorer map | pinned package version; one override (PBI) in configuration |
 | `tzdata` (Apache 2.0) | time-zone rules | pinned package version; the pipeline never reads a system time-zone database, so the same rules apply on every operating system |
 
-In Phase 0, all sources cover the same 12 months, in whole quarters (ADR-0013). DB1B is published about 15 months after a quarter ends, so it sets the period: July 2024 to June 2025 is the latest year for which all three sources exist.
+These are Phase 0's periods. The current results use newer ones, [given below](#phase-2-newer-data-connections-at-any-airport-feature-011-more-data). In Phase 0, all sources cover the same 12 months, in whole quarters (ADR-0013). DB1B is published about 15 months after a quarter ends, so it sets the period: July 2024 to June 2025 is the latest year for which all three sources exist.
 
 All inputs are pinned: every monthly and quarterly file and the T-100 extract have a SHA-256 checksum in `config/phase0.toml`, and `acquire` stops when a file doesn't match. Runs from files already in place (`run --no-acquire`, `verify`) don't re-check the extracted CSVs; a changed file there shows up as changed output hashes. The T-100 data is downloaded through the TranStats form by script; if that fails, a manual download is accepted only if it matches the pinned checksum.
 

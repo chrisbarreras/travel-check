@@ -7,7 +7,7 @@ The constitution's Principles I (statistical honesty) and V (accessible and clea
 ## Principles
 
 1. **One question per screen.** "How often did this connection work, and is there a better one?" Everything else is secondary.
-2. **Every number explains itself.** A rate always comes with its sample size and period ("Worked 93% of 314 days, Jul 2024 – Jun 2025"). Wording is historical: "worked on X% of days", never "X% chance" or "will make it".
+2. **Every number explains itself.** A rate always comes with its sample size and period ("Worked 93% of 314 days, Nov 2025 – Oct 2026"). Wording is historical: "worked on X% of days", never "X% chance" or "will make it".
 3. **Never color alone.** Every state that matters (reliability, tight layover, selection, failure type) is also shown by text, shape, pattern or position.
 4. **Advice only from evidence.** A suggestion (faster alternative, better connecting flight, time of day) appears only when the data for that route supports it, with its interval or count shown; otherwise the panel says there is none.
 5. **Calm, dense, readable.** A light, neutral ground, one accent, generous spacing; no gradients, decorative imagery or emoji.
@@ -93,6 +93,6 @@ Both fonts are SIL Open Font License, served from Google Fonts or self-hosted.
 ## Wording
 
 - "Connection feasibility" in methodology text; "worked on X% of days" in the interface.
-- Always the period and sample: "of 314 days, Jul 2024 – Jun 2025".
+- Always the period and sample: "of 314 days, Nov 2025 – Oct 2026".
 - No passenger-outcome language ("passengers missed", "chance of making"); the report's forbidden-wording list applies to the interface too.
 - Suggestions state their evidence: "60 min shorter; worked on 97% vs 95% of days (difference −1 to +5 points, 95% CI)".
