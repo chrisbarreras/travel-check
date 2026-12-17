@@ -51,3 +51,12 @@ Also added: a component test that a pair without two-stop trips shows nothing ab
 | `validation.md` described the state after round 2 | NIT | Updated |
 
 The one-stop lookup (feature 007) says "Connected on …" with the same weakness. FR-010 keeps its answers unchanged here, so it is fixed in `more-data` with the other one-stop points of round 1.
+
+## Round 5 (2026-12-16): APPROVE
+
+| Finding | Severity | Answer |
+|---|---|---|
+| The required Lighthouse check failed in one of two CI runs of the commit | SHOULD-FIX | Recorded in `validation.md`. Merged only when the check is green |
+| The link of an offered connection of one repeated number ("UA 708 and UA 708") opens as a single number | NIT | Deferred to `more-data`: it needs an uncovered trip in which one number flies twice |
+| `sold_two_stop.parquet` is filtered when written, so `serve-search` does not notice a lower minimum | NIT | Deferred to `more-data`, which moves this minimum into the configuration and rebuilds everything. The minimum does not change before that |
+| The pull request names decisions up to D43 | NIT | Fixed |

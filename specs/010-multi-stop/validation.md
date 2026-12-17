@@ -4,12 +4,12 @@ Run on 2026-12-16, after the fixes of review round 4.
 
 | Check | Result |
 |---|---|
-| Pipeline tests | The whole suite passed in the pull request's CI on 68b298e (round 3). Round 4 changed only the page, its tests and documents |
+| Pipeline tests | The whole suite passed in the pull request's CI on 49dc0e7 (round 4), the last change of code |
 | API tests | 234 passed; pyright clean |
 | Unit and component tests (web) | 1,462 passed |
 | Browser tests in the pinned container | 211 passed, with the new screenshot of three flights that are no covered trip |
 | First view | Scripts 128 KB and data 22.5 KB compressed (budget 150 KB each); offline copy 674.5 KB (800) |
-| Lighthouse | Passed in the pull request's CI (limits: performance 0.90, accessibility 1.00). On the development computer the medians fail on both this branch and `main`, because of a long task that Chrome does not attribute to any script |
+| Lighthouse | Limits: performance 0.90, accessibility 1.00. On 49dc0e7 it passed in one of two CI runs; in the other the landing page's median performance was 0.85 (runs of 0.71, 0.85 and 1.00). `main` failed the same way on 2026-12-15, before this feature. Merged only with a green run. On the development computer the medians fail on both this branch and `main`, because of a long task that Chrome does not attribute to any script |
 
 ## Success criteria
 

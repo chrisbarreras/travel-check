@@ -32,5 +32,5 @@
 - [X] T012 Build the tables on the full data, validate, and time the endpoints in `api/scripts/benchmark.py` (SC-001 to SC-004). Extend `api/scripts/smoke.py`
 - [X] T013 Publish the database and commit `api/data.lock.json`
 - [X] T014 Docs: `docs/methodology.md` (FR-014), `docs/architecture.md`, `docs/roadmap.md`, `README.md`
-- [ ] T015 `validation.md`; review rounds until APPROVE, recorded in `review.md`
+- [X] T015 `validation.md`; review rounds until APPROVE, recorded in `review.md`
 - [ ] T016 PR, merge when the checks pass, live check; record it
