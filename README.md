@@ -63,7 +63,7 @@ The same data and pipeline, with [config/phase1.toml](config/phase1.toml) (the d
 
 ```bash
 cd pipeline
-uv run flight-pipeline run --no-acquire    # every stage: curate, insights, publish, then serve (about 90 min more)
+uv run flight-pipeline run --no-acquire    # every stage: curate, insights, publish, then serve (about 1 hour, then 6 hours for serve)
 uv run flight-pipeline schemas            # JSON Schema and TypeScript types into shared/
 uv run flight-pipeline verify             # rerun and compare every output byte for byte
 uv run flight-pipeline schemas --check    # what CI runs: fails when shared/ is stale
@@ -73,7 +73,7 @@ The explorer reads `site-data/showcase/`; the data contract is [contracts/output
 
 ## Run the API
 
-The API serves the database the pipeline's `serve` stage writes (every built itinerary; about an hour on 16 cores). Its tests use a small database built from the public showcase files, so they need neither the raw data nor the private dataset.
+The API serves the database the pipeline's `serve` stage writes (every built itinerary; about 6 hours on 16 cores). Its tests use a small database built from the public showcase files, so they need neither the raw data nor the private dataset.
 
 ```bash
 cd pipeline && uv run flight-pipeline serve      # writes data/derived/phase1/api/travelcheck.duckdb

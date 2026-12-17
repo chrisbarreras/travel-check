@@ -7,16 +7,16 @@
 
 ADR-0013 used the same 12 months for every source. The ticket sample (DB1B) is published about 15 months after a quarter ends, so it held the on-time results back too: July 2024 to June 2025. Flight schedules change quickly. In a sample of connections scheduled on 2026-10-14, the old period had seen 34% of the flights on 30 or more days. The latest 12 months had seen 66%.
 
-Trips were also built only through the 7 airports that the hub score selects. The score was made to choose varied examples, not to limit what a visitor can look up.
+Trips were also built only through the 7 airports that the hub score selects. The score was made to find a varied set of main hubs, not to limit what a visitor can look up.
 
-The three sources do different work. On-time records give every result. The ticket sample only says which routings are sold. Passengers per airport only take part in the choice of examples.
+The three sources do different work. On-time records give every result. The ticket sample only says which routings are sold. Passengers per airport only take part in the hub score.
 
 ## Decision
 
 1. **The on-time data set the period.** It is the latest 12 full months in hand: November 2025 to October 2026.
 2. **The ticket sample uses its latest four quarters** (2024-3 to 2025-2). It only includes or leaves out a routing. No result is computed from it, and its quarters are stated with the data.
-3. **Passengers per airport use their latest 12 months** (September 2025 to August 2026), only for the choice of examples.
-4. **One-stop trips are built through every airport** with a routing that reaches the sold minimum. The 7 selected hubs remain, only for the choice of examples.
+3. **Passengers per airport use their latest 12 months** (September 2025 to August 2026), only for the hub score.
+4. **One-stop trips are built through every airport** with a routing that reaches the sold minimum. The examples are chosen from these trips, and the sensitivity checks run on them. The 7 selected hubs remain only as the report's description of the main hubs. They decide no trip, example or rate.
 
 ## Alternatives
 

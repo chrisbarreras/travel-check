@@ -67,7 +67,7 @@ export const tripDayText = (date: string, state: TripDay): string => {
   const day = dayText(date);
   return {
     connected: `The flights were scheduled to connect on ${day}. Whether they did that day is not shown here`,
-    not_counted: `The flights were scheduled to connect on ${day}, but that day is not counted: a flight’s actual times are missing`,
+    not_counted: `The flights were scheduled to connect on ${day}, but that day is not counted: a flight’s recorded times are missing or inconsistent`,
     outside_data: `Not known for ${day}: part of the trip is outside the data period`,
     not_connected: `The flights were not scheduled to connect on ${day}`,
   }[state];

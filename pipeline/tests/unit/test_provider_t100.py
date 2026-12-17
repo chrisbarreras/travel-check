@@ -118,6 +118,7 @@ def test_manual_file_with_matching_checksum_accepted(tmp_path: Path) -> None:
     server = FormServer()
     f = provider(tmp_path, server, checksum=sha).acquire()
     assert f.pinned
+    assert f.name == "t100/2025-02_2026-01"  # the manifest states the period (FR-004)
     assert f.path == path
     assert server.posts == []
 

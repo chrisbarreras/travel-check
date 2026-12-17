@@ -393,8 +393,8 @@ class UncoveredPair(_Model):
 
 
 # What is known about a trip on one past day (specs/010, specs/011 FR-009): scheduled to
-# connect and counted; scheduled but not counted (actual times missing); part of it outside
-# the data; not scheduled to connect. Never whether it worked.
+# connect and counted; scheduled but not counted (recorded times missing or inconsistent); part
+# of it outside the data; not scheduled to connect. Never whether it worked.
 TripDay = Literal["connected", "not_counted", "outside_data", "not_connected"]
 
 
@@ -700,8 +700,8 @@ class TwoStopRoute(_Model):
 
 
 # What the data says about a trip on one day of the period: it was scheduled to connect and is
-# counted; it was, but a flight's actual times are missing; a later flight is dated outside the
-# period, so nothing is known; or the flights were not scheduled to connect.
+# counted; it was, but a flight's recorded times are missing or inconsistent; a later flight is
+# dated outside the period, so nothing is known; or the flights were not scheduled to connect.
 
 
 class TwoStopMatch(_Model):

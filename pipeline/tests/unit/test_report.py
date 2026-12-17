@@ -334,8 +334,8 @@ def test_summary_states_the_period_of_each_source() -> None:
     f = finding([], (False, False))
     own = render_summary(f, [])
     assert "2025-10-01 to 2026-09-30 for on-time flights, which every result counts" in own
-    assert "T-100 passengers 2025-09-01 to 2026-08-31" in own
-    assert "DB1B sold routings (DB1B quarters 2025-4 to 2026-3)" in own
+    assert "T-100 passengers (2025-09-01 to 2026-08-31) only take part in the score" in own
+    assert "DB1B sold routings (DB1B quarters 2025-4 to 2026-3) decide only which" in own
     assert "every source" not in own
     same = {"t100_period_start": f.ontime_period_start, "t100_period_end": f.ontime_period_end}
     assert "for every source" in render_summary(f.model_copy(update=same), [])

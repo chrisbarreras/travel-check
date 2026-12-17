@@ -21,6 +21,8 @@ Both new endpoints count against the "other requests" limit (120 a minute, 3,000
 
 ## `GET /v1/lookup`
 
+> `connected_on_date` was replaced by `on_date` in feature 011: see [its contract](../../011-more-data/contracts/api.md).
+
 | Parameter | Rules | On failure |
 |---|---|---|
 | `flights` | 1 or 2 comma-separated numbers, each `^[A-Z0-9]{2}[0-9]{1,4}$` after upper-casing and removing leading zeros from the number | 400 `bad_request`: "flights must be one or two flight numbers such as DL988" |

@@ -156,11 +156,16 @@ class Db1bSourceConfig(_Strict):
 
 
 class T100SourceConfig(_Strict):
-    """Passenger counts, used only to rank airports for the choice of examples."""
+    """Passenger counts, used only in the score of the main hubs that the report describes."""
 
     period: Period
     manual_file: str
     checksum: str
+
+    @property
+    def source_name(self) -> str:
+        """The file's name in the manifests, with its period (specs/011 FR-004)."""
+        return f"t100/{self.period.start}_{self.period.end}"
 
 
 class Sources(_Strict):

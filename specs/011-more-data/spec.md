@@ -110,7 +110,7 @@ A visitor looks up a one-stop trip with a past date. The page says only what is 
 
 - **FR-001**: All on-time results MUST use the 12 months from November 2025 to October 2026.
 - **FR-002**: Sold routings MUST come from the latest four published quarters of the ticket sample (2024 Q3 to 2025 Q2). They MUST be used only to include or leave out routings.
-- **FR-003**: Passenger counts per airport MUST be used only for the choice of examples, from the latest 12 months in hand (September 2025 to August 2026).
+- **FR-003**: Passenger counts per airport MUST be used only for the score that describes the main hubs, from the latest 12 months in hand (September 2025 to August 2026).
 - **FR-004**: Each source's own period MUST be stated in the configuration, the manifest and the methodology. The ticket sample's period MUST be given with every answer, as today.
 - **FR-005**: One-stop trips MUST be built through every airport with a routing that reaches the sold minimum. All other rules stay: 60% recurrence, layover limits, partner pairs, 30-day minimum sample.
 - **FR-006**: Every source file MUST be pinned by checksum, and a run from the same files MUST give identical output.

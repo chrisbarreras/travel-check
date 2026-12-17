@@ -72,6 +72,9 @@ web/src/data/routed.ts: showcase routes from the static files at once;
   - **Tables:** `serve-search` also writes `two_stop_trips` (one JSON document per trip, with a paired-day mask) and `two_stop_slots` (the numbers each flight flew under) in schema 1.3.0. `pipeline/src/flight_pipeline/two_stop.py` runs each connection through the one-stop matching and joins the two on the middle flight's day.
   - **Endpoints:** `/v1/two-stop/lookup?flights=…&date=…`, `/v1/two-stop/routes/{pair}` and `/v1/two-stop/airports` ([contract](../specs/010-multi-stop/contracts/api.md)). The one-stop endpoints are unchanged.
   - **On the page:** `web/src/search/TwoStop.tsx`, in "Find a trip" only. The explorer, the map and the offline copy stay one-stop.
+- **Newer data (feature `011-more-data`).**
+  - **Tables:** `serve` also writes `other_days` in schema 1.4.0: each one-stop trip's days that were scheduled but not counted, and those partly outside the data. A lookup with a date answers one of four states from it ([contract](../specs/011-more-data/contracts/api.md)).
+  - **Test data:** tests use a fixed copy of example files in `shared/test-cases/showcase/`, so new data does not change them. The published files have their own checks (`web/tests/published/`, D53).
 
 ## Installed app and offline copy (Phase 2, feature `009-installable-app`)
 

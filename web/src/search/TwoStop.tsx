@@ -50,7 +50,7 @@ function onDate(date: string, m: TwoStopMatch): string {
     : `${connected}. The numbers asked for were not on all of these flights that day.`;
 }
 
-// Either the flights were not scheduled to connect that month, or their actual times are missing.
+// Either the flights were not scheduled to connect that month, or no day had usable times.
 const NO_DAYS = "no days counted";
 
 /** A month's rate, or null below the minimum sample of the month or of the whole trip. */
@@ -106,7 +106,10 @@ function TripDetails({ trip: t, cutoff }: { trip: TwoStopTrip; cutoff: number })
         </>
       )}
       {t.excluded_quality > 0 ? (
-        <p>{moreDays(t.excluded_quality)} not counted: a flight’s actual times are missing.</p>
+        <p>
+          {moreDays(t.excluded_quality)} not counted: a flight’s recorded times are missing or
+          inconsistent.
+        </p>
       ) : null}
       <table>
         <caption>The whole trip, by month</caption>

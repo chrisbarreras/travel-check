@@ -705,9 +705,9 @@ def _periods(finding: Finding) -> str:
             f"DB1B sold routings (DB1B quarters {quarters})."
         )
     return (
-        f"Data period: {ontime} for on-time flights, which every result counts. The other "
-        f"sources are published later and choose only what is analyzed: T-100 passengers "
-        f"{t100}, DB1B sold routings (DB1B quarters {quarters})."
+        f"Data period: {ontime} for on-time flights, which every result counts. DB1B sold "
+        f"routings (DB1B quarters {quarters}) decide only which connections are analyzed. "
+        f"T-100 passengers ({t100}) only take part in the score of the main hubs."
     )
 
 

@@ -25,7 +25,7 @@ class ChecksumError(AcquisitionError):
 class SourceFile:
     """One acquired raw file, with the checksum recorded in the run manifest."""
 
-    name: str  # e.g. "ontime/2026-09" or "t100"
+    name: str  # e.g. "ontime/2026-09" or "t100/2025-09_2026-08"
     path: Path
     sha256: str
     url: str | None

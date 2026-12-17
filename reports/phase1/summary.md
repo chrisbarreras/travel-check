@@ -1,6 +1,6 @@
 # Phase 1 rerun: connection feasibility with schedule-slot itineraries
 
-Data period: 2025-11-01 to 2026-10-31 for on-time flights, which every result counts. The other sources are published later and choose only what is analyzed: T-100 passengers 2025-09-01 to 2026-08-31, DB1B sold routings (DB1B quarters 2024-3 to 2025-2).
+Data period: 2025-11-01 to 2026-10-31 for on-time flights, which every result counts. DB1B sold routings (DB1B quarters 2024-3 to 2025-2) decide only which connections are analyzed. T-100 passengers (2025-09-01 to 2026-08-31) only take part in the score of the main hubs.
 
 Sold routings come from DB1B, a 10% sample of airline tickets. 2.3% of the sampled one-connection passengers had a leg with no recorded selling airline and were not counted. 0.3% of the sampled one-connection passengers were on routings sold by an airline that is neither a marketing airline in the on-time data nor mapped in configuration (LF 12,009, KG 7,451, SY 7,137, 9K 4,916, 9X 3,281, 3M 2,578, MX 2,541, VC 286, 4B 115, 7H 76, X4 31, KE 3, AM 2, AN 2, ET 2, NZ 2, QF 2, RJ 2, AC 1, BA 1, FJ 1, KL 1, QR 1, VS 1); those routings can never match an itinerary. DB1B fares are not used.
 

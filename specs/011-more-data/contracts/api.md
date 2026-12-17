@@ -1,0 +1,18 @@
+# Contract: API changes
+
+Replaces the `connected_on_date` rows of [007's contract](../../007-route-search/contracts/api.md). Everything else there stands.
+
+`GET /v1/lookup?flights=…&date=…`, with one or two flights and a date in the data period: each match has `on_date` (null without such a date).
+
+| `on_date` | The trip on that day |
+|---|---|
+| `connected` | Was scheduled to connect, and is counted. Whether it worked is not said (FR-010) |
+| `not_counted` | Was scheduled to connect, but a flight's recorded times are missing or inconsistent |
+| `outside_data` | Part of it is outside the data period, so nothing is known |
+| `not_connected` | Was not scheduled to connect |
+
+These are the states of the two-stop lookup ([010's contract](../../010-multi-stop/contracts/api.md)).
+
+`outcome` is `found` when at least one match is `connected`, `not_counted` or `outside_data` that day, and `not_on_date` when every match is `not_connected`.
+
+The database schema is 1.4.0: the table `other_days` holds each trip's days in the states `not_counted` and `outside_data`.

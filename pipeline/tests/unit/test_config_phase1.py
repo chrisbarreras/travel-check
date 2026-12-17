@@ -172,3 +172,21 @@ def test_committed_manifests_name_the_committed_configuration() -> None:
     ):
         recorded = json.loads(manifest.read_text(encoding="utf-8"))["config_sha256"]
         assert recorded == digest, f"{manifest} names another configuration: rerun `report`"
+
+
+def test_committed_manifests_state_the_period_of_every_source() -> None:
+    """specs/011 FR-004: each source file is named with its own period."""
+    import json
+
+    cfg = load_config(CONFIG_PATH)
+    expected = {
+        *(f"ontime/{y}-{m:02d}" for y, m in cfg.period.months()),
+        *(f"db1b/{q}" for q in cfg.sources.db1b.quarters),
+        "t100/2025-09_2026-08",
+    }
+    for manifest in (
+        REPO / "reports" / "phase1" / "manifest.json",
+        REPO / "site-data" / "showcase" / "manifest.json",
+    ):
+        sources = json.loads(manifest.read_text(encoding="utf-8"))["sources"]
+        assert {s["name"] for s in sources} == expected, manifest

@@ -997,7 +997,7 @@ describe("trips with two stops (specs/010)", () => {
     const user = await paste("DL8201 DL8202 DL8203 2024-07-07");
     expect(
       await screen.findByText(
-        /were scheduled to connect on Sun, Jul 7, 2024, but that day is not counted: a flight’s/,
+        /were scheduled to connect on Sun, Jul 7, 2024, but that day is not counted: a flight’s recorded times are missing or inconsistent/,
       ),
     ).toBeVisible();
     const box = screen.getByLabelText(/Flight numbers, or text/);
@@ -1025,6 +1025,9 @@ describe("trips with two stops (specs/010)", () => {
     // The last flight leaves after midnight.
     expect(findTrip()).toHaveTextContent(/6:00 pm to 2:30 am \+1 day, local times/);
     expect(findTrip()).not.toHaveTextContent(/no flights|did not operate/);
+    expect(findTrip()).toHaveTextContent(
+      /days? not counted: a flight’s recorded times are missing or inconsistent\./,
+    );
   });
 
   it("keeps the date for the first connection only (D43)", async () => {

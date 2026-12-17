@@ -219,8 +219,8 @@ def build_days(
 class TripRow:
     """A covered trip with its search keys: the slots, the days after the first flight's date
     on which the second and third usually leave, and three kinds of days of the first flight:
-    paired; connecting but left out (a flight's actual times are missing); and those whose trip
-    is partly outside the period, so that nothing is known about them."""
+    paired; connecting but left out (a flight's times are missing or inconsistent);
+    and those whose trip is partly outside the period, so that nothing is known about them."""
 
     trip: TwoStopTrip
     slots: tuple[str, str, str]

@@ -33,7 +33,7 @@ Airports that only these trips serve are added to `airports`. The rules are in t
 | `status`, `rate` | `ok` with a rate from 30 paired days, otherwise `insufficient_data` without one. The connections' rates follow the same rule |
 | `paired_days`, `count_worked` | `count_worked` + both `failed_here` = `paired_days` |
 | `cancelled_days`, `diverted_days` | Paired days with a cancelled, or else a diverted, flight. They are part of the failed days |
-| `excluded_quality` | Days left out because a flight's actual times are missing |
+| `excluded_quality` | Days left out because a flight's recorded times are missing or inconsistent |
 | `months` | One `TwoStopMonth` per month of the period; they add up to the trip. A rate from 20 days |
 
 Order in every list (`two_stop_order_key`): rate, highest first; then more paired days; then id. Without a rate: last.

@@ -26,7 +26,7 @@ Each match's `on_date`, for a date in the period:
 | `on_date` | The trip on that day |
 |---|---|
 | `connected` | Was scheduled to connect, and is counted |
-| `not_counted` | Was scheduled to connect, but a flight's actual times are missing |
+| `not_counted` | Was scheduled to connect, but a flight's recorded times are missing or inconsistent |
 | `outside_data` | A later flight is dated after the data ends or, from Guam, before it starts, so nothing is known |
 | `not_connected` | Was not scheduled to connect |
 

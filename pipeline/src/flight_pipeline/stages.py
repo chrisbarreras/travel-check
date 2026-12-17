@@ -993,7 +993,7 @@ def source_records(cfg: Config) -> list[dict[str, Any]]:
         for f in sorted((raw / "db1b").glob("*.zip"))
     ]
     if t100.exists():
-        out.append({"name": "t100", "sha256": _sha256(t100), "pinned": False})
+        out.append({"name": cfg.sources.t100.source_name, "sha256": _sha256(t100), "pinned": False})
     return out
 
 

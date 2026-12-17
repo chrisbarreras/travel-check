@@ -26,7 +26,7 @@ A sample of 4,000 of the 420,384 sold connections scheduled on 2026-10-14 was ch
 | DB1B Market (quarterly files) | 2025-Q2 (2025-3 answers 404) | 2024-3 to 2025-2 |
 | T-100 (manual download) | in hand to 2026-08 | 2025-09 to 2026-08 |
 
-T-100 only ranks airports for the choice of examples, so the owner need not download it again.
+T-100 only takes part in the score of the main hubs, so the owner need not download it again.
 
 ## R3 Connecting airports
 

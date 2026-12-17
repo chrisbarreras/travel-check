@@ -104,7 +104,7 @@ def test_days_that_are_not_counted_are_kept_apart(served: Path) -> None:
         assert len(not_counted) <= it.excluded_days.quality
         assert not set(it.daily.day_offset) & set(not_counted + outside)
         assert not set(not_counted) & set(outside)
-    assert {tuple(r[1]) for r in rows if r[1]} == {(100,)}  # synthetic.NO_TIMES
+    assert {tuple(r[1]) for r in rows if r[1]} == {(100, 102)}  # synthetic.NO_TIMES, BAD_CLOCK
 
 
 def test_showcase_routes_match_the_published_files(served: Path) -> None:

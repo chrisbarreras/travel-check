@@ -4,7 +4,7 @@ Run on 2026-12-17 on the full data (commit 0647a33 built it; database content `e
 
 | Check | Result |
 |---|---|
-| Pipeline tests | 721 unit and 36 integration tests passed; ruff and pyright clean |
+| Pipeline tests | 723 unit and 36 integration tests passed; ruff and pyright clean |
 | API tests | 238 passed; pyright clean |
 | Unit and component tests (web) | 1,482 passed |
 | Browser tests in the pinned container | 211 passed (210 in the last full run, whose one failure was the screenshot of the changed method page; it was looked at and updated) |
