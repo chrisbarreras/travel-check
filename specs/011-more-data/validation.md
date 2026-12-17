@@ -39,3 +39,14 @@ The stages before `serve` took 56 minutes, over the 30-minute limit that Phase 1
 ## Tests and the published examples
 
 The example routes changed, and about 700 tests named their trips. Tests now use a fixed copy of example files, and the published files have their own checks (D53).
+
+## Live check (2026-12-17)
+
+Merged as c5513d8 (PR #26) with every check green; `api-deploy` and `web-deploy` passed, both with their smoke checks. The service and the published files have the same data version, and the published index and manifest are byte for byte those of the repository.
+
+On the live service and the live page, without browser errors:
+
+- All three trips from Guam (to Denver, Houston and Los Angeles) are "scheduled to connect" on 10 and 11 March 2026, in a search for both flights.
+- The searches reported in review rounds 4 to 7 give the corrected answers: `WN2865` on 2026-01-11, `DL1063,DL2891` on 2026-10-05, `AA1684,AA3503` on 2025-11-20, `UA1409,UA4629` on 2026-03-20, and `UA430,UA1375`.
+- `UA383` on 2026-03-10 says "73 itineraries use UA 383. Showing the 50 most reliable."
+- The lookups answered in 0.18 to 0.50 s over the internet.
