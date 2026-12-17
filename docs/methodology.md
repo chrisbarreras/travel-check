@@ -9,7 +9,7 @@ Every number the project reports has a written definition, a sample size and a d
 | Source | Used for | Period (Phase 0) |
 |---|---|---|
 | BTS **Marketing Carrier On-Time Performance** (monthly pre-zipped files) | every scheduled flight: marketing and operating airline, schedule, delays, cancellations, diversions, delay causes | July 2024 to June 2025 |
-| BTS **Airline Origin and Destination Survey, DB1B Market** (quarterly pre-zipped files) | which one-connection routings are actually sold, and by which airlines (a 10% ticket sample) | quarters 2024-3 to 2025-2 |
+| BTS **Airline Origin and Destination Survey, DB1B Market** (quarterly pre-zipped files) | which one-connection and two-connection routings are actually sold, and by which airlines (a 10% ticket sample) | quarters 2024-3 to 2025-2 |
 | BTS **T-100 Domestic Segment (U.S. Carriers)** | passengers boarded per airport, for the hub score only | July 2024 to June 2025 |
 | `airportsdata` (MIT) | IANA time zone of each airport; since feature 004, also the name, city and coordinates of each showcase airport for the explorer map | pinned package version; one override (PBI) in configuration |
 | `tzdata` (Apache 2.0) | time-zone rules | pinned package version; the pipeline never reads a system time-zone database, so the same rules apply on every operating system |
@@ -258,6 +258,26 @@ When a search finds no covered itinerary, the page says why and shows what the d
   - It is never a percentage, never ranked, and never used in a filter or comparison (constitution I).
   - Below 5 days, only "insufficient data" and the count are shown, with no outcome: not even cancellations.
 - **Parameters.** The floor, the on-time threshold, the bands and the pooled minimums are set in the search step (`pipeline/src/flight_pipeline/fallbacks.py`). They are published with the data in the database's metadata (decision D24).
+
+## Phase 2: trips with two stops (feature `010-multi-stop`)
+
+A two-stop trip is three recurring flights through two connecting airports. Each of its two connections follows the one-stop rules above. The result is for the whole trip.
+
+- **Which trips are covered.** All of these must hold:
+  - The routing is sold: at least 10 sampled passengers over the period in DB1B, on directional trips with exactly three flights (one way of a ticket), with the same selling airlines. That is about 100 real passengers. The minimum is lower than the 30 for one stop because two-stop passengers are spread over many more routings: 30 would cover 3.6% of them, 10 covers 17%. It shows only that the routing is really sold; how reliable a result is depends on its days.
+  - Each connection is within the one-stop limits: the same airline or a listed partner pair, the minimum connection time, and a layover of at most 4 hours.
+  - All three flights connect on at least 60% of the period's days.
+
+  The connecting airports need not be among the 7 analyzed hubs.
+- **"The whole trip worked".** On a given day, both connections worked by the one-stop rule, from the actual times of that day's three flights: none was cancelled or diverted, and each stop had the minimum connection time plus the 15-minute boarding cutoff. The rate is the share of those days among the days on which all three flights were scheduled to connect.
+- **Rates are never multiplied.** The two connections share the middle flight and often the same weather, so their failures are not independent. The trip is counted day by day.
+- **Which connection failed.** Each failed day is counted once: at the first connection if it failed, otherwise at the second. The worked days and the two counts add up to the paired days. A cancelled middle flight breaks both connections and is counted at the first.
+- **Each connection alone.** Its own share of the same days. It is never below the trip's rate, and the two must not be combined.
+- **Minimums.** No rate below 30 paired days for a trip or a connection, or below 20 for a month. Days on which a flight's actual times are missing are left out, and their number is shown.
+- **A date in the period.** The page says whether the three flights were scheduled to connect that day. When a flight's actual times are missing, or part of the trip is outside the data period, it says so instead of calling the flights unconnected. A month without a counted day says "no days counted".
+- **Separate lists.** One-stop and two-stop results are never ranked or compared with each other. Two-stop trips are listed by rate, highest first, then by more paired days.
+- **Parameters.** They are published in the database's metadata as `two_stop` (decisions D24 and D37).
+- **Checked.** The counts of a sample of at least 200 trips are recounted from the flight data by separate code. For every trip, the sums and the limits above are checked. [`test_two_stop.py`]
 
 ## Phase 2: offline use and shared text (feature `009-installable-app`)
 

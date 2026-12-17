@@ -301,3 +301,26 @@ test("the install button works by keyboard, with a 3 px outline (specs/009 FR-01
   await page.keyboard.press("Enter");
   await expect(button).toHaveCount(0);
 });
+
+test("a two-stop trip's details and its connections work by keyboard (specs/010 FR-015)", async ({
+  page,
+}) => {
+  await stubSearch(page);
+  await page.goto("./check/?flights=DL8201,DL8202,DL8203");
+  const find = page.getByRole("region", { name: "Find a trip" });
+  await expect(find.getByText(/the whole trip worked on 98%/)).toBeVisible();
+  // From "Find", the first stop is the trip's details.
+  await find.getByRole("button", { name: "Find" }).focus();
+  await page.keyboard.press("Tab");
+  expect((await focused(page))?.outline).toBeGreaterThanOrEqual(3);
+  await page.keyboard.press("Enter");
+  await expect(find.getByText(/the connection at ATL .* failed on 3 days/)).toBeVisible();
+  // Without a covered trip, each connection is a button.
+  await page.goto("./check/?flights=DL8201,DL8212,DL8203");
+  await expect(find.getByText(/together they are not a covered trip/)).toBeVisible();
+  await find.getByRole("button", { name: "Find" }).focus();
+  await page.keyboard.press("Tab");
+  await expect(find.getByRole("button", { name: "DL 8201 and DL 8212" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(find.getByRole("button", { name: "DL 8212 and DL 8203" })).toBeFocused();
+});

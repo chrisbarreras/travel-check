@@ -42,7 +42,7 @@
 - [X] T016 README, roadmap, architecture, methodology (privacy of shared text), design.md
 - [X] T017 Full suites, both base addresses, Lighthouse; `validation.md`
 - [X] T018 Independent review rounds until APPROVE (`review.md`)
-- [ ] T019 PR, merge when the checks pass, live check including offline; record it
+- [X] T019 PR, merge when the checks pass, live check including offline; record it
 
 ## Dependencies
 

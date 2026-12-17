@@ -9,8 +9,8 @@ from pathlib import Path
 import duckdb
 import pytest
 
-from flight_pipeline import serve_search
-from flight_pipeline.api_models import ApiRoute, DataVersion
+from flight_pipeline import serve_search, two_stop
+from flight_pipeline.api_models import ApiRoute, DataVersion, TwoStopParameters
 from flight_pipeline.serve import (
     SCHEMA_VERSION,
     DatabaseWriter,
@@ -62,6 +62,18 @@ def meta(**measurements: object) -> ServeMeta:
     )
 
 
+def without_two_stop_trips(path: Path, source: duckdb.DuckDBPyConnection) -> None:
+    """The two-stop step (specs/010) with no trips: the route files have none."""
+    params = TwoStopParameters(
+        min_sold_passengers=10,
+        recurrence_threshold=0.6,
+        min_sample_days=30,
+        month_min_days=20,
+        boarding_cutoff_min=15,
+    )
+    two_stop.add_to_database(path, source, [], params, [])
+
+
 def build(path: Path, *, built_at: str = "2026-11-28T00:00:00+00:00", search: bool = True) -> str:
     airports = {a.code: a for a in index().airports}
     writer = DatabaseWriter(path)
@@ -75,6 +87,7 @@ def build(path: Path, *, built_at: str = "2026-11-28T00:00:00+00:00", search: bo
     source = duckdb.connect()
     source_from_routes(source, routes(), index().period)
     serve_search.build(path, source)
+    without_two_stop_trips(path, source)
     source.close()
     return content_digest(path)
 
@@ -224,6 +237,7 @@ def test_a_showcase_document_may_list_more_itineraries(tmp_path: Path) -> None:
     ]
     source_from_routes(source, documented, index().period)
     serve_search.build(db, source)
+    without_two_stop_trips(db, source)
     assert validate_database(db, SHOWCASE, CONTEXT) == []
 
 

@@ -551,6 +551,219 @@ class PairCoverage(_Model):
         return self
 
 
+# --- Trips with two stops (specs/010-multi-stop data-model.md) --------------------------
+
+TWO_STOP_DEFINITION = (
+    "The share of days on which the whole trip worked: no flight was cancelled or diverted, and "
+    "at both stops the actual time between the flights was enough to change planes and reach the "
+    "gate before boarding closed. The days counted are those on which all three flights were "
+    "scheduled to connect."
+)
+MAX_TWO_STOP_TRIPS = 50
+FlightNumber = Annotated[str, Field(pattern=r"^[A-Z0-9]{2}[1-9][0-9]{0,3}$")]
+
+
+class TwoStopParameters(_Model):
+    """The rules of two-stop trips, published with the data (FR-014). The connection rules are
+    the one-stop ones."""
+
+    min_sold_passengers: Annotated[int, Field(ge=1)]
+    recurrence_threshold: Share
+    min_sample_days: Annotated[int, Field(ge=1)]
+    month_min_days: Annotated[int, Field(ge=1)]
+    boarding_cutoff_min: NonNegInt
+
+
+class TwoStopLeg(_Model):
+    """One flight of a trip: its usual number and the usual schedule's local times."""
+
+    origin: Iata
+    dest: Iata
+    airline: Airline
+    flight_number: FlightNumber
+    share_of_days: Annotated[float, Field(gt=0.0, le=1.0)]
+    dep_local_min: LocalMinute
+    arr_local_min: LocalMinute
+
+
+class TwoStopConnection(_Model):
+    """One of a trip's two connections, on the trip's own paired days. ``count_feasible`` and
+    ``rate``: this connection alone. ``failed_here``: days that failed at it first."""
+
+    airport: Iata
+    layover_min: NonNegInt
+    min_connection_min: NonNegInt
+    count_feasible: NonNegInt
+    rate: Share | None
+    failed_here: NonNegInt
+
+
+class TwoStopMonth(_Model):
+    month: Annotated[str, Field(pattern=r"^\d{4}-(0[1-9]|1[0-2])$")]
+    paired_days: NonNegInt
+    count_worked: NonNegInt
+    rate: Share | None
+
+
+class TwoStopTrip(_Model):
+    itinerary_id: Annotated[str, Field(min_length=1)]
+    route_id: RouteId
+    legs: Annotated[list[TwoStopLeg], Field(min_length=3, max_length=3)]
+    connections: Annotated[list[TwoStopConnection], Field(min_length=2, max_length=2)]
+    travel_min: Annotated[int, Field(ge=1)]
+    # Days from the local date of departure to that of arrival; from Guam it can be 0 or less.
+    arr_day_offset: Annotated[int, Field(ge=-1, le=3)]
+    sold_passengers: Annotated[int, Field(ge=1)]
+    status: Literal["ok", "insufficient_data"]
+    rate: Share | None
+    paired_days: NonNegInt
+    count_worked: NonNegInt
+    # Paired days with a cancelled, or else a diverted, flight: they overlap ``failed_here``.
+    cancelled_days: NonNegInt
+    diverted_days: NonNegInt
+    excluded_quality: NonNegInt
+    months: list[TwoStopMonth]
+
+    @model_validator(mode="after")
+    def _consistent(self) -> TwoStopTrip:
+        a, b, c = self.legs
+        first, second = self.connections
+        if a.dest != b.origin or b.dest != c.origin:
+            raise ValueError("each flight must leave from where the one before arrives")
+        if len({a.origin, a.dest, b.dest, c.dest}) != 4:
+            raise ValueError("a trip visits four different airports")
+        if self.route_id != f"{a.origin}-{c.dest}":
+            raise ValueError("route_id must be origin-dest")
+        if [first.airport, second.airport] != [a.dest, b.dest]:
+            raise ValueError("connections must be at the trip's stops")
+        n, worked = self.paired_days, self.count_worked
+        if worked + first.failed_here + second.failed_here != n:
+            raise ValueError("worked and failed days must add up to paired_days")
+        if first.failed_here != n - first.count_feasible:
+            raise ValueError("the first connection's failures are the days it did not work")
+        if not worked <= second.count_feasible <= n:
+            raise ValueError("the second connection worked on every day the trip did")
+        if self.cancelled_days + self.diverted_days > n - worked:
+            raise ValueError("a day with a cancelled or diverted flight cannot have worked")
+        ok = self.status == "ok"
+        for rate, count in (
+            (self.rate, worked),
+            (first.rate, first.count_feasible),
+            (second.rate, second.count_feasible),
+        ):
+            if (rate is not None) != ok:
+                raise ValueError("rates are given exactly when the status is ok")
+            if rate is not None and abs(rate - count / n) > 1e-6:
+                raise ValueError("a rate does not match its counts")
+        if (
+            sum(m.paired_days for m in self.months) != n
+            or sum(m.count_worked for m in self.months) != worked
+        ):
+            raise ValueError("the months must add up to the trip")
+        return self
+
+
+def two_stop_order_key(t: TwoStopTrip) -> tuple[int, float, int, str]:
+    """Rate descending, then paired days descending, insufficient data last, then id."""
+    return (
+        1 if t.rate is None else 0,
+        -(t.rate if t.rate is not None else 0.0),
+        -t.paired_days,
+        t.itinerary_id,
+    )
+
+
+class TwoStopRoute(_Model):
+    """The covered two-stop trips between two airports, the most reliable first."""
+
+    data_version: DataVersion
+    period: DataPeriod
+    route_id: RouteId
+    definition: Annotated[str, Field(min_length=1)]
+    parameters: TwoStopParameters
+    trips: Annotated[list[TwoStopTrip], Field(max_length=MAX_TWO_STOP_TRIPS)]
+    total: NonNegInt
+
+    @model_validator(mode="after")
+    def _consistent(self) -> TwoStopRoute:
+        if any(t.route_id != self.route_id for t in self.trips):
+            raise ValueError("trips must be this route's")
+        keys = [two_stop_order_key(t) for t in self.trips]
+        if keys != sorted(keys):
+            raise ValueError("trips must be in feasibility order")
+        if self.total < len(self.trips):
+            raise ValueError("total must count every trip")
+        return self
+
+
+# What the data says about a trip on one day of the period: it was scheduled to connect and is
+# counted; it was, but a flight's actual times are missing; a later flight is dated outside the
+# period, so nothing is known; or the flights were not scheduled to connect.
+TwoStopDay = Literal["connected", "not_counted", "outside_data", "not_connected"]
+
+
+class TwoStopMatch(_Model):
+    trip: TwoStopTrip
+    # The share of each flight's days that carried the asked number, in travel order.
+    number_shares: Annotated[
+        list[Annotated[float, Field(gt=0.0, le=1.0)]], Field(min_length=3, max_length=3)
+    ]
+    on_date: TwoStopDay | None
+    numbers_on_date: bool | None
+
+
+class TwoStopLookup(_Model):
+    """A lookup of three flight numbers."""
+
+    data_version: DataVersion
+    period: DataPeriod
+    definition: Annotated[str, Field(min_length=1)]
+    parameters: TwoStopParameters
+    flights: Annotated[list[FlightRef], Field(min_length=3, max_length=3)]
+    date: dt.date | None
+    date_in_period: bool | None
+    history_month: str | None
+    outcome: Literal["found", "number_not_in_data", "no_covered_trip", "not_on_date"]
+    # The flights in the order they are flown, when it is not the asked order.
+    travel_order: list[FlightNumber] | None
+    matches: Annotated[list[TwoStopMatch], Field(max_length=MAX_LOOKUP_MATCHES)]
+    total_matches: NonNegInt
+    records: list[FlightRecords]
+
+    @model_validator(mode="after")
+    def _consistent(self) -> TwoStopLookup:
+        if (self.date is None) != (self.date_in_period is None):
+            raise ValueError("date_in_period is null exactly when date is null")
+        if (self.date_in_period is False) != (self.history_month is not None):
+            raise ValueError("history_month is set exactly when the date is outside the period")
+        if bool(self.matches) != (self.outcome in ("found", "not_on_date")):
+            raise ValueError("matches must be empty exactly for not-found outcomes")
+        if self.outcome == "not_on_date" and self.date_in_period is not True:
+            raise ValueError("not_on_date needs a date in the period")
+        if self.total_matches < len(self.matches):
+            raise ValueError("total_matches must count every match")
+        for m in self.matches:
+            dated = self.date_in_period is True
+            if (m.on_date is not None, m.numbers_on_date is not None) != (dated, dated):
+                raise ValueError("the day's facts are set exactly for a date in the period")
+        if self.date_in_period is True and self.matches:
+            none = all(m.on_date == "not_connected" for m in self.matches)
+            shown_all = self.total_matches == len(self.matches)
+            if none != (self.outcome == "not_on_date") and (shown_all or not none):
+                raise ValueError("not_on_date means that no match was scheduled to connect")
+        if [r.flight for r in self.records] != self.flights:
+            raise ValueError("records must follow flights")
+        codes = [f.code() for f in self.flights]
+        if self.travel_order is not None and (
+            sorted(self.travel_order) != sorted(codes) or self.travel_order == codes
+        ):
+            raise ValueError("travel_order must be the flights in another order")
+        keys = [two_stop_order_key(m.trip) for m in self.matches]
+        if keys != sorted(keys):
+            raise ValueError("matches must be in feasibility order")
+        return self
+
+
 PUBLISHED_API_MODELS: tuple[type[BaseModel], ...] = (
     Health,
     RouteList,
@@ -562,4 +775,6 @@ PUBLISHED_API_MODELS: tuple[type[BaseModel], ...] = (
     Lookup,
     SmallSamples,
     PairCoverage,
+    TwoStopRoute,
+    TwoStopLookup,
 )

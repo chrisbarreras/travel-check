@@ -21,7 +21,7 @@ from typing import Any
 import duckdb
 from pydantic import BaseModel
 
-from flight_pipeline import serve_search
+from flight_pipeline import serve_search, two_stop
 from flight_pipeline.api_models import DataVersion
 from flight_pipeline.config import Config, load_disruption_notes
 from flight_pipeline.fallbacks import parameters_for
@@ -37,8 +37,11 @@ from flight_pipeline.models import (
     ItineraryResult,
     NonstopMedian,
     ScheduleSlot,
+    SoldTwoStop,
 )
+from flight_pipeline.prepare.db1b import extracted_csvs, load_sold_two_stop
 from flight_pipeline.providers.airports import airport_infos
+from flight_pipeline.providers.bts_db1b import quarter_key
 from flight_pipeline.sensitivity import scenario_id
 from flight_pipeline.serve import (
     DATABASE_NAME,
@@ -65,13 +68,14 @@ from flight_pipeline.stages import (
     read_json,
     write_json,
 )
-from flight_pipeline.storage import read_models, read_table
+from flight_pipeline.storage import read_models, read_table, write_table
 
 SERVE_MANIFEST = "serve_manifest.json"
 # The derived files the stage reads (FR-003: their checksums go in the manifest).
 SERVE_INPUTS = (
     "flights.parquet",
     "sold_routings.parquet",
+    "sold_two_stop.parquet",
     "slots.parquet",
     "slots_days.parquet",
     "slots_changes.parquet",
@@ -350,6 +354,49 @@ class _Shared:
         self.published = published_routes(cfg)
 
 
+def add_two_stop(con: duckdb.DuckDBPyConnection, cfg: Config, path: Path, progress: Any) -> str:
+    """Trips with two stops (specs/010), into the finished database ``path``. ``con`` holds
+    ``flights``, ``slots`` and ``slots_days``. The sold routings are read from the ticket
+    sample once and kept beside the other derived tables."""
+    sold = derived(cfg, two_stop.SOLD_FILE)
+    if not sold.exists():
+        raw = cfg.path(cfg.paths.raw_dir) / "db1b"
+        zips = [
+            (quarter_key(y, q), raw / f"{quarter_key(y, q)}.zip") for y, q in cfg.period.quarters()
+        ]
+        missing = [str(p) for _, p in zips if not p.exists()]
+        if missing:
+            raise ServeError(f"raw DB1B file(s) missing: {', '.join(missing)}")
+        if progress is not None:
+            progress("two-stop trips: sold routings from the ticket sample")
+        load_sold_two_stop(
+            con,
+            extracted_csvs(zips, derived(cfg, "db1b_extract")),
+            cfg.itineraries.carrier_map,
+            two_stop.MIN_SOLD_PASSENGERS,
+            "sold_two_stop",
+        )
+        write_table(con, "sold_two_stop", sold, SoldTwoStop, list(SoldTwoStop.model_fields))
+    read_table(con, sold, "sold_two_stop")
+    params = two_stop.parameters_for(
+        cfg.itineraries, cfg.feasibility, cfg.insights.monthly_min_sample
+    )
+    trips = two_stop.build_trips(
+        con,
+        flights="flights",
+        slots="slots",
+        sold="sold_two_stop",
+        rules=cfg.itineraries,
+        params=params,
+        period=assemble.data_period(cfg),
+    )
+    codes = {c for t in trips for leg in t.trip.legs for c in (leg.origin, leg.dest)}
+    counts = two_stop.add_to_database(
+        path, con, trips, params, airport_infos(codes, cfg.airports.overrides)
+    )
+    return f"two-stop trips: {counts}"
+
+
 def stage_serve(
     con: duckdb.DuckDBPyConnection,
     cfg: Config,
@@ -424,6 +471,7 @@ def stage_serve(
         params=parameters_for(cfg.itineraries, cfg.feasibility.min_sample_days),
         progress=progress,
     )
+    add_two_stop(con, cfg, path, progress)
     digest = content_digest(path)
     size = path.stat().st_size
     if size > cfg.serve.max_database_mb * 1024 * 1024:

@@ -273,6 +273,29 @@ describe("apiSearch", () => {
     expect(got.ok && got.value.outcome).toBe("found");
   });
 
+  it("asks for trips with two stops (specs/010)", async () => {
+    const calls: string[] = [];
+    const answering = (name: string) =>
+      search((url) => {
+        calls.push(url);
+        return Promise.resolve(json(200, read(`two-stop/${name}.json`)));
+      });
+    const found = await answering("lookup/DL8201,DL8202,DL8203").twoStopLookup?.(
+      ["DL8201", "DL8202", "DL8203"],
+      "2025-03-14",
+    );
+    expect(found?.ok && found.value.outcome).toBe("found");
+    const pair = await answering("routes/LIT-LGA").twoStopRoute?.("LIT", "LGA");
+    expect(pair?.ok && pair.value.total).toBe(2);
+    const airports = await answering("airports").twoStopAirports?.();
+    expect(airports?.ok).toBe(true);
+    expect(calls).toEqual([
+      "https://api.example/v1/two-stop/lookup?flights=DL8201,DL8202,DL8203&date=2025-03-14",
+      "https://api.example/v1/two-stop/routes/LIT-LGA",
+      "https://api.example/v1/two-stop/airports",
+    ]);
+  });
+
   it("refuses another data version or a broken answer", async () => {
     const other = { ...VERSION, git_commit: "other" };
     const a = await search(() => Promise.resolve(json(200, FOUND)), other).lookup(["DL1"], null);

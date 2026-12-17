@@ -816,3 +816,146 @@ export interface TransferRate {
   status: "ok" | "insufficient_data";
   transfer_min: number;
 }
+/**
+ * One of a trip's two connections, on the trip's own paired days. ``count_feasible`` and
+ * ``rate``: this connection alone. ``failed_here``: days that failed at it first.
+ *
+ * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "TwoStopConnection".
+ */
+export interface TwoStopConnection {
+  airport: string;
+  count_feasible: number;
+  failed_here: number;
+  layover_min: number;
+  min_connection_min: number;
+  rate: number | null;
+}
+/**
+ * One flight of a trip: its usual number and the usual schedule's local times.
+ *
+ * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "TwoStopLeg".
+ */
+export interface TwoStopLeg {
+  airline: string;
+  arr_local_min: number;
+  dep_local_min: number;
+  dest: string;
+  flight_number: string;
+  origin: string;
+  share_of_days: number;
+}
+/**
+ * A lookup of three flight numbers.
+ *
+ * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "TwoStopLookup".
+ */
+export interface TwoStopLookup {
+  data_version: DataVersion;
+  date: string | null;
+  date_in_period: boolean | null;
+  definition: string;
+  /**
+   * @minItems 3
+   * @maxItems 3
+   */
+  flights: [FlightRef, FlightRef, FlightRef];
+  history_month: string | null;
+  /**
+   * @maxItems 50
+   */
+  matches: TwoStopMatch[];
+  outcome: "found" | "number_not_in_data" | "no_covered_trip" | "not_on_date";
+  parameters: TwoStopParameters;
+  period: DataPeriod;
+  records: FlightRecords[];
+  total_matches: number;
+  travel_order: string[] | null;
+}
+/**
+ * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "TwoStopMatch".
+ */
+export interface TwoStopMatch {
+  /**
+   * @minItems 3
+   * @maxItems 3
+   */
+  number_shares: [number, number, number];
+  numbers_on_date: boolean | null;
+  on_date: ("connected" | "not_counted" | "outside_data" | "not_connected") | null;
+  trip: TwoStopTrip;
+}
+/**
+ * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "TwoStopTrip".
+ */
+export interface TwoStopTrip {
+  arr_day_offset: number;
+  cancelled_days: number;
+  /**
+   * @minItems 2
+   * @maxItems 2
+   */
+  connections: [TwoStopConnection, TwoStopConnection];
+  count_worked: number;
+  diverted_days: number;
+  excluded_quality: number;
+  itinerary_id: string;
+  /**
+   * @minItems 3
+   * @maxItems 3
+   */
+  legs: [TwoStopLeg, TwoStopLeg, TwoStopLeg];
+  months: TwoStopMonth[];
+  paired_days: number;
+  rate: number | null;
+  route_id: string;
+  sold_passengers: number;
+  status: "ok" | "insufficient_data";
+  travel_min: number;
+}
+/**
+ * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "TwoStopMonth".
+ */
+export interface TwoStopMonth {
+  count_worked: number;
+  month: string;
+  paired_days: number;
+  rate: number | null;
+}
+/**
+ * The rules of two-stop trips, published with the data (FR-014). The connection rules are
+ * the one-stop ones.
+ *
+ * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "TwoStopParameters".
+ */
+export interface TwoStopParameters {
+  boarding_cutoff_min: number;
+  min_sample_days: number;
+  min_sold_passengers: number;
+  month_min_days: number;
+  recurrence_threshold: number;
+}
+/**
+ * The covered two-stop trips between two airports, the most reliable first.
+ *
+ * This interface was referenced by `Showcase`'s JSON-Schema
+ * via the `definition` "TwoStopRoute".
+ */
+export interface TwoStopRoute {
+  data_version: DataVersion;
+  definition: string;
+  parameters: TwoStopParameters;
+  period: DataPeriod;
+  route_id: string;
+  total: number;
+  /**
+   * @maxItems 50
+   */
+  trips: TwoStopTrip[];
+}

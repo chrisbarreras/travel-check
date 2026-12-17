@@ -25,7 +25,9 @@ export default defineConfig({
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   snapshotPathTemplate: "{testDir}/visual/__screenshots__/{arg}-{projectName}{ext}",
   expect: {
-    toHaveScreenshot: { maxDiffPixels: 0, threshold: 0, animations: "disabled", caret: "hide" },
+    // No pixel may differ, except by what no one can see: processors round the colors of soft
+    // edges differently, by one step of 255, so the same build can differ between runners (D45).
+    toHaveScreenshot: { maxDiffPixels: 0, threshold: 0.01, animations: "disabled", caret: "hide" },
   },
   use: {
     baseURL: smokeUrl ?? local,

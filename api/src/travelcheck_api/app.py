@@ -30,6 +30,8 @@ from flight_pipeline.api_models import (
     SmallSample,
     SmallSamples,
     TransferRate,
+    TwoStopLookup,
+    TwoStopRoute,
 )
 from flight_pipeline.fallbacks import PARAMETERS, small_sample
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -39,6 +41,7 @@ from travelcheck_api.lookup import LookupError_, lookup, parse_date, parse_fligh
 from travelcheck_api.rates import transfer_rate
 from travelcheck_api.settings import Settings
 from travelcheck_api.store import Store, StoreError
+from travelcheck_api.two_stop import parse_three, trip_lookup, trip_route
 
 log = logging.getLogger("travelcheck_api")
 
@@ -47,6 +50,7 @@ CACHED = "public, max-age=3600"
 _ROUTE_ID = re.compile(r"^([A-Z0-9]{3})-([A-Z0-9]{3})$")
 # A route document: the requests the hourly limit is for.
 _DOCUMENT_PATH = re.compile(r"^/v1/routes/[^/]+$")
+PAIR_MESSAGE = "Pairs look like LIT-SEA: two airport codes joined by a hyphen."
 ROUTE_ERRORS: dict[int | str, dict[str, object]] = {
     400: {"model": ApiError},
     404: {"model": ApiError},
@@ -447,9 +451,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             return store
         m = _ROUTE_ID.fullmatch(pair.upper())
         if m is None or m.group(1) == m.group(2):
-            return error(
-                400, "bad_request", "Pairs look like LIT-SEA: two airport codes joined by a hyphen."
-            )
+            return error(400, "bad_request", PAIR_MESSAGE)
         origin, dest = m.group(1), m.group(2)
         from_origin, to_dest = store.pair_hubs(origin, dest)
         body = (
@@ -465,6 +467,48 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             .model_dump_json()
             .encode()
         )
+        return json_bytes(request, body, None, hashlib.sha256(body).hexdigest())
+
+    two_stop_airports_cache: dict[str, tuple[bytes, str]] = {}
+
+    @app.get("/v1/two-stop/airports", response_model=AirportList, responses=ROUTE_ERRORS)
+    def two_stop_airports(request: Request) -> Response:  # pyright: ignore[reportUnusedFunction]
+        """The airports of two-stop trips (specs/010), in the shape of ``/v1/airports``."""
+        store = ready(request)
+        if isinstance(store, JSONResponse):
+            return store
+        if "body" not in two_stop_airports_cache:
+            body = store.two_stop_airport_list().model_dump_json().encode()
+            two_stop_airports_cache["body"] = (body, hashlib.sha256(body).hexdigest())
+        body, sha = two_stop_airports_cache["body"]
+        return json_bytes(request, body, None, sha)
+
+    @app.get("/v1/two-stop/routes/{pair}", response_model=TwoStopRoute, responses=ROUTE_ERRORS)
+    def two_stop_route(request: Request, pair: str) -> Response:  # pyright: ignore[reportUnusedFunction]
+        """The covered two-stop trips between two airports; none is an empty list (specs/010)."""
+        store = ready(request)
+        if isinstance(store, JSONResponse):
+            return store
+        m = _ROUTE_ID.fullmatch(pair.upper())
+        if m is None or m.group(1) == m.group(2):
+            return error(400, "bad_request", PAIR_MESSAGE)
+        body = trip_route(store, pair.upper()).model_dump_json().encode()
+        return json_bytes(request, body, None, hashlib.sha256(body).hexdigest())
+
+    @app.get("/v1/two-stop/lookup", response_model=TwoStopLookup, responses=ROUTE_ERRORS)
+    def two_stop_lookup(  # pyright: ignore[reportUnusedFunction]
+        request: Request, flights: str | None = None, date: str | None = None
+    ) -> Response:
+        """Covered two-stop trips by three flight numbers (specs/010 contracts/api.md)."""
+        store = ready(request)
+        if isinstance(store, JSONResponse):
+            return store
+        try:
+            numbers = parse_three(flights)
+            day = parse_date(date)
+        except LookupError_ as exc:
+            return error(400, "bad_request", str(exc))
+        body = trip_lookup(store, numbers, day).model_dump_json().encode()
         return json_bytes(request, body, None, hashlib.sha256(body).hexdigest())
 
     @app.get("/v1/health", response_model=Health, responses={503: {"model": ApiError}})

@@ -8,9 +8,9 @@ from pathlib import Path
 from typing import Any
 
 import duckdb
-from flight_pipeline.api_models import AirportList, CoveredAirport, CoveredRoute
+from flight_pipeline.api_models import AirportList, CoveredAirport, CoveredRoute, TwoStopDay
 from flight_pipeline.serve import ServeMeta, read_meta, validate_database
-from flight_pipeline.serve_search import SEARCH_COLUMNS
+from flight_pipeline.serve_search import SEARCH_COLUMNS, mask_has
 
 
 class StoreError(RuntimeError):
@@ -24,6 +24,18 @@ class FlightSlot:
     slot_id: str
     share: float
     day_mask: bytes
+
+
+@dataclass(frozen=True)
+class TripMatch:
+    """A two-stop trip that used three asked numbers: the share of each flight's days with its
+    number and, for a day of the period, what is known of the trip and whether the numbers
+    flew."""
+
+    document: str
+    shares: tuple[float, float, float]
+    on_date: TwoStopDay | None
+    numbers: bool
 
 
 @dataclass
@@ -44,6 +56,8 @@ class Store:
             meta = read_meta(path)
             largest = str(meta.measurements.get("largest_route", ""))
             problems = validate_database(path, None, {}, only=[largest] if largest else [])
+            if meta.two_stop is None:
+                problems.append("the database has no two-stop trips")
         except (ValueError, duckdb.Error) as exc:
             raise StoreError(f"database {path} is not readable: {exc}") from exc
         if problems:
@@ -63,16 +77,23 @@ class Store:
 
     def airport_list(self) -> AirportList:
         """The covered airports with cities and their covered arrivals (research R8)."""
-        cur = self._con.cursor()
+        rows = (
+            self._con.cursor()
+            .execute("SELECT origin, dest FROM routes ORDER BY origin, dest")
+            .fetchall()
+        )
+        return self._airport_list([(str(o), str(d)) for o, d in rows])
+
+    def _airport_list(self, pairs: list[tuple[str, str]]) -> AirportList:
         dests: dict[str, list[str]] = {}
-        for origin, dest in cur.execute(
-            "SELECT origin, dest FROM routes ORDER BY origin, dest"
-        ).fetchall():
-            dests.setdefault(str(origin), []).append(str(dest))
-            dests.setdefault(str(dest), [])
+        for origin, dest in pairs:
+            dests.setdefault(origin, []).append(dest)
+            dests.setdefault(dest, [])
         names = {
             str(c): (str(n), str(city))
-            for c, n, city in cur.execute("SELECT code, name, city FROM airports").fetchall()
+            for c, n, city in self._con.cursor()
+            .execute("SELECT code, name, city FROM airports")
+            .fetchall()
         }
         return AirportList(
             data_version=self.meta.data_version,
@@ -104,6 +125,96 @@ class Store:
             .fetchall()
         )
         return [FlightSlot(str(s), float(sh), bytes(m)) for s, sh, m in rows]
+
+    # --- Trips with two stops (specs/010-multi-stop) -------------------------------------
+
+    def two_stop_airport_list(self) -> AirportList:
+        """The airports of two-stop trips, with the arrivals each reaches with two stops."""
+        rows = (
+            self._con.cursor()
+            .execute("SELECT DISTINCT route_id FROM two_stop_trips ORDER BY route_id")
+            .fetchall()
+        )
+        pairs = [str(r).split("-") for (r,) in rows]
+        return self._airport_list([(o, d) for o, d in pairs])
+
+    def two_stop_route(self, route_id: str, limit: int) -> tuple[list[str], int]:
+        """The documents of a pair's trips in feasibility order, and the count of them all."""
+        cur = self._con.cursor()
+        rows = cur.execute(
+            "SELECT document FROM two_stop_trips WHERE route_id = ? "
+            "ORDER BY rate IS NULL, rate DESC, paired_days DESC, itinerary_id LIMIT ?",
+            [route_id, limit],
+        ).fetchall()
+        [(total,)] = cur.execute(
+            "SELECT count(*) FROM two_stop_trips WHERE route_id = ?", [route_id]
+        ).fetchall()
+        return [str(d) for (d,) in rows], int(total)
+
+    def two_stop_slots(self, airline: str, number: int) -> dict[str, FlightSlot]:
+        rows = (
+            self._con.cursor()
+            .execute(
+                "SELECT slot_id, share, day_mask FROM two_stop_slots "
+                "WHERE airline = ? AND number = ?",
+                [airline, number],
+            )
+            .fetchall()
+        )
+        return {str(s): FlightSlot(str(s), float(sh), bytes(m)) for s, sh, m in rows}
+
+    def two_stop_trips(
+        self, slots: list[dict[str, FlightSlot]], day: int | None
+    ) -> list[TripMatch]:
+        """The trips whose three flights are in ``slots``, in feasibility order. ``day`` is
+        the first flight's day of the period."""
+        if not all(slots):
+            return []
+        where = " AND ".join(
+            f"slot{k} IN ({', '.join('?' * len(s))})" for k, s in enumerate(slots, 1)
+        )
+        rows = (
+            self._con.cursor()
+            .execute(
+                "SELECT document, slot1, slot2, slot3, offset2, offset3, "
+                "paired_mask, excluded_mask, open_mask "
+                f"FROM two_stop_trips WHERE {where} "
+                "ORDER BY rate IS NULL, rate DESC, paired_days DESC, itinerary_id",
+                [s for group in slots for s in sorted(group)],
+            )
+            .fetchall()
+        )
+        n_days = (self.meta.period.end - self.meta.period.start).days + 1
+        out: list[TripMatch] = []
+        for document, s1, s2, s3, offset2, offset3, paired, excluded, open_days in rows:
+            legs = (slots[0][s1], slots[1][s2], slots[2][s3])
+            on_date: TwoStopDay | None = None
+            numbers = False
+            if day is not None:
+                if mask_has(bytes(paired), day):
+                    on_date = "connected"
+                elif mask_has(bytes(excluded), day):
+                    on_date = "not_counted"
+                elif mask_has(bytes(open_days), day):
+                    on_date = "outside_data"
+                else:
+                    on_date = "not_connected"
+                # A flight dated outside the period says nothing about its number.
+                days = (day, day + int(offset2), day + int(offset3))
+                numbers = all(
+                    mask_has(s.day_mask, d)
+                    for s, d in zip(legs, days, strict=True)
+                    if 0 <= d < n_days
+                )
+            out.append(
+                TripMatch(
+                    document=str(document),
+                    shares=(legs[0].share, legs[1].share, legs[2].share),
+                    on_date=on_date,
+                    numbers=numbers,
+                )
+            )
+        return out
 
     # --- Coverage fallbacks (specs/008-coverage-fallbacks) -------------------------------
 

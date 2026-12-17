@@ -36,3 +36,7 @@ While fixing review round 1, the switch-off worker first took over at once (`ski
 
 - A real share from an Android phone, and an installation on an iPhone: they need devices. The share test posts the same form that Android's Chrome sends.
 - The owner's steps in `docs/app-release.md`: they need the owner's accounts. The build for a domain's root and the ownership file are tested.
+
+## Live check
+
+PR #24 was merged on 2026-12-16 (4caa972). The API deployed and its health answer names that commit. The site's first deploy attempt failed: GitHub's deploy step reported no uploaded site a second after the upload, although it was there. The rerun of the same job passed, with the smoke check of the live page, also offline. The previous version stayed online in between.

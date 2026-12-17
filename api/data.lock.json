@@ -1,6 +1,6 @@
 {
   "built_at": "2026-11-28T23:38:45+00:00",
-  "content_sha256": "1309f944372694cb808e2287233e3b61f9018965e7cb3cad2d54b131a0c74d48",
+  "content_sha256": "0e40a78883c78ad88a4bc0582fafea71dcfc073160661a96bf6d8ee91f412721",
   "data_repository": "chrisbarreras/travel-check-data",
   "data_version": {
     "code_version": "0.1.0",
@@ -9,7 +9,7 @@
     "notes_sha256": "6f71211762688725b6a44a423dcd2c79b7f215c2e75317cdf2e2007e122ece6a"
   },
   "database_bytes": 249573376,
-  "database_sha256": "2a4d24ae6df15b2647ab1996ce78f41a2303fbd9eeb8ed0903443ca292c5fe44",
+  "database_sha256": "d4a63d8243045b7cc96e9702af14726d7ab3e9ef37e08d61fbef7798bccef1a2",
   "measurements": {
     "batch_origins": 8,
     "batches": 32,
@@ -39,8 +39,10 @@
       "SAT-LGA",
       "SJC-ATL",
       "SMF-DFW"
-    ]
+    ],
+    "two_stop_slots": 28506,
+    "two_stop_trips": 10289
   },
-  "release_tag": "data-0.1.0-c3ce1fce22d2-d16a5fb9d76b-6f7121176268-c1309f9443726",
-  "schema_version": "1.2.0"
+  "release_tag": "data-0.1.0-c3ce1fce22d2-d16a5fb9d76b-6f7121176268-c0e40a78883c7",
+  "schema_version": "1.3.0"
 }

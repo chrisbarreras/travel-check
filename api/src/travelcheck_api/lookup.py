@@ -52,17 +52,19 @@ class LookupError_(ValueError):
     """A parameter that cannot be read; the message is the API's."""
 
 
-def parse_flights(raw: str | None) -> list[tuple[str, int]]:
+def parse_flights(
+    raw: str | None, counts: Sequence[int] = (1, 2), message: str = FLIGHTS_MESSAGE
+) -> list[tuple[str, int]]:
     if raw is None:
-        raise LookupError_(FLIGHTS_MESSAGE)
+        raise LookupError_(message)
     parts = [p.strip().upper().replace(" ", "") for p in raw.split(",")]
-    if not 1 <= len(parts) <= 2:
-        raise LookupError_(FLIGHTS_MESSAGE)
+    if len(parts) not in counts:
+        raise LookupError_(message)
     out: list[tuple[str, int]] = []
     for part in parts:
         m = _FLIGHT.fullmatch(part)
         if m is None:
-            raise LookupError_(FLIGHTS_MESSAGE)
+            raise LookupError_(message)
         out.append((m.group(1), int(m.group(2))))
     return out
 
@@ -105,10 +107,13 @@ class SearchStore(Protocol):
     def itineraries_on(self, column: str, slot_ids: list[str]) -> list[dict[str, Any]]: ...
 
 
-class FallbackStore(SearchStore, Protocol):
+class RecordStore(Protocol):
+    def records_for(self, airline: str, number: int) -> list[tuple[Any, ...]]: ...
+
+
+class FallbackStore(SearchStore, RecordStore, Protocol):
     """The reads of specs/008-coverage-fallbacks."""
 
-    def records_for(self, airline: str, number: int) -> list[tuple[Any, ...]]: ...
     def pool_for(self, hub: str, band: str, time_of_day: str) -> tuple[int, int, int]: ...
     def analyzed_hubs(self) -> list[str]: ...
     def route_rows(
@@ -151,6 +156,15 @@ class Day:
     date: dt.date
     index: int | None
     month: str | None
+
+    @classmethod
+    def of(cls, date: dt.date, start: dt.date, end: dt.date) -> Day:
+        inside = start <= date <= end
+        return cls(
+            date=date,
+            index=(date - start).days if inside else None,
+            month=None if inside else history_month(date, start, end),
+        )
 
 
 def _rate(row: dict[str, Any]) -> Rate:
@@ -302,7 +316,9 @@ def _ordered(
     return [_match(c, day, params) for c in top]
 
 
-def _records(store: FallbackStore, ref: FlightRef, params: SearchParameters) -> list[FlightRecord]:
+def flight_records(
+    store: RecordStore, ref: FlightRef, params: SearchParameters
+) -> list[FlightRecord]:
     """A flight number's own record on every leg it flew (specs/008 US2)."""
     code = ref.code()
     return [
@@ -414,21 +430,13 @@ def _alternatives(
 
 def lookup(store: SearchStore, flights: list[tuple[str, int]], date: dt.date | None) -> Lookup:
     meta = store.meta
-    start, end = meta.period.start, meta.period.end
-    day: Day | None = None
-    if date is not None:
-        inside = start <= date <= end
-        day = Day(
-            date=date,
-            index=(date - start).days if inside else None,
-            month=None if inside else history_month(date, start, end),
-        )
+    day = None if date is None else Day.of(date, meta.period.start, meta.period.end)
     index = day.index if day is not None else None
     raw = cast("FallbackStore", store)
     store = _Cached(store)
     refs = [FlightRef(airline=a, number=n, in_data=store.in_data(a, n)) for a, n in flights]
     params = meta.search or PARAMETERS  # published with the data
-    recorded = [_records(raw, r, params) for r in refs]
+    recorded = [flight_records(raw, r, params) for r in refs]
     nc: UncoveredPair | None = None
     alternatives: list[LookupMatch] = []
     alternatives_total = 0

@@ -2089,6 +2089,548 @@
         "title": "TransferRate",
         "type": "object"
       },
+      "TwoStopConnection": {
+        "additionalProperties": false,
+        "description": "One of a trip's two connections, on the trip's own paired days. ``count_feasible`` and\n``rate``: this connection alone. ``failed_here``: days that failed at it first.",
+        "properties": {
+          "airport": {
+            "pattern": "^[A-Z0-9]{3}$",
+            "title": "Airport",
+            "type": "string"
+          },
+          "count_feasible": {
+            "minimum": 0.0,
+            "title": "Count Feasible",
+            "type": "integer"
+          },
+          "failed_here": {
+            "minimum": 0.0,
+            "title": "Failed Here",
+            "type": "integer"
+          },
+          "layover_min": {
+            "minimum": 0.0,
+            "title": "Layover Min",
+            "type": "integer"
+          },
+          "min_connection_min": {
+            "minimum": 0.0,
+            "title": "Min Connection Min",
+            "type": "integer"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate"
+          }
+        },
+        "required": [
+          "airport",
+          "layover_min",
+          "min_connection_min",
+          "count_feasible",
+          "rate",
+          "failed_here"
+        ],
+        "title": "TwoStopConnection",
+        "type": "object"
+      },
+      "TwoStopLeg": {
+        "additionalProperties": false,
+        "description": "One flight of a trip: its usual number and the usual schedule's local times.",
+        "properties": {
+          "airline": {
+            "maxLength": 3,
+            "minLength": 2,
+            "title": "Airline",
+            "type": "string"
+          },
+          "arr_local_min": {
+            "maximum": 1439.0,
+            "minimum": 0.0,
+            "title": "Arr Local Min",
+            "type": "integer"
+          },
+          "dep_local_min": {
+            "maximum": 1439.0,
+            "minimum": 0.0,
+            "title": "Dep Local Min",
+            "type": "integer"
+          },
+          "dest": {
+            "pattern": "^[A-Z0-9]{3}$",
+            "title": "Dest",
+            "type": "string"
+          },
+          "flight_number": {
+            "pattern": "^[A-Z0-9]{2}[1-9][0-9]{0,3}$",
+            "title": "Flight Number",
+            "type": "string"
+          },
+          "origin": {
+            "pattern": "^[A-Z0-9]{3}$",
+            "title": "Origin",
+            "type": "string"
+          },
+          "share_of_days": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 1.0,
+            "title": "Share Of Days",
+            "type": "number"
+          }
+        },
+        "required": [
+          "origin",
+          "dest",
+          "airline",
+          "flight_number",
+          "share_of_days",
+          "dep_local_min",
+          "arr_local_min"
+        ],
+        "title": "TwoStopLeg",
+        "type": "object"
+      },
+      "TwoStopLookup": {
+        "additionalProperties": false,
+        "description": "A lookup of three flight numbers.",
+        "properties": {
+          "data_version": {
+            "$ref": "#/components/schemas/DataVersion"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "date_in_period": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date In Period"
+          },
+          "definition": {
+            "minLength": 1,
+            "title": "Definition",
+            "type": "string"
+          },
+          "flights": {
+            "items": {
+              "$ref": "#/components/schemas/FlightRef"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Flights",
+            "type": "array"
+          },
+          "history_month": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "History Month"
+          },
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/TwoStopMatch"
+            },
+            "maxItems": 50,
+            "title": "Matches",
+            "type": "array"
+          },
+          "outcome": {
+            "enum": [
+              "found",
+              "number_not_in_data",
+              "no_covered_trip",
+              "not_on_date"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/TwoStopParameters"
+          },
+          "period": {
+            "$ref": "#/components/schemas/DataPeriod"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/FlightRecords"
+            },
+            "title": "Records",
+            "type": "array"
+          },
+          "total_matches": {
+            "minimum": 0.0,
+            "title": "Total Matches",
+            "type": "integer"
+          },
+          "travel_order": {
+            "anyOf": [
+              {
+                "items": {
+                  "pattern": "^[A-Z0-9]{2}[1-9][0-9]{0,3}$",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Travel Order"
+          }
+        },
+        "required": [
+          "data_version",
+          "period",
+          "definition",
+          "parameters",
+          "flights",
+          "date",
+          "date_in_period",
+          "history_month",
+          "outcome",
+          "travel_order",
+          "matches",
+          "total_matches",
+          "records"
+        ],
+        "title": "TwoStopLookup",
+        "type": "object"
+      },
+      "TwoStopMatch": {
+        "additionalProperties": false,
+        "properties": {
+          "number_shares": {
+            "items": {
+              "exclusiveMinimum": 0.0,
+              "maximum": 1.0,
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Number Shares",
+            "type": "array"
+          },
+          "numbers_on_date": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numbers On Date"
+          },
+          "on_date": {
+            "anyOf": [
+              {
+                "enum": [
+                  "connected",
+                  "not_counted",
+                  "outside_data",
+                  "not_connected"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On Date"
+          },
+          "trip": {
+            "$ref": "#/components/schemas/TwoStopTrip"
+          }
+        },
+        "required": [
+          "trip",
+          "number_shares",
+          "on_date",
+          "numbers_on_date"
+        ],
+        "title": "TwoStopMatch",
+        "type": "object"
+      },
+      "TwoStopMonth": {
+        "additionalProperties": false,
+        "properties": {
+          "count_worked": {
+            "minimum": 0.0,
+            "title": "Count Worked",
+            "type": "integer"
+          },
+          "month": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+            "title": "Month",
+            "type": "string"
+          },
+          "paired_days": {
+            "minimum": 0.0,
+            "title": "Paired Days",
+            "type": "integer"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate"
+          }
+        },
+        "required": [
+          "month",
+          "paired_days",
+          "count_worked",
+          "rate"
+        ],
+        "title": "TwoStopMonth",
+        "type": "object"
+      },
+      "TwoStopParameters": {
+        "additionalProperties": false,
+        "description": "The rules of two-stop trips, published with the data (FR-014). The connection rules are\nthe one-stop ones.",
+        "properties": {
+          "boarding_cutoff_min": {
+            "minimum": 0.0,
+            "title": "Boarding Cutoff Min",
+            "type": "integer"
+          },
+          "min_sample_days": {
+            "minimum": 1.0,
+            "title": "Min Sample Days",
+            "type": "integer"
+          },
+          "min_sold_passengers": {
+            "minimum": 1.0,
+            "title": "Min Sold Passengers",
+            "type": "integer"
+          },
+          "month_min_days": {
+            "minimum": 1.0,
+            "title": "Month Min Days",
+            "type": "integer"
+          },
+          "recurrence_threshold": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Recurrence Threshold",
+            "type": "number"
+          }
+        },
+        "required": [
+          "min_sold_passengers",
+          "recurrence_threshold",
+          "min_sample_days",
+          "month_min_days",
+          "boarding_cutoff_min"
+        ],
+        "title": "TwoStopParameters",
+        "type": "object"
+      },
+      "TwoStopRoute": {
+        "additionalProperties": false,
+        "description": "The covered two-stop trips between two airports, the most reliable first.",
+        "properties": {
+          "data_version": {
+            "$ref": "#/components/schemas/DataVersion"
+          },
+          "definition": {
+            "minLength": 1,
+            "title": "Definition",
+            "type": "string"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/TwoStopParameters"
+          },
+          "period": {
+            "$ref": "#/components/schemas/DataPeriod"
+          },
+          "route_id": {
+            "pattern": "^[A-Z0-9]{3}-[A-Z0-9]{3}$",
+            "title": "Route Id",
+            "type": "string"
+          },
+          "total": {
+            "minimum": 0.0,
+            "title": "Total",
+            "type": "integer"
+          },
+          "trips": {
+            "items": {
+              "$ref": "#/components/schemas/TwoStopTrip"
+            },
+            "maxItems": 50,
+            "title": "Trips",
+            "type": "array"
+          }
+        },
+        "required": [
+          "data_version",
+          "period",
+          "route_id",
+          "definition",
+          "parameters",
+          "trips",
+          "total"
+        ],
+        "title": "TwoStopRoute",
+        "type": "object"
+      },
+      "TwoStopTrip": {
+        "additionalProperties": false,
+        "properties": {
+          "arr_day_offset": {
+            "maximum": 3.0,
+            "minimum": -1.0,
+            "title": "Arr Day Offset",
+            "type": "integer"
+          },
+          "cancelled_days": {
+            "minimum": 0.0,
+            "title": "Cancelled Days",
+            "type": "integer"
+          },
+          "connections": {
+            "items": {
+              "$ref": "#/components/schemas/TwoStopConnection"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Connections",
+            "type": "array"
+          },
+          "count_worked": {
+            "minimum": 0.0,
+            "title": "Count Worked",
+            "type": "integer"
+          },
+          "diverted_days": {
+            "minimum": 0.0,
+            "title": "Diverted Days",
+            "type": "integer"
+          },
+          "excluded_quality": {
+            "minimum": 0.0,
+            "title": "Excluded Quality",
+            "type": "integer"
+          },
+          "itinerary_id": {
+            "minLength": 1,
+            "title": "Itinerary Id",
+            "type": "string"
+          },
+          "legs": {
+            "items": {
+              "$ref": "#/components/schemas/TwoStopLeg"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Legs",
+            "type": "array"
+          },
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/TwoStopMonth"
+            },
+            "title": "Months",
+            "type": "array"
+          },
+          "paired_days": {
+            "minimum": 0.0,
+            "title": "Paired Days",
+            "type": "integer"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate"
+          },
+          "route_id": {
+            "pattern": "^[A-Z0-9]{3}-[A-Z0-9]{3}$",
+            "title": "Route Id",
+            "type": "string"
+          },
+          "sold_passengers": {
+            "minimum": 1.0,
+            "title": "Sold Passengers",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "insufficient_data"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "travel_min": {
+            "minimum": 1.0,
+            "title": "Travel Min",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "itinerary_id",
+          "route_id",
+          "legs",
+          "connections",
+          "travel_min",
+          "arr_day_offset",
+          "sold_passengers",
+          "status",
+          "rate",
+          "paired_days",
+          "count_worked",
+          "cancelled_days",
+          "diverted_days",
+          "excluded_quality",
+          "months"
+        ],
+        "title": "TwoStopTrip",
+        "type": "object"
+      },
       "UncoveredPair": {
         "additionalProperties": false,
         "description": "Why two flights in the data form no covered itinerary, with the facts (D22).",
@@ -2919,6 +3461,248 @@
           }
         },
         "summary": "Small Samples"
+      }
+    },
+    "/v1/two-stop/airports": {
+      "get": {
+        "description": "The airports of two-stop trips (specs/010), in the shape of ``/v1/airports``.",
+        "operationId": "two_stop_airports_v1_two_stop_airports_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AirportList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Two Stop Airports"
+      }
+    },
+    "/v1/two-stop/lookup": {
+      "get": {
+        "description": "Covered two-stop trips by three flight numbers (specs/010 contracts/api.md).",
+        "operationId": "two_stop_lookup_v1_two_stop_lookup_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "flights",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Flights"
+            }
+          },
+          {
+            "in": "query",
+            "name": "date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TwoStopLookup"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Two Stop Lookup"
+      }
+    },
+    "/v1/two-stop/routes/{pair}": {
+      "get": {
+        "description": "The covered two-stop trips between two airports; none is an empty list (specs/010).",
+        "operationId": "two_stop_route_v1_two_stop_routes__pair__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pair",
+            "required": true,
+            "schema": {
+              "title": "Pair",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TwoStopRoute"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Two Stop Route"
       }
     }
   }

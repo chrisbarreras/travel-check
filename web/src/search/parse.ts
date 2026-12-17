@@ -9,7 +9,7 @@ export interface Flight {
 }
 
 export interface TripQuery {
-  /** The first two flight numbers, in the order of the text. */
+  /** The flights to look up, in the order of the text: the first three, or the first two of four. */
   flights: Flight[];
   /** ISO date, or null. */
   date: string | null;
@@ -18,6 +18,9 @@ export interface TripQuery {
   /** What could not be read, in plain words. */
   problems: string[];
 }
+
+/** The most flights one lookup takes: a trip with two stops (specs/010). */
+export const MAX_FLIGHTS = 3;
 
 export const flightCode = (f: Flight): string => `${f.airline}${String(f.number)}`;
 
@@ -97,7 +100,7 @@ function iso(year: number, month: number, day: number): string | null {
 const monthNumber = (name: string): number =>
   MONTHS.indexOf(name.toLowerCase().slice(0, 3) as (typeof MONTHS)[number]) + 1;
 
-type DateFind = Found<{ iso: string | null; problem: string | null }>;
+type DateFind = Found<{ raw: string; iso: string | null; problem: string | null }>;
 
 function dates(text: string): DateFind[] {
   const out: DateFind[] = [];
@@ -110,6 +113,7 @@ function dates(text: string): DateFind[] {
     out.push({
       at,
       value: {
+        raw,
         iso: value,
         problem: problem ?? (value === null ? `"${raw}" is not a date` : null),
       },
@@ -145,21 +149,72 @@ function dates(text: string): DateFind[] {
   return out.sort((x, y) => x.at - y.at);
 }
 
-function assemble(found: Flight[], date: string | null, problems: string[]): TripQuery {
-  const seen = new Set<string>();
-  const unique = found.filter((f) => {
-    const c = flightCode(f);
-    if (seen.has(c)) return false;
-    seen.add(c);
-    return true;
-  });
-  const operators = [...new Set(unique.map((f) => f.airline))].filter((c) =>
+/** Whether the text is only flight numbers and dates, with separators or a word between. */
+function isBareList(text: string, found: readonly DateFind[]): boolean {
+  let rest = text;
+  for (const d of found) rest = rest.replace(d.value.raw, " ");
+  rest = rest
+    .replace(NAME_RE, " ")
+    .replace(CODE_RE, (all, code: string) => (KNOWN_CODES.has(code.toUpperCase()) ? " " : all));
+  return !/[a-z0-9]/i.test(rest.replace(/\b(?:then|and|on|flights?)\b/gi, " "));
+}
+
+/** The mentions of flights in order. One flight written twice in a row as name and code, or
+ * again in brackets ("Delta 988 (DL988)"), is one mention. */
+function mentions(text: string): Flight[] {
+  const all = [
+    ...codeFlights(text).map((f) => ({ ...f, form: "code" })),
+    ...nameFlights(text).map((f) => ({ ...f, form: "name" })),
+  ].sort((a, b) => a.at - b.at);
+  const kept: { value: Flight; form: string; repeated: boolean }[] = [];
+  for (const f of all) {
+    const last = kept.at(-1);
+    const again = f.form !== last?.form || text[f.at - 1] === "(";
+    if (last && !last.repeated && flightCode(last.value) === flightCode(f.value) && again) {
+      last.repeated = true; // a third mention is the next flight
+    } else {
+      kept.push({ value: f.value, form: f.form, repeated: false });
+    }
+  }
+  return kept.map((f) => f.value);
+}
+
+const distinct = (flights: readonly Flight[]): Flight[] =>
+  flights.filter((f, k) => flights.findIndex((g) => flightCode(g) === flightCode(f)) === k);
+
+/**
+ * The flights to look up, and the others. A number can fly twice in one booking, so repeats in
+ * a list of exactly three or four flights are kept where they make sense (D44): three flights
+ * with two numbers are one trip, and four are two there and two back. Otherwise each number is
+ * taken once: in a longer text it is mostly the same flight mentioned again.
+ */
+function split(flights: readonly Flight[], listed: boolean): [Flight[], Flight[]] {
+  const unique = distinct(flights);
+  if (listed && flights.length === MAX_FLIGHTS && unique.length === 2) return [[...flights], []];
+  const pairs = [flights.slice(0, 2), flights.slice(2)] as [Flight[], Flight[]];
+  if (listed && flights.length === 4 && unique.length === 3) {
+    if (pairs.every((p) => distinct(p).length === 2)) return pairs;
+  }
+  // Four flights are almost always one stop out and one stop back (decision D42).
+  const take = unique.length === 4 ? 2 : MAX_FLIGHTS;
+  return [unique.slice(0, take), unique.slice(take)];
+}
+
+/** `listed`: the flights were written as a list, not found in a longer text. */
+function assemble(
+  found: Flight[],
+  date: string | null,
+  problems: string[],
+  listed: boolean,
+): TripQuery {
+  const [flights, extra] = split(found, listed);
+  const operators = [...new Set(found.map((f) => f.airline))].filter((c) =>
     REGIONAL_OPERATORS.has(c),
   );
   return {
-    flights: unique.slice(0, 2),
+    flights,
     date,
-    extra: unique.slice(2),
+    extra,
     problems: [
       ...problems,
       ...operators.map(
@@ -172,14 +227,11 @@ function assemble(found: Flight[], date: string | null, problems: string[]): Tri
 
 /** Reads free text: the flight numbers in order, and the first date. */
 export function parseTrip(text: string): TripQuery {
-  const flights = [...codeFlights(text), ...nameFlights(text)]
-    .sort((a, b) => a.at - b.at)
-    .map((f) => f.value);
   const found = dates(text);
   const first = found[0];
   const date = first?.value.iso ?? null;
   const problems = first?.value.problem ? [first.value.problem] : [];
-  return assemble(flights, date, problems);
+  return assemble(mentions(text), date, problems, isBareList(text, found));
 }
 
 /** Reads `?flights=DL988,DL1497&date=2025-03-14`. */
@@ -212,7 +264,7 @@ export function parseCheckLink(search: string): TripQuery {
       );
     } else if (date === null) problems.push(`"${rawDate}" is not a date such as 2025-03-14`);
   }
-  return assemble(flights, date, problems);
+  return assemble(flights, date, problems, true);
 }
 
 /** The link for a query: `?flights=DL988,DL1497&date=2025-03-14`. */
