@@ -47,7 +47,7 @@ function onDate(date: string, m: TwoStopMatch): string {
   const connected = tripDayText(date, m.on_date ?? "not_connected");
   return m.numbers_on_date
     ? `${connected}.`
-    : `${connected}. The numbers asked for were not on all of these flights that day.`;
+    : `${connected}. The numbers asked for were not all on its flights that day.`;
 }
 
 // Either the flights were not scheduled to connect that month, or no day had usable times.
@@ -372,16 +372,10 @@ export function TwoStopResult({
   return (
     <div className="lookup-message">
       {lookup.travel_order ? (
-        <p>These flights are flown in another order: {lookup.travel_order.join(", ")}.</p>
+        <p>These flights are covered in another order: {lookup.travel_order.join(", ")}.</p>
       ) : null}
       {lookup.outcome === "not_on_date" && lookup.date ? (
-        <p role="alert">
-          {notOnDateText(
-            lookup.date,
-            3,
-            lookup.matches.some((m) => m.numbers_on_date),
-          )}
-        </p>
+        <p role="alert">{notOnDateText(lookup.date, 3)}</p>
       ) : null}
       {lookup.total_matches > lookup.matches.length ? (
         <p>

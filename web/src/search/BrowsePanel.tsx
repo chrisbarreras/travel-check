@@ -383,7 +383,7 @@ function BrowseResults({
           ? ` A minimum excludes the ${String(got.hiddenInsufficient)} with insufficient data.`
           : ""}
         {filters.date && history === null
-          ? " Only itineraries that connected that day are shown."
+          ? " Only itineraries that were scheduled to connect that day, and whose day is counted, are shown. Whether they did is not shown here."
           : ""}
       </p>
       {history !== null ? (

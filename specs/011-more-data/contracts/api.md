@@ -15,7 +15,15 @@ These are the states of the two-stop lookup ([010's contract](../../010-multi-st
 
 `outcome` is `found` when at least one match is `connected`, `not_counted` or `outside_data` that day, and `not_on_date` when every match is `not_connected`.
 
-`not_on_date` speaks for the covered itineraries, not always for the asked flights. When `numbers_on_date` is false for every match, the numbers were on other flights that day, or did not all fly, and may have connected there: a client must not say that they did not.
+`not_on_date` speaks for the covered itineraries only, never for the asked flights. A number can fly several legs in a day, so the flights may have connected elsewhere, even when `numbers_on_date` is true. A client must not say that they did not connect.
+
+**Order, with a date.** Many pairs of numbers are covered in both orders, in different seasons. The order that answers best for the date is used; the asked order wins a tie:
+
+1. a covered itinerary flew under the numbers that day, and was or may have been scheduled to connect;
+2. a covered itinerary flew under the numbers that day;
+3. a covered itinerary used them on any day.
+
+`swapped` (for three numbers, `travel_order`) says when it is not the asked order.
 
 ## Why two flights are not covered
 

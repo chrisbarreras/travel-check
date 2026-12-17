@@ -181,7 +181,7 @@ for (const width of [360, 1280]) {
     ["not in the data", "AF3584 DL557"],
     ["no covered connection", "DL4444 DL557"],
     ["unreadable", "nothing here"],
-    ["did not connect that day", "DL8001 DL8002 2025-04-27"],
+    ["no covered trip that day", "DL8001 DL8002 2025-04-27"],
     ["not covered, with the hub figure and records (specs/008)", "DL7031 DL7032"],
     ["a thin flight record (specs/008)", "DL7051"],
   ] as const) {

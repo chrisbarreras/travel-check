@@ -65,3 +65,16 @@ No wrong number: 2,504 one-stop and 1,200 two-stop trips recounted, and 1,390 da
 | "No connection there is covered" was shown at airports where covered two-stop trips connect | BLOCKING | Fixed (D60): it speaks of one-stop itineraries. The same gap was in the "not sold" reason, two messages for a date, the browse text and the two route messages: all limited the same way. API and component tests with two pairs from a covered two-stop trip |
 | The quickstart of feature 007 expected the old row counts | NIT | Fixed, there and in 010: they point to `api/data.lock.json` |
 | The README's Phase 0 commands need the tag `phase0-final` | NIT | Fixed, there and in the 001 quickstart |
+
+## Round 6 (2026-12-17): CHANGES REQUIRED
+
+No wrong rate, count or stored day: 1,998 one-stop trips recounted.
+
+| Finding | Severity | Answer |
+|---|---|---|
+| Browsing with a date said "Only itineraries that connected that day are shown". The list also holds cancelled flights and missed connections | BLOCKING | Fixed: "scheduled to connect that day, and whose day is counted", and that the outcome is not shown. Every page text with "connected" was read again |
+| "These flights were not scheduled to connect" was still false when the numbers also flew other legs that day | BLOCKING | Fixed (D59, revised): no text speaks for the asked flights any more, only for the covered trip, also on its card. The order shown is always named |
+| With a date, the trip flown that day in the other order was missed | SHOULD-FIX | Fixed (D61), for two and three flights. API tests with numbers reused in reverse |
+| An old period in a contract, and a comment without its type | NIT | Fixed |
+
+The round 4 check had asked only in the order flown, and so missed the reversed cases. The new check compares with the scheduled times of the flights, in both orders: 16,000 dated lookups on 8 days. All 9,357 with a covered connection under those numbers found it, and none of the 6,643 others claimed one.

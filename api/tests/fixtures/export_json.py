@@ -46,6 +46,7 @@ LOOKUPS = [
     "AF3584,DL557",
     "DL2565,DL557@2024-09-15",
     "DL8002@2025-04-27",
+    "DL8002,DL8001@2025-04-27",  # specs/011 round 6: reversed, on a day without a connection
     # specs/008-coverage-fallbacks: one per not-covered reason, a number on two legs, a thin record
     "DL7001,DL7002",
     "DL7011,DL7012",

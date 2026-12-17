@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import datetime as dt
 import re
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal, Protocol, cast
 
@@ -229,6 +229,20 @@ def _period_days(store: SearchStore) -> int:
 
 def _code(airline: str, number: int) -> str:
     return f"{airline}{number}"
+
+
+def day_rank(found: Iterable[tuple[bool, TripDay | None]]) -> int:
+    """How well one order of the asked numbers answers for a date (lower is better), from each
+    match's "had these numbers that day" and state: a trip that flew under them and was
+    scheduled to connect, or may have been; one that flew under them; any trip of the year;
+    none. Many numbers are covered in both orders in different seasons, so the asked order
+    only wins a tie (specs/011 review round 6)."""
+    states = list(found)
+    if any(numbers and state != "not_connected" for numbers, state in states):
+        return 0
+    if any(numbers for numbers, _ in states):
+        return 1
+    return 2 if states else 3
 
 
 def _pair(
@@ -492,9 +506,11 @@ def lookup(store: SearchStore, flights: list[tuple[str, int]], date: dt.date | N
     swapped = False
     if len(flights) == 2:
         found = _pair(store, flights[0], flights[1], index)
-        if not found:
-            found = _pair(store, flights[1], flights[0], index)
-            swapped = bool(found)
+        asked = day_rank((c.numbers_on_date, c.on_date) for c in found)
+        if not found or (index is not None and asked > 0):
+            other = _pair(store, flights[1], flights[0], index)
+            if day_rank((c.numbers_on_date, c.on_date) for c in other) < asked:
+                found, swapped = other, True
     else:
         found = _single(store, flights[0], index)
 

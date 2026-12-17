@@ -8,7 +8,7 @@ Three read-only endpoints. Errors, caching, request limits and the data version 
 | `GET /v1/two-stop/routes/LIT-ANC` | `TwoStopRoute`. A pair without trips: 200 with an empty list |
 | `GET /v1/two-stop/airports` | `AirportList`: the airports of two-stop trips, each with the arrivals it reaches with two stops |
 
-**Lookup order:** the asked order first; when it finds nothing, the other orders. `travel_order` then gives the order flown.
+**Lookup order:** the asked order first; when it finds nothing, the other orders. With a date, the first order in which a covered trip flew under these numbers that day (specs/011 review round 6). `travel_order` then gives the order flown.
 
 **Outcomes**
 

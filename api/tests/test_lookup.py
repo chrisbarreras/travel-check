@@ -21,10 +21,10 @@ from typing import Any
 import duckdb
 import pytest
 from fastapi.testclient import TestClient
-from flight_pipeline.api_models import Lookup
-from flight_pipeline.serve_search import mask_offsets
+from flight_pipeline.api_models import Lookup, TripDay
+from flight_pipeline.serve_search import day_mask, mask_offsets
 
-from travelcheck_api.lookup import lookup
+from travelcheck_api.lookup import day_rank, lookup
 from travelcheck_api.store import Store
 
 REAL = "LIT-ATL-LGA:DL0530+DL0930"
@@ -124,6 +124,57 @@ def test_not_on_date(client: TestClient) -> None:
     assert got.matches[0].result.paired_days == 300
     day_before = get(client, flights="DL8001,DL8002", date="2025-04-26")
     assert day_before.outcome == "found"
+
+
+def test_reversed_numbers_on_a_day_without_a_connection_say_so(client: TestClient) -> None:
+    """specs/011 review round 6: the covered trip is the other order's, and the page names it."""
+    got = get(client, flights="DL8002,DL8001", date="2025-04-27")
+    assert (got.outcome, got.swapped) == ("not_on_date", True)
+    assert [(m.origin, m.dest) for m in got.matches] == [("MCO", "BOS")]
+
+
+def test_with_a_date_the_order_flown_that_day_wins(fixture_db: Path, tmp_path: Path) -> None:
+    """specs/011 review round 6: numbers covered in one order for most of the year, and in the
+    other on day 10, as the airline reused them."""
+    path = tmp_path / "seasons.duckdb"
+    shutil.copy(fixture_db, path)
+    n, day = 365, 10
+    with duckdb.connect(str(path)) as con:
+        for number in (8001, 8002):
+            con.execute(
+                "UPDATE flight_slots SET day_mask = ? WHERE number = ?",
+                [day_mask((d for d in range(n) if d != day), n), number],
+            )
+        for number, column in ((8002, "slot_in"), (8001, "slot_out")):
+            con.execute(
+                "INSERT INTO flight_slots (airline, number, slot_id, days, share, day_mask) "
+                f"SELECT 'DL', ?, {column}, 1, 0.01, ? FROM search_itineraries "
+                "WHERE itinerary_id = ?",
+                [number, day_mask([day], n), REAL],
+            )
+    store = Store.open(path)
+    flights = [("DL", 8001), ("DL", 8002)]
+    start = dt.date(2024, 7, 1)
+    try:
+        asked = lookup(store, flights, start)
+        assert (asked.swapped, [m.route_id for m in asked.matches]) == (False, ["MCO-BOS"])
+        other = lookup(store, flights, start + dt.timedelta(days=day))
+        assert (other.outcome, other.swapped, ids(other)) == ("found", True, [REAL])
+        assert [m.numbers_on_date for m in other.matches] == [True]
+        assert not lookup(store, flights, None).swapped  # without a date, the asked order
+    finally:
+        store.close()
+
+
+def test_day_rank() -> None:
+    flown: tuple[bool, TripDay] = (True, "connected")
+    not_flown: tuple[bool, TripDay] = (False, "connected")
+    off: tuple[bool, TripDay] = (True, "not_connected")
+    assert day_rank([off, flown, not_flown]) == 0
+    assert day_rank([(True, "outside_data")]) == 0
+    assert day_rank([off, not_flown]) == 1
+    assert day_rank([not_flown]) == 2
+    assert day_rank([]) == 3
 
 
 def test_a_day_on_which_the_numbers_flew_no_covered_trip(client: TestClient) -> None:

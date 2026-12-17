@@ -3,9 +3,18 @@ hand-counted days are in tests/fixtures/two_stop.py."""
 
 from __future__ import annotations
 
+import datetime as dt
+import shutil
+from pathlib import Path
+
+import duckdb
 import pytest
 from fastapi.testclient import TestClient
 from flight_pipeline.api_models import AirportList, TwoStopLookup, TwoStopRoute
+from flight_pipeline.serve_search import day_mask
+
+from travelcheck_api.store import Store
+from travelcheck_api.two_stop import trip_lookup
 
 MAIN = "DL8201,DL8202,DL8203"
 
@@ -82,6 +91,38 @@ def test_a_date_in_the_period(
     assert (got.outcome, got.date_in_period, got.history_month) == (outcome, True, None)
     [m] = got.matches
     assert (m.on_date, m.numbers_on_date) == (on_date, numbers)
+
+
+def test_with_a_date_the_order_flown_that_day_wins(fixture_db: Path, tmp_path: Path) -> None:
+    """specs/011 review round 6: on day 20 the same three numbers fly another trip, in reverse."""
+    path = tmp_path / "seasons.duckdb"
+    shutil.copy(fixture_db, path)
+    n, day = 365, 20
+    with duckdb.connect(str(path)) as con:
+        others = con.execute(
+            "SELECT slot_id FROM two_stop_slots WHERE number IN (8231, 8232, 8233) ORDER BY number"
+        ).fetchall()
+        for number, (slot,) in zip((8203, 8202, 8201), others, strict=True):
+            con.execute(
+                "UPDATE two_stop_slots SET day_mask = ? WHERE number = ?",
+                [day_mask((d for d in range(n) if d != day), n), number],
+            )
+            con.execute(
+                "INSERT INTO two_stop_slots (airline, number, slot_id, share, day_mask) "
+                "VALUES ('DL', ?, ?, 0.01, ?)",
+                [number, slot, day_mask([day, day + 1], n)],
+            )
+    store = Store.open(path)
+    flights = [("DL", 8201), ("DL", 8202), ("DL", 8203)]
+    start = dt.date(2024, 7, 1)
+    try:
+        assert trip_lookup(store, flights, start).travel_order is None
+        assert trip_lookup(store, flights, None).travel_order is None
+        other = trip_lookup(store, flights, start + dt.timedelta(days=day))
+        assert other.travel_order == ["DL8203", "DL8202", "DL8201"]
+        assert [m.numbers_on_date for m in other.matches] == [True]
+    finally:
+        store.close()
 
 
 def test_a_trip_that_ends_after_the_data_is_not_called_unconnected(client: TestClient) -> None:

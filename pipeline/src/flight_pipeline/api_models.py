@@ -699,11 +699,6 @@ class TwoStopRoute(_Model):
         return self
 
 
-# What the data says about a trip on one day of the period: it was scheduled to connect and is
-# counted; it was, but a flight's recorded times are missing or inconsistent; a later flight is
-# dated outside the period, so nothing is known; or the flights were not scheduled to connect.
-
-
 class TwoStopMatch(_Model):
     trip: TwoStopTrip
     # The share of each flight's days that carried the asked number, in travel order.

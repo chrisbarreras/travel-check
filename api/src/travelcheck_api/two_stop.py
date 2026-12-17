@@ -25,7 +25,7 @@ from flight_pipeline.api_models import (
 )
 from flight_pipeline.fallbacks import PARAMETERS
 
-from travelcheck_api.lookup import Day, flight_records, parse_flights, shown_records
+from travelcheck_api.lookup import Day, day_rank, flight_records, parse_flights, shown_records
 from travelcheck_api.store import Store, TripMatch
 
 THREE_MESSAGE = "flights must be three flight numbers such as DL988,DL1497,DL520."
@@ -69,7 +69,7 @@ def trip_lookup(
     store: Store, flights: list[tuple[str, int]], date: dt.date | None
 ) -> TwoStopLookup:
     """The covered trips that used the three numbers, in the asked order or, when there is
-    none, the first other order that has one."""
+    none (with a date: none that flew under them that day), in another order."""
     meta = store.meta
     day = None if date is None else Day.of(date, meta.period.start, meta.period.end)
     index = None if day is None else day.index
@@ -77,10 +77,13 @@ def trip_lookup(
     slots = [store.two_stop_slots(a, n) for a, n in flights]
     order: tuple[int, ...] = (0, 1, 2)
     found: list[TripMatch] = []
-    for candidate in permutations(range(3)):  # the asked order comes first
-        found = store.two_stop_trips([slots[k] for k in candidate], index)
-        if found:
-            order = candidate
+    best = day_rank([])
+    for candidate in permutations(range(3)):  # the asked order comes first and wins a tie
+        trips = store.two_stop_trips([slots[k] for k in candidate], index)
+        rank = day_rank((m.numbers, m.on_date) for m in trips)
+        if rank < best:
+            found, order, best = trips, candidate, rank
+        if found and (index is None or best == 0):
             break
 
     outcome: Literal["found", "number_not_in_data", "no_covered_trip", "not_on_date"]

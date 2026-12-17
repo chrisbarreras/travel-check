@@ -90,7 +90,7 @@ describe("browseRows (FR-002, FR-003)", () => {
     expect(none.rows).toHaveLength(3);
   });
 
-  it("a date in the period keeps the itineraries that connected that day", () => {
+  it("a date in the period keeps the itineraries with a counted day then", () => {
     const base = lit.itineraries[0];
     if (!base) throw new Error("no itinerary");
     const its = [

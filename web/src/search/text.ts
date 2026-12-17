@@ -66,30 +66,26 @@ export const ACCEPTED_FORMS = "Use forms like DL 988, DL988 or Delta 988, one to
 export const tripDayText = (date: string, state: TripDay): string => {
   const day = dayText(date);
   return {
-    connected: `The flights were scheduled to connect on ${day}. Whether they did that day is not shown here`,
-    not_counted: `The flights were scheduled to connect on ${day}, but that day is not counted: a flight’s recorded times are missing or inconsistent`,
+    connected: `This trip was scheduled to connect on ${day}. Whether it did that day is not shown here`,
+    not_counted: `This trip was scheduled to connect on ${day}, but that day is not counted: a flight’s recorded times are missing or inconsistent`,
     outside_data: `Not known for ${day}: part of the trip is outside the data period`,
-    not_connected: `The flights were not scheduled to connect on ${day}`,
+    not_connected: `This trip was not scheduled to connect on ${day}`,
   }[state];
 };
 
 /**
  * The message for a day on which no covered trip with the asked numbers was scheduled to connect.
- * Only when the numbers were on a covered trip's flights that day (`numbersKnown`) does that
- * speak for the asked flights: otherwise they flew at other times, where they may well have
- * connected (specs/011 review round 4). One number only asks about covered itineraries.
- * A covered two-stop trip may have used one or two of the numbers: say "one-stop" (round 5).
+ * It speaks of covered trips only: a number can fly several legs a day, so the asked flights may
+ * have connected elsewhere, and the data here cannot tell (specs/011 review rounds 4 to 6).
  */
-export function notOnDateText(date: string, flights: number, numbersKnown: boolean): string {
-  const day = dayText(date);
-  const trip = flights > 2 ? "trip" : "one-stop itinerary";
+export function notOnDateText(date: string, flights: number): string {
   const said =
     flights === 1
-      ? `No covered one-stop itinerary that uses this flight was scheduled to connect on ${day}.`
-      : numbersKnown
-        ? `These flights were not scheduled to connect${flights > 2 ? " as a trip" : ""} on ${day}.`
-        : `On ${day}, these flight numbers were not ${flights > 2 ? "all" : "both"} on the flights of a covered ${trip}, so whether they connected that day is not known here.`;
-  return `${said} The result over the whole period:`;
+      ? "No covered one-stop itinerary with this flight number"
+      : `No covered ${flights > 2 ? "trip with two stops" : "one-stop itinerary"} with these flight numbers`;
+  const unknown =
+    flights === 1 ? "" : " Whether the flights connected in another way is not known here.";
+  return `${said} was scheduled to connect on ${dayText(date)}.${unknown} The result over the whole period:`;
 }
 
 /**
