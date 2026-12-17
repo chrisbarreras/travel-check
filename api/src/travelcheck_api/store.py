@@ -67,8 +67,10 @@ class Store:
             raise StoreError("; ".join(problems))
         # One thread: a request is one lookup, and the free tier has a tenth of a CPU even
         # where the container reports the host's cores (review round 4).
+        # 128 MB of cache: with 256 MB the service peaked at 459 MB of the host's 512, and was
+        # no faster (specs/011 D54).
         con = duckdb.connect(
-            str(path), read_only=True, config={"memory_limit": "256MB", "threads": 1}
+            str(path), read_only=True, config={"memory_limit": "128MB", "threads": 1}
         )
         ids = frozenset(str(r) for (r,) in con.execute("SELECT route_id FROM routes").fetchall())
         return cls(path=path, meta=meta, _con=con, _ids=ids)

@@ -72,7 +72,7 @@ def test_not_sold_or_rare_with_a_recounted_hub_pool(client: TestClient, fixture_
     assert pool is not None
     assert (pool.hub, pool.band, pool.time_of_day) == ("ATL", "60_89", "morning")
     con = duckdb.connect(
-        str(fixture_db), read_only=True, config={"memory_limit": "256MB", "threads": 1}
+        str(fixture_db), read_only=True, config={"memory_limit": "128MB", "threads": 1}
     )
     rows = con.execute(
         "SELECT layover_min, hub_arr_local_min, paired_days, count_feasible "

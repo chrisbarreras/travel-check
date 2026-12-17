@@ -104,7 +104,7 @@ def search(db: Path, app_settings: Settings) -> int:
 
 
 def two_stop(client: TestClient, db: Path, rng: random.Random) -> bool:
-    con = duckdb.connect(str(db), read_only=True, config={"threads": 1, "memory_limit": "256MB"})
+    con = duckdb.connect(str(db), read_only=True, config={"threads": 1, "memory_limit": "128MB"})
     rows = con.execute(
         "SELECT route_id, itinerary_id, document FROM two_stop_trips ORDER BY itinerary_id"
     ).fetchall()
