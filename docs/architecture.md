@@ -79,7 +79,7 @@ web/src/data/routed.ts: showcase routes from the static files at once;
 ## Installed app and offline copy (Phase 2, feature `009-installable-app`)
 
 The rules are in the [contract](../specs/009-installable-app/contracts/worker.md), the reasons in [ADR-0019](adr/0019-own-service-worker.md):
-- **Build:** `web/build/pwa.ts` runs after the other build steps. It lists the files of the offline copy with their checksums (about 670 KB compressed: the page, the 12 example routes, the map's code), and bundles `web/src/sw/` into `sw.js` with that list.
+- **Build:** `web/build/pwa.ts` runs after the other build steps. It lists the files of the offline copy with their checksums (about 685 KB compressed: the page, the 12 example routes, the map's code), and bundles `web/src/sw/` into `sw.js` with that list.
 - **In the browser:** `web/src/app/register.ts` registers the worker after the page has loaded. The worker saves all files or none. Online, pages still come from the site; the copy is used when the site is unreachable, fails, or is silent for 4 seconds.
 - **Same build only:** data files are requested as `…json?v=<data version>`, so a page never reads saved data of another build. The worker answers such addresses from any build's copy: after a deploy, the new page works offline while the old worker still runs.
 - **Offline answers:** when the browser reports no network, the API client answers `offline` at once instead of waiting for the service to wake. The page says what needs a connection.
@@ -95,7 +95,7 @@ The rules are in the [contract](../specs/009-installable-app/contracts/worker.md
 | `web` | `web-browser` | Playwright e2e, visual, axe (WCAG 2.2 AA) and keyboard tests, in the pinned `mcr.microsoft.com/playwright:v1.65.0-noble` image |
 | `web` | `web-lighthouse` | Lighthouse CI, median of 3 mobile runs: performance ≥ 0.90, accessibility 1.00, LCP ≤ 2.5 s, CLS ≤ 0.1 |
 | `web` | `web-deploy` | On `main` only, after the three web jobs: build for `/travel-check/`, or for the domain's root once `SITE_DOMAIN` is set (with `VITE_API_BASE` from the variable `API_BASE`), deploy to GitHub Pages, smoke-check the live page, also offline |
-| `api` | `api-checks` | ruff, pyright, pytest on a fixture database built from the public showcase files, OpenAPI and transfer-expectation files up to date, image build and probe |
+| `api` | `api-checks` | ruff, pyright, pytest on a fixture database built from the fixed example files, OpenAPI and transfer-expectation files up to date, image build and probe |
 | `api` | `api-deploy` | On `main` only (push or manual run), in two stages as the owner's secrets appear: with `DATA_REPO_TOKEN`, the private database and private image; with `RENDER_DEPLOY_HOOK` and `API_BASE` too, the Render deploy hook and the smoke check of the live API |
 
 **Merge blocking** ([ADR-0015](adr/0015-static-hosting-github-pages.md)): a ruleset on `main` requires a pull request and the checks `checks`, `web-checks`, `web-browser`, `web-lighthouse` and (since feature 006) `api-checks`, and blocks force pushes and deletion. It was set up once with the GitHub CLI:

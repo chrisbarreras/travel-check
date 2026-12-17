@@ -114,7 +114,7 @@ Pairs are chosen from the data: candidates have at least two qualifying itinerar
 
 ## Itinerary rules applied
 
-For each selected pair, candidates are pairs of regular schedules (an airline's flights on a route at about the same time of day, whatever their flight numbers) through a selected hub, sold by the same airline or a partner pair, each scheduled on most days. The rules then remove, in order: pairs whose times can never give a layover within the limits; a routing not sold, meaning DB1B does not show at least 30 sampled passengers on that routing and pair of selling airlines over the period; pairs whose flights never connect within the layover limits on any day; and flights that connect on fewer than 60% of days in the period.
+For each selected pair, candidates are pairs of regular schedules (an airline's flights on a route at about the same time of day, whatever their flight numbers) through any connecting airport, sold by the same airline or a partner pair, each scheduled on most days. The rules then remove, in order: pairs whose times can never give a layover within the limits; a routing not sold, meaning DB1B does not show at least 30 sampled passengers on that routing and pair of selling airlines in the ticket sample's own quarters; pairs whose flights never connect within the layover limits on any day; and flights that connect on fewer than 60% of days in the period.
 
 | Pair | Candidates | Times can never connect | Routing not sold | Never connect within the layover limits | Connect on too few days | Qualifying |
 |---|---|---|---|---|---|---|

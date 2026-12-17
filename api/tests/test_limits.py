@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
@@ -10,6 +11,13 @@ from flight_pipeline.api_models import ApiError
 
 from travelcheck_api.limits import RateLimiter, client_id
 from travelcheck_api.settings import Limits, Settings
+
+LOCK = Path(__file__).parents[1] / "data.lock.json"
+
+
+def published(what: str) -> int:
+    """How many ``routes`` or ``itineraries`` the published database holds."""
+    return int(json.loads(LOCK.read_text(encoding="utf-8"))["measurements"][what])
 
 
 class Clock:
@@ -34,12 +42,12 @@ def test_route_documents_30_a_minute_then_retry_after() -> None:
 
 
 def test_whole_dataset_takes_over_24_hours_for_one_client() -> None:
-    """SC-007: one client asking as fast as it is allowed needs over a day for all 24,297
-    routes (600 an hour, after the first hour's full bucket)."""
+    """SC-007: one client asking as fast as it is allowed needs over a day for every
+    published route (600 an hour, after the first hour's full bucket)."""
     clock = Clock()
     limiter = RateLimiter(Limits(), clock)
     served = 0
-    while served < 24_297:
+    while served < published("routes"):
         wait = limiter.check("a", "route")
         if wait is None:
             served += 1
@@ -147,11 +155,11 @@ def test_spoofed_first_entries_share_one_bucket(fixture_db: Path) -> None:
 
 
 def test_every_itinerary_takes_over_24_hours_for_one_client() -> None:
-    """SC-007 through the itinerary endpoint: 146,444 itineraries (review round 2)."""
+    """SC-007 through the itinerary endpoint: every published itinerary (review round 2)."""
     clock = Clock()
     limiter = RateLimiter(Limits(), clock)
     served = 0
-    while served < 146_444:
+    while served < published("itineraries"):
         wait = limiter.check("a", "other")
         if wait is None:
             served += 1

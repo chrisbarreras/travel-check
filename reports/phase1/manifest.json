@@ -23,7 +23,7 @@
     "slots_days.parquet": "1a4b50e65708cc055761b4ae4d587f52336d436804c89b009d24e311e6d2e09d",
     "sold_routings.parquet": "8621225cfc3101935f2ab915fa5d1cc6a87d1e07e9fa81edd5278be0dccbcbab",
     "summary.json": "b3bf377092e9bef4b16829658c7ba8ad01f63261c22dd8885247580563344b64",
-    "summary.md": "ef8c8b5f0c15d3c10317c478f05634b7742a94fc49858a5c90c8af865a4c5507"
+    "summary.md": "7629ff680a952fc98f76f3b755bd0e94792d0277b39d2785c0f381873b334b1c"
   },
   "packages": {
     "airportsdata": "20261123",
@@ -41,7 +41,7 @@
       "ram_gb": 15.4,
       "thread_limit": null
     },
-    "run_at": "2026-12-17T13:38:02+00:00",
+    "run_at": "2026-12-17T14:06:49+00:00",
     "runtime_exceeded": true,
     "runtime_limit_min": 30.0,
     "runtime_measured_at": "2026-12-17T04:56:36+00:00",

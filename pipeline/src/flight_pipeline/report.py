@@ -240,12 +240,12 @@ def exclusions_section(
             "## Itinerary rules applied",
             "For each selected pair, candidates are pairs of regular schedules (an airline's "
             "flights on a route at about the same time of day, whatever their flight numbers) "
-            "through a selected hub, sold by the same airline or a partner pair, each "
+            "through any connecting airport, sold by the same airline or a partner pair, each "
             "scheduled on most days. The rules then remove, in order: pairs whose times can "
             "never give a layover within the limits; a routing not sold, meaning DB1B does not "
             f"show at least {min_sold_passengers} sampled passengers on that routing and pair "
-            "of selling airlines over the period; pairs whose flights never connect within the "
-            "layover limits on any day; and flights that connect on fewer than "
+            "of selling airlines in the ticket sample's own quarters; pairs whose flights never "
+            "connect within the layover limits on any day; and flights that connect on fewer than "
             f"{round(recurrence_threshold * 100)}% of days in the period.",
             body,
         ]

@@ -452,6 +452,10 @@ def test_exclusions_section_counts_each_rule_per_pair() -> None:
     assert "| CMH-SAN | 40 | 20 | 9 | 5 | 2 | 4 |" in text
     assert "at least 30 sampled passengers" in text
     assert "60% of days" in text
+    # specs/011 FR-004, FR-005: any connecting airport, and the ticket sample's own period.
+    assert "through any connecting airport" in text
+    assert "selected hub" not in text
+    assert "in the ticket sample's own quarters" in text
 
 
 def test_summary_states_single_period_db1b_quarters_and_sample_note() -> None:

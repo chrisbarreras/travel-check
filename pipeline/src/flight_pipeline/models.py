@@ -94,7 +94,7 @@ class PassengerTraffic(_Model):
 
 
 class SoldRouting(_Model):
-    """A one-connection routing sold in DB1B Market, summed over the period (FR-013a)."""
+    """A one-connection routing sold in DB1B Market, summed over its quarters (FR-013a)."""
 
     origin: Iata
     hub: Iata
@@ -105,7 +105,7 @@ class SoldRouting(_Model):
 
 
 class SoldTwoStop(_Model):
-    """A routing with two connections sold in DB1B Market, summed over the period (specs/010
+    """A routing with two connections sold in DB1B Market, summed over its quarters (specs/010
     FR-001)."""
 
     origin: Iata

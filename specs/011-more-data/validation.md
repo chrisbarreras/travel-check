@@ -20,7 +20,7 @@ Run on 2026-12-17 on the full data (commit 0647a33 built it; database content `e
 | SC-003: under 1 GB and 512 MB | **Met** | Database 276 MB. Memory peaked at 335 MB after 4,830 requests, six at a time, in the production container limited to 512 MB. It was 459 MB before the cache was halved (D54) |
 | SC-004: 95% of every kind of request within 100 ms | **Met** | Slowest kinds: the airport list 87.7 ms, three flights that form no trip 78.5 ms, two flights with no covered connection 73.3 ms. The last took 100.5 ms before D52 |
 | SC-005: recounts agree | **Met** | One stop: 900 sampled trips recounted from the flight rows, 300 of them with days left out, no difference. Two stops: the recount of `serve-search --validate`, no difference |
-| SC-006: no old period for current results | **Met** | Searched in the documents, the site and the service. What remains is Phase 0's own report and the period of the ticket sample |
+| SC-006: no old period for current results | **Met** | Searched in the documents, the site and the service, and again after review round 2 found old airline figures in the methodology. What remains is Phase 0's own report and the period of the ticket sample |
 
 Also checked: a lookup of each trip's most common flight numbers finds it, for all 195,364 (`lookup_coverage.py`); 964 pairs of flights that form no trip all get a reason and both records (`fallback_check.py`). D52's faster lookup gives the same answers as the code before it on 1,600 lookups.
 

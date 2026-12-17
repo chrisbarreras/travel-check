@@ -135,7 +135,11 @@ describe("browse by airports (US1)", () => {
     await user.keyboard("{Enter}");
     await user.type(screen.getByRole("combobox", { name: "To" }), "Colorado");
     expect(await screen.findByText(/No one-stop itinerary from Little Rock/)).toBeInTheDocument();
-    expect(screen.getByText(/connected on too few days/)).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /when no connection between them is sold as one ticket often enough in the ticket sample, or when the flights connected on too few days to count\./,
+      ),
+    ).toBeInTheDocument();
   });
 
   it("opens a result in the explorer at its route address (FR-005)", async () => {

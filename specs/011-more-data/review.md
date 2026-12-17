@@ -16,3 +16,20 @@ No wrong rate: the reviewer's own recount of 210 one-stop trips agreed with the 
 | The API contract of feature 007 described a removed field | NIT | Fixed: `contracts/api.md` of this feature replaces it; the architecture document names the new table and the fixed test data |
 
 **For the owner:** SC-002 is missed by 2.3%. The cause and the decision to keep the rule are in `validation.md` and D51.
+
+## Round 2 (2026-12-17): CHANGES REQUIRED
+
+No wrong rate and no wrong lookup answer: 500 one-stop trips recounted. Eleven differed by one day, because the reviewer's script counted a cancelled flight on a day that the documented rule leaves out.
+
+| Finding | Severity | Answer |
+|---|---|---|
+| The report said that trips are built "through a selected hub", from passengers "over the period" | BLOCKING | Fixed, with a test: any connecting airport, and the ticket sample's own quarters |
+| The methodology gave old figures for Southwest and the other airlines as current | BLOCKING | Fixed, recounted from the current data. The other sections on the current data were read in full: the average number of legs per flight number (6.4, now 7.2) and the period of the two-stop passengers were outdated too |
+| Browsing an uncovered pair blamed "one of the covered hubs" | SHOULD-FIX | Fixed: not sold often enough, or too few days. Component test |
+| The contracts did not mention the renamed reason and the removed `analyzed_hubs` | NIT | Fixed in `contracts/api.md`, with a pointer from 008 |
+| The command contract did not describe the two builds | NIT | Fixed |
+| Two request-limit tests used the old number of routes and trips | NIT | Fixed: read from `api/data.lock.json` |
+
+After round 1 only the quoted sentences had been corrected. This time every document, comment and page text was searched for the old hub wording, periods and figures.
+
+**For the owner:** the LaGuardia disruption note's FAA page was checked only through a search engine's quotation, as `config/disruption_notes.toml` says. Open it once to confirm.

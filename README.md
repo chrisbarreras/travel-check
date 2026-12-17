@@ -73,7 +73,7 @@ The explorer reads `site-data/showcase/`; the data contract is [contracts/output
 
 ## Run the API
 
-The API serves the database the pipeline's `serve` stage writes (every built itinerary; about 6 hours on 16 cores). Its tests use a small database built from the public showcase files, so they need neither the raw data nor the private dataset.
+The API serves the database the pipeline's `serve` stage writes (every built itinerary; about 6 hours on 16 cores). Its tests use a small database built from fixed example files in this repository, so they need neither the raw data nor the private dataset.
 
 ```bash
 cd pipeline && uv run flight-pipeline serve      # writes data/derived/phase1/api/travelcheck.duckdb

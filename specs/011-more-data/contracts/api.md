@@ -15,4 +15,15 @@ These are the states of the two-stop lookup ([010's contract](../../010-multi-st
 
 `outcome` is `found` when at least one match is `connected`, `not_counted` or `outside_data` that day, and `not_on_date` when every match is `not_connected`.
 
+## Why two flights are not covered
+
+`not_covered` of the same answer ([008's data model](../../008-coverage-fallbacks/data-model.md)) changes in two ways, because there is no list of analyzed hubs any more (FR-011):
+
+| Before | Now |
+|---|---|
+| `reason`: `hub_not_analyzed` | `no_covered_connections_there`: the flights meet at an airport where no connection is covered |
+| `analyzed_hubs`: list | Removed |
+
+## Database
+
 The database schema is 1.4.0: the table `other_days` holds each trip's days in the states `not_counted` and `outside_data`.

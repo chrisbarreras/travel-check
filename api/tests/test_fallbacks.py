@@ -3,7 +3,7 @@
 Fixture flights (tests/fixtures/build_fixture.py FALLBACK_SLOTS), each flying 40 days from
 the period's first day and arriving 30 minutes late on every fifth day of the year:
 - DL7001 LIT-ATL and DL7002 SEA-LGA: no meeting airport;
-- DL7011 LIT-MEM and DL7012 MEM-LGA: MEM is not an analyzed hub;
+- DL7011 LIT-MEM and DL7012 MEM-LGA: no connection at MEM is covered;
 - DL7021 and DL7022 at ATL with a 15-minute layover;
 - DL7031 LIT-ATL 08:00 and DL7032 ATL-BOS 09:00: within limits, never built;
 - DL7041 on two legs; DL7051 on 10 days.

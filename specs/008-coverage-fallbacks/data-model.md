@@ -50,6 +50,8 @@ One flight number on one leg over the period.
 
 ## UncoveredPair
 
+> Feature 011 renamed the reason `hub_not_analyzed` to `no_covered_connections_there` and removed `analyzed_hubs`: see [its contract](../011-more-data/contracts/api.md).
+
 | Field | Type | Rules |
 |---|---|---|
 | `reason` | `no_meeting_airport` \| `hub_not_analyzed` \| `returns_to_origin` \| `airlines_not_paired` \| `leaves_before_arrival` \| `layover_outside_limits` \| `not_sold_or_rare` | |
