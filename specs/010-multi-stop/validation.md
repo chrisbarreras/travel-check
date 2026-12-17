@@ -32,3 +32,10 @@ On the built page with the full database: a low rate, flights in another order w
 ## Fixture times
 
 The fixture's clock times are UTC everywhere, so a screenshot shows 12 hours between 8:00 am in Little Rock and 8:00 pm in Anchorage. Real trips use each airport's time zone: ABQ to ANC gives 589 minutes, which matches its local times.
+
+## Live check (2026-12-16)
+
+Merged as 7095790 (PR #25) with every check green; `api-deploy` and `web-deploy` passed. On the live service the three two-stop endpoints answered in 0.18 to 0.31 s. On the live page at 360 px, without browser errors:
+
+- AA1845, AA1911, AA4991 on 2025-01-10, a day with a cancelled flight: 18% of 221 days, and "were scheduled to connect on Fri, Jan 10, 2025. Whether they did that day is not shown here."
+- UA708, UA708, UA564, one number flying twice: ORD to LAX, 90% of 364 days.
