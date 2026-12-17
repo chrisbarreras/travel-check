@@ -130,7 +130,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment-retry.outputs.page_url }}
     concurrency:
       group: pages
       cancel-in-progress: false
@@ -182,8 +182,18 @@ jobs:
           include-hidden-files: true
       - name: Deploy
         id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      # GitHub sometimes does not find the files uploaded a second earlier ("No artifacts named
+      # github-pages"). One more try in the same run; if that fails too, the job fails.
+      - name: Wait before the second try
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+      - name: Deploy, second try
+        id: deployment-retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v5
       - name: Smoke check of the live site
-        run: npm run smoke -- "${{ steps.deployment.outputs.page_url }}"
+        run: npm run smoke -- "${{ steps.deployment.outputs.page_url || steps.deployment-retry.outputs.page_url }}"
         env:
           OFFLINE_COPY: ${{ vars.OFFLINE_COPY }}
